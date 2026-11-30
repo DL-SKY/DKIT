@@ -140,7 +140,10 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                     continue;
 
                 string moduleId = string.IsNullOrEmpty(slot.ModuleId) ? "—" : slot.ModuleId;
-                EditorGUILayout.LabelField("    " + SpaceSlotTypes.Format(slot.SlotTypes) + " " + slot.SizeType + "  " + moduleId);
+                string socket = "—";
+                if (definitions != null && SpaceProfile.TryDefinedSlot(definitions, ship, slotIndex, out SpaceHullSlotDef defined))
+                    socket = SpaceSlotTypes.Format(defined.SlotTypes) + " " + defined.SizeType;
+                EditorGUILayout.LabelField("    " + socket + "  " + moduleId);
                 if (state == null || definitions == null)
                     continue;
 

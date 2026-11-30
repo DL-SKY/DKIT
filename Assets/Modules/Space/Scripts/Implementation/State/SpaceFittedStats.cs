@@ -85,13 +85,16 @@ namespace Modules.Space.Scripts.Implementation.State
                 if (slot == null || string.IsNullOrEmpty(slot.ModuleId))
                     continue;
 
-                if (!SpaceSlotTypes.Allows(slot.SlotTypes, SpaceSlotType.Engine))
+                if (!SpaceProfile.TryDefinedSlot(definitions, ship, i, out var defined))
+                    continue;
+
+                if (!SpaceSlotTypes.Allows(defined.SlotTypes, SpaceSlotType.Engine))
                     continue;
 
                 if (!definitions.TryGetModule(slot.ModuleId, out var module) || module == null || module.SlotType != SpaceSlotType.Engine)
                     continue;
 
-                if (!module.AllowsSlotSize(slot.SizeType) || !module.TryGetSizeParameters(slot.SizeType, out row) || row == null)
+                if (!module.AllowsSlotSize(defined.SizeType) || !module.TryGetSizeParameters(defined.SizeType, out row) || row == null)
                     continue;
 
                 return true;
@@ -110,7 +113,7 @@ namespace Modules.Space.Scripts.Implementation.State
 
             for (var i = 0; i < slots.Count; i++)
             {
-                if (Fitted(definitions, slots[i], SpaceSlotType.Shield) == null)
+                if (Fitted(definitions, ship, i, SpaceSlotType.Shield) == null)
                     continue;
 
                 // Shield hit points are not on the module yet.
@@ -129,8 +132,7 @@ namespace Modules.Space.Scripts.Implementation.State
 
             for (var i = 0; i < slots.Count; i++)
             {
-                var slot = slots[i];
-                var module = Fitted(definitions, slot, SpaceSlotType.Weapon);
+                var module = Fitted(definitions, ship, i, SpaceSlotType.Weapon);
                 if (module == null)
                     continue;
 
@@ -147,18 +149,26 @@ namespace Modules.Space.Scripts.Implementation.State
             return weapons;
         }
 
-        private static SpaceModuleDef Fitted(SpaceDefinitionsManager definitions, SpacePlayerShipSlot slot, SpaceSlotType slotType)
+        private static SpaceModuleDef Fitted(SpaceDefinitionsManager definitions, SpacePlayerShipState ship, int slotIndex, SpaceSlotType slotType)
         {
+            var slots = ship != null ? ship.Slots : null;
+            if (slots == null || slotIndex < 0 || slotIndex >= slots.Count)
+                return null;
+
+            var slot = slots[slotIndex];
             if (slot == null || string.IsNullOrEmpty(slot.ModuleId))
                 return null;
 
-            if (!SpaceSlotTypes.Allows(slot.SlotTypes, slotType))
+            if (!SpaceProfile.TryDefinedSlot(definitions, ship, slotIndex, out var defined))
+                return null;
+
+            if (!SpaceSlotTypes.Allows(defined.SlotTypes, slotType))
                 return null;
 
             if (!definitions.TryGetModule(slot.ModuleId, out var module) || module == null || module.SlotType != slotType)
                 return null;
 
-            if (!module.AllowsSlotSize(slot.SizeType))
+            if (!module.AllowsSlotSize(defined.SizeType))
                 return null;
 
             return module;

@@ -1,18 +1,21 @@
+using Modules.Space.Scripts.Implementation.Definitions;
 using Modules.State.Scripts.Actions.Core;
 using Modules.State.Scripts.Actions.Models;
 
 namespace Modules.Space.Scripts.Implementation.State.Actions
 {
     /// <summary>
-    /// Clears one filled socket. Does not check whether the module def still exists.
+    /// Clears the module at one hull-slot index. Does not check whether the module def still exists.
     /// </summary>
     public sealed class RemoveSpaceModuleStateAction : StateActionBase<SpaceProfile>
     {
+        private readonly SpaceDefinitionsManager _definitions;
         private readonly string _shipId;
         private readonly int _slotIndex;
 
-        public RemoveSpaceModuleStateAction(string shipId, int slotIndex)
+        public RemoveSpaceModuleStateAction(SpaceDefinitionsManager definitions, string shipId, int slotIndex)
         {
+            _definitions = definitions;
             _shipId = shipId;
             _slotIndex = slotIndex;
         }
@@ -24,11 +27,14 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
             if (state == null)
                 return StateActionValidationResult.Fail("Space profile is not loaded.", 961);
 
+            if (_definitions == null)
+                return StateActionValidationResult.Fail("Space definitions are not loaded.", 965);
+
             var ship = FindShip(state, _shipId);
             if (ship == null)
                 return StateActionValidationResult.Fail("Ship was not found in the hangar.", 962);
 
-            if (!TryGetSlot(ship, _slotIndex, out var slot))
+            if (!TryGetSlot(ship, _slotIndex, out var slot) || !SpaceProfile.TryDefinedSlot(_definitions, ship, _slotIndex, out _))
                 return StateActionValidationResult.Fail("Socket was not found.", 963);
 
             if (string.IsNullOrEmpty(slot.ModuleId))

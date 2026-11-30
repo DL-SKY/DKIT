@@ -21,32 +21,6 @@ namespace Modules.Space.Scripts.Implementation.Definitions
             return false;
         }
 
-        public static bool Same(IReadOnlyList<SpaceSlotType> left, IReadOnlyList<SpaceSlotType> right)
-        {
-            if (left == null || right == null || left.Count != right.Count)
-                return false;
-
-            for (var i = 0; i < left.Count; i++)
-            {
-                if (!Allows(right, left[i]) || !Allows(left, right[i]))
-                    return false;
-            }
-
-            return true;
-        }
-
-        public static List<SpaceSlotType> Copy(IReadOnlyList<SpaceSlotType> source)
-        {
-            var copy = new List<SpaceSlotType>();
-            if (source == null)
-                return copy;
-
-            for (var i = 0; i < source.Count; i++)
-                copy.Add(source[i]);
-
-            return copy;
-        }
-
         public static string Format(IReadOnlyList<SpaceSlotType> slotTypes)
         {
             if (slotTypes == null || slotTypes.Count == 0)

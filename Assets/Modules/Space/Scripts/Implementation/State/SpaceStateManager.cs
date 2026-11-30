@@ -70,7 +70,7 @@ namespace Modules.Space.Scripts.Implementation.State
 
         public bool TryRemoveModule(string shipId, int slotIndex)
         {
-            return Apply(new RemoveSpaceModuleStateAction(shipId, slotIndex), true);
+            return Apply(new RemoveSpaceModuleStateAction(_definitions, shipId, slotIndex), true);
         }
 
         public void SaveProfileState(string profileId, bool useLightEncryption = false, string encryptionKey = null)

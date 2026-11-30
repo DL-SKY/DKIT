@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using Modules.Space.Scripts.Implementation.Definitions;
 using Modules.Space.Scripts.Implementation.Queues;
 using Modules.State.Scripts.Interfaces;
-using Newtonsoft.Json;
 
 namespace Modules.Space.Scripts.Implementation.State
 {
@@ -30,6 +29,22 @@ namespace Modules.Space.Scripts.Implementation.State
 
             return null;
         }
+
+        public static bool TryDefinedSlot(SpaceDefinitionsManager definitions, SpacePlayerShipState ship, int slotIndex, out SpaceHullSlotDef defined)
+        {
+            defined = null;
+            if (definitions == null || ship == null || slotIndex < 0)
+                return false;
+
+            if (!definitions.TryGetHull(ship.HullId, out var hull) || hull == null || hull.Slots == null)
+                return false;
+
+            if (slotIndex >= hull.Slots.Count)
+                return false;
+
+            defined = hull.Slots[slotIndex];
+            return defined != null;
+        }
     }
 
     /// <summary>
@@ -45,36 +60,10 @@ namespace Modules.Space.Scripts.Implementation.State
     }
 
     /// <summary>
-    /// One socket copied from the hull def, plus the installed module id when the socket is filled.
-    /// <see cref="SlotTypes"/> is every module type this socket accepts.
+    /// One fitted module. The socket is the hull slot at the same index. An empty <see cref="ModuleId"/> means the socket is free.
     /// </summary>
     public sealed class SpacePlayerShipSlot
     {
-        [JsonConverter(typeof(SpaceSlotTypeListConverter))]
-        public List<SpaceSlotType> SlotTypes;
-
-        public SpaceSizeType SizeType;
         public string ModuleId;
-
-        /// <summary>
-        /// Older profiles stored one type under this name. A filled <see cref="SlotTypes"/> list wins.
-        /// </summary>
-        [JsonProperty("SlotType")]
-        public SpaceSlotType LegacySlotType
-        {
-            get => SlotTypes != null && SlotTypes.Count > 0 ? SlotTypes[0] : default;
-            set
-            {
-                if (SlotTypes != null && SlotTypes.Count > 0)
-                    return;
-
-                SlotTypes = new List<SpaceSlotType> { value };
-            }
-        }
-
-        public bool ShouldSerializeLegacySlotType()
-        {
-            return false;
-        }
     }
 }
