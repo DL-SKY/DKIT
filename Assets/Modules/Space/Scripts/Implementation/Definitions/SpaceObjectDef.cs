@@ -4,7 +4,7 @@ using Modules.Definitions.Scripts.Defs;
 namespace Modules.Space.Scripts.Implementation.Definitions
 {
     /// <summary>
-    /// One kind of body that a sector can place. The file name is the id.
+    /// One type of body that a sector can place. The file name is the id.
     /// Radius and scale live here, not on the sector placement.
     /// </summary>
     public sealed class SpaceObjectDef : AbstractDefinition

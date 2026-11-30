@@ -4,9 +4,12 @@ namespace Modules.Space.Scripts.Implementation.Queues
 {
     public sealed class SpaceQueueRow
     {
-        public SpaceQueueKind Kind;
+        public SpaceQueueType Type;
         public string TargetId;
+        public int Level;
         public long BaseTimeMs;
+        public long WorkLeftMs;
+        public long LastAdvancedUnixMs;
         public List<SpaceTimeModifier> Modifiers = new List<SpaceTimeModifier>();
         public long StartedAtUnixMs;
         public double CombinedFactor;

@@ -14,6 +14,7 @@ namespace Modules.Space.Scripts.Implementation.State
         public List<SpacePlayerShipState> Ships = new List<SpacePlayerShipState>();
         public List<SpaceSkillState> Skills = new List<SpaceSkillState>();
         public List<SpaceQueueState> Queues = new List<SpaceQueueState>();
+        public List<SpaceQueueBoost> Boosts = new List<SpaceQueueBoost>();
 
         public SpacePlayerShipState ActiveShip()
         {

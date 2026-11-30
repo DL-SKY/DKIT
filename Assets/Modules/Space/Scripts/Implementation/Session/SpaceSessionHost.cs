@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Leopotam.Ecs;
 using Modules.ECS.Scripts.Space.Components;
@@ -16,6 +17,8 @@ namespace Modules.Space.Scripts.Implementation.Session
     public sealed class SpaceSessionHost : MonoBehaviour
     {
         private SpaceSessionController _session;
+        private SpaceStateManager _profile;
+        private SpaceDefinitionsManager _definitions;
         private Transform _playerShip;
         private readonly List<GameObject> _spawnedObjects = new List<GameObject>();
         private EcsEntity[] _entityBuffer;
@@ -237,6 +240,8 @@ namespace Modules.Space.Scripts.Implementation.Session
             SpaceStateManager state,
             string sectorId)
         {
+            _profile = state;
+            _definitions = definitions;
             if (_session != null)
                 return;
 
@@ -253,6 +258,16 @@ namespace Modules.Space.Scripts.Implementation.Session
 
             _spawnedObjects.AddRange(SpaceSectorBodies.Spawn(_session.World, definitions, sector));
             SpawnPlayerShip(definitions, state, sector);
+        }
+
+        private void Update()
+        {
+            if (_profile == null || !_profile.IsReady || _definitions == null)
+                return;
+
+            long nowUnixMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            if (SpaceStudyClock.IsDue(_profile.Profile, _definitions, nowUnixMs))
+                _profile.TryAdvanceQueues(nowUnixMs);
         }
 
         public void CopyMarkers(List<SpaceMarkerSnapshot> target)

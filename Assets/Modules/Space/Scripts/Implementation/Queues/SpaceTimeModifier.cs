@@ -1,6 +1,6 @@
 namespace Modules.Space.Scripts.Implementation.Queues
 {
-    public enum SpaceTimeFactorKind
+    public enum SpaceTimeFactorType
     {
         Percent = 0,
         Multiplier = 1
@@ -11,7 +11,7 @@ namespace Modules.Space.Scripts.Implementation.Queues
     /// </summary>
     public sealed class SpaceTimeModifier
     {
-        public SpaceTimeFactorKind Kind;
+        public SpaceTimeFactorType Type;
         public float Value;
     }
 }

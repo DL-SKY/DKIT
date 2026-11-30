@@ -63,6 +63,26 @@ namespace Modules.Space.Scripts.Implementation.State
             return Apply(new EnqueueSpaceStateAction(_definitions, queueId, targetId, modifiers, nowUnixMs), true);
         }
 
+        public bool TryEnqueueSkill(string skillId, long nowUnixMs)
+        {
+            return Apply(new EnqueueSpaceSkillStateAction(_definitions, skillId, nowUnixMs), true);
+        }
+
+        public bool TryRemoveQueuedSkill(string skillId, long nowUnixMs)
+        {
+            return Apply(new RemoveSpaceQueuedSkillStateAction(skillId, nowUnixMs), true);
+        }
+
+        public bool TryAdvanceQueues(long nowUnixMs)
+        {
+            return Apply(new AdvanceSpaceQueuesStateAction(_definitions, nowUnixMs), true);
+        }
+
+        public bool TryAddQueueBoost(SpaceQueueType queueType, string tag, int deltaMilli, long expiresAtUnixMs, long nowUnixMs)
+        {
+            return Apply(new AddSpaceQueueBoostStateAction(_definitions, queueType, tag, deltaMilli, expiresAtUnixMs, nowUnixMs), true);
+        }
+
         public bool TryInstallModule(string shipId, int slotIndex, string moduleId)
         {
             return Apply(new InstallSpaceModuleStateAction(_definitions, shipId, slotIndex, moduleId), true);
@@ -107,6 +127,7 @@ namespace Modules.Space.Scripts.Implementation.State
             IsReady = Apply(new EnsureSpaceQueuesStateAction(), false)
                 && Apply(new EnsureSpaceShipStateAction(_definitions), false)
                 && Apply(new EnsureSpaceSkillsStateAction(_definitions), true);
+            Apply(new AdvanceSpaceQueuesStateAction(_definitions, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()), true);
             return Profile;
         }
 

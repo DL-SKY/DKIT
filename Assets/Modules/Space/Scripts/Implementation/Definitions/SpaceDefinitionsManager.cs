@@ -106,24 +106,24 @@ namespace Modules.Space.Scripts.Implementation.Definitions
                 return false;
 
             var skillDurations = new HashSet<long>();
-            var kinds = new HashSet<SpaceQueueKind>();
+            var types = new HashSet<SpaceQueueType>();
             foreach (var pair in _timedTargets)
             {
                 var target = pair.Value;
                 if (target == null || target.BaseTimeMs < SpaceQueueTime.MINIMUM_MS)
                     return false;
 
-                kinds.Add(target.Kind);
-                if (target.Kind == SpaceQueueKind.Skill)
+                types.Add(target.Type);
+                if (target.Type == SpaceQueueType.Skill)
                     skillDurations.Add(target.BaseTimeMs);
             }
 
             return skillDurations.Count >= 3
-                && kinds.Contains(SpaceQueueKind.Skill)
-                && kinds.Contains(SpaceQueueKind.BlueprintImprovement)
-                && kinds.Contains(SpaceQueueKind.Disassembly)
-                && kinds.Contains(SpaceQueueKind.BlueprintAttempt)
-                && kinds.Contains(SpaceQueueKind.Production);
+                && types.Contains(SpaceQueueType.Skill)
+                && types.Contains(SpaceQueueType.BlueprintImprovement)
+                && types.Contains(SpaceQueueType.Disassembly)
+                && types.Contains(SpaceQueueType.BlueprintAttempt)
+                && types.Contains(SpaceQueueType.Production);
         }
 
         private bool CommandsFit()

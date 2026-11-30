@@ -1,6 +1,6 @@
 namespace Modules.Space.Scripts.Implementation.Queues
 {
-    public enum SpaceQueueKind
+    public enum SpaceQueueType
     {
         Skill = 0,
         BlueprintImprovement = 1,

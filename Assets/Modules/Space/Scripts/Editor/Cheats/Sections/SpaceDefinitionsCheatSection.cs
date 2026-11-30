@@ -207,7 +207,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             for (int i = 0; i < ids.Count; i++)
             {
                 SpaceTimedTargetDef target = definitions.TimedTargets[ids[i]];
-                EditorGUILayout.LabelField((i + 1) + ". " + target.Id + "  " + target.Kind + "  " + target.BaseTimeMs + " ms");
+                EditorGUILayout.LabelField((i + 1) + ". " + target.Id + "  " + target.Type + "  " + target.BaseTimeMs + " ms");
             }
 
             EditorGUI.indentLevel--;
@@ -290,7 +290,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
 
             for (int i = 0; i < icons.Icons.Count; i++)
             {
-                SpaceMarkerKindIcon entry = icons.Icons[i];
+                SpaceMarkerTypeIcon entry = icons.Icons[i];
                 if (entry == null)
                     continue;
 

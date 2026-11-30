@@ -6,7 +6,7 @@ using Modules.State.Scripts.Actions.Models;
 namespace Modules.Space.Scripts.Implementation.State.Actions
 {
     /// <summary>
-    /// Makes sure the profile has the five queues. Does not touch ships.
+    /// Makes sure the profile has one queue for each activity. Extra parallel queues are kept.
     /// </summary>
     public sealed class EnsureSpaceQueuesStateAction : StateActionBase<SpaceProfile>
     {
@@ -30,6 +30,8 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
                 var queueId = SpaceQueueIds.ALL[i];
                 if (Find(state.Queues, queueId, out var queue))
                 {
+                    if (SpaceQueueIds.TryGetType(queueId, out var known))
+                        queue.Type = known;
                     if (queue.MaxCount < 1)
                         queue.MaxCount = SpaceQueueIds.FREE_MAX_COUNT;
                     if (queue.Rows == null)
@@ -37,9 +39,11 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
                     continue;
                 }
 
+                SpaceQueueIds.TryGetType(queueId, out var createdType);
                 state.Queues.Add(new SpaceQueueState
                 {
                     Id = queueId,
+                    Type = createdType,
                     MaxCount = SpaceQueueIds.FREE_MAX_COUNT
                 });
             }

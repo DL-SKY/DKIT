@@ -7,7 +7,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
     /// <summary>
     /// One picture path for a placed object type. <see cref="SpaceObjectType.Ship"/> is not pictured here.
     /// </summary>
-    public sealed class SpaceMarkerKindIcon
+    public sealed class SpaceMarkerTypeIcon
     {
         public SpaceObjectType ObjectType;
         public string IconResourcesPath;
@@ -21,7 +21,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
     public sealed class SpaceMarkerSettingsDef : AbstractDefinition
     {
         public float MenuRadius;
-        public List<SpaceMarkerKindIcon> Icons;
+        public List<SpaceMarkerTypeIcon> Icons;
 
         public bool TryGetIcon(SpaceObjectType objectType, out string path)
         {

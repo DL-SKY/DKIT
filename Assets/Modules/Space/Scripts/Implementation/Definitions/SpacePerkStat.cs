@@ -43,6 +43,12 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         /// <summary>
         /// Hull strength. Base is the hull def.
         /// </summary>
-        HullStrength
+        HullStrength,
+
+        /// <summary>
+        /// Skill study speed. This is not a ship stat. <see cref="SpacePerkEffect.Tag"/> empty applies to every skill.
+        /// A tag applies only when the skill being studied has that tag. <see cref="SpacePerkEffect.IsAbsolute"/> is ignored.
+        /// </summary>
+        SkillStudySpeed
     }
 }

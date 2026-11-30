@@ -9,7 +9,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
     /// </summary>
     public sealed class SpaceTimedTargetDef : AbstractDefinition
     {
-        public SpaceQueueKind Kind;
+        public SpaceQueueType Type;
         public long BaseTimeMs;
     }
 }

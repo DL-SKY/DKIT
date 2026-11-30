@@ -23,6 +23,9 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
         };
 
         private GUIStyle _pathStyle;
+        private string _boostTag = "";
+        private int _boostDeltaMilli = 200;
+        private int _boostDurationSeconds = 1800;
 
         public override string Id => "Profile";
 
@@ -61,7 +64,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             EditorGUILayout.Space(6f);
             DrawSkills(profile, state, definitions);
             EditorGUILayout.Space(6f);
-            DrawQueues(profile);
+            DrawQueues(profile, state, definitions);
         }
 
         private static SpaceProfile TryGetLive(out SpaceStateManager state, out SpaceDefinitionsManager definitions)
@@ -199,8 +202,8 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                     if (state == null || skill == null || skillState.Level >= max)
                         continue;
 
-                    if (GUILayout.Button("Study " + skillState.SkillId, GUILayout.Height(20f)))
-                        state.TryStudySkill(skillState.SkillId);
+                    if (GUILayout.Button("Queue " + skillState.SkillId, GUILayout.Height(20f)))
+                        state.TryEnqueueSkill(skillState.SkillId, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
                 }
             }
 
@@ -283,31 +286,34 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             return fits;
         }
 
-        private static void DrawQueues(SpaceProfile profile)
+        private void DrawQueues(SpaceProfile profile, SpaceStateManager state, SpaceDefinitionsManager definitions)
         {
             List<SpaceQueueState> queues = profile.Queues;
             if (queues == null || queues.Count == 0)
             {
                 EditorGUILayout.LabelField("Queues: —", EditorStyles.miniLabel);
-                return;
             }
-
-            long nowUnixMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            for (int i = 0; i < queues.Count; i++)
+            else
             {
-                SpaceQueueState queue = queues[i];
-                if (queue == null)
-                    continue;
+                long nowUnixMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                for (int i = 0; i < queues.Count; i++)
+                {
+                    SpaceQueueState queue = queues[i];
+                    if (queue == null)
+                        continue;
 
-                int rowCount = queue.Rows != null ? queue.Rows.Count : 0;
-                EditorGUILayout.LabelField(queue.Id + "  " + rowCount + "/" + queue.MaxCount);
-                EditorGUI.indentLevel++;
-                DrawRows(queue.Rows, nowUnixMs);
-                EditorGUI.indentLevel--;
+                    int rowCount = queue.Rows != null ? queue.Rows.Count : 0;
+                    EditorGUILayout.LabelField(queue.Id + "  " + rowCount + "/" + queue.MaxCount);
+                    EditorGUI.indentLevel++;
+                    DrawRows(profile, state, definitions, queue.Rows, nowUnixMs);
+                    EditorGUI.indentLevel--;
+                }
             }
+
+            DrawBoosts(profile, state);
         }
 
-        private static void DrawRows(List<SpaceQueueRow> rows, long nowUnixMs)
+        private static void DrawRows(SpaceProfile profile, SpaceStateManager state, SpaceDefinitionsManager definitions, List<SpaceQueueRow> rows, long nowUnixMs)
         {
             if (rows == null || rows.Count == 0)
             {
@@ -321,9 +327,67 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                 if (row == null)
                     continue;
 
-                string state = row.IsStarted ? "running " + row.GetRemainingMs(nowUnixMs) + " ms" : "waiting";
-                EditorGUILayout.LabelField((i + 1) + ". " + row.Kind + " " + row.TargetId + "  " + row.BaseTimeMs + " ms  " + state);
+                string label = (i + 1) + ". " + row.Type + " " + row.TargetId + "  level " + row.Level + "  base " + row.BaseTimeMs + " ms  ";
+                if (row.Type == SpaceQueueType.Skill && definitions != null)
+                {
+                    SpaceStudyClock.View view = SpaceStudyClock.Predict(row, definitions, profile, nowUnixMs);
+                    label += (view.Running ? "running" : "waiting")
+                        + " work " + view.WorkLeftMs
+                        + " ms, wall " + view.WallLeftMs
+                        + " ms, speed " + view.SpeedMilli;
+                }
+                else
+                {
+                    label += row.IsStarted ? "running " + row.GetRemainingMs(nowUnixMs) + " ms" : "waiting";
+                }
+
+                EditorGUILayout.LabelField(label);
+                if (state != null && row.Type == SpaceQueueType.Skill && GUILayout.Button("Remove " + row.TargetId, GUILayout.Height(20f)))
+                    state.TryRemoveQueuedSkill(row.TargetId, nowUnixMs);
             }
+        }
+
+        private void DrawBoosts(SpaceProfile profile, SpaceStateManager state)
+        {
+            EditorGUILayout.Space(4f);
+            EditorGUILayout.LabelField("Boosts:");
+            EditorGUI.indentLevel++;
+            long nowUnixMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            List<SpaceQueueBoost> boosts = profile.Boosts;
+            if (boosts == null || boosts.Count == 0)
+                EditorGUILayout.LabelField("—", EditorStyles.miniLabel);
+            else
+            {
+                for (int i = 0; i < boosts.Count; i++)
+                {
+                    SpaceQueueBoost boost = boosts[i];
+                    if (boost == null)
+                        continue;
+
+                    string tag = string.IsNullOrEmpty(boost.Tag) ? "any" : boost.Tag;
+                    long leftMs = boost.ExpiresAtUnixMs - nowUnixMs;
+                    if (leftMs < 0)
+                        leftMs = 0;
+
+                    EditorGUILayout.LabelField(boost.QueueType + "  " + tag + "  " + boost.DeltaMilli + " milli  " + leftMs + " ms left");
+                }
+            }
+
+            EditorGUI.indentLevel--;
+            if (state == null)
+                return;
+
+            _boostTag = EditorGUILayout.TextField("Tag", _boostTag);
+            _boostDeltaMilli = EditorGUILayout.IntField("Delta milli", _boostDeltaMilli);
+            _boostDurationSeconds = EditorGUILayout.IntField("Seconds", _boostDurationSeconds);
+            if (GUILayout.Button("Add skill boost", GUILayout.Height(20f)) && _boostDurationSeconds > 0)
+            {
+                long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                state.TryAddQueueBoost(SpaceQueueType.Skill, _boostTag, _boostDeltaMilli, now + _boostDurationSeconds * 1000L, now);
+            }
+
+            if (GUILayout.Button("Settle queues", GUILayout.Height(20f)))
+                state.TryAdvanceQueues(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
         }
 
         private GUIStyle GetPathStyle()

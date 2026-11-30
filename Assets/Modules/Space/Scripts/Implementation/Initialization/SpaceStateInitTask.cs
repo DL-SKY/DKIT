@@ -39,6 +39,13 @@ namespace Modules.Space.Scripts.Implementation.Initialization
                 return;
             }
 
+            if (!SpaceStudyClock.CheckSamples())
+            {
+                UnityEngine.Debug.LogError("[Space] Study clock check failed.");
+                Fail(SpaceInitErrorCodes.STUDY_CLOCK);
+                return;
+            }
+
             try
             {
                 _stateManager.Init(_definitionsManager);

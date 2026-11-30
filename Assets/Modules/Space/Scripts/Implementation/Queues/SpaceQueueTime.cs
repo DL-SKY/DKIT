@@ -19,7 +19,7 @@ namespace Modules.Space.Scripts.Implementation.Queues
             for (var i = 0; i < modifiers.Count; i++)
             {
                 var modifier = modifiers[i];
-                var factor = modifier.Kind == SpaceTimeFactorKind.Percent
+                var factor = modifier.Type == SpaceTimeFactorType.Percent
                     ? 1d + modifier.Value / 100d
                     : modifier.Value;
                 product *= factor;
@@ -54,8 +54,8 @@ namespace Modules.Space.Scripts.Implementation.Queues
                 && ComputeResultMs(1000, Multiplier(2f)) == 2000
                 && ComputeResultMs(1000, new List<SpaceTimeModifier>
                 {
-                    new SpaceTimeModifier { Kind = SpaceTimeFactorKind.Percent, Value = -25f },
-                    new SpaceTimeModifier { Kind = SpaceTimeFactorKind.Multiplier, Value = 2f }
+                    new SpaceTimeModifier { Type = SpaceTimeFactorType.Percent, Value = -25f },
+                    new SpaceTimeModifier { Type = SpaceTimeFactorType.Multiplier, Value = 2f }
                 }) == 1500
                 && ComputeResultMs(10, Multiplier(0.01f)) == MINIMUM_MS;
         }
@@ -64,7 +64,7 @@ namespace Modules.Space.Scripts.Implementation.Queues
         {
             return new List<SpaceTimeModifier>
             {
-                new SpaceTimeModifier { Kind = SpaceTimeFactorKind.Percent, Value = value }
+                new SpaceTimeModifier { Type = SpaceTimeFactorType.Percent, Value = value }
             };
         }
 
@@ -72,7 +72,7 @@ namespace Modules.Space.Scripts.Implementation.Queues
         {
             return new List<SpaceTimeModifier>
             {
-                new SpaceTimeModifier { Kind = SpaceTimeFactorKind.Multiplier, Value = value }
+                new SpaceTimeModifier { Type = SpaceTimeFactorType.Multiplier, Value = value }
             };
         }
     }

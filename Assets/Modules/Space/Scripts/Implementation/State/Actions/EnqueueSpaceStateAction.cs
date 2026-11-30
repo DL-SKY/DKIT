@@ -44,10 +44,10 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
             if (queue.Rows != null && queue.Rows.Count >= queue.MaxCount)
                 return StateActionValidationResult.Fail("Queue is full.", 933);
 
-            if (!SpaceQueueIds.TryGetKind(_queueId, out var queueKind))
-                return StateActionValidationResult.Fail("Queue kind is unknown.", 934);
+            if (!SpaceQueueIds.TryGetType(_queueId, out var queueType))
+                return StateActionValidationResult.Fail("Queue type is unknown.", 934);
 
-            if (!_definitions.TryGetTimedTarget(_targetId, out var target) || target.Kind != queueKind)
+            if (!_definitions.TryGetTimedTarget(_targetId, out var target) || target.Type != queueType)
                 return StateActionValidationResult.Fail("Timed target does not belong to this queue.", 935);
 
             return StateActionValidationResult.Ok;
@@ -56,14 +56,14 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
         public override void Execute(SpaceProfile state)
         {
             SpaceProfileQueues.TryGet(state, _queueId, out var queue);
-            SpaceQueueIds.TryGetKind(_queueId, out _);
+            SpaceQueueIds.TryGetType(_queueId, out _);
             _definitions.TryGetTimedTarget(_targetId, out var target);
             if (queue.Rows == null)
                 queue.Rows = new List<SpaceQueueRow>();
 
             var row = new SpaceQueueRow
             {
-                Kind = target.Kind,
+                Type = target.Type,
                 TargetId = target.Id,
                 BaseTimeMs = target.BaseTimeMs,
                 Modifiers = CopyModifiers(_modifiers)
@@ -99,7 +99,7 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
 
                 copy.Add(new SpaceTimeModifier
                 {
-                    Kind = modifier.Kind,
+                    Type = modifier.Type,
                     Value = modifier.Value
                 });
             }

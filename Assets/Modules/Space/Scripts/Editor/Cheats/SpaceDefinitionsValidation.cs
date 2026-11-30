@@ -192,7 +192,7 @@ namespace Modules.Space.Scripts.Editor.Cheats
             }
 
             HashSet<long> skillDurations = new HashSet<long>();
-            HashSet<SpaceQueueKind> kinds = new HashSet<SpaceQueueKind>();
+            HashSet<SpaceQueueType> types = new HashSet<SpaceQueueType>();
             foreach (KeyValuePair<string, SpaceTimedTargetDef> pair in definitions.TimedTargets)
             {
                 SpaceTimedTargetDef target = pair.Value;
@@ -206,19 +206,19 @@ namespace Modules.Space.Scripts.Editor.Cheats
                 if (target.BaseTimeMs < SpaceQueueTime.MINIMUM_MS)
                     issues.Add(label + " BaseTimeMs is below " + SpaceQueueTime.MINIMUM_MS + ".");
 
-                kinds.Add(target.Kind);
-                if (target.Kind == SpaceQueueKind.Skill)
+                types.Add(target.Type);
+                if (target.Type == SpaceQueueType.Skill)
                     skillDurations.Add(target.BaseTimeMs);
             }
 
             if (skillDurations.Count < 3)
                 issues.Add("Timed targets: fewer than 3 different skill durations.");
 
-            RequireKind(kinds, SpaceQueueKind.Skill, issues);
-            RequireKind(kinds, SpaceQueueKind.BlueprintImprovement, issues);
-            RequireKind(kinds, SpaceQueueKind.Disassembly, issues);
-            RequireKind(kinds, SpaceQueueKind.BlueprintAttempt, issues);
-            RequireKind(kinds, SpaceQueueKind.Production, issues);
+            RequireType(types, SpaceQueueType.Skill, issues);
+            RequireType(types, SpaceQueueType.BlueprintImprovement, issues);
+            RequireType(types, SpaceQueueType.Disassembly, issues);
+            RequireType(types, SpaceQueueType.BlueprintAttempt, issues);
+            RequireType(types, SpaceQueueType.Production, issues);
         }
 
         private static void CheckCamera(SpaceDefinitionsManager definitions, List<string> issues)
@@ -261,7 +261,7 @@ namespace Modules.Space.Scripts.Editor.Cheats
                 int matches = 0;
                 for (int j = 0; j < markers.Icons.Count; j++)
                 {
-                    SpaceMarkerKindIcon entry = markers.Icons[j];
+                    SpaceMarkerTypeIcon entry = markers.Icons[j];
                     if (entry == null || entry.ObjectType != types[i])
                         continue;
 
@@ -648,10 +648,10 @@ namespace Modules.Space.Scripts.Editor.Cheats
             }
         }
 
-        private static void RequireKind(HashSet<SpaceQueueKind> kinds, SpaceQueueKind kind, List<string> issues)
+        private static void RequireType(HashSet<SpaceQueueType> types, SpaceQueueType type, List<string> issues)
         {
-            if (!kinds.Contains(kind))
-                issues.Add("Timed targets: missing kind " + kind + ".");
+            if (!types.Contains(type))
+                issues.Add("Timed targets: missing type " + type + ".");
         }
 
         private static bool HasRow(List<SpaceModuleSizeParameters> rows)

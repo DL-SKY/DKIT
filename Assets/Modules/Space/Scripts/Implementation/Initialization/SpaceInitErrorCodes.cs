@@ -10,5 +10,6 @@ namespace Modules.Space.Scripts.Implementation.Initialization
         public const int MAIN_VIEW = 6;
         public const int SECTOR = 7;
         public const int PERK_SCALE = 8;
+        public const int STUDY_CLOCK = 9;
     }
 }
