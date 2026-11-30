@@ -139,7 +139,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                     continue;
 
                 string moduleId = string.IsNullOrEmpty(slot.ModuleId) ? "—" : slot.ModuleId;
-                EditorGUILayout.LabelField("    " + slot.SlotType + " " + slot.SizeType + "  " + moduleId);
+                EditorGUILayout.LabelField("    " + SpaceSlotTypes.Format(slot.SlotTypes) + " " + slot.SizeType + "  " + moduleId);
                 if (state == null || definitions == null)
                     continue;
 

@@ -32,6 +32,13 @@ namespace Modules.Space.Scripts.Implementation.Initialization
                 return;
             }
 
+            if (!SpacePerkMath.CheckSamples())
+            {
+                UnityEngine.Debug.LogError("[Space] Perk scale check failed.");
+                Fail(SpaceInitErrorCodes.PERK_SCALE);
+                return;
+            }
+
             try
             {
                 _stateManager.Init(_definitionsManager);

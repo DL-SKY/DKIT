@@ -2,10 +2,11 @@
   "Name": "hull.fighter.name",
   "Description": "hull.fighter.description",
   "Slots": [
-    { "SlotType": "Weapon", "SizeType": "S" },
-    { "SlotType": "Engine", "SizeType": "S" }
+    { "SlotTypes": ["Weapon", "Shield"], "SizeType": "S" },
+    { "SlotTypes": ["Engine"], "SizeType": "S" }
   ],
   "CommandIds": ["test_1", "test_2", "test_3", "test_4", "test_5"],
+  "PerkIds": ["engine_speed"],
   "VisualResourcesPath": "Prefabs/Spaceships/Fighter",
   "IconResourcesPath": "Sprites/Space/Markers/Fighter",
   "CameraDistance": 32.5,

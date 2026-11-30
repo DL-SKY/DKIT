@@ -401,7 +401,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             for (var i = 0; i < ship.Slots.Count; i++)
             {
                 var slot = ship.Slots[i];
-                if (slot == null || slot.SlotType != SpaceSlotType.Engine || string.IsNullOrEmpty(slot.ModuleId))
+                if (slot == null || !SpaceSlotTypes.Allows(slot.SlotTypes, SpaceSlotType.Engine) || string.IsNullOrEmpty(slot.ModuleId))
                     continue;
 
                 if (!definitions.TryGetModule(slot.ModuleId, out var module) || module.SlotType != SpaceSlotType.Engine)

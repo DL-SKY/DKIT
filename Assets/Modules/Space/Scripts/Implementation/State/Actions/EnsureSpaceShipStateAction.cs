@@ -121,43 +121,81 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
 
                 slots.Add(new SpacePlayerShipSlot
                 {
-                    SlotType = defined.SlotType,
+                    SlotTypes = SpaceSlotTypes.Copy(defined.SlotTypes),
                     SizeType = defined.SizeType,
-                    ModuleId = TakeInstalledModule(saved, used, defined)
+                    ModuleId = TakeInstalledModule(saved, used, defined, i)
                 });
             }
 
             return slots;
         }
 
-        private string TakeInstalledModule(List<SpacePlayerShipSlot> saved, bool[] used, SpaceHullSlotDef defined)
+        private string TakeInstalledModule(List<SpacePlayerShipSlot> saved, bool[] used, SpaceHullSlotDef defined, int definedIndex)
         {
             if (saved == null)
                 return null;
 
-            for (var i = 0; i < saved.Count; i++)
-            {
-                if (used[i])
-                    continue;
+            if (TryTake(saved, used, defined, definedIndex, false, out var indexed))
+                return indexed;
 
-                var previous = saved[i];
-                if (previous == null || previous.SlotType != defined.SlotType || previous.SizeType != defined.SizeType)
+            if (TryTake(saved, used, defined, -1, true, out var matched))
+                return matched;
+
+            return null;
+        }
+
+        private bool TryTake(
+            List<SpacePlayerShipSlot> saved,
+            bool[] used,
+            SpaceHullSlotDef defined,
+            int preferredIndex,
+            bool requireSameTypes,
+            out string moduleId)
+        {
+            moduleId = null;
+            var start = preferredIndex >= 0 ? preferredIndex : 0;
+            var end = preferredIndex >= 0 ? preferredIndex + 1 : saved.Count;
+            for (var i = start; i < end && i < saved.Count; i++)
+            {
+                if (used[i] || !Matches(saved[i], defined, requireSameTypes))
                     continue;
 
                 used[i] = true;
-                if (string.IsNullOrEmpty(previous.ModuleId))
-                    return null;
-
-                if (!_definitions.TryGetModule(previous.ModuleId, out var module))
-                    return null;
-
-                if (module.SlotType != defined.SlotType || !module.AllowsSlotSize(defined.SizeType))
-                    return null;
-
-                return module.Id;
+                moduleId = AcceptedModule(saved[i], defined);
+                return true;
             }
 
-            return null;
+            return false;
+        }
+
+        private bool Matches(SpacePlayerShipSlot previous, SpaceHullSlotDef defined, bool requireSameTypes)
+        {
+            if (previous == null || previous.SizeType != defined.SizeType)
+                return false;
+
+            if (requireSameTypes && !SpaceSlotTypes.Same(previous.SlotTypes, defined.SlotTypes))
+                return false;
+
+            if (string.IsNullOrEmpty(previous.ModuleId))
+                return true;
+
+            return _definitions.TryGetModule(previous.ModuleId, out var module)
+                && SpaceSlotTypes.Allows(defined.SlotTypes, module.SlotType)
+                && module.AllowsSlotSize(defined.SizeType);
+        }
+
+        private string AcceptedModule(SpacePlayerShipSlot previous, SpaceHullSlotDef defined)
+        {
+            if (string.IsNullOrEmpty(previous.ModuleId))
+                return null;
+
+            if (!_definitions.TryGetModule(previous.ModuleId, out var module))
+                return null;
+
+            if (!SpaceSlotTypes.Allows(defined.SlotTypes, module.SlotType) || !module.AllowsSlotSize(defined.SizeType))
+                return null;
+
+            return module.Id;
         }
 
         private void EnsureDefaultEngine(SpacePlayerShipState ship)
@@ -171,7 +209,7 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
             for (var i = 0; i < ship.Slots.Count; i++)
             {
                 var slot = ship.Slots[i];
-                if (slot == null || slot.SlotType != SpaceSlotType.Engine || !string.IsNullOrEmpty(slot.ModuleId))
+                if (slot == null || !SpaceSlotTypes.Allows(slot.SlotTypes, SpaceSlotType.Engine) || !string.IsNullOrEmpty(slot.ModuleId))
                     continue;
 
                 if (!engine.AllowsSlotSize(slot.SizeType))

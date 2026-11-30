@@ -88,9 +88,39 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                 string visual = string.IsNullOrEmpty(hull.VisualResourcesPath) ? "—" : hull.VisualResourcesPath;
                 string icon = string.IsNullOrEmpty(hull.IconResourcesPath) ? "—" : hull.IconResourcesPath;
                 EditorGUILayout.LabelField((i + 1) + ". " + hull.Id + "  " + hull.SizeType + ", slots " + slotCount + ", commands " + commandCount + ", camera " + hull.CameraDistance + ", radius " + hull.Radius + ", maneuver " + hull.ManeuverabilityDegreesPerSecond + ", visual " + visual + ", icon " + icon);
+                DrawHullSlots(hull);
+                DrawHullPerks(hull);
             }
 
             EditorGUI.indentLevel--;
+        }
+
+        private static void DrawHullSlots(SpaceHullDef hull)
+        {
+            List<SpaceHullSlotDef> slots = hull != null ? hull.Slots : null;
+            if (slots == null)
+                return;
+
+            for (int i = 0; i < slots.Count; i++)
+            {
+                SpaceHullSlotDef slot = slots[i];
+                if (slot == null)
+                {
+                    EditorGUILayout.LabelField("    " + (i + 1) + ". empty");
+                    continue;
+                }
+
+                EditorGUILayout.LabelField("    " + (i + 1) + ". " + SpaceSlotTypes.Format(slot.SlotTypes) + " " + slot.SizeType);
+            }
+        }
+
+        private static void DrawHullPerks(SpaceHullDef hull)
+        {
+            List<string> perkIds = hull != null ? hull.PerkIds : null;
+            if (perkIds == null || perkIds.Count == 0)
+                return;
+
+            EditorGUILayout.LabelField("    perks " + string.Join(", ", perkIds.ToArray()));
         }
 
         private static void DrawModules(SpaceDefinitionsManager definitions)

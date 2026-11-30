@@ -9,5 +9,6 @@ namespace Modules.Space.Scripts.Implementation.Initialization
         public const int HULL = 5;
         public const int MAIN_VIEW = 6;
         public const int SECTOR = 7;
+        public const int PERK_SCALE = 8;
     }
 }

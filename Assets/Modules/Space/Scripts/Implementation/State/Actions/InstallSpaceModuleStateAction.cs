@@ -5,7 +5,7 @@ using Modules.State.Scripts.Actions.Models;
 namespace Modules.Space.Scripts.Implementation.State.Actions
 {
     /// <summary>
-    /// Fits one module into an empty socket. The socket must match the module type and size.
+    /// Fits one module into an empty socket. The socket must list the module type and allow its size.
     /// </summary>
     public sealed class InstallSpaceModuleStateAction : StateActionBase<SpaceProfile>
     {
@@ -48,8 +48,8 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
             if (!_definitions.TryGetModule(_moduleId, out var module) || module == null)
                 return StateActionValidationResult.Fail("Module def was not found.", 947);
 
-            if (module.SlotType != slot.SlotType)
-                return StateActionValidationResult.Fail("Module slot type does not match the socket.", 948);
+            if (!SpaceSlotTypes.Allows(slot.SlotTypes, module.SlotType))
+                return StateActionValidationResult.Fail("Module slot type is not accepted by the socket.", 948);
 
             if (!module.AllowsSlotSize(slot.SizeType))
                 return StateActionValidationResult.Fail("Module does not allow this socket size.", 949);

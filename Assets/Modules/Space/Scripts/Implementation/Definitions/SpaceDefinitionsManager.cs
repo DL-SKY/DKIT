@@ -10,6 +10,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
     {
         public bool IsReady { get; private set; }
         public IReadOnlyDictionary<string, SpaceHullDef> Hulls => _hulls;
+        public IReadOnlyDictionary<string, SpacePerkDef> Perks => _perks;
         public IReadOnlyDictionary<string, SpaceModuleDef> Modules => _modules;
         public IReadOnlyDictionary<string, SpaceCommandDef> Commands => _commands;
         public IReadOnlyDictionary<string, SpaceTimedTargetDef> TimedTargets => _timedTargets;
@@ -19,6 +20,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public SpaceMarkerSettingsDef MarkerSettings { get; private set; }
 
         private Dictionary<string, SpaceHullDef> _hulls = new Dictionary<string, SpaceHullDef>();
+        private Dictionary<string, SpacePerkDef> _perks = new Dictionary<string, SpacePerkDef>();
         private Dictionary<string, SpaceModuleDef> _modules = new Dictionary<string, SpaceModuleDef>();
         private Dictionary<string, SpaceCommandDef> _commands = new Dictionary<string, SpaceCommandDef>();
         private Dictionary<string, SpaceTimedTargetDef> _timedTargets = new Dictionary<string, SpaceTimedTargetDef>();
@@ -28,6 +30,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public void Init()
         {
             _hulls = SpaceDefinitionLoader.Load<SpaceHullDef>(SpaceDefinitionLoader.HULLS_PATH);
+            _perks = SpaceDefinitionLoader.Load<SpacePerkDef>(SpaceDefinitionLoader.PERKS_PATH);
             _modules = SpaceDefinitionLoader.Load<SpaceModuleDef>(SpaceDefinitionLoader.MODULES_PATH);
             _commands = SpaceDefinitionLoader.Load<SpaceCommandDef>(SpaceDefinitionLoader.COMMANDS_PATH);
             _timedTargets = SpaceDefinitionLoader.Load<SpaceTimedTargetDef>(SpaceDefinitionLoader.TIMED_TARGETS_PATH);
@@ -36,6 +39,12 @@ namespace Modules.Space.Scripts.Implementation.Definitions
             CameraSettings = SpaceDefinitionLoader.LoadSingle<SpaceCameraSettingsDef>(SpaceDefinitionLoader.CAMERA_SETTINGS_PATH);
             MarkerSettings = SpaceDefinitionLoader.LoadSingle<SpaceMarkerSettingsDef>(SpaceDefinitionLoader.MARKER_SETTINGS_PATH);
             IsReady = HasRequiredRecords();
+        }
+
+        public bool TryGetPerk(string perkId, out SpacePerkDef perk)
+        {
+            perk = null;
+            return _perks != null && !string.IsNullOrEmpty(perkId) && _perks.TryGetValue(perkId, out perk);
         }
 
         public bool TryGetHull(string hullId, out SpaceHullDef hull)

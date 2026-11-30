@@ -123,6 +123,7 @@ namespace Modules.Space.Scripts.Editor.Cheats
 
                 CheckCommandIds(label, hull.CommandIds, definitions, issues);
                 CheckHullSlots(label, hull, issues);
+                CheckHullPerks(label, hull, definitions, issues);
             }
         }
 
@@ -299,14 +300,59 @@ namespace Modules.Space.Scripts.Editor.Cheats
 
         private static void CheckHullSlots(string label, SpaceHullDef hull, List<string> issues)
         {
-            if (hull.Slots == null)
+            bool exclusiveEngine = false;
+            if (hull.Slots != null)
+            {
+                for (int i = 0; i < hull.Slots.Count; i++)
+                {
+                    SpaceHullSlotDef slot = hull.Slots[i];
+                    if (slot == null)
+                    {
+                        issues.Add(label + " slot " + i + " is empty.");
+                        continue;
+                    }
+
+                    if (AcceptsOnlyEngine(slot.SlotTypes))
+                        exclusiveEngine = true;
+                }
+            }
+
+            if (!exclusiveEngine)
+                issues.Add(label + " needs a socket that accepts only Engine.");
+        }
+
+        private static void CheckHullPerks(string label, SpaceHullDef hull, SpaceDefinitionsManager definitions, List<string> issues)
+        {
+            List<string> perkIds = hull.PerkIds;
+            if (perkIds == null || perkIds.Count == 0)
                 return;
 
-            for (int i = 0; i < hull.Slots.Count; i++)
+            for (int i = 0; i < perkIds.Count; i++)
             {
-                if (hull.Slots[i] == null)
-                    issues.Add(label + " slot " + i + " is empty.");
+                string perkId = perkIds[i];
+                if (string.IsNullOrWhiteSpace(perkId))
+                {
+                    issues.Add(label + " perk " + i + " has an empty id.");
+                    continue;
+                }
+
+                if (definitions == null || !definitions.TryGetPerk(perkId, out SpacePerkDef perk) || perk == null)
+                    issues.Add(label + " perk '" + perkId + "' was not found.");
             }
+        }
+
+        private static bool AcceptsOnlyEngine(List<SpaceSlotType> slotTypes)
+        {
+            if (slotTypes == null || slotTypes.Count == 0)
+                return false;
+
+            for (int i = 0; i < slotTypes.Count; i++)
+            {
+                if (slotTypes[i] != SpaceSlotType.Engine)
+                    return false;
+            }
+
+            return true;
         }
 
         private static void CheckPlacements(string label, SpaceSectorDef sector, SpaceDefinitionsManager definitions, List<string> issues)

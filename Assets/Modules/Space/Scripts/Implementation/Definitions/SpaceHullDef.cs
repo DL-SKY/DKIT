@@ -9,6 +9,11 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public string Description;
         public List<SpaceHullSlotDef> Slots;
         public List<string> CommandIds;
+
+        /// <summary>
+        /// Optional perk def ids. Empty or missing means the hull has no perks.
+        /// </summary>
+        public List<string> PerkIds;
         public string VisualResourcesPath;
         public string IconResourcesPath;
         public float CameraDistance;
