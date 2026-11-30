@@ -328,13 +328,26 @@ namespace Modules.Space.Scripts.Implementation.Session
             if (_playerShip == null)
                 return;
 
+            var shipState = state != null && state.Profile != null ? state.Profile.ActiveShip() : null;
             SpaceHullDef hull = null;
-            var activeHullId = ActiveHullId(state);
-            if (definitions != null && !string.IsNullOrEmpty(activeHullId))
-                definitions.TryGetHull(activeHullId, out hull);
+            if (definitions != null && shipState != null)
+                definitions.TryGetHull(shipState.HullId, out hull);
 
-            var engine = FindFittedEngine(definitions, state, out var engineSlotSize);
-            SpaceSectorBodies.AttachPlayer(_session.World, _playerShip, hull, engine, engineSlotSize, position, yaw);
+            var stats = SpaceFittedStats.Build(definitions, shipState);
+            if (stats.EngineSpeed.Base <= 0f)
+                UnityEngine.Debug.LogError("[Space] Player hull has no fitted engine. Speed stays at zero.");
+            else
+                UnityEngine.Debug.Log($"[Space] EngineSpeed base {stats.EngineSpeed.Base} milli {stats.EngineSpeed.Milli} value {stats.EngineSpeed.Value}.");
+
+            SpaceSectorBodies.AttachPlayer(
+                _session.World,
+                _playerShip,
+                hull,
+                stats.EngineSpeed.Value,
+                stats.Inertia.Value,
+                stats.Maneuverability.Value,
+                position,
+                yaw);
 
             var camera = Camera.main;
             if (camera == null)
@@ -352,69 +365,13 @@ namespace Modules.Space.Scripts.Implementation.Session
             orbit.Follow(_playerShip, settings, SpaceCameraOrigin.Space, shipDistance);
         }
 
-        private static string ActiveHullId(SpaceStateManager state)
-        {
-            var profile = state?.Profile;
-            var ships = profile?.Ships;
-            if (profile == null || ships == null || string.IsNullOrEmpty(profile.ActiveShipId))
-                return null;
-
-            for (var i = 0; i < ships.Count; i++)
-            {
-                var ship = ships[i];
-                if (ship != null && ship.Id == profile.ActiveShipId)
-                    return ship.HullId;
-            }
-
-            return null;
-        }
-
         private static float ReadShipCameraDistance(SpaceDefinitionsManager definitions, SpaceStateManager state)
         {
             if (definitions == null || state == null || state.Profile == null)
                 return 0f;
 
-            var hullId = ActiveHullId(state);
-            return !string.IsNullOrEmpty(hullId) && definitions.TryGetHull(hullId, out var hull) ? hull.CameraDistance : 0f;
-        }
-
-        private static SpaceModuleDef FindFittedEngine(SpaceDefinitionsManager definitions, SpaceStateManager state, out SpaceSizeType slotSize)
-        {
-            slotSize = default;
-            var ships = state?.Profile?.Ships;
-            if (definitions == null || ships == null)
-                return null;
-
-            SpacePlayerShipState ship = null;
-            for (var i = 0; i < ships.Count; i++)
-            {
-                if (ships[i] != null && ships[i].Id == state.Profile.ActiveShipId)
-                {
-                    ship = ships[i];
-                    break;
-                }
-            }
-
-            if (ship?.Slots == null)
-                return null;
-
-            for (var i = 0; i < ship.Slots.Count; i++)
-            {
-                var slot = ship.Slots[i];
-                if (slot == null || !SpaceSlotTypes.Allows(slot.SlotTypes, SpaceSlotType.Engine) || string.IsNullOrEmpty(slot.ModuleId))
-                    continue;
-
-                if (!definitions.TryGetModule(slot.ModuleId, out var module) || module.SlotType != SpaceSlotType.Engine)
-                    continue;
-
-                if (!module.AllowsSlotSize(slot.SizeType))
-                    continue;
-
-                slotSize = slot.SizeType;
-                return module;
-            }
-
-            return null;
+            var ship = state.Profile != null ? state.Profile.ActiveShip() : null;
+            return ship != null && definitions.TryGetHull(ship.HullId, out var hull) ? hull.CameraDistance : 0f;
         }
 
         private void OnDestroy()

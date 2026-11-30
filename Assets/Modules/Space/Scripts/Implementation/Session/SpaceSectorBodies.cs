@@ -63,7 +63,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             return created;
         }
 
-        public static void AttachPlayer(EcsWorld world, Transform ship, SpaceHullDef hull, SpaceModuleDef engine, SpaceSizeType engineSlotSize, Vector3 position, float yaw)
+        public static void AttachPlayer(EcsWorld world, Transform ship, SpaceHullDef hull, float maxMetersPerSecond, float inertiaSeconds, float turnDegreesPerSecond, Vector3 position, float yaw)
         {
             if (world == null || ship == null || hull == null)
             {
@@ -79,11 +79,15 @@ namespace Modules.Space.Scripts.Implementation.Session
             entity.Get<SpacePosition>() = new SpacePosition { Value = position };
             entity.Get<SpaceYaw>() = new SpaceYaw { Degrees = yaw };
             entity.Get<SpaceRadius>() = new SpaceRadius { Meters = hull.Radius };
-            entity.Get<SpaceTurnRate>() = new SpaceTurnRate { DegreesPerSecond = hull.ManeuverabilityDegreesPerSecond };
-            entity.Get<SpaceMotion>() = CreateMotion(engine, engineSlotSize);
+            entity.Get<SpaceTurnRate>() = new SpaceTurnRate { DegreesPerSecond = turnDegreesPerSecond };
+            entity.Get<SpaceMotion>() = new SpaceMotion
+            {
+                MaxMetersPerSecond = maxMetersPerSecond,
+                InertiaSeconds = inertiaSeconds
+            };
             entity.Get<SpaceView>() = new SpaceView { Transform = ship };
             AddHullGizmo(ship.gameObject, hull.Radius);
-            UnityEngine.Debug.Log($"[Space] Player hull entity created. Radius {hull.Radius}.");
+            UnityEngine.Debug.Log($"[Space] Player hull entity created. Radius {hull.Radius}. Speed {maxMetersPerSecond}.");
         }
 
         private static Transform CreateView(SpaceObjectDef body, Vector3 position, float yaw)
@@ -103,27 +107,6 @@ namespace Modules.Space.Scripts.Implementation.Session
             instance.transform.localScale = Vector3.one * body.UniformScale;
             AddBodyGizmo(instance, body);
             return instance.transform;
-        }
-
-        private static SpaceMotion CreateMotion(SpaceModuleDef engine, SpaceSizeType slotSize)
-        {
-            if (engine == null || engine.SlotType != SpaceSlotType.Engine)
-            {
-                UnityEngine.Debug.LogError("[Space] Player hull has no fitted engine. Speed stays at zero.");
-                return new SpaceMotion();
-            }
-
-            if (!engine.TryGetSizeParameters(slotSize, out var parameters) || parameters == null)
-            {
-                UnityEngine.Debug.LogError($"[Space] Engine '{engine.Id}' has no parameters for slot size {slotSize}. Speed stays at zero.");
-                return new SpaceMotion();
-            }
-
-            return new SpaceMotion
-            {
-                MaxMetersPerSecond = parameters.MaxSpeedMetersPerSecond,
-                InertiaSeconds = parameters.InertiaSeconds
-            };
         }
 
         private static void AddBodyGizmo(GameObject instance, SpaceObjectDef body)

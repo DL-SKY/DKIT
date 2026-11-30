@@ -120,6 +120,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                     string name = string.IsNullOrEmpty(ship.Name) ? "—" : ship.Name;
                     EditorGUILayout.LabelField((i + 1) + ". " + ship.Id + "  " + name + "  " + ship.HullId);
                     DrawSlots(profile, ship, state, definitions);
+                    DrawStats(ship, definitions);
                 }
             }
 
@@ -164,6 +165,40 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                         state.TryInstallModule(ship.Id, slotIndex, candidate);
                 }
             }
+        }
+
+        private static void DrawStats(SpacePlayerShipState ship, SpaceDefinitionsManager definitions)
+        {
+            if (definitions == null || ship == null)
+                return;
+
+            SpaceFittedStats stats = SpaceFittedStats.Build(definitions, ship);
+            EditorGUILayout.LabelField("    " + FormatScale("EngineSpeed", stats.EngineSpeed));
+            EditorGUILayout.LabelField("    " + FormatScale("Inertia", stats.Inertia));
+            EditorGUILayout.LabelField("    " + FormatScale("Maneuverability", stats.Maneuverability));
+            EditorGUILayout.LabelField("    " + FormatScale("Shield", stats.Shield));
+            EditorGUILayout.LabelField("    " + FormatScale("HullStrength", stats.HullStrength));
+
+            List<SpaceFittedWeapon> weapons = stats.Weapons;
+            if (weapons == null)
+                return;
+
+            for (int i = 0; i < weapons.Count; i++)
+            {
+                SpaceFittedWeapon weapon = weapons[i];
+                if (weapon == null)
+                    continue;
+
+                EditorGUILayout.LabelField("    weapon " + weapon.SlotIndex + " " + weapon.ModuleId);
+                EditorGUILayout.LabelField("      " + FormatScale("Damage", weapon.Damage));
+                EditorGUILayout.LabelField("      " + FormatScale("Range", weapon.Range));
+                EditorGUILayout.LabelField("      " + FormatScale("Rate", weapon.Rate));
+            }
+        }
+
+        private static string FormatScale(string name, SpaceStatScale scale)
+        {
+            return name + " base " + scale.Base + " milli " + scale.Milli + " value " + scale.Value;
         }
 
         private static List<string> ModulesThatFit(SpaceProfile profile, SpaceDefinitionsManager definitions, string shipId, int slotIndex)

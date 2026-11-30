@@ -38,6 +38,11 @@ namespace Modules.Space.Scripts.Implementation.Definitions
             return baseValue * (combinedMilli / (float)UNIT_MILLI);
         }
 
+        public static SpaceStatScale Scale(float baseValue, int combinedMilli)
+        {
+            return new SpaceStatScale(baseValue, combinedMilli);
+        }
+
         public static bool CheckSamples()
         {
             var perks = new List<SpacePerkDef>
@@ -61,10 +66,14 @@ namespace Modules.Space.Scripts.Implementation.Definitions
 
             var speedMilli = CombineMilli(perks, SpacePerkStat.EngineSpeed);
             var shieldMilli = CombineMilli(perks, SpacePerkStat.Shield);
+            var speed = Scale(100f, speedMilli);
+            var shield = Scale(30f, shieldMilli);
             return speedMilli == 1400
-                && Near(Apply(100f, speedMilli), 140f)
+                && speed.Base == 100f
+                && speed.Milli == 1400
+                && Near(speed.Value, 140f)
                 && shieldMilli == 2000
-                && Near(Apply(30f, shieldMilli), 60f)
+                && Near(shield.Value, 60f)
                 && CombineMilli(null, SpacePerkStat.Inertia) == UNIT_MILLI
                 && Near(Apply(80f, UNIT_MILLI), 80f);
         }
