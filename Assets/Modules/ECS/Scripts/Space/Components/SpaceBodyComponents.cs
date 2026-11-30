@@ -106,7 +106,7 @@ namespace Modules.ECS.Scripts.Space.Components
     /// <summary>
     /// Entity the body is moving toward. Face and speed read its live position and radius.
     /// <see cref="Orbit"/> keeps a ring instead of closing to contact.
-    /// <see cref="StandoffMeters"/> is the extra gap past both radii. Zero closes to the spheres.
+    /// <see cref="StandoffMeters"/> is the gap outside both spheres, in meters. Zero lets the spheres touch.
     /// <see cref="OrbitClockwise"/> is chosen once when the order is written.
     /// </summary>
     public struct SpaceMoveTarget

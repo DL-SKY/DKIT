@@ -6,7 +6,8 @@ namespace Modules.ECS.Scripts.Space.Systems
 {
     /// <summary>
     /// Spools speed toward the route, or toward zero when the route is gone, the hull is holding position, or the last step hit a sphere.
-    /// An active orbit keeps maximum speed until the order is replaced. <see cref="SpaceHoldPosition"/> is not removed.
+    /// An active orbit keeps the speed that the live turn rate can hold on the ring, capped by the engine.
+    /// <see cref="SpaceHoldPosition"/> is not removed.
     /// Writes <see cref="SpaceMotion.MetersPerSecond"/> only. Does not move the body.
     /// InertiaSeconds is the EVE time constant: speed closes 63% of the gap to the desired speed in that many seconds.
     /// </summary>
@@ -33,12 +34,13 @@ namespace Modules.ECS.Scripts.Space.Systems
 
                 var blocked = entity.Has<SpaceContact>();
                 var holding = entity.Has<SpaceHoldPosition>();
+                var turnDegrees = entity.Has<SpaceTurnRate>() ? entity.Get<SpaceTurnRate>().DegreesPerSecond : 0f;
                 var hasRoute = TryRoute(entity, out var targetPosition, out var targetRadius, out var standoff, out var orbit) && !holding;
                 var desiredSpeed = 0f;
                 if (hasRoute && (orbit || !blocked))
                 {
                     var remaining = RemainingDistance(position.Value, radius.Meters, targetPosition, targetRadius, standoff, orbit);
-                    desiredSpeed = DesiredSpeed(remaining, motion, orbit);
+                    desiredSpeed = DesiredSpeed(remaining, motion, orbit, radius.Meters, targetRadius, standoff, turnDegrees);
                 }
 
                 motion.MetersPerSecond = Approach(motion.MetersPerSecond, desiredSpeed, motion.InertiaSeconds, deltaSeconds);
@@ -83,10 +85,25 @@ namespace Modules.ECS.Scripts.Space.Systems
             return offset.magnitude;
         }
 
-        private static float DesiredSpeed(float remainingDistance, SpaceMotion motion, bool orbit)
+        private static float DesiredSpeed(
+            float remainingDistance,
+            SpaceMotion motion,
+            bool orbit,
+            float selfRadius,
+            float targetRadius,
+            float standoff,
+            float turnDegreesPerSecond)
         {
             if (orbit)
-                return motion.MaxMetersPerSecond;
+            {
+                var ring = SpaceOrbitHeading.ResolveRadius(
+                    selfRadius,
+                    targetRadius,
+                    standoff,
+                    turnDegreesPerSecond,
+                    motion.MaxMetersPerSecond);
+                return SpaceOrbitHeading.CruiseMetersPerSecond(ring, turnDegreesPerSecond, motion.MaxMetersPerSecond);
+            }
 
             if (remainingDistance <= STEP_EPSILON)
                 return 0f;

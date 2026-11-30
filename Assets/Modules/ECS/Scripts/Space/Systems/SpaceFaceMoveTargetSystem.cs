@@ -28,7 +28,14 @@ namespace Modules.ECS.Scripts.Space.Systems
                 {
                     ref var entity = ref _bodies.GetEntity(index);
                     var selfRadius = entity.Has<SpaceRadius>() ? entity.Get<SpaceRadius>().Meters : 0f;
-                    var orbitRadius = SpaceOrbitHeading.Radius(selfRadius, targetRadius, target.StandoffMeters);
+                    var turnDegrees = entity.Has<SpaceTurnRate>() ? entity.Get<SpaceTurnRate>().DegreesPerSecond : 0f;
+                    var maxSpeed = entity.Has<SpaceMotion>() ? entity.Get<SpaceMotion>().MaxMetersPerSecond : 0f;
+                    var orbitRadius = SpaceOrbitHeading.ResolveRadius(
+                        selfRadius,
+                        targetRadius,
+                        target.StandoffMeters,
+                        turnDegrees,
+                        maxSpeed);
                     if (SpaceOrbitHeading.TryDegrees(position.Value, targetPosition, target.OrbitClockwise, orbitRadius, out var orbitYaw))
                         desired.Degrees = orbitYaw;
                     continue;

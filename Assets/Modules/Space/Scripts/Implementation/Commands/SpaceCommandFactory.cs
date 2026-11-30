@@ -24,7 +24,7 @@ namespace Modules.Space.Scripts.Implementation.Commands
                 case SpaceCommandType.HoldPosition:
                     return new SpaceHoldPositionCommand(sourceId);
                 case SpaceCommandType.HoldOrbit:
-                    return new SpaceHoldOrbitCommand(sourceId);
+                    return new SpaceHoldOrbitCommand(command, sourceId);
                 default:
                     return new SpaceNoneCommand(sourceId);
             }

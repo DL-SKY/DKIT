@@ -135,7 +135,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             return false;
         }
 
-        public bool TrySetOrbit(string markerKey)
+        public bool TrySetOrbit(string markerKey, float gapMeters)
         {
             var world = _session != null ? _session.World : null;
             if (world == null || !world.IsAlive())
@@ -180,24 +180,26 @@ namespace Modules.Space.Scripts.Implementation.Session
                 ref var bodyPosition = ref entity.Get<SpacePosition>();
                 var yaw = entity.Has<SpaceYaw>() ? entity.Get<SpaceYaw>().Degrees : 0f;
                 var selfRadius = entity.Has<SpaceRadius>() ? entity.Get<SpaceRadius>().Meters : 0f;
-                var standoff = selfRadius > 0f ? selfRadius : 0f;
+                var gap = SpaceOrbitHeading.SurfaceGap(gapMeters);
+                var turnDegrees = entity.Has<SpaceTurnRate>() ? entity.Get<SpaceTurnRate>().DegreesPerSecond : 0f;
+                var maxSpeed = entity.Has<SpaceMotion>() ? entity.Get<SpaceMotion>().MaxMetersPerSecond : 0f;
                 var clockwise = SpaceOrbitHeading.PickClockwise(bodyPosition.Value, targetPosition, yaw);
                 ClearHold(entity);
                 entity.Get<SpaceMoveTarget>() = new SpaceMoveTarget
                 {
                     Target = target,
-                    StandoffMeters = standoff,
+                    StandoffMeters = gap,
                     Orbit = true,
                     OrbitClockwise = clockwise
                 };
 
-                var orbitRadius = SpaceOrbitHeading.Radius(selfRadius, targetRadius, standoff);
+                var orbitRadius = SpaceOrbitHeading.ResolveRadius(selfRadius, targetRadius, gap, turnDegrees, maxSpeed);
                 if (!SpaceOrbitHeading.TryDegrees(bodyPosition.Value, targetPosition, clockwise, orbitRadius, out var degrees)
                     && !SpaceBearing.TryDegrees(bodyPosition.Value, targetPosition, out degrees))
                     degrees = yaw;
 
                 entity.Get<SpaceDesiredYaw>() = new SpaceDesiredYaw { Degrees = degrees };
-                UnityEngine.Debug.Log($"[Space] Player orbit set to '{markerKey}'. Standoff {standoff} m.");
+                UnityEngine.Debug.Log($"[Space] Player orbit set to '{markerKey}'. Surface gap {gap} m, center distance {orbitRadius} m.");
                 return true;
             }
 

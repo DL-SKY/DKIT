@@ -4,6 +4,7 @@
   "IconResourcesPath": "Sprites/Space/Commands/HoldOrbit",
   "PriorityOrder": 15,
   "CommandType": "HoldOrbit",
+  "GapMeters": 100,
   "ObjectTypes": ["Ship", "Asteroid", "PointOfInterest"],
   "Relations": ["Ally", "Enemy", "Neutral"]
 }

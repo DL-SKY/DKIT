@@ -17,6 +17,12 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public List<SpaceObjectType> ObjectTypes;
         public List<SpaceRelation> Relations;
 
+        /// <summary>
+        /// Meters outside both spheres. <see cref="SpaceCommandType.HoldOrbit"/> copies this onto the order.
+        /// Other command types leave it unread. A missing or negative value means the surfaces may touch.
+        /// </summary>
+        public float GapMeters;
+
         public bool Allows(SpaceObjectType objectType, SpaceRelation relation)
         {
             return Listed(ObjectTypes, objectType) && Listed(Relations, relation);

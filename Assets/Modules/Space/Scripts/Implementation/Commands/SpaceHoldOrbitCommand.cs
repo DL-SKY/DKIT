@@ -1,22 +1,26 @@
+using Modules.Space.Scripts.Implementation.Definitions;
 using Modules.Space.Scripts.Implementation.Session;
 
 namespace Modules.Space.Scripts.Implementation.Commands
 {
     /// <summary>
-    /// Circles the clicked marker. The ring stands off from its surface.
+    /// Circles the clicked marker. The ring stands off from both spheres by the command gap.
     /// </summary>
     public sealed class SpaceHoldOrbitCommand : SpaceCommand
     {
-        public SpaceHoldOrbitCommand(string sourceId) : base(sourceId)
+        private readonly SpaceCommandDef _command;
+
+        public SpaceHoldOrbitCommand(SpaceCommandDef command, string sourceId) : base(sourceId)
         {
+            _command = command;
         }
 
         public override void Execute(SpaceSessionHost session, string markerKey)
         {
-            if (session == null)
+            if (_command == null || session == null)
                 return;
 
-            session.TrySetOrbit(markerKey);
+            session.TrySetOrbit(markerKey, _command.GapMeters);
         }
     }
 }
