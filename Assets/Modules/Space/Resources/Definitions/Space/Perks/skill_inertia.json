@@ -1,0 +1,7 @@
+{
+  "Name": "perk.skill_inertia.name",
+  "Description": "perk.skill_inertia.description",
+  "Effects": [
+    { "Stat": "Inertia", "DeltaMilli": -20 }
+  ]
+}

@@ -1,14 +1,14 @@
 namespace Modules.Space.Scripts.Implementation.Definitions
 {
     /// <summary>
-    /// One percentage change of a base stat.
-    /// <see cref="DeltaMilli"/> is added to 1000 before the base is scaled.
-    /// 1000 is the untouched base. 500 is +50%. -100 is -10%.
-    /// Deltas for the same stat are summed, including deltas from several perks.
+    /// One change of a base stat. Effects on the same stat are summed, including effects from several perks.
+    /// <see cref="IsAbsolute"/> off: <see cref="DeltaMilli"/> is added to 1000. 500 is +50%. -100 is -10%.
+    /// <see cref="IsAbsolute"/> on: <see cref="DeltaMilli"/> is added to the base as units. 10 is +10.
     /// </summary>
     public sealed class SpacePerkEffect
     {
         public SpacePerkStat Stat;
         public int DeltaMilli;
+        public bool IsAbsolute;
     }
 }

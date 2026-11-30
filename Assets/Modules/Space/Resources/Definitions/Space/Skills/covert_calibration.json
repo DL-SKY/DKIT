@@ -1,0 +1,10 @@
+{
+  "Name": "skill.covert_calibration.name",
+  "Description": "skill.covert_calibration.description",
+  "Hidden": true,
+  "Disabled": false,
+  "Tags": ["navigation"],
+  "Levels": [
+    { "TimeMs": 60000, "PerkIds": ["skill_covert_speed"] }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "Name": "skill.spaceship_command.name",
+  "Description": "skill.spaceship_command.description",
+  "Hidden": false,
+  "Disabled": false,
+  "Tags": ["navigation"],
+  "Levels": [
+    { "TimeMs": 60000, "PerkIds": ["skill_engine_speed"] },
+    {
+      "TimeMs": 120000,
+      "PerkIds": ["skill_engine_speed"],
+      "Restrictions": [
+        {
+          "Type": "SpaceSkillLevel",
+          "StringValues": ["evasive_maneuvering"],
+          "IntValues": [1],
+          "CompareOptions": "MoreEqual"
+        }
+      ]
+    },
+    { "TimeMs": 180000, "PerkIds": ["skill_engine_speed"] },
+    { "TimeMs": 240000, "PerkIds": ["skill_engine_speed"] },
+    { "TimeMs": 300000, "PerkIds": ["skill_engine_speed"] }
+  ]
+}

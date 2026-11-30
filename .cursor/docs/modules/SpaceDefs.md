@@ -18,6 +18,8 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 |---|---|---|---|
 | `SpaceHullDef` | `AbstractDefinition` | `Definitions/Space/Hulls` | `SpaceDefinitionsManager.Hulls` |
 | `SpacePerkDef` | `AbstractDefinition` | `Definitions/Space/Perks` | `SpaceDefinitionsManager.Perks`. Пустой каталог допустим и старт Play не останавливает |
+| `SpaceSkillDef` | `AbstractDefinition` | `Definitions/Space/Skills` | `SpaceDefinitionsManager.Skills`. Пустой каталог допустим и старт Play не останавливает |
+| `SpaceSkillsSettingsDef` | `AbstractDefinition` | `Definitions/Space/SkillsSettings/SkillsSettings` | `SpaceDefinitionsManager.SkillsSettings`. Одна запись, не словарь. Отсутствие записи старт Play не останавливает: базовый уровень тогда 0 |
 | `SpaceModuleDef` | `AbstractDefinition` | `Definitions/Space/Modules` | `SpaceDefinitionsManager.Modules` |
 | `SpaceCommandDef` | `AbstractDefinition` | `Definitions/Space/Commands` | `SpaceDefinitionsManager.Commands` |
 | `SpaceTimedTargetDef` | `AbstractDefinition` | `Definitions/Space/TimedTargets` | `SpaceDefinitionsManager.TimedTargets`. Временная запись, будет удалена |
@@ -63,7 +65,9 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 - поза расстановки конечная;
 - у **каждого** модуля есть непустой `SizeParameters`. Пустой список и отсутствующее поле — одна ошибка. У `laser_a` списка нет, поэтому кнопка его покажет. Старт Play из-за этого не падает: там строки `SizeParameters` обязательны только у двигателя;
 - у **каждого** корпуса есть хотя бы одно гнездо, в чьём списке типов нет ничего, кроме `Engine`. Список из одного `Engine` проходит. Рядом стоящий `Weapon` это гнездо не засчитывает. Старт Play из-за этого не падает;
-- у корпуса в `PerkIds` каждая строка не пустая и указывает на загруженный `SpacePerkDef`. Пустой список и отсутствующее поле ошибкой не являются. Имя, описание и эффекты самого перка эта кнопка пока не проверяет. Старт Play из-за битой ссылки не падает.
+- у корпуса в `PerkIds` каждая строка не пустая и указывает на загруженный `SpacePerkDef`. Пустой список и отсутствующее поле ошибкой не являются. Имя, описание и эффекты самого перка эта кнопка пока не проверяет. Старт Play из-за битой ссылки не падает;
+- у навыка есть хотя бы один уровень, `TimeMs` не короче 1 мс, теги не пустые и не повторяются. Пустой список тегов допустим. Каждый id перка на уровне не пустой, не повторяется на этом уровне и указывает на загруженный перк. Рестрикшен уровня имеет тип `SpaceSkillLevel`, непустой id существующего навыка и уровень от 0 до числа уровней этого навыка. Имя и описание навыка кнопка не проверяет. Старт Play из-за этого не падает;
+- `SkillsSettings` загружен, `InitialLevel` не меньше нуля. Каждая добавка называет существующий навык, прибавляет хотя бы 1 уровень и не повторяет id. Сумма базы и добавки не выше числа уровней навыка. Пустой список добавок допустим.
 
 Остальные условия кнопки совпадают с готовностью каталога: пустые имя, описание и иконка, повтор или битая ссылка `CommandIds`, пустые или повторяющиеся `ObjectTypes` и `Relations`, радиус и манёвренность корпуса, дистанция камеры внутри пределов, масштаб и радиус объекта, годность камеры, одна картинка метки на каждый `SpaceObjectType` кроме `Ship`, `MenuRadius` больше нуля, `BaseTimeMs` не короче 1 мс, все пять видов очередей и три разные длительности навыков, у двигателя в каждой строке `SizeParameters` скорость и инерция больше нуля и размеры не повторяются, у сектора есть хотя бы одна точка спавна и каждая запись расстановки указывает на существующий пригодный объект.
 
@@ -100,7 +104,21 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `SpacePerkDef` | `Description` | `string` | `Description` | ключ локализации описания |
 | `SpacePerkDef` | `Effects` | `List<SpacePerkEffect>` | `Effects` | изменения характеристик. Несколько записей одной характеристики складываются |
 | `SpacePerkEffect` | `Stat` | `SpacePerkStat` | `Stat` | какая база меняется: `EngineSpeed`, `Maneuverability`, `Inertia`, `WeaponDamage`, `WeaponRange`, `WeaponRate`, `Shield`, `HullStrength` |
-| `SpacePerkEffect` | `DeltaMilli` | `int` | `DeltaMilli` | добавка к 1000. Смысл числа и формула — в разделе «Перки» |
+| `SpacePerkEffect` | `DeltaMilli` | `int` | `DeltaMilli` | процентная добавка к 1000, либо штуки, если включён `IsAbsolute`. Смысл числа и формула — в разделе «Перки» |
+| `SpacePerkEffect` | `IsAbsolute` | `bool` | `IsAbsolute` | выключено или поле отсутствует — `DeltaMilli` это проценты. Включено — `DeltaMilli` прибавляется к базе как единицы |
+| `SpaceSkillDef` | `Name` | `string` | `Name` | ключ локализации названия |
+| `SpaceSkillDef` | `Description` | `string` | `Description` | ключ локализации описания |
+| `SpaceSkillDef` | `Hidden` | `bool` | `Hidden` | включено — в новый профиль само не попадает |
+| `SpaceSkillDef` | `Disabled` | `bool` | `Disabled` | включено — не показывается и не участвует в расчёте. Уже записанная строка профиля остаётся |
+| `SpaceSkillDef` | `Tags` | `List<string>` | `Tags` | метки вида навыка. Пустой список допустим |
+| `SpaceSkillDef` | `Levels` | `List<SpaceSkillLevelDef>` | `Levels` | ступени с первой. Пустой список не задаёт ни одного изучаемого уровня |
+| `SpaceSkillLevelDef` | `TimeMs` | `long` | `TimeMs` | база времени изучения этой ступени, миллисекунды |
+| `SpaceSkillLevelDef` | `Restrictions` | `List<Restriction>` | `Restrictions` | что нужно, чтобы учить эту ступень. Пустой список и отсутствующее поле значат «можно» |
+| `SpaceSkillLevelDef` | `PerkIds` | `List<string>` | `PerkIds` | перки, которые добавляет эта ступень. Пустой список ступень ничего не даёт |
+| `SpaceSkillsSettingsDef` | `InitialLevel` | `int` | `InitialLevel` | базовый изученный уровень нового обычного навыка |
+| `SpaceSkillsSettingsDef` | `BonusLevels` | `List<SpaceSkillBonusLevel>` | `BonusLevels` | дополнительные уровни поверх базы для названных навыков |
+| `SpaceSkillBonusLevel` | `SkillId` | `string` | `SkillId` | id навыка |
+| `SpaceSkillBonusLevel` | `Levels` | `int` | `Levels` | сколько уровней прибавить к `InitialLevel` |
 | `SpaceHullDef` | `VisualResourcesPath` | `string` | `VisualResourcesPath` | путь в `Resources` на префаб корпуса. Пустой путь корпус в сцену не ставит |
 | `SpaceHullDef` | `IconResourcesPath` | `string` | `IconResourcesPath` | картинка метки этого корпуса. Путь в `Resources` на спрайт |
 | `SpaceHullDef` | `CameraDistance` | `float` | `CameraDistance` | стартовая дистанция камеры в секторе. На станции не применяется |
@@ -152,27 +170,32 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 
 Перк — особенность корпуса. Запись `SpacePerkDef` лежит в `Definitions/Space/Perks`. Id — имя файла, в JSON его нет. `Name` и `Description` — ключи локализации. Список эффектов — `Effects`. Корпус называет надетые перки в необязательном `PerkIds`. Пустой список и отсутствующее поле значат, что особенностей нет. Каталог перков может быть пустым: старт Play из-за этого не падает.
 
-Эффект всегда процентный. Другого вида множителя у перка нет. Число хранится целым `DeltaMilli`: это добавка к базовой тысяче, не доля и не готовый множитель.
+У эффекта два режима, их различает `IsAbsolute`. Поле выключено или его нет в JSON — число это процентная добавка к 1000. Поле включено — то же число прибавляется к базе как единицы.
 
-| `DeltaMilli` | Смысл |
-|---|---|
-| `0` | база без изменения, множитель 1 |
-| `500` | +50% |
-| `-100` | −10% |
-| `1000` | +100%, база удваивается |
+| `IsAbsolute` | `DeltaMilli` | Смысл |
+|---|---|---|
+| выключен | `0` | база без изменения, множитель 1 |
+| выключен | `500` | +50% |
+| выключен | `-100` | −10% |
+| выключен | `1000` | +100%, база удваивается |
+| включён | `10` | +10 единиц к базе |
+| включён | `-2` | −2 единицы от базы |
 
-Неизменная база — это 1000, то есть 100%. Считается так:
+Считается так:
 
 1. Собрать одну базу характеристики. Откуда она берётся — в таблице ниже.
-2. Сложить `DeltaMilli` всех эффектов этой характеристики со всех перков корпуса. Несколько эффектов одной характеристики внутри одного перка тоже складываются.
-3. Прибавить сумму к 1000.
-4. Итог = база × (1000 + сумма) / 1000.
+2. Сложить `DeltaMilli` всех штучных эффектов этой характеристики (`IsAbsolute` включён) со всех перков корпуса. Несколько эффектов одной характеристики внутри одного перка тоже складываются.
+3. Прибавить эту сумму к базе.
+4. Сложить `DeltaMilli` всех процентных эффектов этой характеристики и прибавить сумму к 1000.
+5. Итог = (база + штуки) × (1000 + сумма процентов) / 1000.
 
-Пример. База скорости 100. Один перк даёт `EngineSpeed` `500`, другой `EngineSpeed` `-100`. Сумма добавок 400. 1000 + 400 = 1400. Итог 100 × 1.4 = 140. Эффект того же перка на другую характеристику в эту сумму не входит.
+Проценты одной характеристики не входят в сумму другой. Штуки не входят в процентную сумму.
 
-Формула живёт в `SpacePerkMath`. `CombineMilli` возвращает 1000 плюс сумму добавок выбранной характеристики. `Apply` умножает базу на это число, делённое на 1000. `Scale` кладёт базу, это милли и итог в `SpaceStatScale`. При старте `SpaceStateInitTask` гоняет контрольный пример 500 и −100 и ждёт 1400. Падение останавливает старт с кодом `SpaceInitErrorCodes.PERK_SCALE` (8).
+Пример. База скорости 100. Один перк даёт `EngineSpeed` `500`, другой `EngineSpeed` `-100` и штучные `10`. Сумма процентов 400. 1000 + 400 = 1400. База со штуками 110. Итог 110 × 1.4 = 154.
 
-Сборку по ангару делает `SpaceFittedStats.Build`. Она читает перки корпуса и базы, в профиль и в мир ничего не пишет. На создании корпуса в сектор копируется только итог трёх чисел: скорость и инерция в `SpaceMotion`, манёвренность в `SpaceTurnRate`. Щит, прочность корпуса и числа оружия в компоненты полёта не копируются: полей этих баз в дефах ещё нет, сборка держит их нулём. Секция Profile окна `Tools/Space` показывает базу, милли и итог.
+Формула живёт в `SpacePerkMath`. `CombineAbsolute` возвращает сумму штук. `CombineMilli` возвращает 1000 плюс сумму процентных добавок. `Apply` считает итог по формуле выше. `Scale` кладёт базу, штуки, милли и итог в `SpaceStatScale`. При старте `SpaceStateInitTask` гоняет контрольный пример 500, −100 и штучные 10 и ждёт 154. Падение останавливает старт с кодом `SpaceInitErrorCodes.PERK_SCALE` (8). Для ячеек и строк очереди, когда у этих характеристик появится база, итог нужно будет делать целым: процент поверх штук может дать дробь. Скорость, инерция и манёвренность остаются дробными.
+
+Сборку по ангару делает `SpaceFittedStats.Build`. Она читает перки корпуса и базы, в профиль и в мир ничего не пишет. На создании корпуса в сектор копируется только итог трёх чисел: скорость и инерция в `SpaceMotion`, манёвренность в `SpaceTurnRate`. Щит, прочность корпуса и числа оружия в компоненты полёта не копируются: полей этих баз в дефах ещё нет, сборка держит их нулём. Секция Profile окна `Tools/Space` показывает базу, штуки, милли и итог.
 
 | `SpacePerkStat` | База, к которой применяется множитель |
 |---|---|
@@ -192,12 +215,41 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
   "Name": "perk.engine_speed.name",
   "Description": "perk.engine_speed.description",
   "Effects": [
-    { "Stat": "EngineSpeed", "DeltaMilli": 500 }
+    { "Stat": "EngineSpeed", "DeltaMilli": 500 },
+    { "Stat": "EngineSpeed", "DeltaMilli": 10, "IsAbsolute": true }
   ]
 }
 ```
 
 На корпусе ссылка пишется так: `"PerkIds": ["engine_speed"]`. Файл при этом называется `engine_speed.json`. Тестовый `Fighter` ссылается на `engine_speed` с `DeltaMilli` `100`, это +10% к скорости. Второй тестовый перк `maneuverability` в каталоге есть и на корпус не надет.
+
+## Навыки
+
+Навык — прогресс пилота, не особенность корпуса. Запись `SpaceSkillDef` лежит в `Definitions/Space/Skills`. Id — имя файла. `Name` и `Description` — ключи локализации. `Tags` — метки для будущего ускорения изучения. `Levels` — изученные ступени. Уровень 0 в деф не пишется. Уровень 1 — первая запись. Достигнутые уровни складываются: каждый несёт свою прибавку, а не сумму «всего на этом уровне».
+
+`Hidden` выключен — `EnsureSpaceSkillsStateAction` кладёт навык в профиль. `Hidden` включён — строки нет, пока книга (`GrantSpaceSkillStateAction`) не вставит уровень 0 или пока `BonusLevels` в настройках не даст ему уровни. `Disabled` включён — новая строка не создаётся. Уже лежащая строка остаётся в профиле, но окно её не рисует и сборка не берёт её перки. Изучение и книга для такого навыка не проходят.
+
+Уровень хранит `TimeMs`, необязательные `Restrictions` и `PerkIds`. Время — база будущей очереди. Кнопка Study в секции Profile поднимает уровень сразу и время не ждёт. Рестрикшен пока один: `SpaceSkillLevel`, id навыка в `StringValues`, нужный уровень в `IntValues`, сравнение в `CompareOptions`. Нет строки в профиле — для сравнения это −1, поэтому уровень 0 значит «навык уже известен». Рестрикшен решает, можно ли учить следующую ступень, и на уже полученную сумму не влияет.
+
+Награда уровня — ссылки `PerkIds`. Сборка `SpaceFittedStats` берёт перки корпуса и перки ступеней 1..текущий уровень. Уровень 0 не добавляет перков. Выше максимальной ступени сборка не читает. Один и тот же id на нескольких ступенях входит по разу за каждую достигнутую ступень, и `DeltaMilli` этих копий складываются. `Disabled` навык пропускается целиком, даже если в профиле у него уровень больше нуля.
+
+`spaceship_command` на каждой ступени ссылается на `skill_engine_speed`, это `+20` к `EngineSpeed`, то есть `+2%`. У `Fighter` сверху остаётся перк корпуса `engine_speed`, `+10%`. База двигателя 40 м/с.
+
+| Уровень `spaceship_command` | Перки навыка в сумме | Добавка навыка | Потолок `Fighter` |
+|---|---|---|---|
+| 0 | нет | 0 | 44 м/с |
+| 1 | ступень 1 | +2% | 44,8 м/с |
+| 2 | ступени 1 и 2 | +4% | 45,6 м/с |
+| 5 | ступени 1…5 | +10% | 48 м/с |
+
+`SkillsSettings` задаёт стартовый изученный уровень. Обычный навык начинается с `InitialLevel` плюс сумма `BonusLevels` этого id. Добавка пишется один раз, когда строки ещё нет, и повторная загрузка выученный уровень не поднимает. Класс и стиль игры позже дописывают свои `BonusLevels`, отдельной формулы у них нет.
+
+```json
+{
+  "InitialLevel": 0,
+  "BonusLevels": []
+}
+```
 
 `SpaceQueueKind`:
 
@@ -220,6 +272,17 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `Hulls/Fighter.json` | `Fighter` | гнездо `S` принимает `Weapon` и `Shield`; гнездо `S` принимает только `Engine`. Перк `engine_speed`. Тестовые команды `test_1`…`test_5`, вид `Prefabs/Spaceships/Fighter`, иконка метки `Sprites/Space/Markers/Fighter`, дистанция камеры `32.5`, радиус `8`, манёвренность `90` °/с, типоразмер корпуса `S` |
 | `Perks/engine_speed.json` | `engine_speed` | `EngineSpeed`, `DeltaMilli` `100`: +10% к скорости двигателя. Надет на `Fighter` |
 | `Perks/maneuverability.json` | `maneuverability` | `Maneuverability`, `DeltaMilli` `100`: +10% к манёвренности. На корпус не надет |
+| `Perks/skill_engine_speed.json` | `skill_engine_speed` | `EngineSpeed` `+20` за уровень `spaceship_command` |
+| `Perks/skill_maneuverability.json` | `skill_maneuverability` | `Maneuverability` `+20` за уровень `evasive_maneuvering` |
+| `Perks/skill_inertia.json` | `skill_inertia` | `Inertia` `−20` за уровень `acceleration_control` |
+| `Perks/skill_covert_speed.json` | `skill_covert_speed` | `EngineSpeed` `+20`. Награда скрытого `covert_calibration` |
+| `Perks/skill_disabled_speed.json` | `skill_disabled_speed` | `EngineSpeed` `+1000`. Награда выключенного `legacy_survey`, в расчёт не входит |
+| `Skills/spaceship_command.json` | `spaceship_command` | обычный, тег `navigation`, 5 уровней по 60…300 с. Второй уровень требует `evasive_maneuvering` не ниже 1 |
+| `Skills/evasive_maneuvering.json` | `evasive_maneuvering` | обычный, тег `navigation`, 5 уровней |
+| `Skills/acceleration_control.json` | `acceleration_control` | обычный, тег `navigation`, 5 уровней |
+| `Skills/covert_calibration.json` | `covert_calibration` | `Hidden`, один уровень. В новый профиль не попадает, пока не нажата книга |
+| `Skills/legacy_survey.json` | `legacy_survey` | `Disabled`. В новый профиль не кладётся |
+| `SkillsSettings/SkillsSettings.json` | `SkillsSettings` | `InitialLevel` `0`, список добавок пуст |
 | `MarkerSettings/MarkerSettings.json` | `MarkerSettings` | `MenuRadius` `78`. `PointOfInterest` → `Sprites/Space/Markers/Point`, `Station` → `Sprites/Space/Markers/Station`, `Asteroid` → `Sprites/Space/Markers/Asteroid`, `Spawn` → `Sprites/Space/Markers/Spawn` |
 | `Modules/engine_default.json` | `engine_default` | `Engine`, команды `stop`, `hold_position`, `approach`, `hold_orbit`, типоразмер модуля `S`. Строки гнёзд: `XXS` 70 м/с и 0.6 с, `XS` 55 м/с и 1 с, `S` 40 м/с и 1.5 с, `M` 32 м/с и 2.2 с, `L` 24 м/с и 3.2 с, `XL` 18 м/с и 4.5 с, `XXL` 12 м/с и 6.5 с |
 | `Modules/laser_a.json` | `laser_a` | `Weapon`, группа `A`, типоразмер `S`, списка `SizeParameters` нет |
@@ -239,6 +302,6 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 
 ## Чего в каталоге ещё нет
 
-Отдельных дефов навыка, чертежа, разбора, склада и сертификата корпуса нет. Контакт сектора — это `SpaceObjectDef`, не отдельный класс.
+Отдельных дефов чертежа, разбора, склада и сертификата корпуса нет. Контакт сектора — это `SpaceObjectDef`, не отдельный класс. Очередь сама уровень навыка не поднимает: это делает `StudySpaceSkillStateAction`.
 
 `SpaceTimedTargetDef` и папка `TimedTargets` — временная заглушка. Запись будет удалена. Строка очереди станет хранить id настоящего дефа цели: навыка, чертежа и остальных работ. Длительность в миллисекундах будет полем этого дефа, а не отдельной общей записи. `Kind` на заглушке нужен только пока один каталог обслуживает все пять очередей.

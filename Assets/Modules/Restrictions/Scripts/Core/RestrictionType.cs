@@ -8,6 +8,7 @@
         GlobalParams = 3,
         ActivePartyCount = 4,
         CharacterParams = 5,
+        SpaceSkillLevel = 6,
 
 
         // = 1000,

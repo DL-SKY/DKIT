@@ -10,6 +10,8 @@ namespace Modules.Space.Scripts.Implementation.Definitions
     {
         public const string HULLS_PATH = "Definitions/Space/Hulls";
         public const string PERKS_PATH = "Definitions/Space/Perks";
+        public const string SKILLS_PATH = "Definitions/Space/Skills";
+        public const string SKILLS_SETTINGS_PATH = "Definitions/Space/SkillsSettings/SkillsSettings";
         public const string MODULES_PATH = "Definitions/Space/Modules";
         public const string COMMANDS_PATH = "Definitions/Space/Commands";
         public const string TIMED_TARGETS_PATH = "Definitions/Space/TimedTargets";

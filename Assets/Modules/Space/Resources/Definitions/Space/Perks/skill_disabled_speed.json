@@ -1,0 +1,7 @@
+{
+  "Name": "perk.skill_disabled_speed.name",
+  "Description": "perk.skill_disabled_speed.description",
+  "Effects": [
+    { "Stat": "EngineSpeed", "DeltaMilli": 1000 }
+  ]
+}

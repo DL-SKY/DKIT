@@ -28,14 +28,14 @@ namespace Modules.Space.Scripts.Implementation.State
         public SpaceStatScale HullStrength;
         public List<SpaceFittedWeapon> Weapons = new List<SpaceFittedWeapon>();
 
-        public static SpaceFittedStats Build(SpaceDefinitionsManager definitions, SpacePlayerShipState ship)
+        public static SpaceFittedStats Build(SpaceDefinitionsManager definitions, SpaceProfile profile, SpacePlayerShipState ship)
         {
             var stats = new SpaceFittedStats();
             if (definitions == null || ship == null)
                 return stats;
 
             definitions.TryGetHull(ship.HullId, out var hull);
-            var perks = ReadPerks(definitions, hull);
+            var perks = ReadPerks(definitions, profile, hull);
             TryEngineRow(definitions, ship, out var engineRow);
 
             var speedBase = engineRow != null ? engineRow.MaxSpeedMetersPerSecond : 0f;
@@ -53,23 +53,53 @@ namespace Modules.Space.Scripts.Implementation.State
 
         private static SpaceStatScale Scale(IReadOnlyList<SpacePerkDef> perks, SpacePerkStat stat, float baseValue)
         {
-            return SpacePerkMath.Scale(baseValue, SpacePerkMath.CombineMilli(perks, stat));
+            return SpacePerkMath.Scale(baseValue, SpacePerkMath.CombineAbsolute(perks, stat), SpacePerkMath.CombineMilli(perks, stat));
         }
 
-        private static List<SpacePerkDef> ReadPerks(SpaceDefinitionsManager definitions, SpaceHullDef hull)
+        private static List<SpacePerkDef> ReadPerks(SpaceDefinitionsManager definitions, SpaceProfile profile, SpaceHullDef hull)
         {
             var perks = new List<SpacePerkDef>();
-            var ids = hull != null ? hull.PerkIds : null;
+            AddPerkIds(definitions, perks, hull != null ? hull.PerkIds : null);
+            AddSkillPerks(definitions, profile, perks);
+            return perks;
+        }
+
+        private static void AddSkillPerks(SpaceDefinitionsManager definitions, SpaceProfile profile, List<SpacePerkDef> perks)
+        {
+            var skills = profile != null ? profile.Skills : null;
+            if (skills == null)
+                return;
+
+            for (var i = 0; i < skills.Count; i++)
+            {
+                var state = skills[i];
+                if (state == null || state.Level <= 0 || !definitions.TryGetSkill(state.SkillId, out var skill) || skill == null || skill.Disabled)
+                    continue;
+
+                var levels = skill.Levels;
+                if (levels == null)
+                    continue;
+
+                var reached = state.Level < levels.Count ? state.Level : levels.Count;
+                for (var levelIndex = 0; levelIndex < reached; levelIndex++)
+                {
+                    var level = levels[levelIndex];
+                    if (level != null)
+                        AddPerkIds(definitions, perks, level.PerkIds);
+                }
+            }
+        }
+
+        private static void AddPerkIds(SpaceDefinitionsManager definitions, List<SpacePerkDef> perks, List<string> ids)
+        {
             if (ids == null)
-                return perks;
+                return;
 
             for (var i = 0; i < ids.Count; i++)
             {
                 if (definitions.TryGetPerk(ids[i], out var perk) && perk != null)
                     perks.Add(perk);
             }
-
-            return perks;
         }
 
         private static bool TryEngineRow(SpaceDefinitionsManager definitions, SpacePlayerShipState ship, out SpaceModuleSizeParameters row)

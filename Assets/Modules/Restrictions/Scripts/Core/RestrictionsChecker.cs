@@ -42,6 +42,7 @@ namespace Modules.Restrictions.Scripts.Core
                 RestrictionType.GlobalParams => _restrictionFactory.Create<GlobalParamsRestrictionChecker>(),
                 RestrictionType.ActivePartyCount => _restrictionFactory.Create<ActivePartyCountRestrictionChecker>(),
                 RestrictionType.CharacterParams => _restrictionFactory.Create<CharacterParamsRestrictionChecker>(),
+                RestrictionType.SpaceSkillLevel => _restrictionFactory.Create<SpaceSkillLevelRestrictionChecker>(),
 
                 _ => throw new NotImplementedException()
             };

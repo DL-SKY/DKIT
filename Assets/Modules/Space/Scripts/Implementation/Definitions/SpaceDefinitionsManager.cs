@@ -11,6 +11,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public bool IsReady { get; private set; }
         public IReadOnlyDictionary<string, SpaceHullDef> Hulls => _hulls;
         public IReadOnlyDictionary<string, SpacePerkDef> Perks => _perks;
+        public IReadOnlyDictionary<string, SpaceSkillDef> Skills => _skills;
         public IReadOnlyDictionary<string, SpaceModuleDef> Modules => _modules;
         public IReadOnlyDictionary<string, SpaceCommandDef> Commands => _commands;
         public IReadOnlyDictionary<string, SpaceTimedTargetDef> TimedTargets => _timedTargets;
@@ -18,9 +19,11 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public IReadOnlyDictionary<string, SpaceObjectDef> Objects => _objects;
         public SpaceCameraSettingsDef CameraSettings { get; private set; }
         public SpaceMarkerSettingsDef MarkerSettings { get; private set; }
+        public SpaceSkillsSettingsDef SkillsSettings { get; private set; }
 
         private Dictionary<string, SpaceHullDef> _hulls = new Dictionary<string, SpaceHullDef>();
         private Dictionary<string, SpacePerkDef> _perks = new Dictionary<string, SpacePerkDef>();
+        private Dictionary<string, SpaceSkillDef> _skills = new Dictionary<string, SpaceSkillDef>();
         private Dictionary<string, SpaceModuleDef> _modules = new Dictionary<string, SpaceModuleDef>();
         private Dictionary<string, SpaceCommandDef> _commands = new Dictionary<string, SpaceCommandDef>();
         private Dictionary<string, SpaceTimedTargetDef> _timedTargets = new Dictionary<string, SpaceTimedTargetDef>();
@@ -31,6 +34,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         {
             _hulls = SpaceDefinitionLoader.Load<SpaceHullDef>(SpaceDefinitionLoader.HULLS_PATH);
             _perks = SpaceDefinitionLoader.Load<SpacePerkDef>(SpaceDefinitionLoader.PERKS_PATH);
+            _skills = SpaceDefinitionLoader.Load<SpaceSkillDef>(SpaceDefinitionLoader.SKILLS_PATH);
             _modules = SpaceDefinitionLoader.Load<SpaceModuleDef>(SpaceDefinitionLoader.MODULES_PATH);
             _commands = SpaceDefinitionLoader.Load<SpaceCommandDef>(SpaceDefinitionLoader.COMMANDS_PATH);
             _timedTargets = SpaceDefinitionLoader.Load<SpaceTimedTargetDef>(SpaceDefinitionLoader.TIMED_TARGETS_PATH);
@@ -38,7 +42,14 @@ namespace Modules.Space.Scripts.Implementation.Definitions
             _objects = SpaceDefinitionLoader.Load<SpaceObjectDef>(SpaceDefinitionLoader.OBJECTS_PATH);
             CameraSettings = SpaceDefinitionLoader.LoadSingle<SpaceCameraSettingsDef>(SpaceDefinitionLoader.CAMERA_SETTINGS_PATH);
             MarkerSettings = SpaceDefinitionLoader.LoadSingle<SpaceMarkerSettingsDef>(SpaceDefinitionLoader.MARKER_SETTINGS_PATH);
+            SkillsSettings = SpaceDefinitionLoader.LoadSingle<SpaceSkillsSettingsDef>(SpaceDefinitionLoader.SKILLS_SETTINGS_PATH);
             IsReady = HasRequiredRecords();
+        }
+
+        public bool TryGetSkill(string skillId, out SpaceSkillDef skill)
+        {
+            skill = null;
+            return _skills != null && !string.IsNullOrEmpty(skillId) && _skills.TryGetValue(skillId, out skill);
         }
 
         public bool TryGetPerk(string perkId, out SpacePerkDef perk)

@@ -73,6 +73,16 @@ namespace Modules.Space.Scripts.Implementation.State
             return Apply(new RemoveSpaceModuleStateAction(_definitions, shipId, slotIndex), true);
         }
 
+        public bool TryGrantSkill(string skillId)
+        {
+            return Apply(new GrantSpaceSkillStateAction(_definitions, skillId), true);
+        }
+
+        public bool TryStudySkill(string skillId)
+        {
+            return Apply(new StudySpaceSkillStateAction(_definitions, skillId), true);
+        }
+
         public void SaveProfileState(string profileId, bool useLightEncryption = false, string encryptionKey = null)
         {
             if (string.IsNullOrEmpty(ProfileDirectory))
@@ -90,7 +100,8 @@ namespace Modules.Space.Scripts.Implementation.State
             ProfileFilePath = Path.Combine(ProfileDirectory, FileNameOf(profileId));
             Profile = ReadOrCreate();
             IsReady = Apply(new EnsureSpaceQueuesStateAction(), false)
-                && Apply(new EnsureSpaceShipStateAction(_definitions), true);
+                && Apply(new EnsureSpaceShipStateAction(_definitions), false)
+                && Apply(new EnsureSpaceSkillsStateAction(_definitions), true);
             return Profile;
         }
 

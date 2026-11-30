@@ -59,6 +59,8 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             DrawSectionHeader(state != null ? "Space profile (play):" : "Space profile (file):");
             DrawShip(profile, state, definitions);
             EditorGUILayout.Space(6f);
+            DrawSkills(profile, state, definitions);
+            EditorGUILayout.Space(6f);
             DrawQueues(profile);
         }
 
@@ -120,7 +122,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                     string name = string.IsNullOrEmpty(ship.Name) ? "—" : ship.Name;
                     EditorGUILayout.LabelField((i + 1) + ". " + ship.Id + "  " + name + "  " + ship.HullId);
                     DrawSlots(profile, ship, state, definitions);
-                    DrawStats(ship, definitions);
+                    DrawStats(profile, ship, definitions);
                 }
             }
 
@@ -170,12 +172,67 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             }
         }
 
-        private static void DrawStats(SpacePlayerShipState ship, SpaceDefinitionsManager definitions)
+        private static void DrawSkills(SpaceProfile profile, SpaceStateManager state, SpaceDefinitionsManager definitions)
+        {
+            EditorGUILayout.LabelField("Skills:");
+            EditorGUI.indentLevel++;
+            List<SpaceSkillState> skills = profile.Skills;
+            if (skills == null || skills.Count == 0)
+                EditorGUILayout.LabelField("—", EditorStyles.miniLabel);
+            else
+            {
+                for (int i = 0; i < skills.Count; i++)
+                {
+                    SpaceSkillState skillState = skills[i];
+                    if (skillState == null || string.IsNullOrEmpty(skillState.SkillId))
+                        continue;
+
+                    SpaceSkillDef skill = null;
+                    if (definitions != null)
+                        definitions.TryGetSkill(skillState.SkillId, out skill);
+
+                    if (skill != null && skill.Disabled)
+                        continue;
+
+                    int max = skill != null && skill.Levels != null ? skill.Levels.Count : 0;
+                    EditorGUILayout.LabelField(skillState.SkillId + "  " + skillState.Level + "/" + max);
+                    if (state == null || skill == null || skillState.Level >= max)
+                        continue;
+
+                    if (GUILayout.Button("Study " + skillState.SkillId, GUILayout.Height(20f)))
+                        state.TryStudySkill(skillState.SkillId);
+                }
+            }
+
+            DrawHiddenGrants(profile, state, definitions);
+            EditorGUI.indentLevel--;
+        }
+
+        private static void DrawHiddenGrants(SpaceProfile profile, SpaceStateManager state, SpaceDefinitionsManager definitions)
+        {
+            if (state == null || definitions == null || definitions.Skills == null)
+                return;
+
+            foreach (KeyValuePair<string, SpaceSkillDef> pair in definitions.Skills)
+            {
+                SpaceSkillDef skill = pair.Value;
+                if (skill == null || !skill.Hidden || skill.Disabled || string.IsNullOrEmpty(pair.Key))
+                    continue;
+
+                if (SpaceSkillLevels.FindLevel(profile, pair.Key) >= 0)
+                    continue;
+
+                if (GUILayout.Button("Grant " + pair.Key, GUILayout.Height(20f)))
+                    state.TryGrantSkill(pair.Key);
+            }
+        }
+
+        private static void DrawStats(SpaceProfile profile, SpacePlayerShipState ship, SpaceDefinitionsManager definitions)
         {
             if (definitions == null || ship == null)
                 return;
 
-            SpaceFittedStats stats = SpaceFittedStats.Build(definitions, ship);
+            SpaceFittedStats stats = SpaceFittedStats.Build(definitions, profile, ship);
             EditorGUILayout.LabelField("    " + FormatScale("EngineSpeed", stats.EngineSpeed));
             EditorGUILayout.LabelField("    " + FormatScale("Inertia", stats.Inertia));
             EditorGUILayout.LabelField("    " + FormatScale("Maneuverability", stats.Maneuverability));
@@ -201,7 +258,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
 
         private static string FormatScale(string name, SpaceStatScale scale)
         {
-            return name + " base " + scale.Base + " milli " + scale.Milli + " value " + scale.Value;
+            return name + " base " + scale.Base + " absolute " + scale.Absolute + " milli " + scale.Milli + " value " + scale.Value;
         }
 
         private static List<string> ModulesThatFit(SpaceProfile profile, SpaceDefinitionsManager definitions, string shipId, int slotIndex)

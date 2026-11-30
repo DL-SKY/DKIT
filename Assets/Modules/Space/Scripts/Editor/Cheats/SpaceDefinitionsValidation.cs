@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Modules.Restrictions.Scripts.Core;
 using Modules.Space.Scripts.Implementation.Definitions;
 using Modules.Space.Scripts.Implementation.Queues;
 using UnityEditor;
@@ -25,6 +26,8 @@ namespace Modules.Space.Scripts.Editor.Cheats
             CheckTimedTargets(definitions, issues);
             CheckCamera(definitions, issues);
             CheckMarkers(definitions, issues);
+            CheckSkills(definitions, issues);
+            CheckSkillsSettings(definitions, issues);
 
             if (!definitions.IsReady && issues.Count == 0)
                 issues.Add("Catalog is not ready.");
@@ -319,6 +322,184 @@ namespace Modules.Space.Scripts.Editor.Cheats
 
             if (!exclusiveEngine)
                 issues.Add(label + " needs a socket that accepts only Engine.");
+        }
+
+        private static void CheckSkills(SpaceDefinitionsManager definitions, List<string> issues)
+        {
+            if (definitions.Skills == null || definitions.Skills.Count == 0)
+            {
+                issues.Add("Skills: catalog is empty.");
+                return;
+            }
+
+            foreach (KeyValuePair<string, SpaceSkillDef> pair in definitions.Skills)
+            {
+                string label = "Skill " + pair.Key;
+                SpaceSkillDef skill = pair.Value;
+                if (skill == null)
+                {
+                    issues.Add(label + " did not load.");
+                    continue;
+                }
+
+                CheckTags(label, skill.Tags, issues);
+                if (skill.Levels == null || skill.Levels.Count == 0)
+                {
+                    issues.Add(label + " has no levels.");
+                    continue;
+                }
+
+                for (int i = 0; i < skill.Levels.Count; i++)
+                    CheckSkillLevel(label + " level " + (i + 1), skill.Levels[i], definitions, issues);
+            }
+        }
+
+        private static void CheckTags(string label, List<string> tags, List<string> issues)
+        {
+            if (tags == null)
+                return;
+
+            HashSet<string> seen = new HashSet<string>();
+            for (int i = 0; i < tags.Count; i++)
+            {
+                string tag = tags[i];
+                if (string.IsNullOrWhiteSpace(tag))
+                {
+                    issues.Add(label + " tag " + i + " is empty.");
+                    continue;
+                }
+
+                if (!seen.Add(tag))
+                    issues.Add(label + " tag '" + tag + "' is repeated.");
+            }
+        }
+
+        private static void CheckSkillLevel(string label, SpaceSkillLevelDef level, SpaceDefinitionsManager definitions, List<string> issues)
+        {
+            if (level == null)
+            {
+                issues.Add(label + " is empty.");
+                return;
+            }
+
+            if (level.TimeMs < SpaceQueueTime.MINIMUM_MS)
+                issues.Add(label + " TimeMs is below 1 ms.");
+
+            CheckPerkIds(label, level.PerkIds, definitions, issues);
+            List<Restriction> restrictions = level.Restrictions;
+            if (restrictions == null)
+                return;
+
+            for (int i = 0; i < restrictions.Count; i++)
+                CheckSkillRestriction(label + " restriction " + i, restrictions[i], definitions, issues);
+        }
+
+        private static void CheckPerkIds(string label, List<string> perkIds, SpaceDefinitionsManager definitions, List<string> issues)
+        {
+            if (perkIds == null || perkIds.Count == 0)
+                return;
+
+            HashSet<string> seen = new HashSet<string>();
+            for (int i = 0; i < perkIds.Count; i++)
+            {
+                string perkId = perkIds[i];
+                if (string.IsNullOrWhiteSpace(perkId))
+                {
+                    issues.Add(label + " perk " + i + " has an empty id.");
+                    continue;
+                }
+
+                if (!seen.Add(perkId))
+                    issues.Add(label + " perk '" + perkId + "' is repeated.");
+
+                if (definitions == null || !definitions.TryGetPerk(perkId, out SpacePerkDef perk) || perk == null)
+                    issues.Add(label + " perk '" + perkId + "' was not found.");
+            }
+        }
+
+        private static void CheckSkillRestriction(string label, Restriction restriction, SpaceDefinitionsManager definitions, List<string> issues)
+        {
+            if (restriction == null)
+            {
+                issues.Add(label + " is empty.");
+                return;
+            }
+
+            if (restriction.Type != RestrictionType.SpaceSkillLevel)
+            {
+                issues.Add(label + " type is not SpaceSkillLevel.");
+                return;
+            }
+
+            string skillId = restriction.StringValues != null && restriction.StringValues.Count > 0 ? restriction.StringValues[0] : null;
+            if (string.IsNullOrWhiteSpace(skillId))
+            {
+                issues.Add(label + " has an empty skill id.");
+                return;
+            }
+
+            if (definitions == null || !definitions.TryGetSkill(skillId, out SpaceSkillDef skill) || skill == null)
+            {
+                issues.Add(label + " skill '" + skillId + "' was not found.");
+                return;
+            }
+
+            if (restriction.IntValues == null || restriction.IntValues.Count == 0)
+            {
+                issues.Add(label + " has no level.");
+                return;
+            }
+
+            int required = restriction.IntValues[0];
+            int max = skill.Levels != null ? skill.Levels.Count : 0;
+            if (required < 0 || required > max)
+                issues.Add(label + " level " + required + " is outside 0.." + max + ".");
+        }
+
+        private static void CheckSkillsSettings(SpaceDefinitionsManager definitions, List<string> issues)
+        {
+            SpaceSkillsSettingsDef settings = definitions.SkillsSettings;
+            if (settings == null)
+            {
+                issues.Add("SkillsSettings: record is missing.");
+                return;
+            }
+
+            if (settings.InitialLevel < 0)
+                issues.Add("SkillsSettings InitialLevel is below zero.");
+
+            List<SpaceSkillBonusLevel> bonusLevels = settings.BonusLevels;
+            if (bonusLevels == null)
+                return;
+
+            HashSet<string> seen = new HashSet<string>();
+            for (int i = 0; i < bonusLevels.Count; i++)
+            {
+                SpaceSkillBonusLevel bonus = bonusLevels[i];
+                string label = "SkillsSettings bonus " + i;
+                if (bonus == null || string.IsNullOrWhiteSpace(bonus.SkillId))
+                {
+                    issues.Add(label + " has an empty skill id.");
+                    continue;
+                }
+
+                if (!seen.Add(bonus.SkillId))
+                    issues.Add(label + " skill '" + bonus.SkillId + "' is repeated.");
+
+                if (!definitions.TryGetSkill(bonus.SkillId, out SpaceSkillDef skill) || skill == null)
+                {
+                    issues.Add(label + " skill '" + bonus.SkillId + "' was not found.");
+                    continue;
+                }
+
+                if (bonus.Levels < 1)
+                    issues.Add(label + " adds less than 1 level.");
+
+                int max = skill.Levels != null ? skill.Levels.Count : 0;
+                int total = settings.InitialLevel + bonus.Levels;
+                if (settings.InitialLevel >= 0 && total > max)
+                    issues.Add(label + " starting level " + total + " is above " + max + ".");
+            }
         }
 
         private static void CheckHullPerks(string label, SpaceHullDef hull, SpaceDefinitionsManager definitions, List<string> issues)

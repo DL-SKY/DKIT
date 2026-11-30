@@ -1,0 +1,14 @@
+{
+  "Name": "skill.acceleration_control.name",
+  "Description": "skill.acceleration_control.description",
+  "Hidden": false,
+  "Disabled": false,
+  "Tags": ["navigation"],
+  "Levels": [
+    { "TimeMs": 60000, "PerkIds": ["skill_inertia"] },
+    { "TimeMs": 120000, "PerkIds": ["skill_inertia"] },
+    { "TimeMs": 180000, "PerkIds": ["skill_inertia"] },
+    { "TimeMs": 240000, "PerkIds": ["skill_inertia"] },
+    { "TimeMs": 300000, "PerkIds": ["skill_inertia"] }
+  ]
+}

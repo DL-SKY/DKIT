@@ -1,0 +1,10 @@
+{
+  "Name": "skill.legacy_survey.name",
+  "Description": "skill.legacy_survey.description",
+  "Hidden": false,
+  "Disabled": true,
+  "Tags": ["navigation"],
+  "Levels": [
+    { "TimeMs": 60000, "PerkIds": ["skill_disabled_speed"] }
+  ]
+}

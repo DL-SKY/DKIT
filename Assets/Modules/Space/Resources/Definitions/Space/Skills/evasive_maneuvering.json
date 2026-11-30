@@ -1,0 +1,14 @@
+{
+  "Name": "skill.evasive_maneuvering.name",
+  "Description": "skill.evasive_maneuvering.description",
+  "Hidden": false,
+  "Disabled": false,
+  "Tags": ["navigation"],
+  "Levels": [
+    { "TimeMs": 60000, "PerkIds": ["skill_maneuverability"] },
+    { "TimeMs": 120000, "PerkIds": ["skill_maneuverability"] },
+    { "TimeMs": 180000, "PerkIds": ["skill_maneuverability"] },
+    { "TimeMs": 240000, "PerkIds": ["skill_maneuverability"] },
+    { "TimeMs": 300000, "PerkIds": ["skill_maneuverability"] }
+  ]
+}

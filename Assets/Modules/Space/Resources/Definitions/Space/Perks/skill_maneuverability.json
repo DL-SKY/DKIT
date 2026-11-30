@@ -1,0 +1,7 @@
+{
+  "Name": "perk.skill_maneuverability.name",
+  "Description": "perk.skill_maneuverability.description",
+  "Effects": [
+    { "Stat": "Maneuverability", "DeltaMilli": 20 }
+  ]
+}

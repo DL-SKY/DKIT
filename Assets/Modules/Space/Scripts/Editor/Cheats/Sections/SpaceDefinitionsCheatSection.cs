@@ -33,6 +33,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             DrawSectionHeader("Space.DefinitionsManager:");
             EditorGUILayout.Space(2f);
             DrawHulls(definitions);
+            DrawSkills(definitions);
             DrawModules(definitions);
             DrawCommands(definitions);
             DrawTimedTargets(definitions);
@@ -70,6 +71,34 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                 return null;
 
             return ProjectContext.Instance.Container.TryResolve<SpaceDefinitionsManager>();
+        }
+
+        private static void DrawSkills(SpaceDefinitionsManager definitions)
+        {
+            EditorGUILayout.LabelField("Skills:");
+            EditorGUI.indentLevel++;
+            SpaceSkillsSettingsDef settings = definitions.SkillsSettings;
+            int initial = settings != null ? settings.InitialLevel : 0;
+            EditorGUILayout.LabelField("InitialLevel " + initial);
+            List<string> ids = SortedIds(definitions.Skills);
+            if (ids.Count == 0)
+                EditorGUILayout.LabelField("—", EditorStyles.miniLabel);
+
+            for (int i = 0; i < ids.Count; i++)
+            {
+                definitions.TryGetSkill(ids[i], out SpaceSkillDef skill);
+                if (skill == null)
+                    continue;
+
+                int levels = skill.Levels != null ? skill.Levels.Count : 0;
+                string flags = skill.Hidden ? " hidden" : "";
+                if (skill.Disabled)
+                    flags += " disabled";
+
+                EditorGUILayout.LabelField((i + 1) + ". " + ids[i] + "  levels " + levels + flags);
+            }
+
+            EditorGUI.indentLevel--;
         }
 
         private static void DrawHulls(SpaceDefinitionsManager definitions)

@@ -333,7 +333,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             if (definitions != null && shipState != null)
                 definitions.TryGetHull(shipState.HullId, out hull);
 
-            var stats = SpaceFittedStats.Build(definitions, shipState);
+            var stats = SpaceFittedStats.Build(definitions, state != null ? state.Profile : null, shipState);
             if (stats.EngineSpeed.Base <= 0f)
                 UnityEngine.Debug.LogError("[Space] Player hull has no fitted engine. Speed stays at zero.");
             else

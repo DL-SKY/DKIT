@@ -3,7 +3,8 @@ using System.Collections.Generic;
 namespace Modules.Space.Scripts.Implementation.Definitions
 {
     /// <summary>
-    /// Scales one base by summed perk deltas. Result = base * (1000 + sum(deltas)) / 1000.
+    /// Scales one base by summed perk effects.
+    /// Result = (base + sum(absolute units)) * (1000 + sum(percent deltas)) / 1000.
     /// Shield points are summed from fitted modules before this runs. Other stats have a single base.
     /// </summary>
     public static class SpacePerkMath
@@ -12,9 +13,29 @@ namespace Modules.Space.Scripts.Implementation.Definitions
 
         public static int CombineMilli(IReadOnlyList<SpacePerkDef> perks, SpacePerkStat stat)
         {
-            var milli = UNIT_MILLI;
+            return UNIT_MILLI + Sum(perks, stat, false);
+        }
+
+        public static int CombineAbsolute(IReadOnlyList<SpacePerkDef> perks, SpacePerkStat stat)
+        {
+            return Sum(perks, stat, true);
+        }
+
+        public static float Apply(float baseValue, int absolute, int combinedMilli)
+        {
+            return (baseValue + absolute) * (combinedMilli / (float)UNIT_MILLI);
+        }
+
+        public static SpaceStatScale Scale(float baseValue, int absolute, int combinedMilli)
+        {
+            return new SpaceStatScale(baseValue, absolute, combinedMilli);
+        }
+
+        private static int Sum(IReadOnlyList<SpacePerkDef> perks, SpacePerkStat stat, bool absolute)
+        {
+            var sum = 0;
             if (perks == null)
-                return milli;
+                return sum;
 
             for (var i = 0; i < perks.Count; i++)
             {
@@ -25,22 +46,12 @@ namespace Modules.Space.Scripts.Implementation.Definitions
                 for (var effectIndex = 0; effectIndex < effects.Count; effectIndex++)
                 {
                     var effect = effects[effectIndex];
-                    if (effect != null && effect.Stat == stat)
-                        milli += effect.DeltaMilli;
+                    if (effect != null && effect.Stat == stat && effect.IsAbsolute == absolute)
+                        sum += effect.DeltaMilli;
                 }
             }
 
-            return milli;
-        }
-
-        public static float Apply(float baseValue, int combinedMilli)
-        {
-            return baseValue * (combinedMilli / (float)UNIT_MILLI);
-        }
-
-        public static SpaceStatScale Scale(float baseValue, int combinedMilli)
-        {
-            return new SpaceStatScale(baseValue, combinedMilli);
+            return sum;
         }
 
         public static bool CheckSamples()
@@ -59,23 +70,29 @@ namespace Modules.Space.Scripts.Implementation.Definitions
                     Effects = new List<SpacePerkEffect>
                     {
                         new SpacePerkEffect { Stat = SpacePerkStat.EngineSpeed, DeltaMilli = -100 },
+                        new SpacePerkEffect { Stat = SpacePerkStat.EngineSpeed, DeltaMilli = 10, IsAbsolute = true },
                         new SpacePerkEffect { Stat = SpacePerkStat.Shield, DeltaMilli = 1000 }
                     }
                 }
             };
 
             var speedMilli = CombineMilli(perks, SpacePerkStat.EngineSpeed);
+            var speedAbsolute = CombineAbsolute(perks, SpacePerkStat.EngineSpeed);
             var shieldMilli = CombineMilli(perks, SpacePerkStat.Shield);
-            var speed = Scale(100f, speedMilli);
-            var shield = Scale(30f, shieldMilli);
+            var speed = Scale(100f, speedAbsolute, speedMilli);
+            var shield = Scale(30f, CombineAbsolute(perks, SpacePerkStat.Shield), shieldMilli);
             return speedMilli == 1400
+                && speedAbsolute == 10
                 && speed.Base == 100f
+                && speed.Absolute == 10
                 && speed.Milli == 1400
-                && Near(speed.Value, 140f)
+                && Near(speed.Value, 154f)
                 && shieldMilli == 2000
+                && shield.Absolute == 0
                 && Near(shield.Value, 60f)
                 && CombineMilli(null, SpacePerkStat.Inertia) == UNIT_MILLI
-                && Near(Apply(80f, UNIT_MILLI), 80f);
+                && CombineAbsolute(null, SpacePerkStat.Inertia) == 0
+                && Near(Apply(80f, 0, UNIT_MILLI), 80f);
         }
 
         private static bool Near(float value, float expected)

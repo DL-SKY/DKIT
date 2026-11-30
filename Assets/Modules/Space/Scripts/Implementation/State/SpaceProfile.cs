@@ -12,6 +12,7 @@ namespace Modules.Space.Scripts.Implementation.State
 
         public string ActiveShipId;
         public List<SpacePlayerShipState> Ships = new List<SpacePlayerShipState>();
+        public List<SpaceSkillState> Skills = new List<SpaceSkillState>();
         public List<SpaceQueueState> Queues = new List<SpaceQueueState>();
 
         public SpacePlayerShipState ActiveShip()
@@ -57,6 +58,15 @@ namespace Modules.Space.Scripts.Implementation.State
         public string Name;
         public string HullId;
         public List<SpacePlayerShipSlot> Slots = new List<SpacePlayerShipSlot>();
+    }
+
+    /// <summary>
+    /// One known skill. <see cref="Level"/> 0 is visible and untrained. A missing row means the skill was not granted.
+    /// </summary>
+    public sealed class SpaceSkillState
+    {
+        public string SkillId;
+        public int Level;
     }
 
     /// <summary>
