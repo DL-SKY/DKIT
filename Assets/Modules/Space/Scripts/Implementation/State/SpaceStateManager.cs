@@ -83,6 +83,11 @@ namespace Modules.Space.Scripts.Implementation.State
             return Apply(new StudySpaceSkillStateAction(_definitions, skillId), true);
         }
 
+        public bool TrySetSkillLevel(string skillId, int level)
+        {
+            return Apply(new SetSpaceSkillLevelStateAction(_definitions, skillId, level), true);
+        }
+
         public void SaveProfileState(string profileId, bool useLightEncryption = false, string encryptionKey = null)
         {
             if (string.IsNullOrEmpty(ProfileDirectory))
