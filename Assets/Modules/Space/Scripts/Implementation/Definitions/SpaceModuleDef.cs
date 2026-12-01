@@ -47,7 +47,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public long ReloadMs;
 
         /// <summary>
-        /// Critical hit chance in thousandths. 1000 is 100%. Read for weapons. The shot does not roll this yet.
+        /// Critical hit chance in thousandths. 1000 is 100%. Read for weapons. A hit rolls this. A critical hit deals double damage.
         /// </summary>
         public int CritChanceMilli;
         public List<string> CommandIds;

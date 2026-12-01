@@ -21,7 +21,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public float ManeuverabilityDegreesPerSecond;
 
         /// <summary>
-        /// Hull hit points. Perks scale this number. Flight does not read it yet.
+        /// Hull hit points. Perks scale this number. Flight copies the scaled value into the hull pool at spawn.
         /// </summary>
         public float HullStrength;
 

@@ -18,7 +18,7 @@ namespace Modules.Space.Scripts.Implementation.State
 
     /// <summary>
     /// Resolved stats of one hangar ship. Does not write the profile or the flight world.
-    /// Weapon, shield, and hull numbers stay on the sheet. Flight copies speed, inertia, and maneuverability only.
+    /// Flight reads speed, inertia, and maneuverability from here. Combat spawn reads shield, hull, weapon range, and weapon rate.
     /// </summary>
     public sealed class SpaceFittedStats
     {

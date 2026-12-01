@@ -32,6 +32,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             }
 
             DrawSectionHeader(sector.Id + "  " + sector.SceneName);
+            DrawPractice(host);
             if (sector.Placements == null || sector.Placements.Count == 0)
             {
                 EditorGUILayout.LabelField("—", EditorStyles.miniLabel);
@@ -59,6 +60,30 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                 }
 
                 host.TrySetMoveTarget(SpaceSectorBodies.PlacementKey(i));
+            }
+        }
+
+        private static void DrawPractice(SpaceSessionHost host)
+        {
+            EditorGUILayout.Space(8f);
+            EditorGUILayout.LabelField("Цель", EditorStyles.boldLabel);
+            EditorGUILayout.HelpBox(
+                "Орудия копируются при входе в сектор с надетых модулей. Атака записывает эту цель каждому орудию. Подзарядки щита нет.",
+                MessageType.Info);
+            if (GUILayout.Button("Создать цель на орбите", GUILayout.Height(22f)))
+            {
+                if (host == null)
+                    UnityEngine.Debug.LogError("[Space] Practice target was not created. Session host is missing.");
+                else
+                    host.TrySpawnPracticeTarget();
+            }
+
+            if (GUILayout.Button("Атаковать цель", GUILayout.Height(22f)))
+            {
+                if (host == null)
+                    UnityEngine.Debug.LogError("[Space] Attack was not set. Session host is missing.");
+                else
+                    host.TryAttackPracticeTarget();
             }
         }
 

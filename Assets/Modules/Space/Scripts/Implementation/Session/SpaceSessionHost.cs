@@ -210,6 +210,111 @@ namespace Modules.Space.Scripts.Implementation.Session
             return false;
         }
 
+        public bool TrySpawnPracticeTarget()
+        {
+            var world = _session != null ? _session.World : null;
+            if (world == null || !world.IsAlive())
+            {
+                UnityEngine.Debug.LogError("[Space] Practice target was not created. The sector world is not running.");
+                return false;
+            }
+
+            if (TryFindMarker(world, SpaceCombatSpawn.PracticeMarkerKey, out _))
+            {
+                UnityEngine.Debug.LogError("[Space] Practice target was not created. One is already in the sector.");
+                return false;
+            }
+
+            if (!TryFindPlayer(world, out var player))
+            {
+                UnityEngine.Debug.LogError("[Space] Practice target was not created. The player hull entity is missing.");
+                return false;
+            }
+
+            var hull = PlayerHull();
+            if (!SpaceCombatSpawn.TrySpawnPractice(world, player, _definitions, hull, out var view))
+                return false;
+
+            if (view != null)
+                _spawnedObjects.Add(view.gameObject);
+
+            return true;
+        }
+
+        public bool TryAttackPracticeTarget()
+        {
+            var world = _session != null ? _session.World : null;
+            if (world == null || !world.IsAlive())
+            {
+                UnityEngine.Debug.LogError("[Space] Attack was not set. The sector world is not running.");
+                return false;
+            }
+
+            if (!TryFindMarker(world, SpaceCombatSpawn.PracticeMarkerKey, out var target))
+            {
+                UnityEngine.Debug.LogError("[Space] Attack was not set. The practice target is missing.");
+                return false;
+            }
+
+            var aimed = 0;
+            var count = world.GetAllEntities(ref _entityBuffer);
+            for (var i = 0; i < count; i++)
+            {
+                var entity = _entityBuffer[i];
+                if (!entity.Has<SpaceWeapon>() || !entity.Has<SpaceWeaponMount>() || !entity.Has<SpaceWeaponOrder>())
+                    continue;
+
+                var mount = entity.Get<SpaceWeaponMount>();
+                if (!mount.Hull.IsAlive() || !mount.Hull.Has<SpacePlayerHull>())
+                    continue;
+
+                entity.Get<SpaceWeaponOrder>() = new SpaceWeaponOrder
+                {
+                    Target = target,
+                    HasTarget = true
+                };
+                aimed++;
+            }
+
+            if (aimed == 0)
+            {
+                UnityEngine.Debug.LogError("[Space] Attack was not set. The player hull has no fitted weapon.");
+                return false;
+            }
+
+            UnityEngine.Debug.Log($"[Space] Practice target assigned to {aimed} weapon(s).");
+            return true;
+        }
+
+        private SpaceHullDef PlayerHull()
+        {
+            var ship = _profile != null && _profile.Profile != null ? _profile.Profile.ActiveShip() : null;
+            if (_definitions == null || ship == null)
+                return null;
+
+            return _definitions.TryGetHull(ship.HullId, out var hull) ? hull : null;
+        }
+
+        private bool TryFindPlayer(EcsWorld world, out EcsEntity player)
+        {
+            player = default;
+            if (world == null || !world.IsAlive())
+                return false;
+
+            var count = world.GetAllEntities(ref _entityBuffer);
+            for (var i = 0; i < count; i++)
+            {
+                var entity = _entityBuffer[i];
+                if (!entity.Has<SpacePlayerHull>())
+                    continue;
+
+                player = entity;
+                return true;
+            }
+
+            return false;
+        }
+
         private static void ClearHold(EcsEntity entity)
         {
             if (entity.Has<SpaceHoldPosition>())
@@ -363,6 +468,9 @@ namespace Modules.Space.Scripts.Implementation.Session
                 stats.Maneuverability.Value,
                 position,
                 yaw);
+
+            if (TryFindPlayer(_session.World, out var playerEntity))
+                SpaceCombatSpawn.Attach(_session.World, playerEntity, definitions, shipState, stats, hull);
 
             var camera = Camera.main;
             if (camera == null)

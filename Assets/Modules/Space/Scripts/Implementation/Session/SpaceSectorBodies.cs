@@ -119,6 +119,27 @@ namespace Modules.Space.Scripts.Implementation.Session
 #endif
         }
 
+        public static Transform CreateShipView(SpaceHullDef hull, Vector3 position, float yaw, string objectName)
+        {
+            if (hull == null || string.IsNullOrWhiteSpace(hull.VisualResourcesPath))
+            {
+                UnityEngine.Debug.LogError("[Space] Ship view was not created. The hull has no visual.");
+                return null;
+            }
+
+            var prefab = Resources.Load<GameObject>(hull.VisualResourcesPath);
+            if (prefab == null)
+            {
+                UnityEngine.Debug.LogError($"[Space] Ship visual '{hull.VisualResourcesPath}' was not found.");
+                return null;
+            }
+
+            var ship = Object.Instantiate(prefab, position, Quaternion.Euler(0f, yaw, 0f));
+            ship.name = string.IsNullOrEmpty(objectName) ? hull.Id : objectName;
+            AddHullGizmo(ship, hull.Radius);
+            return ship.transform;
+        }
+
         private static void AddHullGizmo(GameObject instance, float radius)
         {
 #if UNITY_EDITOR
