@@ -46,7 +46,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         HullStrength,
 
         /// <summary>
-        /// Cargo cells. Base is the hull def. The hold uses the scaled result rounded down.
+        /// Cargo cells. Base is the hull def. The hold uses the scaled result rounded up.
         /// </summary>
         CargoCells,
 

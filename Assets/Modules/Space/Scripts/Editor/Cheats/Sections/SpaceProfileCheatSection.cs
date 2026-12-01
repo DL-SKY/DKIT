@@ -269,7 +269,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             EditorGUILayout.LabelField("    " + FormatScale("Maneuverability", stats.Maneuverability));
             EditorGUILayout.LabelField("    " + FormatScale("Shield", stats.Shield));
             EditorGUILayout.LabelField("    " + FormatScale("HullStrength", stats.HullStrength));
-            EditorGUILayout.LabelField("    " + FormatScale("CargoCells", stats.CargoCells) + " cells " + SpacePerkMath.FloorCells(stats.CargoCells.Base, stats.CargoCells.Absolute, stats.CargoCells.Milli));
+            EditorGUILayout.LabelField("    " + FormatScale("CargoCells", stats.CargoCells) + " cells " + SpacePerkMath.CeilCells(stats.CargoCells.Base, stats.CargoCells.Absolute, stats.CargoCells.Milli));
 
             List<SpaceFittedWeapon> weapons = stats.Weapons;
             if (weapons == null)

@@ -4,7 +4,6 @@
   "IconResourcesPath": "Sprites/Space/Modules/LaserA",
   "CommandIds": [],
   "SlotType": "Weapon",
-  "WeaponGroup": "A",
   "SizeType": "S",
   "AmmoType": "Energy",
   "AmmoSize": "S",

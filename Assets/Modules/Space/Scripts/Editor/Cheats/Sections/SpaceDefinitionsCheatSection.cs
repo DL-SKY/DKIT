@@ -165,7 +165,6 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             for (int i = 0; i < ids.Count; i++)
             {
                 SpaceModuleDef module = definitions.Modules[ids[i]];
-                string weaponGroup = string.IsNullOrEmpty(module.WeaponGroup) ? "—" : module.WeaponGroup;
                 int parameterCount = module.SizeParameters != null ? module.SizeParameters.Count : 0;
                 int commandCount = module.CommandIds != null ? module.CommandIds.Count : 0;
                 string engine = module.SlotType == SpaceSlotType.Engine
@@ -178,7 +177,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                     ? FormatWeaponRows(module) + FormatWeaponChamber(module)
                     : "";
                 string icon = string.IsNullOrEmpty(module.IconResourcesPath) ? "—" : module.IconResourcesPath;
-                EditorGUILayout.LabelField((i + 1) + ". " + module.Id + "  " + module.SlotType + " " + module.SizeType + ", stack " + module.MaxStack + ", commands " + commandCount + ", group " + weaponGroup + engine + shield + weapon + ", icon " + icon);
+                EditorGUILayout.LabelField((i + 1) + ". " + module.Id + "  " + module.SlotType + " " + module.SizeType + ", stack " + module.MaxStack + ", commands " + commandCount + engine + shield + weapon + ", icon " + icon);
                 DrawDamageModifiers(module.DamageModifiers);
             }
 

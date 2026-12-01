@@ -32,24 +32,18 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         }
 
         /// <summary>
-        /// Same formula as <see cref="Apply"/>, then rounded down to a whole cell count. A negative result is zero cells.
+        /// Same formula as <see cref="Apply"/>, then rounded up to a whole cell count. A negative result is zero cells.
         /// </summary>
-        public static int FloorCells(float baseValue, int absolute, int combinedMilli)
+        public static int CeilCells(float baseValue, int absolute, int combinedMilli)
         {
             var baseCells = 0;
             if (!float.IsNaN(baseValue) && !float.IsInfinity(baseValue) && baseValue > 0f && baseValue < int.MaxValue)
                 baseCells = (int)baseValue;
 
             var product = ((long)baseCells + absolute) * combinedMilli;
-            long cells;
-            if (product >= 0)
-                cells = product / UNIT_MILLI;
-            else
-            {
-                cells = product / UNIT_MILLI;
-                if (product % UNIT_MILLI != 0)
-                    cells -= 1;
-            }
+            long cells = product / UNIT_MILLI;
+            if (product > 0 && product % UNIT_MILLI != 0)
+                cells += 1;
 
             if (cells < 0)
                 return 0;
@@ -119,11 +113,12 @@ namespace Modules.Space.Scripts.Implementation.Definitions
                 && CombineMilli(null, SpacePerkStat.Inertia) == UNIT_MILLI
                 && CombineAbsolute(null, SpacePerkStat.Inertia) == 0
                 && Near(Apply(80f, 0, UNIT_MILLI), 80f)
-                && FloorCells(8f, 0, 1100) == 8
-                && FloorCells(8f, 2, UNIT_MILLI) == 10
-                && FloorCells(8f, 1, 1100) == 9
-                && FloorCells(0f, 3, 1500) == 4
-                && FloorCells(8f, -20, UNIT_MILLI) == 0;
+                && CeilCells(8f, 0, UNIT_MILLI) == 8
+                && CeilCells(8f, 0, 1100) == 9
+                && CeilCells(8f, 2, UNIT_MILLI) == 10
+                && CeilCells(8f, 1, 1100) == 10
+                && CeilCells(0f, 3, 1500) == 5
+                && CeilCells(8f, -20, UNIT_MILLI) == 0;
         }
 
         private static bool Near(float value, float expected)

@@ -4,7 +4,6 @@
   "IconResourcesPath": "Sprites/Space/Modules/EngineDefault",
   "CommandIds": ["stop", "hold_position", "approach", "hold_orbit"],
   "SlotType": "Engine",
-  "WeaponGroup": "",
   "SizeType": "S",
   "MaxStack": 1,
   "SizeParameters": [

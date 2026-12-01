@@ -51,7 +51,6 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         /// </summary>
         public int CritChanceMilli;
         public List<string> CommandIds;
-        public string WeaponGroup;
         public SpaceSizeType SizeType;
         public List<SpaceModuleSizeParameters> SizeParameters;
 

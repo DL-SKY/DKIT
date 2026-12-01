@@ -5,7 +5,7 @@ namespace Modules.Space.Scripts.Implementation.State
 {
     /// <summary>
     /// Occupied cargo cells of one ship. Empty cells are not stored.
-    /// How many cells the ship has is the hull <see cref="SpaceHullDef.CargoCells"/> after cargo perks, rounded down.
+    /// How many cells the ship has is the hull <see cref="SpaceHullDef.CargoCells"/> after cargo perks, rounded up.
     /// </summary>
     public static class SpaceCargo
     {
@@ -15,7 +15,7 @@ namespace Modules.Space.Scripts.Implementation.State
                 return 0;
 
             var stats = SpaceFittedStats.Build(definitions, profile, ship);
-            return SpacePerkMath.FloorCells(stats.CargoCells.Base, stats.CargoCells.Absolute, stats.CargoCells.Milli);
+            return SpacePerkMath.CeilCells(stats.CargoCells.Base, stats.CargoCells.Absolute, stats.CargoCells.Milli);
         }
 
         public static int MaxStack(SpaceDefinitionsManager definitions, SpaceCargoItemType itemType, string defId)

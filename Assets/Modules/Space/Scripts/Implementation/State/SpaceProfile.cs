@@ -65,7 +65,7 @@ namespace Modules.Space.Scripts.Implementation.State
 
         /// <summary>
         /// Occupied cargo cells. Null means the starter stack has not been seeded yet.
-        /// An empty list is a hold with nothing in it. Capacity is the hull cell count after cargo perks, rounded down.
+        /// An empty list is a hold with nothing in it. Capacity is the hull cell count after cargo perks, rounded up.
         /// </summary>
         public List<SpaceCargoStack> Cargo;
     }
