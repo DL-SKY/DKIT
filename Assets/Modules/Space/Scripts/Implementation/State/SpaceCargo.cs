@@ -166,6 +166,221 @@ namespace Modules.Space.Scripts.Implementation.State
             return taken > 0;
         }
 
+        public static bool TryChooseReloadAmmo(
+            SpacePlayerShipState ship,
+            SpaceDefinitionsManager definitions,
+            SpaceAmmoType ammoType,
+            SpaceSizeType ammoSize,
+            string currentId,
+            out string chosenId)
+        {
+            chosenId = null;
+            var cargo = ship != null ? ship.Cargo : null;
+            if (cargo == null)
+                return false;
+
+            var ids = new List<string>();
+            var counts = new List<int>();
+            for (var i = 0; i < cargo.Count; i++)
+            {
+                var stack = cargo[i];
+                if (!Matches(definitions, stack, ammoType, ammoSize))
+                    continue;
+
+                var slot = -1;
+                for (var index = 0; index < ids.Count; index++)
+                {
+                    if (ids[index] == stack.DefId)
+                    {
+                        slot = index;
+                        break;
+                    }
+                }
+
+                if (slot < 0)
+                {
+                    ids.Add(stack.DefId);
+                    counts.Add(stack.Count);
+                }
+                else
+                    counts[slot] += stack.Count;
+            }
+
+            if (ids.Count == 0)
+                return false;
+
+            var best = 0;
+            var bestId = ids[0];
+            var current = 0;
+            for (var i = 0; i < ids.Count; i++)
+            {
+                if (counts[i] > best)
+                {
+                    best = counts[i];
+                    bestId = ids[i];
+                }
+
+                if (!string.IsNullOrEmpty(currentId) && ids[i] == currentId)
+                    current = counts[i];
+            }
+
+            chosenId = !string.IsNullOrEmpty(currentId) && current >= best ? currentId : bestId;
+            return !string.IsNullOrEmpty(chosenId) && (currentId == chosenId ? current : best) > 0;
+        }
+
+        public static bool TryChooseReloadAmmo(
+            SpacePlayerShipState ship,
+            SpaceDefinitionsManager definitions,
+            SpaceAmmoType ammoType,
+            SpaceSizeType ammoSize,
+            string currentId,
+            List<string> reservedIds,
+            List<int> reservedCounts,
+            out string chosenId)
+        {
+            chosenId = null;
+            var cargo = ship != null ? ship.Cargo : null;
+            if (cargo == null)
+                return false;
+
+            var ids = new List<string>();
+            var counts = new List<int>();
+            for (var i = 0; i < cargo.Count; i++)
+            {
+                var stack = cargo[i];
+                if (!Matches(definitions, stack, ammoType, ammoSize))
+                    continue;
+
+                var slot = -1;
+                for (var index = 0; index < ids.Count; index++)
+                {
+                    if (ids[index] == stack.DefId)
+                    {
+                        slot = index;
+                        break;
+                    }
+                }
+
+                if (slot < 0)
+                {
+                    ids.Add(stack.DefId);
+                    counts.Add(stack.Count);
+                }
+                else
+                    counts[slot] += stack.Count;
+            }
+
+            for (var i = 0; i < ids.Count; i++)
+                counts[i] -= Reserved(reservedIds, reservedCounts, ids[i]);
+
+            var best = 0;
+            var bestId = (string)null;
+            var current = 0;
+            for (var i = 0; i < ids.Count; i++)
+            {
+                if (counts[i] <= 0)
+                    continue;
+
+                if (bestId == null || counts[i] > best)
+                {
+                    best = counts[i];
+                    bestId = ids[i];
+                }
+
+                if (!string.IsNullOrEmpty(currentId) && ids[i] == currentId)
+                    current = counts[i];
+            }
+
+            if (bestId == null)
+                return false;
+
+            chosenId = !string.IsNullOrEmpty(currentId) && current >= best ? currentId : bestId;
+            return !string.IsNullOrEmpty(chosenId) && (currentId == chosenId ? current : best) > 0;
+        }
+
+        public static int AmmoCount(SpacePlayerShipState ship, SpaceDefinitionsManager definitions, SpaceAmmoType ammoType, SpaceSizeType ammoSize, string defId)
+        {
+            var cargo = ship != null ? ship.Cargo : null;
+            if (cargo == null || string.IsNullOrEmpty(defId))
+                return 0;
+
+            var total = 0;
+            for (var i = 0; i < cargo.Count; i++)
+            {
+                var stack = cargo[i];
+                if (stack == null || stack.DefId != defId)
+                    continue;
+
+                if (Matches(definitions, stack, ammoType, ammoSize))
+                    total += stack.Count;
+            }
+
+            return total;
+        }
+
+        private static int Reserved(List<string> ids, List<int> counts, string defId)
+        {
+            if (ids == null || counts == null || string.IsNullOrEmpty(defId))
+                return 0;
+
+            var total = 0;
+            var length = ids.Count < counts.Count ? ids.Count : counts.Count;
+            for (var i = 0; i < length; i++)
+            {
+                if (ids[i] == defId)
+                    total += counts[i];
+            }
+
+            return total;
+        }
+
+        public static bool TryTakeExact(
+            SpacePlayerShipState ship,
+            SpaceDefinitionsManager definitions,
+            string defId,
+            SpaceAmmoType ammoType,
+            SpaceSizeType ammoSize,
+            int maxCount,
+            out int taken)
+        {
+            taken = 0;
+            if (maxCount <= 0 || string.IsNullOrEmpty(defId))
+                return false;
+
+            var index = FindExact(ship, definitions, defId, ammoType, ammoSize);
+            var cargo = ship != null ? ship.Cargo : null;
+            if (index < 0 || cargo == null)
+                return false;
+
+            var stack = cargo[index];
+            var count = stack.Count < maxCount ? stack.Count : maxCount;
+            return TryRemoveAt(ship, index, count, out taken) && taken > 0;
+        }
+
+        public static bool HasExact(SpacePlayerShipState ship, SpaceDefinitionsManager definitions, string defId, SpaceAmmoType ammoType, SpaceSizeType ammoSize)
+        {
+            return FindExact(ship, definitions, defId, ammoType, ammoSize) >= 0;
+        }
+
+        private static int FindExact(SpacePlayerShipState ship, SpaceDefinitionsManager definitions, string defId, SpaceAmmoType ammoType, SpaceSizeType ammoSize)
+        {
+            var cargo = ship != null ? ship.Cargo : null;
+            if (cargo == null || string.IsNullOrEmpty(defId))
+                return -1;
+
+            for (var i = 0; i < cargo.Count; i++)
+            {
+                var stack = cargo[i];
+                if (stack == null || stack.DefId != defId)
+                    continue;
+
+                if (Matches(definitions, stack, ammoType, ammoSize))
+                    return i;
+            }
+
+            return -1;
+        }
+
         private static int FindAmmo(SpacePlayerShipState ship, SpaceDefinitionsManager definitions, string preferredId, SpaceAmmoType ammoType, SpaceSizeType ammoSize)
         {
             var cargo = ship != null ? ship.Cargo : null;

@@ -19,6 +19,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
 
         /// <summary>
         /// Meters outside both spheres. <see cref="SpaceCommandType.HoldOrbit"/> copies this onto the order.
+        /// <see cref="SpaceCommandType.AttackOrbit"/> ignores it and uses the shortest fitted weapon range.
         /// Other command types leave it unread. A missing or negative value means the surfaces may touch.
         /// </summary>
         public float GapMeters;

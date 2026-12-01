@@ -140,7 +140,7 @@ namespace Modules.Windows.Scripts.Implementation.Space
 
             var ranked = new List<RankedCommand>();
             if (definitions.TryGetHull(ship.HullId, out var hull) && hull != null)
-                Collect(definitions, hull.CommandIds, hull.Id, ranked);
+                Collect(definitions, ship, hull.CommandIds, hull.Id, ranked);
 
             var slots = ship.Slots;
             if (slots != null)
@@ -154,7 +154,7 @@ namespace Modules.Windows.Scripts.Implementation.Space
                     if (!definitions.TryGetModule(slot.ModuleId, out var module) || module == null)
                         continue;
 
-                    Collect(definitions, module.CommandIds, module.Id, ranked);
+                    Collect(definitions, ship, module.CommandIds, module.Id, ranked);
                 }
             }
 
@@ -163,7 +163,7 @@ namespace Modules.Windows.Scripts.Implementation.Space
                 _menuButtons.Add(new SpaceMarkerMenuButton(ranked[i].Id, ranked[i].SourceId, ranked[i].Label, ranked[i].IconResourcesPath));
         }
 
-        private void Collect(SpaceDefinitionsManager definitions, List<string> commandIds, string sourceId, List<RankedCommand> ranked)
+        private void Collect(SpaceDefinitionsManager definitions, SpacePlayerShipState ship, List<string> commandIds, string sourceId, List<RankedCommand> ranked)
         {
             if (commandIds == null)
                 return;
@@ -178,6 +178,9 @@ namespace Modules.Windows.Scripts.Implementation.Space
                     continue;
 
                 if (!command.Allows(ObjectType, Relation))
+                    continue;
+
+                if (command.CommandType == SpaceCommandType.AttackOrbit && !SpaceFittedStats.TryAttackGap(definitions, ship, out _))
                     continue;
 
                 ranked.Add(new RankedCommand

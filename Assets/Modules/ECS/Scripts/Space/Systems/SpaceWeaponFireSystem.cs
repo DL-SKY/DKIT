@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Leopotam.Ecs;
 using Modules.ECS.Scripts.Space.Components;
 using Modules.Space.Scripts.Implementation.Session;
@@ -14,6 +15,7 @@ namespace Modules.ECS.Scripts.Space.Systems
         private readonly EcsWorld _world = null;
         private readonly EcsFilter<SpaceClock> _clocks = null;
         private readonly EcsFilter<SpaceWeapon, SpaceWeaponMount, SpaceWeaponAim, SpaceWeaponOrder, SpaceWeaponCycle, SpaceCharge> _weapons = null;
+        private readonly List<int> _finished = new List<int>();
 
         public SpaceWeaponFireSystem(SpaceWeaponSupply supply)
         {
@@ -25,6 +27,7 @@ namespace Modules.ECS.Scripts.Space.Systems
             if (!SpaceClockRead.TryGetDelta(_clocks, out var deltaSeconds))
                 return;
 
+            _finished.Clear();
             foreach (var index in _weapons)
             {
                 ref var mount = ref _weapons.Get2(index);
@@ -35,7 +38,7 @@ namespace Modules.ECS.Scripts.Space.Systems
                 if (cycle.Reloading)
                 {
                     if (TickReload(ref cycle, deltaSeconds))
-                        FinishReload(mount.SlotIndex, ref cycle, ref charge);
+                        _finished.Add(index);
                     continue;
                 }
 
@@ -67,6 +70,20 @@ namespace Modules.ECS.Scripts.Space.Systems
                 }
 
                 Fire(mount, aim, order, ref cycle, ref charge);
+            }
+
+            FinishReady();
+        }
+
+        private void FinishReady()
+        {
+            _finished.Sort((left, right) => _weapons.Get2(left).SlotIndex.CompareTo(_weapons.Get2(right).SlotIndex));
+            for (var i = 0; i < _finished.Count; i++)
+            {
+                var index = _finished[i];
+                ref var cycle = ref _weapons.Get5(index);
+                ref var charge = ref _weapons.Get6(index);
+                FinishReload(_weapons.Get2(index).SlotIndex, ref cycle, ref charge);
             }
         }
 
@@ -135,6 +152,12 @@ namespace Modules.ECS.Scripts.Space.Systems
             cycle.Reloading = false;
             cycle.ReloadLeft = 0f;
             cycle.CooldownLeft = 0f;
+            if (cycle.ManualReload)
+            {
+                FinishManualReload(slotIndex, ref cycle, ref charge);
+                return;
+            }
+
             if (_supply == null || !_supply.TryTakeAmmo(cycle.AmmoId, cycle.AmmoType, cycle.AmmoSize, cycle.MagazineCount, out var ammoId, out var count))
             {
                 cycle.ShotsLeft = 0;
@@ -154,6 +177,57 @@ namespace Modules.ECS.Scripts.Space.Systems
                 charge = SpaceCombatSpawn.CopyCharge(ammo);
 #if UNITY_EDITOR
             UnityEngine.Debug.Log($"[Space] Weapon {slotIndex} reloaded {count} of {ammoId}.");
+#endif
+        }
+
+        private void FinishManualReload(int slotIndex, ref SpaceWeaponCycle cycle, ref SpaceCharge charge)
+        {
+            var chosen = cycle.PendingAmmoId;
+            cycle.ManualReload = false;
+            cycle.PendingAmmoId = null;
+            var switching = !string.IsNullOrEmpty(chosen) && chosen != cycle.AmmoId;
+            if (switching && cycle.ShotsLeft > 0 && !string.IsNullOrEmpty(cycle.AmmoId))
+            {
+                if (_supply == null || !_supply.TryReturnAmmo(cycle.AmmoId, cycle.ShotsLeft))
+                {
+#if UNITY_EDITOR
+                    UnityEngine.Debug.Log($"[Space] Weapon {slotIndex} reload kept {cycle.AmmoId}. Cargo has no room for the old charge.");
+#endif
+                    return;
+                }
+
+                _supply.TryStoreWeaponLoad(slotIndex, null, 0);
+                cycle.ShotsLeft = 0;
+                cycle.AmmoId = null;
+                charge.Loaded = false;
+            }
+
+            var need = cycle.MagazineCount - cycle.ShotsLeft;
+            if (need <= 0 || _supply == null || string.IsNullOrEmpty(chosen)
+                || !_supply.TryTakeExactAmmo(chosen, cycle.AmmoType, cycle.AmmoSize, need, out var taken))
+            {
+                if (cycle.ShotsLeft <= 0)
+                {
+                    cycle.OutOfAmmo = true;
+                    charge.Loaded = false;
+#if UNITY_EDITOR
+                    UnityEngine.Debug.Log($"[Space] Weapon {slotIndex} reload failed. Cargo has no matching charge.");
+#endif
+                }
+                else if (_supply != null)
+                    _supply.TryStoreWeaponLoad(slotIndex, cycle.AmmoId, cycle.ShotsLeft);
+
+                return;
+            }
+
+            cycle.AmmoId = chosen;
+            cycle.ShotsLeft += taken;
+            cycle.OutOfAmmo = false;
+            if (_supply.TryGetAmmo(chosen, out var ammo))
+                charge = SpaceCombatSpawn.CopyCharge(ammo);
+            _supply.TryStoreWeaponLoad(slotIndex, chosen, cycle.ShotsLeft);
+#if UNITY_EDITOR
+            UnityEngine.Debug.Log($"[Space] Weapon {slotIndex} reloaded {cycle.ShotsLeft} of {chosen}.");
 #endif
         }
 
@@ -188,6 +262,8 @@ namespace Modules.ECS.Scripts.Space.Systems
             cycle.Reloading = true;
             cycle.ReloadLeft = cycle.ReloadSeconds;
             cycle.CooldownLeft = 0f;
+            cycle.ManualReload = false;
+            cycle.PendingAmmoId = null;
 #if UNITY_EDITOR
             UnityEngine.Debug.Log($"[Space] Weapon {slotIndex} reloading for {cycle.ReloadSeconds:0.#} s.");
 #endif

@@ -286,6 +286,165 @@ namespace Modules.Space.Scripts.Implementation.Session
             return true;
         }
 
+        public bool TryAttack(string markerKey)
+        {
+            var world = _session != null ? _session.World : null;
+            if (world == null || !world.IsAlive())
+            {
+                UnityEngine.Debug.LogError("[Space] Attack was not set. The sector world is not running.");
+                return false;
+            }
+
+            if (string.IsNullOrEmpty(markerKey) || !TryFindMarker(world, markerKey, out var target) || target.Has<SpacePlayerHull>())
+            {
+                UnityEngine.Debug.LogError("[Space] Attack was not set. The target is missing.");
+                return false;
+            }
+
+            return AimPlayerWeapons(world, target);
+        }
+
+        public bool TryClearAttack()
+        {
+            var world = _session != null ? _session.World : null;
+            if (world == null || !world.IsAlive())
+                return false;
+
+            var cleared = 0;
+            var count = world.GetAllEntities(ref _entityBuffer);
+            for (var i = 0; i < count; i++)
+            {
+                var entity = _entityBuffer[i];
+                if (!entity.Has<SpaceWeaponMount>() || !entity.Has<SpaceWeaponOrder>())
+                    continue;
+
+                var mount = entity.Get<SpaceWeaponMount>();
+                if (!mount.Hull.IsAlive() || !mount.Hull.Has<SpacePlayerHull>())
+                    continue;
+
+                entity.Get<SpaceWeaponOrder>() = new SpaceWeaponOrder();
+                cleared++;
+            }
+
+            UnityEngine.Debug.Log($"[Space] Attack cleared on {cleared} weapon(s).");
+            return true;
+        }
+
+        public bool TryReloadWeapons()
+        {
+            var world = _session != null ? _session.World : null;
+            var ship = _profile != null && _profile.Profile != null ? _profile.Profile.ActiveShip() : null;
+            if (world == null || !world.IsAlive() || ship == null || _definitions == null)
+            {
+                UnityEngine.Debug.LogError("[Space] Reload was not started. The sector world is not running.");
+                return false;
+            }
+
+            var weapons = new System.Collections.Generic.List<EcsEntity>();
+            var count = world.GetAllEntities(ref _entityBuffer);
+            for (var i = 0; i < count; i++)
+            {
+                var entity = _entityBuffer[i];
+                if (!entity.Has<SpaceWeaponMount>() || !entity.Has<SpaceWeaponCycle>())
+                    continue;
+
+                var mount = entity.Get<SpaceWeaponMount>();
+                if (!mount.Hull.IsAlive() || !mount.Hull.Has<SpacePlayerHull>())
+                    continue;
+
+                weapons.Add(entity);
+            }
+
+            weapons.Sort((left, right) => left.Get<SpaceWeaponMount>().SlotIndex.CompareTo(right.Get<SpaceWeaponMount>().SlotIndex));
+            var reservedIds = new List<string>();
+            var reservedCounts = new List<int>();
+            var started = 0;
+            for (var i = 0; i < weapons.Count; i++)
+            {
+                var entity = weapons[i];
+                ref var cycle = ref entity.Get<SpaceWeaponCycle>();
+                if (!SpaceCargo.TryChooseReloadAmmo(ship, _definitions, cycle.AmmoType, cycle.AmmoSize, cycle.AmmoId, reservedIds, reservedCounts, out var chosen))
+                    continue;
+
+                if (chosen == cycle.AmmoId && cycle.ShotsLeft >= cycle.MagazineCount && cycle.MagazineCount > 0)
+                    continue;
+
+                var need = chosen == cycle.AmmoId ? cycle.MagazineCount - cycle.ShotsLeft : cycle.MagazineCount;
+                var available = SpaceCargo.AmmoCount(ship, _definitions, cycle.AmmoType, cycle.AmmoSize, chosen);
+                for (var reserve = 0; reserve < reservedIds.Count; reserve++)
+                {
+                    if (reservedIds[reserve] == chosen)
+                        available -= reservedCounts[reserve];
+                }
+
+                var take = need < available ? need : available;
+                if (take <= 0)
+                    continue;
+
+                reservedIds.Add(chosen);
+                reservedCounts.Add(take);
+                cycle.PendingAmmoId = chosen;
+                cycle.ManualReload = true;
+                cycle.OutOfAmmo = false;
+                cycle.Reloading = true;
+                cycle.ReloadLeft = cycle.ReloadSeconds > 0f ? cycle.ReloadSeconds : 0f;
+                cycle.CooldownLeft = 0f;
+                started++;
+#if UNITY_EDITOR
+                UnityEngine.Debug.Log($"[Space] Weapon {entity.Get<SpaceWeaponMount>().SlotIndex} reloading {chosen} for {cycle.ReloadLeft:0.#} s.");
+#endif
+            }
+
+            if (started == 0)
+                UnityEngine.Debug.Log("[Space] Reload changed nothing.");
+
+            return started > 0;
+        }
+
+        public bool TryAttackOrbit(string markerKey)
+        {
+            var ship = _profile != null && _profile.Profile != null ? _profile.Profile.ActiveShip() : null;
+            if (!SpaceFittedStats.TryAttackGap(_definitions, ship, out var gap))
+            {
+                UnityEngine.Debug.Log("[Space] Attack orbit was not set. The ship has no fitted weapon.");
+                return false;
+            }
+
+            return TrySetOrbit(markerKey, gap);
+        }
+
+        private bool AimPlayerWeapons(EcsWorld world, EcsEntity target)
+        {
+            var aimed = 0;
+            var count = world.GetAllEntities(ref _entityBuffer);
+            for (var i = 0; i < count; i++)
+            {
+                var entity = _entityBuffer[i];
+                if (!entity.Has<SpaceWeapon>() || !entity.Has<SpaceWeaponMount>() || !entity.Has<SpaceWeaponOrder>())
+                    continue;
+
+                var mount = entity.Get<SpaceWeaponMount>();
+                if (!mount.Hull.IsAlive() || !mount.Hull.Has<SpacePlayerHull>())
+                    continue;
+
+                entity.Get<SpaceWeaponOrder>() = new SpaceWeaponOrder
+                {
+                    Target = target,
+                    HasTarget = true
+                };
+                aimed++;
+            }
+
+            if (aimed == 0)
+            {
+                UnityEngine.Debug.LogError("[Space] Attack was not set. The player hull has no fitted weapon.");
+                return false;
+            }
+
+            UnityEngine.Debug.Log($"[Space] Target assigned to {aimed} weapon(s).");
+            return true;
+        }
+
         private SpaceHullDef PlayerHull()
         {
             var ship = _profile != null && _profile.Profile != null ? _profile.Profile.ActiveShip() : null;

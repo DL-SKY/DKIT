@@ -115,6 +115,14 @@ namespace Modules.Space.Scripts.Implementation.State
             return ok && count > 0;
         }
 
+        public bool TryTakeExactAmmo(string shipId, string defId, SpaceAmmoType ammoType, SpaceSizeType ammoSize, int maxCount, out int count)
+        {
+            var action = new TakeSpaceAmmoStateAction(_definitions, shipId, defId, ammoType, ammoSize, maxCount, true);
+            var ok = Apply(action);
+            count = action.Count;
+            return ok && count > 0;
+        }
+
         public bool TryPutSlotItem(string shipId, int slotIndex, string itemId, int count)
         {
             return Apply(new PutSpaceSlotItemStateAction(_definitions, shipId, slotIndex, itemId, count));

@@ -1,0 +1,9 @@
+{
+  "Name": "command.reload.name",
+  "Description": "command.reload.description",
+  "IconResourcesPath": "Sprites/Space/Commands/Stop",
+  "PriorityOrder": 1,
+  "CommandType": "Reload",
+  "ObjectTypes": ["Ship"],
+  "Relations": ["Player"]
+}

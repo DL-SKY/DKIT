@@ -2,7 +2,7 @@
   "Name": "module.laser_a.name",
   "Description": "module.laser_a.description",
   "IconResourcesPath": "Sprites/Space/Modules/LaserA",
-  "CommandIds": [],
+  "CommandIds": ["reload", "attack", "cancel_attack"],
   "SlotType": "Weapon",
   "SizeType": "S",
   "AmmoType": "Energy",

@@ -55,6 +55,8 @@ namespace Modules.ECS.Scripts.Space.Components
         public SpaceAmmoType AmmoType;
         public SpaceSizeType AmmoSize;
         public string AmmoId;
+        public string PendingAmmoId;
+        public bool ManualReload;
         public bool OutOfAmmo;
     }
 

@@ -241,5 +241,38 @@ namespace Modules.Space.Scripts.Implementation.State
 
             return module;
         }
+
+        public static bool TryAttackGap(SpaceDefinitionsManager definitions, SpacePlayerShipState ship, out float gap)
+        {
+            gap = 0f;
+            var slots = ship != null ? ship.Slots : null;
+            if (slots == null)
+                return false;
+
+            var found = false;
+            for (var i = 0; i < slots.Count; i++)
+            {
+                var module = Fitted(definitions, ship, i, SpaceSlotType.Weapon);
+                if (module == null)
+                    continue;
+
+                var range = 0f;
+                if (SpaceProfile.TryDefinedSlot(definitions, ship, i, out var defined)
+                    && defined != null
+                    && module.TryGetSizeParameters(defined.SizeType, out var row)
+                    && row != null)
+                    range = row.RangeMeters;
+
+                if (float.IsNaN(range) || float.IsInfinity(range) || range < 0f)
+                    range = 0f;
+
+                if (!found || range < gap)
+                    gap = range;
+
+                found = true;
+            }
+
+            return found;
+        }
     }
 }

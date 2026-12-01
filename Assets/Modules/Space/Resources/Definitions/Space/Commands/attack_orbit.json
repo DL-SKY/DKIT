@@ -1,0 +1,9 @@
+{
+  "Name": "command.attack_orbit.name",
+  "Description": "command.attack_orbit.description",
+  "IconResourcesPath": "Sprites/Space/Commands/HoldOrbit",
+  "PriorityOrder": 16,
+  "CommandType": "AttackOrbit",
+  "ObjectTypes": ["Ship", "Asteroid", "PointOfInterest"],
+  "Relations": ["Ally", "Enemy", "Neutral"]
+}

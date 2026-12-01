@@ -34,6 +34,32 @@ namespace Modules.Space.Scripts.Implementation.Session
             return _profile.TryTakeAmmo(ship.Id, preferredId, ammoType, ammoSize, maxCount, out ammoId, out count);
         }
 
+        public bool TryTakeExactAmmo(string defId, SpaceAmmoType ammoType, SpaceSizeType ammoSize, int maxCount, out int count)
+        {
+            count = 0;
+            var ship = ActiveShip();
+            if (_profile == null || ship == null)
+                return false;
+
+            return _profile.TryTakeExactAmmo(ship.Id, defId, ammoType, ammoSize, maxCount, out count);
+        }
+
+        public bool TryReturnAmmo(string defId, int count)
+        {
+            if (count <= 0)
+                return true;
+
+            var ship = ActiveShip();
+            var profile = _profile != null ? _profile.Profile : null;
+            if (_profile == null || ship == null || string.IsNullOrEmpty(defId))
+                return false;
+
+            if (SpaceCargo.Room(_definitions, profile, ship, SpaceCargoItemType.Ammo, defId) < count)
+                return false;
+
+            return _profile.TryAddCargo(ship.Id, SpaceCargoItemType.Ammo, defId, count);
+        }
+
         public bool TryStoreWeaponLoad(int slotIndex, string itemId, int count)
         {
             var ship = ActiveShip();

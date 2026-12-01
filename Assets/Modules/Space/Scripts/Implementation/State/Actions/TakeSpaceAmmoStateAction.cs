@@ -17,6 +17,7 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
         private readonly SpaceAmmoType _ammoType;
         private readonly SpaceSizeType _ammoSize;
         private readonly int _maxCount;
+        private readonly bool _exact;
 
         public string AmmoId;
         public int Count;
@@ -27,7 +28,8 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
             string preferredId,
             SpaceAmmoType ammoType,
             SpaceSizeType ammoSize,
-            int maxCount)
+            int maxCount,
+            bool exact = false)
         {
             _definitions = definitions;
             _shipId = shipId;
@@ -35,6 +37,7 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
             _ammoType = ammoType;
             _ammoSize = ammoSize;
             _maxCount = maxCount;
+            _exact = exact;
         }
 
         public override StateChangeSource Source => StateChangeSource.Space;
@@ -54,7 +57,10 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
             if (_maxCount <= 0)
                 return StateActionValidationResult.Fail("Magazine count must be greater than zero.", 983);
 
-            if (!SpaceCargo.HasAmmo(ship, _definitions, _preferredId, _ammoType, _ammoSize))
+            var has = _exact
+                ? SpaceCargo.HasExact(ship, _definitions, _preferredId, _ammoType, _ammoSize)
+                : SpaceCargo.HasAmmo(ship, _definitions, _preferredId, _ammoType, _ammoSize);
+            if (!has)
                 return StateActionValidationResult.Fail("Cargo has no matching charge.", 984);
 
             return StateActionValidationResult.Ok;
@@ -63,6 +69,13 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
         public override void Execute(SpaceProfile state)
         {
             var ship = Find(state, _shipId);
+            if (_exact)
+            {
+                if (SpaceCargo.TryTakeExact(ship, _definitions, _preferredId, _ammoType, _ammoSize, _maxCount, out Count))
+                    AmmoId = _preferredId;
+                return;
+            }
+
             SpaceCargo.TryTakeAmmo(ship, _definitions, _preferredId, _ammoType, _ammoSize, _maxCount, out AmmoId, out Count);
         }
 

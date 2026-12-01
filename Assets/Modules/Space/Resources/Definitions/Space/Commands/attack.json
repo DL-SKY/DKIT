@@ -1,0 +1,9 @@
+{
+  "Name": "command.attack.name",
+  "Description": "command.attack.description",
+  "IconResourcesPath": "Sprites/Space/Commands/Approach",
+  "PriorityOrder": 12,
+  "CommandType": "Attack",
+  "ObjectTypes": ["Ship"],
+  "Relations": ["Ally", "Enemy", "Neutral"]
+}

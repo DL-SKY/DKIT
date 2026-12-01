@@ -25,6 +25,14 @@ namespace Modules.Space.Scripts.Implementation.Commands
                     return new SpaceHoldPositionCommand(sourceId);
                 case SpaceCommandType.HoldOrbit:
                     return new SpaceHoldOrbitCommand(command, sourceId);
+                case SpaceCommandType.Reload:
+                    return new SpaceReloadCommand(sourceId);
+                case SpaceCommandType.Attack:
+                    return new SpaceAttackCommand(sourceId);
+                case SpaceCommandType.CancelAttack:
+                    return new SpaceCancelAttackCommand(sourceId);
+                case SpaceCommandType.AttackOrbit:
+                    return new SpaceAttackOrbitCommand(sourceId);
                 default:
                     return new SpaceNoneCommand(sourceId);
             }
