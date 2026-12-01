@@ -24,6 +24,11 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         /// Hull hit points. Perks scale this number. Flight does not read it yet.
         /// </summary>
         public float HullStrength;
+
+        /// <summary>
+        /// Incoming damage modifiers for the hull layer. Empty or missing leaves every damage type neutral.
+        /// </summary>
+        public List<SpaceDamageModifier> DamageModifiers;
         public SpaceSizeType SizeType;
 
         public bool HasFlightRates()

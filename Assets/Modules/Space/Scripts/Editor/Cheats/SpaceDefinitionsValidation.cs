@@ -306,7 +306,7 @@ namespace Modules.Space.Scripts.Editor.Cheats
                     issues.Add(label + " SizeParameters " + row.SizeType + " needs speed and inertia greater than zero.");
 
                 if (module.SlotType == SpaceSlotType.Weapon && !row.HasNonNegativeWeaponNumbers())
-                    issues.Add(label + " SizeParameters " + row.SizeType + " weapon damage, range, and rate must be zero or greater.");
+                    issues.Add(label + " SizeParameters " + row.SizeType + " weapon range and rate must be zero or greater.");
             }
         }
 

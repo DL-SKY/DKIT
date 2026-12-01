@@ -2,7 +2,8 @@ namespace Modules.Space.Scripts.Implementation.Definitions
 {
     /// <summary>
     /// Numbers for one <see cref="SpaceSizeType"/>.
-    /// An engine row uses speed and inertia. A weapon row uses damage, range, and shot rate.
+    /// An engine row uses speed and inertia. A weapon row uses range, shot rate, and tracking.
+    /// Damage lives on the charge, not on this row.
     /// <see cref="ShotsPerSecondMilli"/> is thousandths of a shot per second: 1000 is one shot, 5500 is 5.5.
     /// The sheet divides by 1000 and does not round to a whole shot.
     /// </summary>
@@ -11,9 +12,9 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public SpaceSizeType SizeType;
         public float MaxSpeedMetersPerSecond;
         public float InertiaSeconds;
-        public float Damage;
         public float RangeMeters;
         public int ShotsPerSecondMilli;
+        public float TrackingDegreesPerSecond;
 
         public bool IsUsable()
         {
@@ -25,9 +26,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
 
         public bool HasNonNegativeWeaponNumbers()
         {
-            return IsFinite(Damage)
-                && IsFinite(RangeMeters)
-                && Damage >= 0f
+            return IsFinite(RangeMeters)
                 && RangeMeters >= 0f
                 && ShotsPerSecondMilli >= 0;
         }

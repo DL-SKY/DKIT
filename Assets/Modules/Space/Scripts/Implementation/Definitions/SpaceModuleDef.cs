@@ -19,6 +19,37 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         /// Hit points contributed when this module is fitted as a shield. Other slot types ignore it.
         /// </summary>
         public float ShieldPoints;
+
+        /// <summary>
+        /// Incoming damage modifiers. Empty or missing adds nothing.
+        /// On a shield, <see cref="SpaceDefenseLayer.None"/> means the shield layer. On any other module, None names no layer.
+        /// </summary>
+        public List<SpaceDamageModifier> DamageModifiers;
+
+        /// <summary>
+        /// Charge kind this weapon chambers. Read for <see cref="SpaceSlotType.Weapon"/> only.
+        /// </summary>
+        public SpaceAmmoType AmmoType;
+
+        /// <summary>
+        /// Chamber size. The charge's own <see cref="SpaceAmmoDef.SizeType"/> must match. Not the target hull size.
+        /// </summary>
+        public SpaceSizeType AmmoSize;
+
+        /// <summary>
+        /// Shots before a reload. Read for weapons.
+        /// </summary>
+        public int MagazineCount;
+
+        /// <summary>
+        /// Reload duration in milliseconds. Read for weapons.
+        /// </summary>
+        public long ReloadMs;
+
+        /// <summary>
+        /// Critical hit chance in thousandths. 1000 is 100%. Read for weapons. The shot does not roll this yet.
+        /// </summary>
+        public int CritChanceMilli;
         public List<string> CommandIds;
         public string WeaponGroup;
         public SpaceSizeType SizeType;

@@ -4,7 +4,8 @@ using Modules.Space.Scripts.Implementation.Definitions;
 namespace Modules.Space.Scripts.Implementation.State
 {
     /// <summary>
-    /// One fitted weapon. Damage, range, and rate each keep their own base. The perk milli comes from the hull.
+    /// One fitted weapon. Range and rate keep their own base from the socket size row.
+    /// Damage stays at zero until the charge formula is applied. The sheet does not roll a critical hit.
     /// </summary>
     public sealed class SpaceFittedWeapon
     {
@@ -182,7 +183,6 @@ namespace Modules.Space.Scripts.Implementation.State
                 if (module == null)
                     continue;
 
-                float damage = 0f;
                 float range = 0f;
                 float rate = 0f;
                 if (SpaceProfile.TryDefinedSlot(definitions, ship, i, out var defined)
@@ -190,7 +190,6 @@ namespace Modules.Space.Scripts.Implementation.State
                     && module.TryGetSizeParameters(defined.SizeType, out var row)
                     && row != null)
                 {
-                    damage = NonNegative(row.Damage);
                     range = NonNegative(row.RangeMeters);
                     rate = row.ShotsPerSecond();
                 }
@@ -199,7 +198,7 @@ namespace Modules.Space.Scripts.Implementation.State
                 {
                     SlotIndex = i,
                     ModuleId = module.Id,
-                    Damage = Scale(perks, SpacePerkStat.WeaponDamage, damage),
+                    Damage = Scale(perks, SpacePerkStat.WeaponDamage, 0f),
                     Range = Scale(perks, SpacePerkStat.WeaponRange, range),
                     Rate = Scale(perks, SpacePerkStat.WeaponRate, rate)
                 });

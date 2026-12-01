@@ -6,7 +6,17 @@
   "SlotType": "Weapon",
   "WeaponGroup": "A",
   "SizeType": "S",
+  "AmmoType": "Energy",
+  "AmmoSize": "S",
+  "MagazineCount": 12,
+  "ReloadMs": 5000,
+  "CritChanceMilli": 0,
   "SizeParameters": [
-    { "SizeType": "S", "Damage": 10, "RangeMeters": 200, "ShotsPerSecondMilli": 2000 }
+    {
+      "SizeType": "S",
+      "RangeMeters": 200,
+      "ShotsPerSecondMilli": 2000,
+      "TrackingDegreesPerSecond": 40
+    }
   ]
 }

@@ -21,7 +21,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         Inertia,
 
         /// <summary>
-        /// Weapon damage. Base is the fitted weapon size row.
+        /// Weapon damage. Amounts live on the charge. The sheet still passes a zero base.
         /// </summary>
         WeaponDamage,
 

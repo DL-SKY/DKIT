@@ -1,0 +1,14 @@
+{
+  "Name": "ammo.laser_charge.name",
+  "Description": "ammo.laser_charge.description",
+  "AmmoType": "Energy",
+  "SizeType": "S",
+  "TargetSizeMilli": [
+    { "SizeType": "S", "Milli": 1000 },
+    { "SizeType": "M", "Milli": 500 }
+  ],
+  "DamageTypes": [
+    { "Type": "Thermal", "Amount": 8 },
+    { "Type": "Electric", "Amount": 4 }
+  ]
+}

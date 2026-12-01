@@ -35,6 +35,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             DrawHulls(definitions);
             DrawSkills(definitions);
             DrawModules(definitions);
+            DrawAmmo(definitions);
             DrawCommands(definitions);
             DrawTimedTargets(definitions);
             DrawObjects(definitions);
@@ -117,6 +118,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                 string visual = string.IsNullOrEmpty(hull.VisualResourcesPath) ? "—" : hull.VisualResourcesPath;
                 string icon = string.IsNullOrEmpty(hull.IconResourcesPath) ? "—" : hull.IconResourcesPath;
                 EditorGUILayout.LabelField((i + 1) + ". " + hull.Id + "  " + hull.SizeType + ", slots " + slotCount + ", commands " + commandCount + ", camera " + hull.CameraDistance + ", radius " + hull.Radius + ", maneuver " + hull.ManeuverabilityDegreesPerSecond + ", hull " + hull.HullStrength + ", visual " + visual + ", icon " + icon);
+                DrawDamageModifiers(hull.DamageModifiers);
                 DrawHullSlots(hull);
                 DrawHullPerks(hull);
             }
@@ -173,10 +175,11 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                     ? ", shield " + module.ShieldPoints
                     : "";
                 string weapon = module.SlotType == SpaceSlotType.Weapon
-                    ? FormatWeaponRows(module)
+                    ? FormatWeaponRows(module) + FormatWeaponChamber(module)
                     : "";
                 string icon = string.IsNullOrEmpty(module.IconResourcesPath) ? "—" : module.IconResourcesPath;
                 EditorGUILayout.LabelField((i + 1) + ". " + module.Id + "  " + module.SlotType + " " + module.SizeType + ", commands " + commandCount + ", group " + weaponGroup + engine + shield + weapon + ", icon " + icon);
+                DrawDamageModifiers(module.DamageModifiers);
             }
 
             EditorGUI.indentLevel--;
@@ -195,10 +198,90 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                 if (row == null)
                     continue;
 
-                text += ", " + row.SizeType + " damage " + row.Damage + " range " + row.RangeMeters + " rateMilli " + row.ShotsPerSecondMilli;
+                text += ", " + row.SizeType + " range " + row.RangeMeters + " rateMilli " + row.ShotsPerSecondMilli + " tracking " + row.TrackingDegreesPerSecond;
             }
 
             return text;
+        }
+
+        private static string FormatWeaponChamber(SpaceModuleDef module)
+        {
+            if (module == null)
+                return "";
+
+            return ", ammo " + module.AmmoType + " " + module.AmmoSize
+                + ", magazine " + module.MagazineCount
+                + ", reload " + module.ReloadMs
+                + ", critMilli " + module.CritChanceMilli;
+        }
+
+        private static void DrawDamageModifiers(List<SpaceDamageModifier> modifiers)
+        {
+            if (modifiers == null || modifiers.Count == 0)
+                return;
+
+            for (int i = 0; i < modifiers.Count; i++)
+            {
+                SpaceDamageModifier modifier = modifiers[i];
+                if (modifier == null)
+                    continue;
+
+                EditorGUILayout.LabelField("    " + modifier.Type + " " + modifier.DeltaMilli + " " + modifier.Layer);
+            }
+        }
+
+        private static void DrawAmmo(SpaceDefinitionsManager definitions)
+        {
+            EditorGUILayout.LabelField("Ammo:");
+            EditorGUI.indentLevel++;
+            List<string> ids = SortedIds(definitions.Ammo);
+            if (ids.Count == 0)
+                EditorGUILayout.LabelField("—", EditorStyles.miniLabel);
+
+            for (int i = 0; i < ids.Count; i++)
+            {
+                definitions.TryGetAmmo(ids[i], out SpaceAmmoDef ammo);
+                if (ammo == null)
+                    continue;
+
+                EditorGUILayout.LabelField((i + 1) + ". " + ammo.Id + "  " + ammo.AmmoType + " " + ammo.SizeType);
+                DrawAmmoTargets(ammo);
+                DrawAmmoDamage(ammo);
+            }
+
+            EditorGUI.indentLevel--;
+        }
+
+        private static void DrawAmmoTargets(SpaceAmmoDef ammo)
+        {
+            List<SpaceAmmoTargetSize> rows = ammo.TargetSizeMilli;
+            if (rows == null)
+                return;
+
+            for (int i = 0; i < rows.Count; i++)
+            {
+                SpaceAmmoTargetSize row = rows[i];
+                if (row == null)
+                    continue;
+
+                EditorGUILayout.LabelField("    target " + row.SizeType + " milli " + row.Milli);
+            }
+        }
+
+        private static void DrawAmmoDamage(SpaceAmmoDef ammo)
+        {
+            List<SpaceDamageAmount> rows = ammo.DamageTypes;
+            if (rows == null)
+                return;
+
+            for (int i = 0; i < rows.Count; i++)
+            {
+                SpaceDamageAmount row = rows[i];
+                if (row == null)
+                    continue;
+
+                EditorGUILayout.LabelField("    " + row.Type + " " + row.Amount);
+            }
         }
 
         private static void DrawCommands(SpaceDefinitionsManager definitions)

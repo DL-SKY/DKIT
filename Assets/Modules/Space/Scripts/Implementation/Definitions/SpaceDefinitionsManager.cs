@@ -13,6 +13,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public IReadOnlyDictionary<string, SpacePerkDef> Perks => _perks;
         public IReadOnlyDictionary<string, SpaceSkillDef> Skills => _skills;
         public IReadOnlyDictionary<string, SpaceModuleDef> Modules => _modules;
+        public IReadOnlyDictionary<string, SpaceAmmoDef> Ammo => _ammo;
         public IReadOnlyDictionary<string, SpaceCommandDef> Commands => _commands;
         public IReadOnlyDictionary<string, SpaceTimedTargetDef> TimedTargets => _timedTargets;
         public IReadOnlyDictionary<string, SpaceSectorDef> Sectors => _sectors;
@@ -25,6 +26,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         private Dictionary<string, SpacePerkDef> _perks = new Dictionary<string, SpacePerkDef>();
         private Dictionary<string, SpaceSkillDef> _skills = new Dictionary<string, SpaceSkillDef>();
         private Dictionary<string, SpaceModuleDef> _modules = new Dictionary<string, SpaceModuleDef>();
+        private Dictionary<string, SpaceAmmoDef> _ammo = new Dictionary<string, SpaceAmmoDef>();
         private Dictionary<string, SpaceCommandDef> _commands = new Dictionary<string, SpaceCommandDef>();
         private Dictionary<string, SpaceTimedTargetDef> _timedTargets = new Dictionary<string, SpaceTimedTargetDef>();
         private Dictionary<string, SpaceSectorDef> _sectors = new Dictionary<string, SpaceSectorDef>();
@@ -36,6 +38,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
             _perks = SpaceDefinitionLoader.Load<SpacePerkDef>(SpaceDefinitionLoader.PERKS_PATH);
             _skills = SpaceDefinitionLoader.Load<SpaceSkillDef>(SpaceDefinitionLoader.SKILLS_PATH);
             _modules = SpaceDefinitionLoader.Load<SpaceModuleDef>(SpaceDefinitionLoader.MODULES_PATH);
+            _ammo = SpaceDefinitionLoader.Load<SpaceAmmoDef>(SpaceDefinitionLoader.AMMO_PATH);
             _commands = SpaceDefinitionLoader.Load<SpaceCommandDef>(SpaceDefinitionLoader.COMMANDS_PATH);
             _timedTargets = SpaceDefinitionLoader.Load<SpaceTimedTargetDef>(SpaceDefinitionLoader.TIMED_TARGETS_PATH);
             _sectors = SpaceDefinitionLoader.Load<SpaceSectorDef>(SpaceDefinitionLoader.SECTORS_PATH);
@@ -68,6 +71,12 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         {
             module = null;
             return _modules != null && !string.IsNullOrEmpty(moduleId) && _modules.TryGetValue(moduleId, out module);
+        }
+
+        public bool TryGetAmmo(string ammoId, out SpaceAmmoDef ammo)
+        {
+            ammo = null;
+            return _ammo != null && !string.IsNullOrEmpty(ammoId) && _ammo.TryGetValue(ammoId, out ammo);
         }
 
         public bool TryGetSector(string sectorId, out SpaceSectorDef sector)

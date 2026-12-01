@@ -13,5 +13,9 @@
   "Radius": 8,
   "ManeuverabilityDegreesPerSecond": 90,
   "HullStrength": 75,
+  "DamageModifiers": [
+    { "Type": "Physical", "DeltaMilli": -250 },
+    { "Type": "Electric", "DeltaMilli": 500 }
+  ],
   "SizeType": "S"
 }
