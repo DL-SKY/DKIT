@@ -4,6 +4,6 @@
   "IconResourcesPath": "Sprites/Space/Commands/Stop",
   "PriorityOrder": 18,
   "CommandType": "CancelAttack",
-  "ObjectTypes": ["Ship", "Asteroid", "Station", "PointOfInterest"],
-  "Relations": ["Player", "Ally", "Enemy", "Neutral"]
+  "ObjectTypes": ["Ship"],
+  "Relations": ["Ally", "Enemy", "Neutral"]
 }

@@ -5,7 +5,7 @@
     { "SlotTypes": ["Weapon", "Shield"], "SizeType": "S" },
     { "SlotTypes": ["Engine"], "SizeType": "S" }
   ],
-  "CommandIds": [],
+  "CommandIds": ["cancel_all"],
   "PerkIds": ["engine_speed"],
   "VisualResourcesPath": "Prefabs/Spaceships/Fighter",
   "IconResourcesPath": "Sprites/Space/Markers/Fighter",

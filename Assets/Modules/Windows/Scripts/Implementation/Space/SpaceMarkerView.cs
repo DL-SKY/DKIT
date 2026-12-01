@@ -169,7 +169,8 @@ namespace Modules.Windows.Scripts.Implementation.Space
 
         private GameObject CreateMenuButton(SpaceMarkerMenuButton menuButton)
         {
-            var buttonObject = new GameObject(menuButton.CommandId, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            var buttonName = menuButton.SlotIndex >= 0 ? menuButton.CommandId + "#" + menuButton.SlotIndex : menuButton.CommandId;
+            var buttonObject = new GameObject(buttonName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
             buttonObject.transform.SetParent(transform, false);
             var rect = buttonObject.GetComponent<RectTransform>();
             rect.sizeDelta = new Vector2(MENU_BUTTON_SIZE, MENU_BUTTON_SIZE);
@@ -181,7 +182,7 @@ namespace Modules.Windows.Scripts.Implementation.Space
             image.color = Color.white;
             var button = buttonObject.GetComponent<Button>();
             button.targetGraphic = image;
-            button.onClick.AddListener(() => _viewModel?.ClickCommand(menuButton.CommandId, menuButton.SourceId));
+            button.onClick.AddListener(() => _viewModel?.ClickCommand(menuButton.CommandId, menuButton.SourceId, menuButton.SlotIndex));
 
             var labelObject = new GameObject("Label", typeof(RectTransform));
             labelObject.transform.SetParent(buttonObject.transform, false);

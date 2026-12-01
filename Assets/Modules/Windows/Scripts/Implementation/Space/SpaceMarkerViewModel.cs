@@ -51,7 +51,7 @@ namespace Modules.Windows.Scripts.Implementation.Space
 
         private readonly List<SpaceMarkerMenuButton> _menuButtons = new List<SpaceMarkerMenuButton>();
         private Action<SpaceMarkerViewModel> _onClick;
-        private Action<SpaceMarkerViewModel, string, string> _onCommand;
+        private Action<SpaceMarkerViewModel, string, string, int> _onCommand;
         private bool _menuOpen;
 
         public string TargetId { get; private set; }
@@ -98,9 +98,9 @@ namespace Modules.Windows.Scripts.Implementation.Space
             _onClick?.Invoke(this);
         }
 
-        public void ClickCommand(string commandId, string sourceId)
+        public void ClickCommand(string commandId, string sourceId, int slotIndex)
         {
-            _onCommand?.Invoke(this, commandId, sourceId);
+            _onCommand?.Invoke(this, commandId, sourceId, slotIndex);
         }
 
         public override void Dispose()
@@ -115,7 +115,7 @@ namespace Modules.Windows.Scripts.Implementation.Space
             SpaceMarkerSnapshot snapshot,
             string iconResourcesPath,
             Action<SpaceMarkerViewModel> onClick,
-            Action<SpaceMarkerViewModel, string, string> onCommand)
+            Action<SpaceMarkerViewModel, string, string, int> onCommand)
         {
             TargetId = snapshot.TargetId;
             DefId = snapshot.DefId;
@@ -140,7 +140,7 @@ namespace Modules.Windows.Scripts.Implementation.Space
 
             var ranked = new List<RankedCommand>();
             if (definitions.TryGetHull(ship.HullId, out var hull) && hull != null)
-                Collect(definitions, ship, hull.CommandIds, hull.Id, ranked);
+                Collect(definitions, ship, hull.CommandIds, hull.Id, -1, ranked);
 
             var slots = ship.Slots;
             if (slots != null)
@@ -154,16 +154,16 @@ namespace Modules.Windows.Scripts.Implementation.Space
                     if (!definitions.TryGetModule(slot.ModuleId, out var module) || module == null)
                         continue;
 
-                    Collect(definitions, ship, module.CommandIds, module.Id, ranked);
+                    Collect(definitions, ship, module.CommandIds, module.Id, i, ranked);
                 }
             }
 
             ranked.Sort(CompareCommands);
             for (var i = 0; i < ranked.Count; i++)
-                _menuButtons.Add(new SpaceMarkerMenuButton(ranked[i].Id, ranked[i].SourceId, ranked[i].Label, ranked[i].IconResourcesPath));
+                _menuButtons.Add(new SpaceMarkerMenuButton(ranked[i].Id, ranked[i].SourceId, ranked[i].SlotIndex, ranked[i].Label, ranked[i].IconResourcesPath));
         }
 
-        private void Collect(SpaceDefinitionsManager definitions, SpacePlayerShipState ship, List<string> commandIds, string sourceId, List<RankedCommand> ranked)
+        private void Collect(SpaceDefinitionsManager definitions, SpacePlayerShipState ship, List<string> commandIds, string sourceId, int slotIndex, List<RankedCommand> ranked)
         {
             if (commandIds == null)
                 return;
@@ -171,10 +171,14 @@ namespace Modules.Windows.Scripts.Implementation.Space
             for (var i = 0; i < commandIds.Count; i++)
             {
                 var commandId = commandIds[i];
-                if (string.IsNullOrEmpty(commandId) || Contains(ranked, commandId))
+                if (string.IsNullOrEmpty(commandId))
                     continue;
 
                 if (!definitions.TryGetCommand(commandId, out var command) || command == null)
+                    continue;
+
+                var perGun = command.CommandType == SpaceCommandType.Attack || command.CommandType == SpaceCommandType.CancelAttack;
+                if (AlreadyListed(ranked, commandId, slotIndex, perGun))
                     continue;
 
                 if (!command.Allows(ObjectType, Relation))
@@ -183,22 +187,30 @@ namespace Modules.Windows.Scripts.Implementation.Space
                 if (command.CommandType == SpaceCommandType.AttackOrbit && !SpaceFittedStats.TryAttackGap(definitions, ship, out _))
                     continue;
 
+                var label = string.IsNullOrEmpty(command.Name) ? commandId : command.Name;
+                if (perGun)
+                    label = label + " #" + slotIndex;
+
                 ranked.Add(new RankedCommand
                 {
                     Id = commandId,
                     SourceId = sourceId,
+                    SlotIndex = perGun ? slotIndex : -1,
                     Priority = command.PriorityOrder,
-                    Label = string.IsNullOrEmpty(command.Name) ? commandId : command.Name,
+                    Label = label,
                     IconResourcesPath = command.IconResourcesPath
                 });
             }
         }
 
-        private static bool Contains(List<RankedCommand> ranked, string commandId)
+        private static bool AlreadyListed(List<RankedCommand> ranked, string commandId, int slotIndex, bool perGun)
         {
             for (var i = 0; i < ranked.Count; i++)
             {
-                if (ranked[i].Id == commandId)
+                if (ranked[i].Id != commandId)
+                    continue;
+
+                if (!perGun || ranked[i].SlotIndex == slotIndex)
                     return true;
             }
 
@@ -211,6 +223,10 @@ namespace Modules.Windows.Scripts.Implementation.Space
             if (order != 0)
                 return order;
 
+            order = left.SlotIndex.CompareTo(right.SlotIndex);
+            if (order != 0)
+                return order;
+
             return string.CompareOrdinal(left.Id, right.Id);
         }
 
@@ -218,6 +234,7 @@ namespace Modules.Windows.Scripts.Implementation.Space
         {
             public string Id;
             public string SourceId;
+            public int SlotIndex;
             public int Priority;
             public string Label;
             public string IconResourcesPath;

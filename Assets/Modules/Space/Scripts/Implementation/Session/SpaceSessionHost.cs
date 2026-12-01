@@ -286,7 +286,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             return true;
         }
 
-        public bool TryAttack(string markerKey)
+        public bool TryAttack(string markerKey, int slotIndex)
         {
             var world = _session != null ? _session.World : null;
             if (world == null || !world.IsAlive())
@@ -301,33 +301,36 @@ namespace Modules.Space.Scripts.Implementation.Session
                 return false;
             }
 
-            return AimPlayerWeapons(world, target);
+            return AimPlayerWeapon(world, target, slotIndex);
         }
 
-        public bool TryClearAttack()
+        public bool TryClearAttack(int slotIndex)
         {
             var world = _session != null ? _session.World : null;
-            if (world == null || !world.IsAlive())
+            if (world == null || !world.IsAlive() || slotIndex < 0)
                 return false;
 
-            var cleared = 0;
-            var count = world.GetAllEntities(ref _entityBuffer);
-            for (var i = 0; i < count; i++)
+            var cleared = SetPlayerWeaponOrders(world, default, false, slotIndex, false);
+            if (cleared == 0)
             {
-                var entity = _entityBuffer[i];
-                if (!entity.Has<SpaceWeaponMount>() || !entity.Has<SpaceWeaponOrder>())
-                    continue;
-
-                var mount = entity.Get<SpaceWeaponMount>();
-                if (!mount.Hull.IsAlive() || !mount.Hull.Has<SpacePlayerHull>())
-                    continue;
-
-                entity.Get<SpaceWeaponOrder>() = new SpaceWeaponOrder();
-                cleared++;
+                UnityEngine.Debug.Log($"[Space] Attack was not cleared. Socket {slotIndex} has no gun.");
+                return false;
             }
 
-            UnityEngine.Debug.Log($"[Space] Attack cleared on {cleared} weapon(s).");
+            UnityEngine.Debug.Log($"[Space] Attack cleared on socket {slotIndex}.");
             return true;
+        }
+
+        public bool TryCancelAllOrders()
+        {
+            var stopped = TryStopPlayer();
+            var world = _session != null ? _session.World : null;
+            if (world == null || !world.IsAlive())
+                return stopped;
+
+            var cleared = SetPlayerWeaponOrders(world, default, false, -1, true);
+            UnityEngine.Debug.Log($"[Space] All orders cleared. Weapons reset: {cleared}.");
+            return stopped || cleared > 0;
         }
 
         public bool TryReloadWeapons()
@@ -413,36 +416,76 @@ namespace Modules.Space.Scripts.Implementation.Session
             return TrySetOrbit(markerKey, gap);
         }
 
-        private bool AimPlayerWeapons(EcsWorld world, EcsEntity target)
+        private bool AimPlayerWeapon(EcsWorld world, EcsEntity target, int slotIndex)
         {
-            var aimed = 0;
+            if (slotIndex < 0)
+            {
+                UnityEngine.Debug.LogError("[Space] Attack was not set. The button is not tied to a gun.");
+                return false;
+            }
+
+            var aimed = SetPlayerWeaponOrders(world, target, true, slotIndex, false);
+            if (aimed == 0)
+            {
+                UnityEngine.Debug.LogError($"[Space] Attack was not set. Socket {slotIndex} has no gun.");
+                return false;
+            }
+
+            UnityEngine.Debug.Log($"[Space] Socket {slotIndex} is attacking.");
+            return true;
+        }
+
+        private int SetPlayerWeaponOrders(EcsWorld world, EcsEntity target, bool attack, int slotIndex, bool abortReload)
+        {
+            var changed = 0;
             var count = world.GetAllEntities(ref _entityBuffer);
             for (var i = 0; i < count; i++)
             {
                 var entity = _entityBuffer[i];
-                if (!entity.Has<SpaceWeapon>() || !entity.Has<SpaceWeaponMount>() || !entity.Has<SpaceWeaponOrder>())
+                if (!entity.Has<SpaceWeaponMount>())
                     continue;
 
                 var mount = entity.Get<SpaceWeaponMount>();
                 if (!mount.Hull.IsAlive() || !mount.Hull.Has<SpacePlayerHull>())
                     continue;
 
-                entity.Get<SpaceWeaponOrder>() = new SpaceWeaponOrder
+                if (slotIndex >= 0 && mount.SlotIndex != slotIndex)
+                    continue;
+
+                if (attack)
                 {
-                    Target = target,
-                    HasTarget = true
-                };
-                aimed++;
+                    if (!entity.Has<SpaceWeaponOrder>())
+                        continue;
+
+                    entity.Get<SpaceWeaponOrder>() = new SpaceWeaponOrder
+                    {
+                        Target = target,
+                        HasTarget = true
+                    };
+                    changed++;
+                }
+                else if (entity.Has<SpaceWeaponOrder>())
+                {
+                    entity.Get<SpaceWeaponOrder>() = new SpaceWeaponOrder();
+                    changed++;
+                }
+
+                if (!abortReload || !entity.Has<SpaceWeaponCycle>())
+                    continue;
+
+                ref var cycle = ref entity.Get<SpaceWeaponCycle>();
+                if (!cycle.Reloading && !cycle.ManualReload)
+                    continue;
+
+                cycle.Reloading = false;
+                cycle.ReloadLeft = 0f;
+                cycle.ManualReload = false;
+                cycle.PendingAmmoId = null;
+                cycle.CooldownLeft = 0f;
+                changed++;
             }
 
-            if (aimed == 0)
-            {
-                UnityEngine.Debug.LogError("[Space] Attack was not set. The player hull has no fitted weapon.");
-                return false;
-            }
-
-            UnityEngine.Debug.Log($"[Space] Target assigned to {aimed} weapon(s).");
-            return true;
+            return changed;
         }
 
         private SpaceHullDef PlayerHull()

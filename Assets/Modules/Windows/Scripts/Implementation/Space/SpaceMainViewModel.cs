@@ -114,9 +114,10 @@ namespace Modules.Windows.Scripts.Implementation.Space
             _openMarker = marker;
         }
 
-        private void OnMarkerCommand(SpaceMarkerViewModel marker, string commandId, string sourceId)
+        private void OnMarkerCommand(SpaceMarkerViewModel marker, string commandId, string sourceId, int slotIndex)
         {
             var command = SpaceCommandFactory.Create(_definitions, commandId, sourceId);
+            command.BindSlot(slotIndex);
             command.Execute(_sessionHost, marker != null ? marker.TargetId : null);
 
             if (marker != null)

@@ -33,6 +33,8 @@ namespace Modules.Space.Scripts.Implementation.Commands
                     return new SpaceCancelAttackCommand(sourceId);
                 case SpaceCommandType.AttackOrbit:
                     return new SpaceAttackOrbitCommand(sourceId);
+                case SpaceCommandType.CancelAll:
+                    return new SpaceCancelAllCommand(sourceId);
                 default:
                     return new SpaceNoneCommand(sourceId);
             }

@@ -18,18 +18,24 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         Reload,
 
         /// <summary>
-        /// Aims every fitted gun at the clicked ship.
+        /// Aims the one gun that offered the button. Other guns keep their own targets.
         /// </summary>
         Attack,
 
         /// <summary>
-        /// Clears the gun target. The guns return to the nose on their own.
+        /// Clears the target of the one gun that offered the button. That gun returns to the nose.
         /// </summary>
         CancelAttack,
 
         /// <summary>
-        /// Orbits at the shortest fitted weapon range. Hidden when the ship has no weapon.
+        /// Orbits at the shortest fitted weapon range. Shown on the same markers as <see cref="Attack"/>.
+        /// Hidden when the ship has no weapon.
         /// </summary>
-        AttackOrbit
+        AttackOrbit,
+
+        /// <summary>
+        /// Drops every flight and weapon order. Shown on the player's own ship.
+        /// </summary>
+        CancelAll
     }
 }

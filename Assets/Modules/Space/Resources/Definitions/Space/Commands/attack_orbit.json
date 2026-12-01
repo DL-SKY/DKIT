@@ -4,6 +4,6 @@
   "IconResourcesPath": "Sprites/Space/Commands/HoldOrbit",
   "PriorityOrder": 16,
   "CommandType": "AttackOrbit",
-  "ObjectTypes": ["Ship", "Asteroid", "PointOfInterest"],
+  "ObjectTypes": ["Ship"],
   "Relations": ["Ally", "Enemy", "Neutral"]
 }

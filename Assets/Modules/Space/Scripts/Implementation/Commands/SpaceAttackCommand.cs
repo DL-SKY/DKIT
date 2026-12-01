@@ -16,7 +16,7 @@ namespace Modules.Space.Scripts.Implementation.Commands
             if (session == null)
                 return;
 
-            session.TryAttack(markerKey);
+            session.TryAttack(markerKey, SlotIndex);
         }
     }
 }

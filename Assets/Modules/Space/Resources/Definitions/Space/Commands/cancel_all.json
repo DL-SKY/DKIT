@@ -1,0 +1,9 @@
+{
+  "Name": "command.cancel_all.name",
+  "Description": "command.cancel_all.description",
+  "IconResourcesPath": "Sprites/Space/Commands/Stop",
+  "PriorityOrder": 2,
+  "CommandType": "CancelAll",
+  "ObjectTypes": ["Ship"],
+  "Relations": ["Player"]
+}
