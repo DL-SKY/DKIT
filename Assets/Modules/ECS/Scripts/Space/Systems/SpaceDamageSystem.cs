@@ -29,18 +29,20 @@ namespace Modules.ECS.Scripts.Space.Systems
         {
             if (!hit.Target.IsAlive() || !hit.Target.Has<SpaceHullPoints>())
             {
-                UnityEngine.Debug.Log($"[Space] Weapon {hit.SlotIndex} hit a target with no hull points.");
+#if UNITY_EDITOR
+                SpaceShotLog.NoHull(hit.Source, hit.SlotIndex, hit.Target);
+#endif
                 return;
             }
 
             ref var points = ref hit.Target.Get<SpaceHullPoints>();
             var defense = hit.Target.Has<SpaceDefense>() ? hit.Target.Get<SpaceDefense>() : default;
             var shieldUp = points.Shield > 0f;
-            var typed = 0f;
-            if (hit.Target.Has<SpaceHullSize>())
-                typed = SpaceDamageMath.Typed(hit.Charge, defense, shieldUp, hit.Target.Get<SpaceHullSize>().Value);
+            var parts = hit.Target.Has<SpaceHullSize>()
+                ? SpaceDamageMath.Breakdown(hit.Charge, defense, shieldUp, hit.Target.Get<SpaceHullSize>().Value)
+                : default;
             var critical = SpaceDamageMath.RollCritical(hit.CritChanceMilli);
-            var dealt = SpaceDamageMath.Final(typed, hit.Aim, hit.DistanceQuality, critical);
+            var dealt = SpaceDamageMath.Final(parts.Total, hit.Aim, hit.DistanceQuality, critical);
 
             if (shieldUp)
             {
@@ -53,7 +55,9 @@ namespace Modules.ECS.Scripts.Space.Systems
                 if (burned < 0f)
                     burned = 0f;
 
-                UnityEngine.Debug.Log($"[Space] Weapon {hit.SlotIndex} hit the shield for {dealt:0.##}. Shield {points.Shield:0.##}/{points.ShieldMax:0.##}. Burned {burned:0.##}. Critical {critical}.");
+#if UNITY_EDITOR
+                SpaceShotLog.Hit(hit.Source, hit.SlotIndex, hit.Target, hit, parts, critical, dealt, "shield", points.Shield, points.ShieldMax, burned);
+#endif
                 return;
             }
 
@@ -61,7 +65,9 @@ namespace Modules.ECS.Scripts.Space.Systems
             if (points.Hull < 0f)
                 points.Hull = 0f;
 
-            UnityEngine.Debug.Log($"[Space] Weapon {hit.SlotIndex} hit the hull for {dealt:0.##}. Hull {points.Hull:0.##}/{points.HullMax:0.##}. Critical {critical}.");
+#if UNITY_EDITOR
+            SpaceShotLog.Hit(hit.Source, hit.SlotIndex, hit.Target, hit, parts, critical, dealt, "hull", points.Hull, points.HullMax, 0f);
+#endif
         }
     }
 }

@@ -81,23 +81,36 @@ namespace Modules.ECS.Scripts.Space.Systems
                 aimYaw,
                 cycle.RangeMeters);
 
-            if (shot.Miss != SpaceShotMiss.None || shot.Chance <= 0f)
-                UnityEngine.Debug.Log($"[Space] Weapon {mount.SlotIndex} missed. Gap {shot.SurfaceMeters:0.#} m, error {shot.ErrorDegrees:0.#} deg, {MissLabel(shot.Miss)}.");
-            else if (UnityEngine.Random.value > shot.Chance)
-                UnityEngine.Debug.Log($"[Space] Weapon {mount.SlotIndex} missed the roll. Gap {shot.SurfaceMeters:0.#} m, chance {shot.Chance:0.###}.");
-            else
+            if (shot.Miss == SpaceShotMiss.None && shot.Chance > 0f)
             {
-                var hit = _world.NewEntity();
-                hit.Get<SpaceShotHit>() = new SpaceShotHit
+                var roll = UnityEngine.Random.value;
+                if (roll <= shot.Chance)
                 {
-                    Target = order.Target,
-                    SlotIndex = mount.SlotIndex,
-                    Aim = shot.Aim,
-                    DistanceQuality = shot.DistanceQuality,
-                    CritChanceMilli = cycle.CritChanceMilli,
-                    Charge = charge
-                };
+                    var hit = _world.NewEntity();
+                    hit.Get<SpaceShotHit>() = new SpaceShotHit
+                    {
+                        Source = mount.Hull,
+                        Target = order.Target,
+                        SlotIndex = mount.SlotIndex,
+                        Aim = shot.Aim,
+                        RangeFactor = shot.RangeFactor,
+                        DistanceQuality = shot.DistanceQuality,
+                        SurfaceMeters = shot.SurfaceMeters,
+                        ErrorDegrees = shot.ErrorDegrees,
+                        RangeMeters = cycle.RangeMeters,
+                        CritChanceMilli = cycle.CritChanceMilli,
+                        Charge = charge
+                    };
+                }
+#if UNITY_EDITOR
+                else
+                    SpaceShotLog.Miss(mount.Hull, mount.SlotIndex, order.Target, shot, cycle.RangeMeters, true, roll);
+#endif
             }
+#if UNITY_EDITOR
+            else
+                SpaceShotLog.Miss(mount.Hull, mount.SlotIndex, order.Target, shot, cycle.RangeMeters, false, 0f);
+#endif
 
             if (emptied)
                 BeginReload(mount.SlotIndex, ref cycle);
@@ -113,7 +126,9 @@ namespace Modules.ECS.Scripts.Space.Systems
             cycle.ReloadLeft = 0f;
             cycle.CooldownLeft = 0f;
             cycle.ShotsLeft = cycle.MagazineCount;
+#if UNITY_EDITOR
             UnityEngine.Debug.Log($"[Space] Weapon {slotIndex} reloaded. {cycle.ShotsLeft} shots.");
+#endif
         }
 
         private static void BeginReload(int slotIndex, ref SpaceWeaponCycle cycle)
@@ -128,18 +143,9 @@ namespace Modules.ECS.Scripts.Space.Systems
             cycle.Reloading = true;
             cycle.ReloadLeft = cycle.ReloadSeconds;
             cycle.CooldownLeft = 0f;
+#if UNITY_EDITOR
             UnityEngine.Debug.Log($"[Space] Weapon {slotIndex} reloading for {cycle.ReloadSeconds:0.#} s.");
-        }
-
-        private static string MissLabel(SpaceShotMiss miss)
-        {
-            switch (miss)
-            {
-                case SpaceShotMiss.Behind: return "target is behind the barrel";
-                case SpaceShotMiss.OutsideSilhouette: return "outside the target radius";
-                case SpaceShotMiss.BeyondRange: return "beyond two ranges";
-                default: return "no hit chance";
-            }
+#endif
         }
     }
 }

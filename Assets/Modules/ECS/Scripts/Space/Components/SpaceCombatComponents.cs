@@ -108,10 +108,15 @@ namespace Modules.ECS.Scripts.Space.Components
     /// </summary>
     public struct SpaceShotHit
     {
+        public EcsEntity Source;
         public EcsEntity Target;
         public int SlotIndex;
         public float Aim;
+        public float RangeFactor;
         public float DistanceQuality;
+        public float SurfaceMeters;
+        public float ErrorDegrees;
+        public float RangeMeters;
         public int CritChanceMilli;
         public SpaceCharge Charge;
     }

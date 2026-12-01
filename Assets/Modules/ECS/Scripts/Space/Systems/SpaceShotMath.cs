@@ -142,15 +142,44 @@ namespace Modules.ECS.Scripts.Space.Systems
     /// </summary>
     public static class SpaceDamageMath
     {
+        public struct Parts
+        {
+            public float ElectricRaw;
+            public float ThermalRaw;
+            public float PhysicalRaw;
+            public int ElectricDeltaMilli;
+            public int ThermalDeltaMilli;
+            public int PhysicalDeltaMilli;
+            public float Electric;
+            public float Thermal;
+            public float Physical;
+            public int SizeMilli;
+            public float Total;
+        }
+
         public static float Typed(SpaceCharge charge, SpaceDefense defense, bool shieldUp, SpaceSizeType size)
         {
-            var electric = Pass(charge.Electric, shieldUp ? defense.ShieldElectricMilli : defense.HullElectricMilli);
-            var thermal = Pass(charge.Thermal, shieldUp ? defense.ShieldThermalMilli : defense.HullThermalMilli);
-            var physical = Pass(charge.Physical, shieldUp ? defense.ShieldPhysicalMilli : defense.HullPhysicalMilli);
-            var sum = electric + thermal + physical;
-            var milli = Milli(charge, size);
-            var total = sum * milli / 1000f;
-            return total > 0f ? total : 0f;
+            return Breakdown(charge, defense, shieldUp, size).Total;
+        }
+
+        public static Parts Breakdown(SpaceCharge charge, SpaceDefense defense, bool shieldUp, SpaceSizeType size)
+        {
+            var parts = new Parts
+            {
+                ElectricRaw = charge.Electric,
+                ThermalRaw = charge.Thermal,
+                PhysicalRaw = charge.Physical,
+                ElectricDeltaMilli = Delta(defense, shieldUp, SpaceDamageType.Electric),
+                ThermalDeltaMilli = Delta(defense, shieldUp, SpaceDamageType.Thermal),
+                PhysicalDeltaMilli = Delta(defense, shieldUp, SpaceDamageType.Physical),
+                SizeMilli = Milli(charge, size)
+            };
+            parts.Electric = Pass(parts.ElectricRaw, parts.ElectricDeltaMilli);
+            parts.Thermal = Pass(parts.ThermalRaw, parts.ThermalDeltaMilli);
+            parts.Physical = Pass(parts.PhysicalRaw, parts.PhysicalDeltaMilli);
+            var total = (parts.Electric + parts.Thermal + parts.Physical) * parts.SizeMilli / 1000f;
+            parts.Total = total > 0f ? total : 0f;
+            return parts;
         }
 
         public static float Final(float typed, float aim, float distanceQuality, bool critical)
@@ -179,6 +208,28 @@ namespace Modules.ECS.Scripts.Space.Systems
                 return false;
 
             return UnityEngine.Random.value < critChanceMilli / 1000f;
+        }
+
+        private static int Delta(SpaceDefense defense, bool shieldUp, SpaceDamageType type)
+        {
+            if (shieldUp)
+            {
+                switch (type)
+                {
+                    case SpaceDamageType.Electric: return defense.ShieldElectricMilli;
+                    case SpaceDamageType.Thermal: return defense.ShieldThermalMilli;
+                    case SpaceDamageType.Physical: return defense.ShieldPhysicalMilli;
+                    default: return 0;
+                }
+            }
+
+            switch (type)
+            {
+                case SpaceDamageType.Electric: return defense.HullElectricMilli;
+                case SpaceDamageType.Thermal: return defense.HullThermalMilli;
+                case SpaceDamageType.Physical: return defense.HullPhysicalMilli;
+                default: return 0;
+            }
         }
 
         private static float Pass(float amount, int deltaMilli)
