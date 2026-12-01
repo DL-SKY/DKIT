@@ -15,7 +15,8 @@ namespace Modules.Space.Scripts.Implementation.State
 {
     /// <summary>
     /// Space profile on disk. <see cref="Init"/> prepares the folder. <see cref="LoadProfileState"/> reads the file.
-    /// Player-progress writes go through state-actions. The flight ECS world does not store this profile.
+    /// Player-progress writes go through state-actions. The file is written after every 10 successful actions and on quit.
+    /// <see cref="Save"/> writes immediately. The flight ECS world does not store this profile.
     /// </summary>
     public sealed class SpaceStateManager : IStateManager<SpaceProfile>
     {
@@ -28,10 +29,11 @@ namespace Modules.Space.Scripts.Implementation.State
             Formatting = Formatting.Indented
         };
 
-        private const int SAVE_BATCH_SIZE = 2;
+        private const int SAVE_BATCH_SIZE = 10;
 
         private SpaceDefinitionsManager _definitions;
         private StateLogic<SpaceProfile> _logic;
+        private bool _quitHooked;
 
         public string ProfileDirectory { get; private set; }
         public string ProfileFilePath { get; private set; }
@@ -49,82 +51,103 @@ namespace Modules.Space.Scripts.Implementation.State
             Directory.CreateDirectory(ProfileDirectory);
             ProfileFilePath = Path.Combine(ProfileDirectory, PROFILE_FILE_NAME);
             _logic = new StateLogic<SpaceProfile>(this, Save, SAVE_BATCH_SIZE);
+            HookQuit();
             Profile = null;
             IsReady = false;
         }
 
         public bool TrySetMaxCount(string queueId, int maxCount)
         {
-            return Apply(new SetSpaceQueueMaxCountStateAction(queueId, maxCount), true);
+            return Apply(new SetSpaceQueueMaxCountStateAction(queueId, maxCount));
         }
 
         public bool TryEnqueue(string queueId, string targetId, IReadOnlyList<SpaceTimeModifier> modifiers, long nowUnixMs)
         {
-            return Apply(new EnqueueSpaceStateAction(_definitions, queueId, targetId, modifiers, nowUnixMs), true);
+            return Apply(new EnqueueSpaceStateAction(_definitions, queueId, targetId, modifiers, nowUnixMs));
         }
 
         public bool TryEnqueueSkill(string skillId, long nowUnixMs)
         {
-            return Apply(new EnqueueSpaceSkillStateAction(_definitions, skillId, nowUnixMs), true);
+            return Apply(new EnqueueSpaceSkillStateAction(_definitions, skillId, nowUnixMs));
         }
 
         public bool TryRemoveQueuedSkill(string skillId, long nowUnixMs)
         {
-            return Apply(new RemoveSpaceQueuedSkillStateAction(skillId, nowUnixMs), true);
+            return Apply(new RemoveSpaceQueuedSkillStateAction(skillId, nowUnixMs));
         }
 
         public bool TryAdvanceQueues(long nowUnixMs)
         {
-            return Apply(new AdvanceSpaceQueuesStateAction(_definitions, nowUnixMs), true);
+            return Apply(new AdvanceSpaceQueuesStateAction(_definitions, nowUnixMs));
         }
 
         public bool TryAddQueueBoost(SpaceQueueType queueType, string tag, int deltaMilli, long expiresAtUnixMs, long nowUnixMs)
         {
-            return Apply(new AddSpaceQueueBoostStateAction(_definitions, queueType, tag, deltaMilli, expiresAtUnixMs, nowUnixMs), true);
+            return Apply(new AddSpaceQueueBoostStateAction(_definitions, queueType, tag, deltaMilli, expiresAtUnixMs, nowUnixMs));
         }
 
         public bool TryInstallModule(string shipId, int slotIndex, string moduleId)
         {
-            return Apply(new InstallSpaceModuleStateAction(_definitions, shipId, slotIndex, moduleId), true);
+            return Apply(new InstallSpaceModuleStateAction(_definitions, shipId, slotIndex, moduleId));
         }
 
         public bool TryRemoveModule(string shipId, int slotIndex)
         {
-            return Apply(new RemoveSpaceModuleStateAction(_definitions, shipId, slotIndex), true);
+            return Apply(new RemoveSpaceModuleStateAction(_definitions, shipId, slotIndex));
         }
 
         public bool TryAddCargo(string shipId, SpaceCargoItemType itemType, string defId, int count)
         {
-            return Apply(new AddSpaceCargoStateAction(_definitions, shipId, itemType, defId, count), true);
+            return Apply(new AddSpaceCargoStateAction(_definitions, shipId, itemType, defId, count));
         }
 
         public bool TryRemoveCargo(string shipId, int cellIndex, int count)
         {
-            return Apply(new RemoveSpaceCargoStateAction(shipId, cellIndex, count), true);
+            return Apply(new RemoveSpaceCargoStateAction(shipId, cellIndex, count));
         }
 
         public bool TryTakeAmmo(string shipId, string preferredId, SpaceAmmoType ammoType, SpaceSizeType ammoSize, int maxCount, out string ammoId, out int count)
         {
             var action = new TakeSpaceAmmoStateAction(_definitions, shipId, preferredId, ammoType, ammoSize, maxCount);
-            var ok = Apply(action, true);
+            var ok = Apply(action);
             ammoId = action.AmmoId;
             count = action.Count;
             return ok && count > 0;
         }
 
+        public bool TryPutSlotItem(string shipId, int slotIndex, string itemId, int count)
+        {
+            return Apply(new PutSpaceSlotItemStateAction(_definitions, shipId, slotIndex, itemId, count));
+        }
+
+        public bool TrySetSlotItem(string shipId, int slotIndex, string itemId, int count)
+        {
+            return Apply(new SetSpaceSlotItemStateAction(_definitions, shipId, slotIndex, itemId, count));
+        }
+
+        public bool TrySetSlotItemCount(string shipId, int slotIndex, int count)
+        {
+            return Apply(new SetSpaceSlotItemCountStateAction(_definitions, shipId, slotIndex, count));
+        }
+
+        public bool TryClearSlotItem(string shipId, int slotIndex)
+        {
+            return Apply(new ClearSpaceSlotItemStateAction(_definitions, shipId, slotIndex));
+        }
+
         public bool TryGrantSkill(string skillId)
         {
-            return Apply(new GrantSpaceSkillStateAction(_definitions, skillId), true);
+            return Apply(new GrantSpaceSkillStateAction(_definitions, skillId));
         }
 
         public bool TryStudySkill(string skillId)
         {
-            return Apply(new StudySpaceSkillStateAction(_definitions, skillId), true);
+            return Apply(new StudySpaceSkillStateAction(_definitions, skillId));
         }
 
         public bool TrySetSkillLevel(string skillId, int level)
         {
-            return Apply(new SetSpaceSkillLevelStateAction(_definitions, skillId, level), true);
+            return Apply(new SetSpaceSkillLevelStateAction(_definitions, skillId, level));
         }
 
         public void SaveProfileState(string profileId, bool useLightEncryption = false, string encryptionKey = null)
@@ -143,10 +166,10 @@ namespace Modules.Space.Scripts.Implementation.State
 
             ProfileFilePath = Path.Combine(ProfileDirectory, FileNameOf(profileId));
             Profile = ReadOrCreate();
-            IsReady = Apply(new EnsureSpaceQueuesStateAction(), false)
-                && Apply(new EnsureSpaceShipStateAction(_definitions), false)
-                && Apply(new EnsureSpaceSkillsStateAction(_definitions), true);
-            Apply(new AdvanceSpaceQueuesStateAction(_definitions, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()), true);
+            IsReady = Apply(new EnsureSpaceQueuesStateAction())
+                && Apply(new EnsureSpaceShipStateAction(_definitions))
+                && Apply(new EnsureSpaceSkillsStateAction(_definitions));
+            Apply(new AdvanceSpaceQueuesStateAction(_definitions, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
             return Profile;
         }
 
@@ -169,12 +192,12 @@ namespace Modules.Space.Scripts.Implementation.State
             return true;
         }
 
-        private bool Apply(IStateAction<SpaceProfile> action, bool forceSave)
+        private bool Apply(IStateAction<SpaceProfile> action)
         {
             if (_logic == null || Profile == null)
                 return false;
 
-            var result = _logic.ProcessAction(action, forceSave);
+            var result = _logic.ProcessAction(action, false);
             if (result != null && result.IsValid)
                 return true;
 
@@ -189,6 +212,20 @@ namespace Modules.Space.Scripts.Implementation.State
 
             var json = JsonConvert.SerializeObject(Profile, SETTINGS);
             File.WriteAllText(ProfileFilePath, json);
+        }
+
+        private void HookQuit()
+        {
+            if (_quitHooked)
+                return;
+
+            Application.quitting += OnQuitting;
+            _quitHooked = true;
+        }
+
+        private void OnQuitting()
+        {
+            Save();
         }
 
         private SpaceProfile ReadOrCreate()

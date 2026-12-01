@@ -57,7 +57,7 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
                 if (!_definitions.TryGetHull(ship.HullId, out var hull))
                     continue;
 
-                ship.Slots = RebuildSlots(hull, ship.Slots);
+                ship.Slots = RebuildSlots(state, ship, hull, ship.Slots);
                 EnsureDefaultModule(ship, SpaceProfile.STARTER_ENGINE_ID, SpaceSlotType.Engine);
                 EnsureDefaultModule(ship, SpaceProfile.STARTER_WEAPON_ID, SpaceSlotType.Weapon);
                 EnsureStarterCargo(state, ship);
@@ -111,7 +111,7 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
             return kept;
         }
 
-        private List<SpacePlayerShipSlot> RebuildSlots(SpaceHullDef hull, List<SpacePlayerShipSlot> saved)
+        private List<SpacePlayerShipSlot> RebuildSlots(SpaceProfile profile, SpacePlayerShipState ship, SpaceHullDef hull, List<SpacePlayerShipSlot> saved)
         {
             var slots = new List<SpacePlayerShipSlot>();
             if (hull?.Slots == null)
@@ -119,13 +119,35 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
 
             for (var i = 0; i < hull.Slots.Count; i++)
             {
-                slots.Add(new SpacePlayerShipSlot
+                var source = saved != null && i < saved.Count ? saved[i] : null;
+                var slot = new SpacePlayerShipSlot
                 {
                     ModuleId = ModuleAt(saved, i, hull.Slots[i])
-                });
+                };
+                KeepLoad(profile, ship, source, slot);
+                slots.Add(slot);
             }
 
             return slots;
+        }
+
+        private void KeepLoad(SpaceProfile profile, SpacePlayerShipState ship, SpacePlayerShipSlot source, SpacePlayerShipSlot target)
+        {
+            if (SpaceSlotLoad.IsEmpty(source))
+                return;
+
+            if (!string.IsNullOrEmpty(target.ModuleId) && SpaceSlotLoad.Accepts(_definitions, target, source.ItemId, out var capacity))
+            {
+                var count = source.Count;
+                if (count > capacity && SpaceSlotLoad.TryReturnToCargo(profile, ship, _definitions, source, count - capacity))
+                    count = capacity;
+
+                SpaceSlotLoad.Write(target, source.ItemId, count);
+                return;
+            }
+
+            if (!SpaceSlotLoad.TryReturnToCargo(profile, ship, _definitions, source, source.Count))
+                SpaceSlotLoad.Write(target, source.ItemId, source.Count);
         }
 
         private string ModuleAt(List<SpacePlayerShipSlot> saved, int index, SpaceHullSlotDef defined)

@@ -162,15 +162,28 @@ namespace Modules.Space.Scripts.Implementation.Session
                 var shots = 0;
                 var ammoId = (string)null;
                 SpaceAmmoDef ammo = null;
-                if (state != null && ship != null && magazine > 0
-                    && state.TryTakeAmmo(ship.Id, null, module.AmmoType, module.AmmoSize, magazine, out ammoId, out var taken))
+                var slot = SlotAt(ship, fitted.SlotIndex);
+                if (SpaceSlotLoad.TryReadWeapon(definitions, slot, magazine, out ammoId, out shots))
                 {
-                    shots = taken;
                     if (definitions.TryGetAmmo(ammoId, out var loaded))
                         ammo = loaded;
                 }
-                else
-                    ammo = null;
+                else if (SpaceSlotLoad.IsEmpty(slot) && state != null && ship != null && magazine > 0
+                    && state.TryTakeAmmo(ship.Id, null, module.AmmoType, module.AmmoSize, magazine, out ammoId, out var taken))
+                {
+                    if (state.TrySetSlotItem(ship.Id, fitted.SlotIndex, ammoId, taken))
+                    {
+                        shots = taken;
+                        if (definitions.TryGetAmmo(ammoId, out var loaded))
+                            ammo = loaded;
+                    }
+                    else
+                    {
+                        state.TryAddCargo(ship.Id, SpaceCargoItemType.Ammo, ammoId, taken);
+                        shots = 0;
+                        ammoId = null;
+                    }
+                }
 
                 var charge = CopyCharge(ammo);
                 var entity = world.NewEntity();
@@ -198,6 +211,15 @@ namespace Modules.Space.Scripts.Implementation.Session
 
             if (mounted == 0)
                 UnityEngine.Debug.Log("[Space] No fitted weapon. Guns were not created.");
+        }
+
+        private static SpacePlayerShipSlot SlotAt(SpacePlayerShipState ship, int slotIndex)
+        {
+            var slots = ship != null ? ship.Slots : null;
+            if (slots == null || slotIndex < 0 || slotIndex >= slots.Count)
+                return null;
+
+            return slots[slotIndex];
         }
 
         private static void AddFittedShields(ref SpaceDefense defense, SpaceDefinitionsManager definitions, SpacePlayerShipState ship)

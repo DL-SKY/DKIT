@@ -63,6 +63,7 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
             TryGetSlot(ship, _slotIndex, out var slot);
             _definitions.TryGetModule(_moduleId, out var module);
             slot.ModuleId = string.IsNullOrEmpty(module.Id) ? _moduleId : module.Id;
+            SpaceSlotLoad.Clear(slot);
         }
 
         private static SpacePlayerShipState FindShip(SpaceProfile state, string shipId)

@@ -1,5 +1,6 @@
 using System;
 using Leopotam.Ecs;
+using Modules.ECS.Scripts.Space.Components;
 using Modules.ECS.Scripts.Space.Systems;
 using Modules.Utils.Scripts.Components;
 using Zenject.Scripts.Factories;
@@ -19,6 +20,7 @@ namespace Modules.Space.Scripts.Implementation.Session
 
         private EcsWorld _world;
         private EcsSystems _systems;
+        private EcsEntity[] _entities = Array.Empty<EcsEntity>();
         private bool _subscribed;
 
         public EcsWorld World => _world;
@@ -82,6 +84,8 @@ namespace Modules.Space.Scripts.Implementation.Session
 
         public void Dispose()
         {
+            FlushWeaponLoads();
+
             if (_subscribed && _updater != null)
             {
                 _updater.OnUpdate -= OnUpdate;
@@ -99,6 +103,27 @@ namespace Modules.Space.Scripts.Implementation.Session
                 _world.Destroy();
                 _world = null;
                 UnityEngine.Debug.Log("[Space] Session world disposed.");
+            }
+        }
+
+        private void FlushWeaponLoads()
+        {
+            if (_world == null || _weaponSupply == null)
+                return;
+
+            var listed = _world.GetAllEntities(ref _entities);
+            for (var i = 0; i < listed && i < _entities.Length; i++)
+            {
+                var entity = _entities[i];
+                if (!entity.IsAlive() || !entity.Has<SpaceWeaponMount>() || !entity.Has<SpaceWeaponCycle>())
+                    continue;
+
+                var mount = entity.Get<SpaceWeaponMount>();
+                if (!mount.Hull.IsAlive() || !mount.Hull.Has<SpacePlayerHull>())
+                    continue;
+
+                var cycle = entity.Get<SpaceWeaponCycle>();
+                _weaponSupply.TryStoreWeaponLoad(mount.SlotIndex, cycle.AmmoId, cycle.ShotsLeft);
             }
         }
 

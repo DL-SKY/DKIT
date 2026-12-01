@@ -173,15 +173,19 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                     continue;
 
                 string moduleId = string.IsNullOrEmpty(slot.ModuleId) ? "—" : slot.ModuleId;
+                string load = SpaceSlotLoad.IsEmpty(slot) ? "empty" : slot.ItemId + " x" + slot.Count;
                 string socket = "—";
                 if (definitions != null && SpaceProfile.TryDefinedSlot(definitions, ship, slotIndex, out SpaceHullSlotDef defined))
                     socket = SpaceSlotTypes.Format(defined.SlotTypes) + " " + defined.SizeType;
-                EditorGUILayout.LabelField("    " + socket + "  " + moduleId);
+                EditorGUILayout.LabelField("    " + socket + "  " + moduleId + "  " + load);
                 if (state == null || definitions == null)
                     continue;
 
                 if (!string.IsNullOrEmpty(slot.ModuleId))
                 {
+                    if (!SpaceSlotLoad.IsEmpty(slot) && GUILayout.Button("Clear load", GUILayout.Height(20f)))
+                        state.TryClearSlotItem(ship.Id, slotIndex);
+
                     if (GUILayout.Button("Remove", GUILayout.Height(20f)))
                         state.TryRemoveModule(ship.Id, slotIndex);
                     continue;

@@ -149,6 +149,7 @@ namespace Modules.ECS.Scripts.Space.Systems
             cycle.AmmoId = ammoId;
             cycle.ShotsLeft = count;
             cycle.OutOfAmmo = false;
+            _supply.TryStoreWeaponLoad(slotIndex, ammoId, count);
             if (_supply.TryGetAmmo(ammoId, out var ammo))
                 charge = SpaceCombatSpawn.CopyCharge(ammo);
 #if UNITY_EDITOR

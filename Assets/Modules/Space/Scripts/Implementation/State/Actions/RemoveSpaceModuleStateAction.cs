@@ -40,6 +40,11 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
             if (string.IsNullOrEmpty(slot.ModuleId))
                 return StateActionValidationResult.Fail("Socket is already empty.", 964);
 
+            if (!SpaceSlotLoad.IsEmpty(slot)
+                && (!SpaceSlotLoad.TryCargoItem(_definitions, slot, out var itemType)
+                    || SpaceCargo.Room(_definitions, state, ship, itemType, slot.ItemId) < slot.Count))
+                return StateActionValidationResult.Fail("Cargo has no room for the module load.", 994);
+
             return StateActionValidationResult.Ok;
         }
 
@@ -47,7 +52,11 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
         {
             var ship = FindShip(state, _shipId);
             TryGetSlot(ship, _slotIndex, out var slot);
+            if (!SpaceSlotLoad.IsEmpty(slot))
+                SpaceSlotLoad.TryReturnToCargo(state, ship, _definitions, slot, slot.Count);
+
             slot.ModuleId = null;
+            SpaceSlotLoad.Clear(slot);
         }
 
         private static SpacePlayerShipState FindShip(SpaceProfile state, string shipId)

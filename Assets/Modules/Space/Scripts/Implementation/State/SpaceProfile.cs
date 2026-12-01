@@ -81,9 +81,13 @@ namespace Modules.Space.Scripts.Implementation.State
 
     /// <summary>
     /// One fitted module. The socket is the hull slot at the same index. An empty <see cref="ModuleId"/> means the socket is free.
+    /// <see cref="ItemId"/> and <see cref="Count"/> are the consumable already inside that module, not the cargo.
+    /// An empty <see cref="ItemId"/> or a <see cref="Count"/> of zero means the module holds nothing.
     /// </summary>
     public sealed class SpacePlayerShipSlot
     {
         public string ModuleId;
+        public string ItemId;
+        public int Count;
     }
 }
