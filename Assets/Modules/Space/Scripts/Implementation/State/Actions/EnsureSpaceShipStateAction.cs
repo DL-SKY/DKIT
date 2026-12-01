@@ -8,6 +8,8 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
 {
     /// <summary>
     /// Keeps hangar instances, fills a missing active ship, and rebuilds sockets from the hull def.
+    /// An empty engine socket receives <see cref="SpaceProfile.STARTER_ENGINE_ID"/>.
+    /// An empty weapon socket receives <see cref="SpaceProfile.STARTER_WEAPON_ID"/>.
     /// </summary>
     public sealed class EnsureSpaceShipStateAction : StateActionBase<SpaceProfile>
     {
@@ -55,7 +57,8 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
                     continue;
 
                 ship.Slots = RebuildSlots(hull, ship.Slots);
-                EnsureDefaultEngine(ship);
+                EnsureDefaultModule(ship, SpaceProfile.STARTER_ENGINE_ID, SpaceSlotType.Engine);
+                EnsureDefaultModule(ship, SpaceProfile.STARTER_WEAPON_ID, SpaceSlotType.Weapon);
             }
         }
 
@@ -138,15 +141,19 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
             return module.Id;
         }
 
-        private void EnsureDefaultEngine(SpacePlayerShipState ship)
+        /// <summary>
+        /// Puts the starter module into the first empty socket that accepts it.
+        /// An occupied socket is left as saved.
+        /// </summary>
+        private void EnsureDefaultModule(SpacePlayerShipState ship, string moduleId, SpaceSlotType slotType)
         {
             if (ship?.Slots == null || !_definitions.TryGetHull(ship.HullId, out var hull) || hull?.Slots == null)
                 return;
 
-            if (!_definitions.TryGetModule(SpaceProfile.STARTER_ENGINE_ID, out var engine) || engine == null)
+            if (!_definitions.TryGetModule(moduleId, out var module) || module == null)
                 return;
 
-            if (engine.SlotType != SpaceSlotType.Engine || !engine.IsUsable())
+            if (module.SlotType != slotType || !module.IsUsable())
                 return;
 
             var count = ship.Slots.Count < hull.Slots.Count ? ship.Slots.Count : hull.Slots.Count;
@@ -157,10 +164,10 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
                 if (slot == null || defined == null || !string.IsNullOrEmpty(slot.ModuleId))
                     continue;
 
-                if (!SpaceSlotTypes.Allows(defined.SlotTypes, SpaceSlotType.Engine) || !engine.AllowsSlotSize(defined.SizeType))
+                if (!SpaceSlotTypes.Allows(defined.SlotTypes, slotType) || !module.AllowsSlotSize(defined.SizeType))
                     continue;
 
-                slot.ModuleId = engine.Id;
+                slot.ModuleId = string.IsNullOrEmpty(module.Id) ? moduleId : module.Id;
                 return;
             }
         }

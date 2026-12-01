@@ -9,6 +9,7 @@ namespace Modules.Space.Scripts.Implementation.State
     {
         public const string STARTER_HULL_ID = "Fighter";
         public const string STARTER_ENGINE_ID = "engine_default";
+        public const string STARTER_WEAPON_ID = "laser_a";
 
         public string ActiveShipId;
         public List<SpacePlayerShipState> Ships = new List<SpacePlayerShipState>();
