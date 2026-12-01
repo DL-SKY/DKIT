@@ -27,6 +27,7 @@ namespace Modules.Space.Scripts.Implementation.State
         public SpaceStatScale Maneuverability;
         public SpaceStatScale Shield;
         public SpaceStatScale HullStrength;
+        public SpaceStatScale CargoCells;
         public List<SpaceFittedWeapon> Weapons = new List<SpaceFittedWeapon>();
 
         public static SpaceFittedStats Build(SpaceDefinitionsManager definitions, SpaceProfile profile, SpacePlayerShipState ship)
@@ -48,6 +49,7 @@ namespace Modules.Space.Scripts.Implementation.State
             stats.Maneuverability = Scale(perks, SpacePerkStat.Maneuverability, turnBase);
             stats.Shield = Scale(perks, SpacePerkStat.Shield, SumShield(definitions, ship));
             stats.HullStrength = Scale(perks, SpacePerkStat.HullStrength, HullStrengthOf(hull));
+            stats.CargoCells = Scale(perks, SpacePerkStat.CargoCells, CargoCellsOf(hull));
             stats.Weapons = ReadWeapons(definitions, ship, perks);
             return stats;
         }
@@ -141,6 +143,14 @@ namespace Modules.Space.Scripts.Implementation.State
                 return 0f;
 
             return value;
+        }
+
+        private static float CargoCellsOf(SpaceHullDef hull)
+        {
+            if (hull == null || hull.CargoCells <= 0)
+                return 0f;
+
+            return hull.CargoCells;
         }
 
         private static float HullStrengthOf(SpaceHullDef hull)

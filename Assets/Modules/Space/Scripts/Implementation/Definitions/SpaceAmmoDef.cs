@@ -15,6 +15,11 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public string Description;
         public SpaceAmmoType AmmoType;
         public SpaceSizeType SizeType;
+
+        /// <summary>
+        /// Most copies of this charge that share one cargo cell. Values below 1 are treated as 1.
+        /// </summary>
+        public int MaxStack;
         public List<SpaceAmmoTargetSize> TargetSizeMilli;
         public List<SpaceDamageAmount> DamageTypes;
     }

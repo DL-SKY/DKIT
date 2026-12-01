@@ -55,6 +55,11 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public SpaceSizeType SizeType;
         public List<SpaceModuleSizeParameters> SizeParameters;
 
+        /// <summary>
+        /// Most copies of this module that share one cargo cell. Values below 1 are treated as 1.
+        /// </summary>
+        public int MaxStack;
+
         public bool TryGetSizeParameters(SpaceSizeType sizeType, out SpaceModuleSizeParameters parameters)
         {
             parameters = null;

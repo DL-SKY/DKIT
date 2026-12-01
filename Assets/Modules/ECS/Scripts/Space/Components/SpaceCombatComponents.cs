@@ -1,4 +1,5 @@
 using Leopotam.Ecs;
+using Modules.Space.Scripts.Implementation.Definitions;
 
 namespace Modules.ECS.Scripts.Space.Components
 {
@@ -51,6 +52,10 @@ namespace Modules.ECS.Scripts.Space.Components
         public float ReloadLeft;
         public bool Reloading;
         public int CritChanceMilli;
+        public SpaceAmmoType AmmoType;
+        public SpaceSizeType AmmoSize;
+        public string AmmoId;
+        public bool OutOfAmmo;
     }
 
     /// <summary>

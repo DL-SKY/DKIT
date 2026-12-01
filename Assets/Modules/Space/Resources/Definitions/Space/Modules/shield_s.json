@@ -6,6 +6,7 @@
   "SlotType": "Shield",
   "SizeType": "S",
   "ShieldPoints": 100,
+  "MaxStack": 1,
   "DamageModifiers": [
     { "Type": "Thermal", "DeltaMilli": 250, "Layer": "Shield" },
     { "Type": "Electric", "DeltaMilli": -500, "Layer": "Shield" }

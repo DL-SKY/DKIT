@@ -46,6 +46,11 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         HullStrength,
 
         /// <summary>
+        /// Cargo cells. Base is the hull def. The hold uses the scaled result rounded down.
+        /// </summary>
+        CargoCells,
+
+        /// <summary>
         /// Skill study speed. This is not a ship stat. <see cref="SpacePerkEffect.Tag"/> empty applies to every skill.
         /// A tag applies only when the skill being studied has that tag. <see cref="SpacePerkEffect.IsAbsolute"/> is ignored.
         /// </summary>

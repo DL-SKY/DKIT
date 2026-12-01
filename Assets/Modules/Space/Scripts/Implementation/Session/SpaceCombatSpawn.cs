@@ -25,6 +25,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             EcsWorld world,
             EcsEntity player,
             SpaceDefinitionsManager definitions,
+            SpaceStateManager state,
             SpacePlayerShipState ship,
             SpaceFittedStats stats,
             SpaceHullDef hull)
@@ -51,7 +52,7 @@ namespace Modules.Space.Scripts.Implementation.Session
                 player.Get<SpaceHullSize>() = new SpaceHullSize { Value = hull.SizeType };
 
             UnityEngine.Debug.Log($"[Space] Hull pools. Shield {shield}, hull {hullPoints}.");
-            MountWeapons(world, player, definitions, ship, stats);
+            MountWeapons(world, player, definitions, state, ship, stats);
         }
 
         public static bool TrySpawnPractice(EcsWorld world, EcsEntity player, SpaceDefinitionsManager definitions, SpaceHullDef hull, out Transform view)
@@ -130,7 +131,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             return true;
         }
 
-        private static void MountWeapons(EcsWorld world, EcsEntity player, SpaceDefinitionsManager definitions, SpacePlayerShipState ship, SpaceFittedStats stats)
+        private static void MountWeapons(EcsWorld world, EcsEntity player, SpaceDefinitionsManager definitions, SpaceStateManager state, SpacePlayerShipState ship, SpaceFittedStats stats)
         {
             var weapons = stats != null ? stats.Weapons : null;
             if (weapons == null || weapons.Count == 0)
@@ -156,10 +157,22 @@ namespace Modules.Space.Scripts.Implementation.Session
                     && row != null)
                     tracking = NonNegative(row.TrackingDegreesPerSecond);
 
-                var ammo = FindCharge(definitions, module);
-                var charge = CopyCharge(ammo);
                 var magazine = module.MagazineCount > 0 ? module.MagazineCount : 0;
                 var reloadSeconds = module.ReloadMs > 0 ? module.ReloadMs / 1000f : 0f;
+                var shots = 0;
+                var ammoId = (string)null;
+                SpaceAmmoDef ammo = null;
+                if (state != null && ship != null && magazine > 0
+                    && state.TryTakeAmmo(ship.Id, null, module.AmmoType, module.AmmoSize, magazine, out ammoId, out var taken))
+                {
+                    shots = taken;
+                    if (definitions.TryGetAmmo(ammoId, out var loaded))
+                        ammo = loaded;
+                }
+                else
+                    ammo = null;
+
+                var charge = CopyCharge(ammo);
                 var entity = world.NewEntity();
                 entity.Get<SpaceWeapon>();
                 entity.Get<SpaceWeaponMount>() = new SpaceWeaponMount { Hull = player, SlotIndex = fitted.SlotIndex };
@@ -170,14 +183,17 @@ namespace Modules.Space.Scripts.Implementation.Session
                     RangeMeters = NonNegative(fitted.Range.Value),
                     ShotsPerSecond = NonNegative(fitted.Rate.Value),
                     MagazineCount = magazine,
-                    ShotsLeft = magazine,
+                    ShotsLeft = shots,
                     ReloadSeconds = reloadSeconds,
-                    CritChanceMilli = module.CritChanceMilli
+                    CritChanceMilli = module.CritChanceMilli,
+                    AmmoType = module.AmmoType,
+                    AmmoSize = module.AmmoSize,
+                    AmmoId = ammoId
                 };
                 entity.Get<SpaceCharge>() = charge;
                 mounted++;
-                var chargeId = ammo != null ? ammo.Id : "none";
-                UnityEngine.Debug.Log($"[Space] Weapon {fitted.SlotIndex} mounted. Range {NonNegative(fitted.Range.Value)}, rate {NonNegative(fitted.Rate.Value)}, tracking {tracking}, charge {chargeId}.");
+                var chargeId = shots > 0 && ammo != null ? ammo.Id : "none";
+                UnityEngine.Debug.Log($"[Space] Weapon {fitted.SlotIndex} mounted. Range {NonNegative(fitted.Range.Value)}, rate {NonNegative(fitted.Rate.Value)}, tracking {tracking}, charge {chargeId}, shots {shots}.");
             }
 
             if (mounted == 0)
@@ -223,27 +239,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             return module;
         }
 
-        private static SpaceAmmoDef FindCharge(SpaceDefinitionsManager definitions, SpaceModuleDef module)
-        {
-            if (definitions == null || definitions.Ammo == null || module == null)
-                return null;
-
-            SpaceAmmoDef found = null;
-            var count = 0;
-            foreach (var pair in definitions.Ammo)
-            {
-                var candidate = pair.Value;
-                if (candidate == null || candidate.AmmoType != module.AmmoType || candidate.SizeType != module.AmmoSize)
-                    continue;
-
-                found = candidate;
-                count++;
-            }
-
-            return count == 1 ? found : null;
-        }
-
-        private static SpaceCharge CopyCharge(SpaceAmmoDef ammo)
+        public static SpaceCharge CopyCharge(SpaceAmmoDef ammo)
         {
             var charge = new SpaceCharge { Loaded = ammo != null };
             if (ammo == null)

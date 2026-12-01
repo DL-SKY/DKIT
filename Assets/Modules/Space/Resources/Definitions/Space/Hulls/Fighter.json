@@ -17,5 +17,6 @@
     { "Type": "Physical", "DeltaMilli": -250 },
     { "Type": "Electric", "DeltaMilli": 500 }
   ],
-  "SizeType": "S"
+  "SizeType": "S",
+  "CargoCells": 8
 }

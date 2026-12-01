@@ -107,7 +107,7 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `SpacePerkDef` | `Name` | `string` | `Name` | ключ локализации названия |
 | `SpacePerkDef` | `Description` | `string` | `Description` | ключ локализации описания |
 | `SpacePerkDef` | `Effects` | `List<SpacePerkEffect>` | `Effects` | изменения характеристик. Несколько записей одной характеристики складываются |
-| `SpacePerkEffect` | `Stat` | `SpacePerkStat` | `Stat` | какая база меняется: `EngineSpeed`, `Maneuverability`, `Inertia`, `WeaponDamage`, `WeaponRange`, `WeaponRate`, `Shield`, `HullStrength`, `SkillStudySpeed` |
+| `SpacePerkEffect` | `Stat` | `SpacePerkStat` | `Stat` | какая база меняется: `EngineSpeed`, `Maneuverability`, `Inertia`, `WeaponDamage`, `WeaponRange`, `WeaponRate`, `Shield`, `HullStrength`, `CargoCells`, `SkillStudySpeed` |
 | `SpacePerkEffect` | `DeltaMilli` | `int` | `DeltaMilli` | процентная добавка к 1000, либо штуки, если включён `IsAbsolute`. Смысл числа и формула — в разделе «Перки» |
 | `SpacePerkEffect` | `IsAbsolute` | `bool` | `IsAbsolute` | выключено или поле отсутствует — `DeltaMilli` это проценты. Включено — `DeltaMilli` прибавляется к базе как единицы |
 | `SpacePerkEffect` | `Tag` | `string` | `Tag` | читается только у `SkillStudySpeed`. Пусто — любой навык. Иначе навык ускоряется, только если этот тег есть в его `Tags` |
@@ -130,6 +130,7 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `SpaceHullDef` | `Radius` | `float` | `Radius` | радиус сферы корпуса в метрах |
 | `SpaceHullDef` | `ManeuverabilityDegreesPerSecond` | `float` | `ManeuverabilityDegreesPerSecond` | насколько быстро нос поворачивается к желаемому рысканию. Форма корпуса, не двигатель |
 | `SpaceHullDef` | `HullStrength` | `float` | `HullStrength` | прочность корпуса. Больше нуля. Перки стата `HullStrength` масштабируют это число. В полёт не копируется |
+| `SpaceHullDef` | `CargoCells` | `int` | `CargoCells` | база ячеек трюма. Перки стата `CargoCells` масштабируют её той же формулой. В трюм идёт целая часть, округление вниз. В стейте лежат только занятые ячейки |
 | `SpaceHullDef` | `DamageModifiers` | `List<SpaceDamageModifier>` | `DamageModifiers` | модификаторы входящего урона слоя корпуса. Нет записи типа — множитель 1. Пустой список допустим |
 | `SpaceHullDef` | `SizeType` | `SpaceSizeType` | `SizeType` | типоразмер корпуса: `XXS` люди и боеприпасы, `XS` дроны, `S` лёгкий истребитель, затем `M`, `L`, `XL`, `XXL` |
 | `SpaceModuleDef` | `Name` | `string` | `Name` | ключ локализации названия. Круг его не читает |
@@ -137,6 +138,7 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `SpaceModuleDef` | `IconResourcesPath` | `string` | `IconResourcesPath` | картинка модуля. Путь в `Resources` на спрайт. Круг её не читает |
 | `SpaceModuleDef` | `CommandIds` | `List<string>` | `CommandIds` | id `SpaceCommandDef`, которые модуль добавляет кругу, когда стоит в гнезде активного корабля |
 | `SpaceModuleDef` | `SlotType` | `SpaceSlotType` | `SlotType` | тип самого модуля, один: `Weapon`, `Engine`, `Shield`, `Mining`, `Launcher`, `Drone`. В гнездо встаёт, если этот тип есть в `SlotTypes` гнезда |
+| `SpaceModuleDef` | `MaxStack` | `int` | `MaxStack` | сколько копий модуля делят одну ячейку трюма. Меньше 1 читается как 1 |
 | `SpaceModuleDef` | `ShieldPoints` | `float` | `ShieldPoints` | очки щита. Складываются у надетых модулей типа `Shield`. Ноль допустим. У другого типа поле не читается |
 | `SpaceModuleDef` | `DamageModifiers` | `List<SpaceDamageModifier>` | `DamageModifiers` | модификаторы входящего урона. У щита пустой список допустим и значит, что все типы нейтральны. `Layer` `None` на щите — это слой щита. На другом модуле `None` слой не называет |
 | `SpaceModuleDef` | `AmmoType` | `SpaceAmmoType` | `AmmoType` | какой вид заряда принимает орудие. Сейчас `Energy`. Читает только `Weapon` |
@@ -160,6 +162,7 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `SpaceAmmoDef` | `Description` | `string` | `Description` | ключ локализации описания |
 | `SpaceAmmoDef` | `AmmoType` | `SpaceAmmoType` | `AmmoType` | вид заряда. Должен совпасть с `AmmoType` орудия |
 | `SpaceAmmoDef` | `SizeType` | `SpaceSizeType` | `SizeType` | размер самого заряда, не размер цели |
+| `SpaceAmmoDef` | `MaxStack` | `int` | `MaxStack` | сколько зарядов делят одну ячейку трюма. Меньше 1 читается как 1 |
 | `SpaceAmmoDef` | `TargetSizeMilli` | `List<SpaceAmmoTargetSize>` | `TargetSizeMilli` | множитель по типоразмеру цели. 1000 — итог после защит без изменения. Нет строки размера — множитель 0 |
 | `SpaceAmmoTargetSize` | `SizeType` | `SpaceSizeType` | `SizeType` | типоразмер цели: корабль, дрон и любой другой корпус |
 | `SpaceAmmoTargetSize` | `Milli` | `int` | `Milli` | тысячные множителя. 1000 — это ×1, 500 — половина |
@@ -238,7 +241,7 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 
 Щит уже кончился, удар в корпус `S`. Термический `8 × 1 = 8`. Электрический `4 × 1,5 = 6`. Сумма 14, множитель 1000, корпус теряет 14.
 
-Орудие `laser_a` этот заряд само не вставляет. Оно только объявляет камору `Energy` размера `S`, обойму 12, перезарядку 5000 мс и шанс крита 0. Строка гнезда `S`: дальность 200 м, 2000 тысячных выстрела в секунду, слежение 40 °/с.
+Орудие `laser_a` само заряд в трюм не кладёт. Оно объявляет камору `Energy` размера `S`, обойму 12, перезарядку 5000 мс и шанс крита 0. Первая обойма и каждая перезарядка забирают патроны из трюма активного корабля. Строка гнезда `S`: дальность 200 м, 2000 тысячных выстрела в секунду, слежение 40 °/с.
 
 ```json
 {
@@ -297,7 +300,7 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 
 Пример. База скорости 100. Один перк даёт `EngineSpeed` `500`, другой `EngineSpeed` `-100` и штучные `10`. Сумма процентов 400. 1000 + 400 = 1400. База со штуками 110. Итог 110 × 1.4 = 154.
 
-Формула живёт в `SpacePerkMath`. `CombineAbsolute` возвращает сумму штук. `CombineMilli` возвращает 1000 плюс сумму процентных добавок. `Apply` считает итог по формуле выше. `Scale` кладёт базу, штуки, милли и итог в `SpaceStatScale`. При старте `SpaceStateInitTask` гоняет контрольный пример 500, −100 и штучные 10 и ждёт 154. Падение останавливает старт с кодом `SpaceInitErrorCodes.PERK_SCALE` (8). Для ячеек и строк очереди, когда у этих характеристик появится база, итог нужно будет делать целым: процент поверх штук может дать дробь. Скорость, инерция и манёвренность остаются дробными.
+Формула живёт в `SpacePerkMath`. `CombineAbsolute` возвращает сумму штук. `CombineMilli` возвращает 1000 плюс сумму процентных добавок. `Apply` считает итог по формуле выше. `Scale` кладёт базу, штуки, милли и итог в `SpaceStatScale`. `FloorCells` считает ту же формулу в целых и отбрасывает дробь вниз. Отрицательный итог даёт 0 ячеек. При старте `SpaceStateInitTask` гоняет контрольный пример 500, −100 и штучные 10 и ждёт 154, плюс ячейки: 8 и 10% дают 8, штучные 2 дают 10, штучная 1 и 10% дают 9. Падение останавливает старт с кодом `SpaceInitErrorCodes.PERK_SCALE` (8). Строки очереди, когда у них появится база, тоже нужно будет делать целыми. Скорость, инерция и манёвренность остаются дробными.
 
 Сборку по ангару делает `SpaceFittedStats.Build`. Она читает перки корпуса и базы, в профиль и в мир ничего не пишет. На создании корпуса в сектор копируется только итог трёх чисел: скорость и инерция в `SpaceMotion`, манёвренность в `SpaceTurnRate`. Щит и прочность корпуса собираются на листе и в компоненты полёта не копируются. Дальность и скорострельность орудия по-прежнему берутся из строки `SizeParameters` гнезда. Величины урона лежат на заряде и на лист пока не переносятся: там у надетого орудия урон остаётся 0. Секция Profile окна `Tools/Space` показывает базу, штуки, милли и итог. База скорострельности на листе — выстрелы в секунду: 2000 тысячных дают базу 2. Штучный перк `WeaponRate` прибавляет целые выстрелы в секунду, не тысячные.
 
@@ -311,6 +314,7 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `WeaponRate` | `ShotsPerSecondMilli` той же строки, делённое на 1000 без округления до целого выстрела |
 | `Shield` | сумма `ShieldPoints` всех надетых щитовых модулей. Своего числа щита на корпусе нет |
 | `HullStrength` | `HullStrength` корпуса |
+| `CargoCells` | `CargoCells` корпуса. Итог трюма — целые ячейки, дробь отбрасывается вниз. 8 ячеек и 10% остаются 8. Штучные 2 дают 10. Штучная 1 и 10% дают 9 из 9.9 |
 | `SkillStudySpeed` | не характеристика корабля. Процент скорости изучения. Пустой `Tag` — вся очередь навыков, иначе только навык с этим тегом. `IsAbsolute` на этом стате изучение не читает |
 
 Кнопка **Test definitions** смотрит только `PerkIds` корпуса: строка не пустая и `SpacePerkDef` с этим id загружен. Пустое имя, пустое описание и пустой список эффектов самого перка она пока не бракует. Старт Play из-за битой ссылки не падает.
@@ -376,7 +380,7 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `Objects/player_spawn.json` | `player_spawn` | `Spawn`, без префаба, масштаб `1`, радиус `0` |
 | `Objects/asteroid_near.json` | `asteroid_near` | `Asteroid`, `Prefabs/Asteroids/AsteroidNear`, масштаб `0.08`, радиус `9.967` |
 | `Objects/asteroid_far.json` | `asteroid_far` | `Asteroid`, `Prefabs/Asteroids/AsteroidFar`, масштаб `0.12`, радиус `15.812` |
-| `Hulls/Fighter.json` | `Fighter` | гнездо `S` принимает `Weapon` и `Shield`; гнездо `S` принимает только `Engine`. Перк `engine_speed`. Тестовые команды `test_1`…`test_5`, вид `Prefabs/Spaceships/Fighter`, иконка метки `Sprites/Space/Markers/Fighter`, дистанция камеры `32.5`, радиус `8`, манёвренность `90` °/с, прочность `75`, типоразмер корпуса `S`. Модификаторы урона: `Physical` `−250`, `Electric` `+500`. Термического нет |
+| `Hulls/Fighter.json` | `Fighter` | гнездо `S` принимает `Weapon` и `Shield`; гнездо `S` принимает только `Engine`. Перк `engine_speed`. Тестовые команды `test_1`…`test_5`, вид `Prefabs/Spaceships/Fighter`, иконка метки `Sprites/Space/Markers/Fighter`, дистанция камеры `32.5`, радиус `8`, манёвренность `90` °/с, прочность `75`, трюм `8` ячеек, типоразмер корпуса `S`. Модификаторы урона: `Physical` `−250`, `Electric` `+500`. Термического нет |
 | `Perks/engine_speed.json` | `engine_speed` | `EngineSpeed`, `DeltaMilli` `100`: +10% к скорости двигателя. Надет на `Fighter` |
 | `Perks/maneuverability.json` | `maneuverability` | `Maneuverability`, `DeltaMilli` `100`: +10% к манёвренности. На корпус не надет |
 | `Perks/skill_engine_speed.json` | `skill_engine_speed` | `EngineSpeed` `+20` за уровень `spaceship_command` |
@@ -391,10 +395,10 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `Skills/legacy_survey.json` | `legacy_survey` | `Disabled`. В новый профиль не кладётся |
 | `SkillsSettings/SkillsSettings.json` | `SkillsSettings` | `InitialLevel` `0`, список добавок пуст |
 | `MarkerSettings/MarkerSettings.json` | `MarkerSettings` | `MenuRadius` `78`. `PointOfInterest` → `Sprites/Space/Markers/Point`, `Station` → `Sprites/Space/Markers/Station`, `Asteroid` → `Sprites/Space/Markers/Asteroid`, `Spawn` → `Sprites/Space/Markers/Spawn` |
-| `Modules/engine_default.json` | `engine_default` | `Engine`, команды `stop`, `hold_position`, `approach`, `hold_orbit`, типоразмер модуля `S`. Строки гнёзд: `XXS` 70 м/с и 0.6 с, `XS` 55 м/с и 1 с, `S` 40 м/с и 1.5 с, `M` 32 м/с и 2.2 с, `L` 24 м/с и 3.2 с, `XL` 18 м/с и 4.5 с, `XXL` 12 м/с и 6.5 с |
-| `Modules/laser_a.json` | `laser_a` | `Weapon`, типоразмер `S`, `WeaponGroup` `A` не управляет огнём. Принимает заряд `Energy` размера `S`. Обойма `12`, перезарядка `5000` мс, шанс крита `0`. Строка `S`: дальность `200` м, скорострельность `2000` тысячных (2 выстрела в секунду), слежение `40` °/с. Урона на орудии нет. Стартовый `Fighter` получает его в первое свободное гнездо оружия |
-| `Modules/shield_s.json` | `shield_s` | `Shield`, типоразмер `S`, `ShieldPoints` `100`. Модификаторы: `Thermal` `+250`, `Electric` `−500`, слой `Shield`. Картинка пока та же, что у `laser_a`. На `Fighter` по умолчанию не надет. Списка `SizeParameters` нет, кнопка Test definitions это покажет |
-| `Ammo/laser_charge.json` | `laser_charge` | `Energy`, размер заряда `S`. По цели `S` множитель `1000`, по цели `M` множитель `500`. Урон: `Thermal` `8`, `Electric` `4`. В орудие сам не заряжается |
+| `Modules/engine_default.json` | `engine_default` | `Engine`, команды `stop`, `hold_position`, `approach`, `hold_orbit`, типоразмер модуля `S`, стак `1`. Строки гнёзд: `XXS` 70 м/с и 0.6 с, `XS` 55 м/с и 1 с, `S` 40 м/с и 1.5 с, `M` 32 м/с и 2.2 с, `L` 24 м/с и 3.2 с, `XL` 18 м/с и 4.5 с, `XXL` 12 м/с и 6.5 с |
+| `Modules/laser_a.json` | `laser_a` | `Weapon`, типоразмер `S`, стак `1`, `WeaponGroup` `A` не управляет огнём. Принимает заряд `Energy` размера `S`. Обойма `12`, перезарядка `5000` мс, шанс крита `0`. Строка `S`: дальность `200` м, скорострельность `2000` тысячных (2 выстрела в секунду), слежение `40` °/с. Урона на орудии нет. Стартовый `Fighter` получает его в первое свободное гнездо оружия |
+| `Modules/shield_s.json` | `shield_s` | `Shield`, типоразмер `S`, стак `1`, `ShieldPoints` `100`. Модификаторы: `Thermal` `+250`, `Electric` `−500`, слой `Shield`. Картинка пока та же, что у `laser_a`. На `Fighter` по умолчанию не надет. Списка `SizeParameters` нет, кнопка Test definitions это покажет |
+| `Ammo/laser_charge.json` | `laser_charge` | `Energy`, размер заряда `S`, стак `9999`. По цели `S` множитель `1000`, по цели `M` множитель `500`. Урон: `Thermal` `8`, `Electric` `4`. В обойму попадает только из трюма |
 | `Commands/approach.json` | `approach` | `CommandType` `Approach`. Типы `Ship`, `Asteroid`, `Station`, `PointOfInterest`; отношения `Ally`, `Enemy`, `Neutral`. На своём корабле нет. Порядок `10` |
 | `Commands/hold_orbit.json` | `hold_orbit` | `CommandType` `HoldOrbit`. Типы `Ship`, `Asteroid`, `PointOfInterest`; отношения `Ally`, `Enemy`, `Neutral`. Свой корабль не кружит. Порядок `15`. `GapMeters` `100`: зазор между сферами. Если круг не повернуть на потолке двигателя, берётся ближайший более широкий |
 | `Commands/hold_position.json` | `hold_position` | `CommandType` `HoldPosition`. Типы `Ship`, `Asteroid`, `PointOfInterest`; отношения `Player`, `Ally`, `Enemy`, `Neutral`. Порядок `5`. Снимает маршрут и не ведёт в точку |
@@ -411,6 +415,6 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 
 ## Чего в каталоге ещё нет
 
-Отдельных дефов чертежа, разбора, склада и сертификата корпуса нет. Заряд `SpaceAmmoDef` уже есть: тестовый `laser_charge`. Выстрел, бросок крита и установка заряда в орудие ещё не считаются. Контакт сектора — это `SpaceObjectDef`, не отдельный класс. Очередь навыков поднимает уровень, когда `WorkLeftMs` строки доходит до нуля. `StudySpaceSkillStateAction` по-прежнему поднимает уровень сразу, без ожидания.
+Отдельных дефов чертежа, разбора, склада и сертификата корпуса нет. Заряд `SpaceAmmoDef` уже есть: тестовый `laser_charge`. Выстрел и бросок крита считаются в полёте. Обойма заряжается из трюма активного корабля. Контакт сектора — это `SpaceObjectDef`, не отдельный класс. Очередь навыков поднимает уровень, когда `WorkLeftMs` строки доходит до нуля. `StudySpaceSkillStateAction` по-прежнему поднимает уровень сразу, без ожидания.
 
 `SpaceTimedTargetDef` и папка `TimedTargets` — временная заглушка. Запись будет удалена. Строка очереди станет хранить id настоящего дефа цели: навыка, чертежа и остальных работ. Длительность в миллисекундах будет полем этого дефа, а не отдельной общей записи. `Type` на заглушке нужен только пока один каталог обслуживает все пять очередей.

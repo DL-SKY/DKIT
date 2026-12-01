@@ -14,6 +14,7 @@ namespace Modules.Space.Scripts.Implementation.Session
     {
         private readonly Updater _updater;
         private readonly EcsSystemFactory _ecsSystemFactory;
+        private readonly SpaceWeaponSupply _weaponSupply;
         private readonly SpaceFrameTime _frameTime = new SpaceFrameTime();
 
         private EcsWorld _world;
@@ -22,10 +23,11 @@ namespace Modules.Space.Scripts.Implementation.Session
 
         public EcsWorld World => _world;
 
-        public SpaceSessionController(Updater updater, EcsSystemFactory ecsSystemFactory)
+        public SpaceSessionController(Updater updater, EcsSystemFactory ecsSystemFactory, SpaceWeaponSupply weaponSupply)
         {
             _updater = updater;
             _ecsSystemFactory = ecsSystemFactory;
+            _weaponSupply = weaponSupply;
         }
 
         public void Start()
@@ -60,7 +62,7 @@ namespace Modules.Space.Scripts.Implementation.Session
                     .Add(_ecsSystemFactory.Create<SpaceSpeedSystem>())
                     .Add(_ecsSystemFactory.Create<SpaceWeaponAimSystem>())
                     .Add(_ecsSystemFactory.Create<SpaceWeaponTurnSystem>())
-                    .Add(_ecsSystemFactory.Create<SpaceWeaponFireSystem>())
+                    .Add(_ecsSystemFactory.Create<SpaceWeaponFireSystem>(new object[] { _weaponSupply }))
                     .Add(_ecsSystemFactory.Create<SpaceDamageSystem>())
                     .Add(_ecsSystemFactory.Create<SpacePoseSyncSystem>())
                     .Init();

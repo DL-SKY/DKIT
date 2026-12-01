@@ -1,0 +1,49 @@
+using Modules.Space.Scripts.Implementation.Definitions;
+using Modules.Space.Scripts.Implementation.State;
+
+namespace Modules.Space.Scripts.Implementation.Session
+{
+    /// <summary>
+    /// Profile and catalog a gun reads when it loads a magazine. The flight systems do not own the profile.
+    /// </summary>
+    public sealed class SpaceWeaponSupply
+    {
+        private readonly SpaceStateManager _profile;
+        private readonly SpaceDefinitionsManager _definitions;
+
+        public SpaceWeaponSupply(SpaceStateManager profile, SpaceDefinitionsManager definitions)
+        {
+            _profile = profile;
+            _definitions = definitions;
+        }
+
+        public bool HasAmmo(string preferredId, SpaceAmmoType ammoType, SpaceSizeType ammoSize)
+        {
+            var ship = ActiveShip();
+            return ship != null && SpaceCargo.HasAmmo(ship, _definitions, preferredId, ammoType, ammoSize);
+        }
+
+        public bool TryTakeAmmo(string preferredId, SpaceAmmoType ammoType, SpaceSizeType ammoSize, int maxCount, out string ammoId, out int count)
+        {
+            ammoId = null;
+            count = 0;
+            var ship = ActiveShip();
+            if (_profile == null || ship == null)
+                return false;
+
+            return _profile.TryTakeAmmo(ship.Id, preferredId, ammoType, ammoSize, maxCount, out ammoId, out count);
+        }
+
+        public bool TryGetAmmo(string ammoId, out SpaceAmmoDef ammo)
+        {
+            ammo = null;
+            return _definitions != null && _definitions.TryGetAmmo(ammoId, out ammo);
+        }
+
+        private SpacePlayerShipState ActiveShip()
+        {
+            var profile = _profile != null ? _profile.Profile : null;
+            return profile != null ? profile.ActiveShip() : null;
+        }
+    }
+}

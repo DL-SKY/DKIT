@@ -125,11 +125,39 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                     string name = string.IsNullOrEmpty(ship.Name) ? "—" : ship.Name;
                     EditorGUILayout.LabelField((i + 1) + ". " + ship.Id + "  " + name + "  " + ship.HullId);
                     DrawSlots(profile, ship, state, definitions);
+                    DrawCargo(profile, ship, state, definitions);
                     DrawStats(profile, ship, definitions);
                 }
             }
 
             EditorGUI.indentLevel--;
+        }
+
+        private static void DrawCargo(SpaceProfile profile, SpacePlayerShipState ship, SpaceStateManager state, SpaceDefinitionsManager definitions)
+        {
+            int capacity = SpaceCargo.Capacity(definitions, profile, ship);
+            List<SpaceCargoStack> cargo = ship.Cargo;
+            int occupied = cargo != null ? cargo.Count : 0;
+            EditorGUILayout.LabelField("    cargo " + occupied + "/" + capacity);
+            if (cargo != null)
+            {
+                for (int i = 0; i < cargo.Count; i++)
+                {
+                    SpaceCargoStack stack = cargo[i];
+                    if (stack == null)
+                        continue;
+
+                    EditorGUILayout.LabelField("    " + (i + 1) + ". " + stack.ItemType + " " + stack.DefId + " x" + stack.Count);
+                    if (state != null && GUILayout.Button("Remove cell " + (i + 1), GUILayout.Height(20f)))
+                    {
+                        state.TryRemoveCargo(ship.Id, i, stack.Count);
+                        break;
+                    }
+                }
+            }
+
+            if (state != null && GUILayout.Button("Add 12 " + SpaceProfile.STARTER_AMMO_ID, GUILayout.Height(20f)))
+                state.TryAddCargo(ship.Id, SpaceCargoItemType.Ammo, SpaceProfile.STARTER_AMMO_ID, 12);
         }
 
         private static void DrawSlots(SpaceProfile profile, SpacePlayerShipState ship, SpaceStateManager state, SpaceDefinitionsManager definitions)
@@ -241,6 +269,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             EditorGUILayout.LabelField("    " + FormatScale("Maneuverability", stats.Maneuverability));
             EditorGUILayout.LabelField("    " + FormatScale("Shield", stats.Shield));
             EditorGUILayout.LabelField("    " + FormatScale("HullStrength", stats.HullStrength));
+            EditorGUILayout.LabelField("    " + FormatScale("CargoCells", stats.CargoCells) + " cells " + SpacePerkMath.FloorCells(stats.CargoCells.Base, stats.CargoCells.Absolute, stats.CargoCells.Milli));
 
             List<SpaceFittedWeapon> weapons = stats.Weapons;
             if (weapons == null)

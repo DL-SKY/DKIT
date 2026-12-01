@@ -3,6 +3,7 @@
   "Description": "ammo.laser_charge.description",
   "AmmoType": "Energy",
   "SizeType": "S",
+  "MaxStack": 9999,
   "TargetSizeMilli": [
     { "SizeType": "S", "Milli": 1000 },
     { "SizeType": "M", "Milli": 500 }

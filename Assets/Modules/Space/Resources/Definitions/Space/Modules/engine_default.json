@@ -6,6 +6,7 @@
   "SlotType": "Engine",
   "WeaponGroup": "",
   "SizeType": "S",
+  "MaxStack": 1,
   "SizeParameters": [
     { "SizeType": "XXS", "MaxSpeedMetersPerSecond": 70, "InertiaSeconds": 0.6 },
     { "SizeType": "XS", "MaxSpeedMetersPerSecond": 55, "InertiaSeconds": 1.0 },

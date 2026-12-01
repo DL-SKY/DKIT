@@ -10,6 +10,8 @@ namespace Modules.Space.Scripts.Implementation.State
         public const string STARTER_HULL_ID = "Fighter";
         public const string STARTER_ENGINE_ID = "engine_default";
         public const string STARTER_WEAPON_ID = "laser_a";
+        public const string STARTER_AMMO_ID = "laser_charge";
+        public const int STARTER_AMMO_COUNT = 48;
 
         public string ActiveShipId;
         public List<SpacePlayerShipState> Ships = new List<SpacePlayerShipState>();
@@ -60,6 +62,12 @@ namespace Modules.Space.Scripts.Implementation.State
         public string Name;
         public string HullId;
         public List<SpacePlayerShipSlot> Slots = new List<SpacePlayerShipSlot>();
+
+        /// <summary>
+        /// Occupied cargo cells. Null means the starter stack has not been seeded yet.
+        /// An empty list is a hold with nothing in it. Capacity is the hull cell count after cargo perks, rounded down.
+        /// </summary>
+        public List<SpaceCargoStack> Cargo;
     }
 
     /// <summary>

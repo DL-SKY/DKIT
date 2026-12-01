@@ -29,6 +29,11 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         /// Incoming damage modifiers for the hull layer. Empty or missing leaves every damage type neutral.
         /// </summary>
         public List<SpaceDamageModifier> DamageModifiers;
+
+        /// <summary>
+        /// How many cargo cells this hull has. Each occupied cell is one stack in the profile.
+        /// </summary>
+        public int CargoCells;
         public SpaceSizeType SizeType;
 
         public bool HasFlightRates()

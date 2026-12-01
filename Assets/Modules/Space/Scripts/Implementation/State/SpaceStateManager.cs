@@ -93,6 +93,25 @@ namespace Modules.Space.Scripts.Implementation.State
             return Apply(new RemoveSpaceModuleStateAction(_definitions, shipId, slotIndex), true);
         }
 
+        public bool TryAddCargo(string shipId, SpaceCargoItemType itemType, string defId, int count)
+        {
+            return Apply(new AddSpaceCargoStateAction(_definitions, shipId, itemType, defId, count), true);
+        }
+
+        public bool TryRemoveCargo(string shipId, int cellIndex, int count)
+        {
+            return Apply(new RemoveSpaceCargoStateAction(shipId, cellIndex, count), true);
+        }
+
+        public bool TryTakeAmmo(string shipId, string preferredId, SpaceAmmoType ammoType, SpaceSizeType ammoSize, int maxCount, out string ammoId, out int count)
+        {
+            var action = new TakeSpaceAmmoStateAction(_definitions, shipId, preferredId, ammoType, ammoSize, maxCount);
+            var ok = Apply(action, true);
+            ammoId = action.AmmoId;
+            count = action.Count;
+            return ok && count > 0;
+        }
+
         public bool TryGrantSkill(string skillId)
         {
             return Apply(new GrantSpaceSkillStateAction(_definitions, skillId), true);

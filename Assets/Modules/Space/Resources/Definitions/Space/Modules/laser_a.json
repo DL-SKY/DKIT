@@ -11,6 +11,7 @@
   "MagazineCount": 12,
   "ReloadMs": 5000,
   "CritChanceMilli": 0,
+  "MaxStack": 1,
   "SizeParameters": [
     {
       "SizeType": "S",

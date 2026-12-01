@@ -350,7 +350,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             if (_session != null)
                 return;
 
-            _session = new SpaceSessionController(updater, factory);
+            _session = new SpaceSessionController(updater, factory, new SpaceWeaponSupply(state, definitions));
             _session.Start();
             if (_session.World == null)
                 return;
@@ -470,7 +470,7 @@ namespace Modules.Space.Scripts.Implementation.Session
                 yaw);
 
             if (TryFindPlayer(_session.World, out var playerEntity))
-                SpaceCombatSpawn.Attach(_session.World, playerEntity, definitions, shipState, stats, hull);
+                SpaceCombatSpawn.Attach(_session.World, playerEntity, definitions, state, shipState, stats, hull);
 
             var camera = Camera.main;
             if (camera == null)

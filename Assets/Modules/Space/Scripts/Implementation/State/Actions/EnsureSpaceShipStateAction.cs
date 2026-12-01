@@ -10,6 +10,7 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
     /// Keeps hangar instances, fills a missing active ship, and rebuilds sockets from the hull def.
     /// An empty engine socket receives <see cref="SpaceProfile.STARTER_ENGINE_ID"/>.
     /// An empty weapon socket receives <see cref="SpaceProfile.STARTER_WEAPON_ID"/>.
+    /// A missing cargo list receives one stack of <see cref="SpaceProfile.STARTER_AMMO_ID"/>.
     /// </summary>
     public sealed class EnsureSpaceShipStateAction : StateActionBase<SpaceProfile>
     {
@@ -59,6 +60,7 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
                 ship.Slots = RebuildSlots(hull, ship.Slots);
                 EnsureDefaultModule(ship, SpaceProfile.STARTER_ENGINE_ID, SpaceSlotType.Engine);
                 EnsureDefaultModule(ship, SpaceProfile.STARTER_WEAPON_ID, SpaceSlotType.Weapon);
+                EnsureStarterCargo(state, ship);
             }
         }
 
@@ -170,6 +172,22 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
                 slot.ModuleId = string.IsNullOrEmpty(module.Id) ? moduleId : module.Id;
                 return;
             }
+        }
+
+        private void EnsureStarterCargo(SpaceProfile profile, SpacePlayerShipState ship)
+        {
+            if (ship == null || ship.Cargo != null)
+                return;
+
+            ship.Cargo = new System.Collections.Generic.List<SpaceCargoStack>();
+            SpaceCargo.TryAdd(
+                ship,
+                profile,
+                _definitions,
+                SpaceCargoItemType.Ammo,
+                SpaceProfile.STARTER_AMMO_ID,
+                SpaceProfile.STARTER_AMMO_COUNT,
+                out _);
         }
 
         private static SpacePlayerShipState Find(List<SpacePlayerShipState> ships, string shipId)

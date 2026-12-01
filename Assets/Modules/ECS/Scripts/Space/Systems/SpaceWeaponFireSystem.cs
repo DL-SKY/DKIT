@@ -1,5 +1,6 @@
 using Leopotam.Ecs;
 using Modules.ECS.Scripts.Space.Components;
+using Modules.Space.Scripts.Implementation.Session;
 
 namespace Modules.ECS.Scripts.Space.Systems
 {
@@ -9,9 +10,15 @@ namespace Modules.ECS.Scripts.Space.Systems
     /// </summary>
     public sealed class SpaceWeaponFireSystem : IEcsRunSystem
     {
+        private readonly SpaceWeaponSupply _supply;
         private readonly EcsWorld _world = null;
         private readonly EcsFilter<SpaceClock> _clocks = null;
         private readonly EcsFilter<SpaceWeapon, SpaceWeaponMount, SpaceWeaponAim, SpaceWeaponOrder, SpaceWeaponCycle, SpaceCharge> _weapons = null;
+
+        public SpaceWeaponFireSystem(SpaceWeaponSupply supply)
+        {
+            _supply = supply;
+        }
 
         public void Run()
         {
@@ -27,7 +34,8 @@ namespace Modules.ECS.Scripts.Space.Systems
                 ref var charge = ref _weapons.Get6(index);
                 if (cycle.Reloading)
                 {
-                    TickReload(mount.SlotIndex, ref cycle, deltaSeconds);
+                    if (TickReload(ref cycle, deltaSeconds))
+                        FinishReload(mount.SlotIndex, ref cycle, ref charge);
                     continue;
                 }
 
@@ -40,7 +48,7 @@ namespace Modules.ECS.Scripts.Space.Systems
                     cycle.CooldownLeft = 0f;
                 }
 
-                if (!order.HasTarget || !charge.Loaded || cycle.ShotsPerSecond <= 0f || cycle.MagazineCount <= 0)
+                if (!order.HasTarget || cycle.ShotsPerSecond <= 0f || cycle.MagazineCount <= 0)
                     continue;
 
                 if (!mount.Hull.IsAlive() || !mount.Hull.Has<SpacePosition>() || !mount.Hull.Has<SpaceYaw>())
@@ -52,17 +60,17 @@ namespace Modules.ECS.Scripts.Space.Systems
                     continue;
                 }
 
-                if (cycle.ShotsLeft <= 0)
+                if (cycle.ShotsLeft <= 0 || !charge.Loaded)
                 {
-                    BeginReload(mount.SlotIndex, ref cycle);
+                    TryBeginReload(mount.SlotIndex, ref cycle, ref charge);
                     continue;
                 }
 
-                Fire(mount, aim, order, ref cycle, charge);
+                Fire(mount, aim, order, ref cycle, ref charge);
             }
         }
 
-        private void Fire(SpaceWeaponMount mount, SpaceWeaponAim aim, SpaceWeaponOrder order, ref SpaceWeaponCycle cycle, SpaceCharge charge)
+        private void Fire(SpaceWeaponMount mount, SpaceWeaponAim aim, SpaceWeaponOrder order, ref SpaceWeaponCycle cycle, ref SpaceCharge charge)
         {
             cycle.ShotsLeft--;
             var emptied = cycle.ShotsLeft <= 0;
@@ -113,33 +121,69 @@ namespace Modules.ECS.Scripts.Space.Systems
 #endif
 
             if (emptied)
-                BeginReload(mount.SlotIndex, ref cycle);
+                TryBeginReload(mount.SlotIndex, ref cycle, ref charge);
         }
 
-        private static void TickReload(int slotIndex, ref SpaceWeaponCycle cycle, float deltaSeconds)
+        private static bool TickReload(ref SpaceWeaponCycle cycle, float deltaSeconds)
         {
             cycle.ReloadLeft -= deltaSeconds;
-            if (cycle.ReloadLeft > 0f)
-                return;
+            return cycle.ReloadLeft <= 0f;
+        }
 
+        private void FinishReload(int slotIndex, ref SpaceWeaponCycle cycle, ref SpaceCharge charge)
+        {
             cycle.Reloading = false;
             cycle.ReloadLeft = 0f;
             cycle.CooldownLeft = 0f;
-            cycle.ShotsLeft = cycle.MagazineCount;
+            if (_supply == null || !_supply.TryTakeAmmo(cycle.AmmoId, cycle.AmmoType, cycle.AmmoSize, cycle.MagazineCount, out var ammoId, out var count))
+            {
+                cycle.ShotsLeft = 0;
+                cycle.OutOfAmmo = true;
+                charge.Loaded = false;
 #if UNITY_EDITOR
-            UnityEngine.Debug.Log($"[Space] Weapon {slotIndex} reloaded. {cycle.ShotsLeft} shots.");
+                UnityEngine.Debug.Log($"[Space] Weapon {slotIndex} reload failed. Cargo has no matching charge.");
 #endif
+                return;
+            }
+
+            cycle.AmmoId = ammoId;
+            cycle.ShotsLeft = count;
+            cycle.OutOfAmmo = false;
+            if (_supply.TryGetAmmo(ammoId, out var ammo))
+                charge = SpaceCombatSpawn.CopyCharge(ammo);
+#if UNITY_EDITOR
+            UnityEngine.Debug.Log($"[Space] Weapon {slotIndex} reloaded {count} of {ammoId}.");
+#endif
+        }
+
+        private void TryBeginReload(int slotIndex, ref SpaceWeaponCycle cycle, ref SpaceCharge charge)
+        {
+            if (cycle.MagazineCount <= 0 || _supply == null || !_supply.HasAmmo(cycle.AmmoId, cycle.AmmoType, cycle.AmmoSize))
+            {
+                if (!cycle.OutOfAmmo)
+                {
+                    cycle.OutOfAmmo = true;
+                    charge.Loaded = false;
+#if UNITY_EDITOR
+                    UnityEngine.Debug.Log($"[Space] Weapon {slotIndex} reload failed. Cargo has no matching charge.");
+#endif
+                }
+
+                return;
+            }
+
+            cycle.OutOfAmmo = false;
+            if (cycle.ReloadSeconds <= 0f)
+            {
+                FinishReload(slotIndex, ref cycle, ref charge);
+                return;
+            }
+
+            BeginReload(slotIndex, ref cycle);
         }
 
         private static void BeginReload(int slotIndex, ref SpaceWeaponCycle cycle)
         {
-            if (cycle.ReloadSeconds <= 0f)
-            {
-                cycle.Reloading = false;
-                cycle.ShotsLeft = cycle.MagazineCount;
-                return;
-            }
-
             cycle.Reloading = true;
             cycle.ReloadLeft = cycle.ReloadSeconds;
             cycle.CooldownLeft = 0f;
