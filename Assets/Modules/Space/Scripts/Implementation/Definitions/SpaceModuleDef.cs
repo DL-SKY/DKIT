@@ -14,6 +14,11 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public string Description;
         public string IconResourcesPath;
         public SpaceSlotType SlotType;
+
+        /// <summary>
+        /// Hit points contributed when this module is fitted as a shield. Other slot types ignore it.
+        /// </summary>
+        public float ShieldPoints;
         public List<string> CommandIds;
         public string WeaponGroup;
         public SpaceSizeType SizeType;

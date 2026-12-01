@@ -88,6 +88,9 @@ namespace Modules.Space.Scripts.Editor.Cheats
                 CheckSprite(label, "IconResourcesPath", module.IconResourcesPath, issues);
                 CheckCommandIds(label, module.CommandIds, definitions, issues);
                 CheckSizeParameters(label, module, issues);
+                if (module.SlotType == SpaceSlotType.Shield
+                    && (float.IsNaN(module.ShieldPoints) || float.IsInfinity(module.ShieldPoints) || module.ShieldPoints < 0f))
+                    issues.Add(label + " ShieldPoints must be zero or greater.");
             }
 
             if (!hasEngine)
@@ -119,6 +122,9 @@ namespace Modules.Space.Scripts.Editor.Cheats
                 CheckPrefab(label, "VisualResourcesPath", hull.VisualResourcesPath, true, issues);
                 if (!hull.HasFlightRates())
                     issues.Add(label + " radius or maneuverability is not usable.");
+
+                if (float.IsNaN(hull.HullStrength) || float.IsInfinity(hull.HullStrength) || hull.HullStrength <= 0f)
+                    issues.Add(label + " HullStrength must be greater than zero.");
 
                 if (camera != null && camera.IsUsable()
                     && (hull.CameraDistance < camera.MinDistance || hull.CameraDistance > camera.MaxDistance))

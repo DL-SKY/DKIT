@@ -116,7 +116,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                 int commandCount = hull.CommandIds != null ? hull.CommandIds.Count : 0;
                 string visual = string.IsNullOrEmpty(hull.VisualResourcesPath) ? "—" : hull.VisualResourcesPath;
                 string icon = string.IsNullOrEmpty(hull.IconResourcesPath) ? "—" : hull.IconResourcesPath;
-                EditorGUILayout.LabelField((i + 1) + ". " + hull.Id + "  " + hull.SizeType + ", slots " + slotCount + ", commands " + commandCount + ", camera " + hull.CameraDistance + ", radius " + hull.Radius + ", maneuver " + hull.ManeuverabilityDegreesPerSecond + ", visual " + visual + ", icon " + icon);
+                EditorGUILayout.LabelField((i + 1) + ". " + hull.Id + "  " + hull.SizeType + ", slots " + slotCount + ", commands " + commandCount + ", camera " + hull.CameraDistance + ", radius " + hull.Radius + ", maneuver " + hull.ManeuverabilityDegreesPerSecond + ", hull " + hull.HullStrength + ", visual " + visual + ", icon " + icon);
                 DrawHullSlots(hull);
                 DrawHullPerks(hull);
             }
@@ -169,8 +169,11 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                 string engine = module.SlotType == SpaceSlotType.Engine
                     ? ", size parameters " + parameterCount
                     : "";
+                string shield = module.SlotType == SpaceSlotType.Shield
+                    ? ", shield " + module.ShieldPoints
+                    : "";
                 string icon = string.IsNullOrEmpty(module.IconResourcesPath) ? "—" : module.IconResourcesPath;
-                EditorGUILayout.LabelField((i + 1) + ". " + module.Id + "  " + module.SlotType + " " + module.SizeType + ", commands " + commandCount + ", group " + weaponGroup + engine + ", icon " + icon);
+                EditorGUILayout.LabelField((i + 1) + ". " + module.Id + "  " + module.SlotType + " " + module.SizeType + ", commands " + commandCount + ", group " + weaponGroup + engine + shield + ", icon " + icon);
             }
 
             EditorGUI.indentLevel--;

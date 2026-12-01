@@ -17,7 +17,7 @@ namespace Modules.Space.Scripts.Implementation.State
 
     /// <summary>
     /// Resolved stats of one hangar ship. Does not write the profile or the flight world.
-    /// Shield, hull strength, and weapon numbers stay at zero until those def fields exist.
+    /// Weapon numbers stay at zero until those def fields exist. Shield and hull strength are not copied into flight.
     /// </summary>
     public sealed class SpaceFittedStats
     {
@@ -46,7 +46,7 @@ namespace Modules.Space.Scripts.Implementation.State
             stats.Inertia = Scale(perks, SpacePerkStat.Inertia, inertiaBase);
             stats.Maneuverability = Scale(perks, SpacePerkStat.Maneuverability, turnBase);
             stats.Shield = Scale(perks, SpacePerkStat.Shield, SumShield(definitions, ship));
-            stats.HullStrength = Scale(perks, SpacePerkStat.HullStrength, 0f);
+            stats.HullStrength = Scale(perks, SpacePerkStat.HullStrength, HullStrengthOf(hull));
             stats.Weapons = ReadWeapons(definitions, ship, perks);
             return stats;
         }
@@ -134,6 +134,14 @@ namespace Modules.Space.Scripts.Implementation.State
             return false;
         }
 
+        private static float HullStrengthOf(SpaceHullDef hull)
+        {
+            if (hull == null || float.IsNaN(hull.HullStrength) || float.IsInfinity(hull.HullStrength) || hull.HullStrength <= 0f)
+                return 0f;
+
+            return hull.HullStrength;
+        }
+
         private static float SumShield(SpaceDefinitionsManager definitions, SpacePlayerShipState ship)
         {
             var sum = 0f;
@@ -143,11 +151,11 @@ namespace Modules.Space.Scripts.Implementation.State
 
             for (var i = 0; i < slots.Count; i++)
             {
-                if (Fitted(definitions, ship, i, SpaceSlotType.Shield) == null)
+                var module = Fitted(definitions, ship, i, SpaceSlotType.Shield);
+                if (module == null || float.IsNaN(module.ShieldPoints) || float.IsInfinity(module.ShieldPoints) || module.ShieldPoints < 0f)
                     continue;
 
-                // Shield hit points are not on the module yet.
-                sum += 0f;
+                sum += module.ShieldPoints;
             }
 
             return sum;

@@ -19,6 +19,11 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public float CameraDistance;
         public float Radius;
         public float ManeuverabilityDegreesPerSecond;
+
+        /// <summary>
+        /// Hull hit points. Perks scale this number. Flight does not read it yet.
+        /// </summary>
+        public float HullStrength;
         public SpaceSizeType SizeType;
 
         public bool HasFlightRates()

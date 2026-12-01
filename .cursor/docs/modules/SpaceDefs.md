@@ -68,6 +68,8 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 - у корпуса в `PerkIds` каждая строка не пустая и указывает на загруженный `SpacePerkDef`. Пустой список и отсутствующее поле ошибкой не являются. Имя, описание и эффекты самого перка эта кнопка пока не проверяет. Старт Play из-за битой ссылки не падает;
 - у навыка есть хотя бы один уровень, `TimeMs` не короче 1 мс, теги не пустые и не повторяются. Пустой список тегов допустим. Каждый id перка на уровне не пустой, не повторяется на этом уровне и указывает на загруженный перк. Рестрикшен уровня имеет тип `SpaceSkillLevel`, непустой id существующего навыка и уровень от 0 до числа уровней этого навыка. Имя и описание навыка кнопка не проверяет. Старт Play из-за этого не падает;
 - `SkillsSettings` загружен, `InitialLevel` не меньше нуля. Каждая добавка называет существующий навык, прибавляет хотя бы 1 уровень и не повторяет id. Сумма базы и добавки не выше числа уровней навыка. Пустой список добавок допустим.
+- у корпуса `HullStrength` больше нуля. Ноль, пустое поле, NaN и бесконечность попадают в отчёт. Старт Play из-за этого не падает.
+- у модуля с типом `Shield` поле `ShieldPoints` не меньше нуля и не NaN. Ноль допустим. У остальных типов поле не читается. Старт Play из-за этого не падает.
 
 Остальные условия кнопки совпадают с готовностью каталога: пустые имя, описание и иконка, повтор или битая ссылка `CommandIds`, пустые или повторяющиеся `ObjectTypes` и `Relations`, радиус и манёвренность корпуса, дистанция камеры внутри пределов, масштаб и радиус объекта, годность камеры, одна картинка метки на каждый `SpaceObjectType` кроме `Ship`, `MenuRadius` больше нуля, `BaseTimeMs` не короче 1 мс, все пять видов очередей и три разные длительности навыков, у двигателя в каждой строке `SizeParameters` скорость и инерция больше нуля и размеры не повторяются, у сектора есть хотя бы одна точка спавна и каждая запись расстановки указывает на существующий пригодный объект.
 
@@ -125,13 +127,15 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `SpaceHullDef` | `CameraDistance` | `float` | `CameraDistance` | стартовая дистанция камеры в секторе. На станции не применяется |
 | `SpaceHullDef` | `Radius` | `float` | `Radius` | радиус сферы корпуса в метрах |
 | `SpaceHullDef` | `ManeuverabilityDegreesPerSecond` | `float` | `ManeuverabilityDegreesPerSecond` | насколько быстро нос поворачивается к желаемому рысканию. Форма корпуса, не двигатель |
+| `SpaceHullDef` | `HullStrength` | `float` | `HullStrength` | прочность корпуса. Больше нуля. Перки стата `HullStrength` масштабируют это число. В полёт не копируется |
 | `SpaceHullDef` | `SizeType` | `SpaceSizeType` | `SizeType` | типоразмер корпуса: `XXS` люди и боеприпасы, `XS` дроны, `S` лёгкий истребитель, затем `M`, `L`, `XL`, `XXL` |
 | `SpaceModuleDef` | `Name` | `string` | `Name` | ключ локализации названия. Круг его не читает |
 | `SpaceModuleDef` | `Description` | `string` | `Description` | ключ локализации описания. Круг его не читает |
 | `SpaceModuleDef` | `IconResourcesPath` | `string` | `IconResourcesPath` | картинка модуля. Путь в `Resources` на спрайт. Круг её не читает |
 | `SpaceModuleDef` | `CommandIds` | `List<string>` | `CommandIds` | id `SpaceCommandDef`, которые модуль добавляет кругу, когда стоит в гнезде активного корабля |
 | `SpaceModuleDef` | `SlotType` | `SpaceSlotType` | `SlotType` | тип самого модуля, один: `Weapon`, `Engine`, `Shield`, `Mining`, `Launcher`, `Drone`. В гнездо встаёт, если этот тип есть в `SlotTypes` гнезда |
-| `SpaceModuleDef` | `WeaponGroup` | `string` | `WeaponGroup` | группа оружия. У двигателя пусто |
+| `SpaceModuleDef` | `ShieldPoints` | `float` | `ShieldPoints` | очки щита. Складываются у надетых модулей типа `Shield`. Ноль допустим. У другого типа поле не читается |
+| `SpaceModuleDef` | `WeaponGroup` | `string` | `WeaponGroup` | запасное поле. Сейчас стрельбы по группам нет: каждое орудие в своём гнезде управляется отдельно и может иметь свою цель. Поле полёт не читает. У `laser_a` лежит `A`, это не правило огня |
 | `SpaceModuleDef` | `SizeType` | `SpaceSizeType` | `SizeType` | типоразмер самой единицы оборудования |
 | `SpaceModuleDef` | `SizeParameters` | `List<SpaceModuleSizeParameters>` | `SizeParameters` | параметры по типоразмерам гнезда. Нет строки типоразмера гнезда — модуль в это гнездо не ставится. Пустой список значит, что допустим только гнездо собственного `SizeType` модуля |
 | `SpaceModuleSizeParameters` | `SizeType` | `SpaceSizeType` | `SizeType` | типоразмер гнезда, к которому относится строка. При спавне выбирается строка типоразмера гнезда двигателя |
@@ -196,7 +200,7 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 
 Формула живёт в `SpacePerkMath`. `CombineAbsolute` возвращает сумму штук. `CombineMilli` возвращает 1000 плюс сумму процентных добавок. `Apply` считает итог по формуле выше. `Scale` кладёт базу, штуки, милли и итог в `SpaceStatScale`. При старте `SpaceStateInitTask` гоняет контрольный пример 500, −100 и штучные 10 и ждёт 154. Падение останавливает старт с кодом `SpaceInitErrorCodes.PERK_SCALE` (8). Для ячеек и строк очереди, когда у этих характеристик появится база, итог нужно будет делать целым: процент поверх штук может дать дробь. Скорость, инерция и манёвренность остаются дробными.
 
-Сборку по ангару делает `SpaceFittedStats.Build`. Она читает перки корпуса и базы, в профиль и в мир ничего не пишет. На создании корпуса в сектор копируется только итог трёх чисел: скорость и инерция в `SpaceMotion`, манёвренность в `SpaceTurnRate`. Щит, прочность корпуса и числа оружия в компоненты полёта не копируются: полей этих баз в дефах ещё нет, сборка держит их нулём. Секция Profile окна `Tools/Space` показывает базу, штуки, милли и итог.
+Сборку по ангару делает `SpaceFittedStats.Build`. Она читает перки корпуса и базы, в профиль и в мир ничего не пишет. На создании корпуса в сектор копируется только итог трёх чисел: скорость и инерция в `SpaceMotion`, манёвренность в `SpaceTurnRate`. Щит и прочность корпуса собираются на листе и в компоненты полёта не копируются. Числа оружия по-прежнему ноль: полей на модуле оружия нет. Секция Profile окна `Tools/Space` показывает базу, штуки, милли и итог.
 
 | `SpacePerkStat` | База, к которой применяется множитель |
 |---|---|
@@ -206,8 +210,8 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `WeaponDamage` | урон модуля оружия. Поля на модуле ещё нет |
 | `WeaponRange` | дальность модуля оружия. Поля на модуле ещё нет |
 | `WeaponRate` | скорострельность модуля оружия. Поля на модуле ещё нет |
-| `Shield` | сумма прочности всех надетых щитовых модулей. Своего числа щита на корпусе нет. Поля прочности на модуле ещё нет |
-| `HullStrength` | прочность корпуса в его дефе. Поля на корпусе ещё нет |
+| `Shield` | сумма `ShieldPoints` всех надетых щитовых модулей. Своего числа щита на корпусе нет |
+| `HullStrength` | `HullStrength` корпуса |
 | `SkillStudySpeed` | не характеристика корабля. Процент скорости изучения. Пустой `Tag` — вся очередь навыков, иначе только навык с этим тегом. `IsAbsolute` на этом стате изучение не читает |
 
 Кнопка **Test definitions** смотрит только `PerkIds` корпуса: строка не пустая и `SpacePerkDef` с этим id загружен. Пустое имя, пустое описание и пустой список эффектов самого перка она пока не бракует. Старт Play из-за битой ссылки не падает.
@@ -273,7 +277,7 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `Objects/player_spawn.json` | `player_spawn` | `Spawn`, без префаба, масштаб `1`, радиус `0` |
 | `Objects/asteroid_near.json` | `asteroid_near` | `Asteroid`, `Prefabs/Asteroids/AsteroidNear`, масштаб `0.08`, радиус `9.967` |
 | `Objects/asteroid_far.json` | `asteroid_far` | `Asteroid`, `Prefabs/Asteroids/AsteroidFar`, масштаб `0.12`, радиус `15.812` |
-| `Hulls/Fighter.json` | `Fighter` | гнездо `S` принимает `Weapon` и `Shield`; гнездо `S` принимает только `Engine`. Перк `engine_speed`. Тестовые команды `test_1`…`test_5`, вид `Prefabs/Spaceships/Fighter`, иконка метки `Sprites/Space/Markers/Fighter`, дистанция камеры `32.5`, радиус `8`, манёвренность `90` °/с, типоразмер корпуса `S` |
+| `Hulls/Fighter.json` | `Fighter` | гнездо `S` принимает `Weapon` и `Shield`; гнездо `S` принимает только `Engine`. Перк `engine_speed`. Тестовые команды `test_1`…`test_5`, вид `Prefabs/Spaceships/Fighter`, иконка метки `Sprites/Space/Markers/Fighter`, дистанция камеры `32.5`, радиус `8`, манёвренность `90` °/с, прочность `75`, типоразмер корпуса `S` |
 | `Perks/engine_speed.json` | `engine_speed` | `EngineSpeed`, `DeltaMilli` `100`: +10% к скорости двигателя. Надет на `Fighter` |
 | `Perks/maneuverability.json` | `maneuverability` | `Maneuverability`, `DeltaMilli` `100`: +10% к манёвренности. На корпус не надет |
 | `Perks/skill_engine_speed.json` | `skill_engine_speed` | `EngineSpeed` `+20` за уровень `spaceship_command` |
@@ -289,7 +293,8 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `SkillsSettings/SkillsSettings.json` | `SkillsSettings` | `InitialLevel` `0`, список добавок пуст |
 | `MarkerSettings/MarkerSettings.json` | `MarkerSettings` | `MenuRadius` `78`. `PointOfInterest` → `Sprites/Space/Markers/Point`, `Station` → `Sprites/Space/Markers/Station`, `Asteroid` → `Sprites/Space/Markers/Asteroid`, `Spawn` → `Sprites/Space/Markers/Spawn` |
 | `Modules/engine_default.json` | `engine_default` | `Engine`, команды `stop`, `hold_position`, `approach`, `hold_orbit`, типоразмер модуля `S`. Строки гнёзд: `XXS` 70 м/с и 0.6 с, `XS` 55 м/с и 1 с, `S` 40 м/с и 1.5 с, `M` 32 м/с и 2.2 с, `L` 24 м/с и 3.2 с, `XL` 18 м/с и 4.5 с, `XXL` 12 м/с и 6.5 с |
-| `Modules/laser_a.json` | `laser_a` | `Weapon`, группа `A`, типоразмер `S`, списка `SizeParameters` нет |
+| `Modules/laser_a.json` | `laser_a` | `Weapon`, типоразмер `S`, `WeaponGroup` `A` не управляет огнём. Списка `SizeParameters` нет |
+| `Modules/shield_s.json` | `shield_s` | `Shield`, типоразмер `S`, `ShieldPoints` `100`. Картинка пока та же, что у `laser_a`. На `Fighter` по умолчанию не надет. Списка `SizeParameters` нет, кнопка Test definitions это покажет, как у `laser_a` |
 | `Commands/approach.json` | `approach` | `CommandType` `Approach`. Типы `Ship`, `Asteroid`, `Station`, `PointOfInterest`; отношения `Ally`, `Enemy`, `Neutral`. На своём корабле нет. Порядок `10` |
 | `Commands/hold_orbit.json` | `hold_orbit` | `CommandType` `HoldOrbit`. Типы `Ship`, `Asteroid`, `PointOfInterest`; отношения `Ally`, `Enemy`, `Neutral`. Свой корабль не кружит. Порядок `15`. `GapMeters` `100`: зазор между сферами. Если круг не повернуть на потолке двигателя, берётся ближайший более широкий |
 | `Commands/hold_position.json` | `hold_position` | `CommandType` `HoldPosition`. Типы `Ship`, `Asteroid`, `PointOfInterest`; отношения `Player`, `Ally`, `Enemy`, `Neutral`. Порядок `5`. Снимает маршрут и не ведёт в точку |

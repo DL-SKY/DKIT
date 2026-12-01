@@ -1,0 +1,9 @@
+{
+  "Name": "module.shield_s.name",
+  "Description": "module.shield_s.description",
+  "IconResourcesPath": "Sprites/Space/Modules/LaserA",
+  "CommandIds": [],
+  "SlotType": "Shield",
+  "SizeType": "S",
+  "ShieldPoints": 100
+}
