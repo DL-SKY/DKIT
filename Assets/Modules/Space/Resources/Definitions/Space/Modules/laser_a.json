@@ -5,5 +5,8 @@
   "CommandIds": [],
   "SlotType": "Weapon",
   "WeaponGroup": "A",
-  "SizeType": "S"
+  "SizeType": "S",
+  "SizeParameters": [
+    { "SizeType": "S", "Damage": 10, "RangeMeters": 200, "ShotsPerSecondMilli": 2000 }
+  ]
 }

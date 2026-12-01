@@ -172,11 +172,33 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                 string shield = module.SlotType == SpaceSlotType.Shield
                     ? ", shield " + module.ShieldPoints
                     : "";
+                string weapon = module.SlotType == SpaceSlotType.Weapon
+                    ? FormatWeaponRows(module)
+                    : "";
                 string icon = string.IsNullOrEmpty(module.IconResourcesPath) ? "—" : module.IconResourcesPath;
-                EditorGUILayout.LabelField((i + 1) + ". " + module.Id + "  " + module.SlotType + " " + module.SizeType + ", commands " + commandCount + ", group " + weaponGroup + engine + shield + ", icon " + icon);
+                EditorGUILayout.LabelField((i + 1) + ". " + module.Id + "  " + module.SlotType + " " + module.SizeType + ", commands " + commandCount + ", group " + weaponGroup + engine + shield + weapon + ", icon " + icon);
             }
 
             EditorGUI.indentLevel--;
+        }
+
+        private static string FormatWeaponRows(SpaceModuleDef module)
+        {
+            List<SpaceModuleSizeParameters> rows = module != null ? module.SizeParameters : null;
+            if (rows == null || rows.Count == 0)
+                return "";
+
+            string text = "";
+            for (int i = 0; i < rows.Count; i++)
+            {
+                SpaceModuleSizeParameters row = rows[i];
+                if (row == null)
+                    continue;
+
+                text += ", " + row.SizeType + " damage " + row.Damage + " range " + row.RangeMeters + " rateMilli " + row.ShotsPerSecondMilli;
+            }
+
+            return text;
         }
 
         private static void DrawCommands(SpaceDefinitionsManager definitions)

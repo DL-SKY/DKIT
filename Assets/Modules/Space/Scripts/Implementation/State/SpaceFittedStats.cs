@@ -17,7 +17,7 @@ namespace Modules.Space.Scripts.Implementation.State
 
     /// <summary>
     /// Resolved stats of one hangar ship. Does not write the profile or the flight world.
-    /// Weapon numbers stay at zero until those def fields exist. Shield and hull strength are not copied into flight.
+    /// Weapon, shield, and hull numbers stay on the sheet. Flight copies speed, inertia, and maneuverability only.
     /// </summary>
     public sealed class SpaceFittedStats
     {
@@ -134,6 +134,14 @@ namespace Modules.Space.Scripts.Implementation.State
             return false;
         }
 
+        private static float NonNegative(float value)
+        {
+            if (float.IsNaN(value) || float.IsInfinity(value) || value < 0f)
+                return 0f;
+
+            return value;
+        }
+
         private static float HullStrengthOf(SpaceHullDef hull)
         {
             if (hull == null || float.IsNaN(hull.HullStrength) || float.IsInfinity(hull.HullStrength) || hull.HullStrength <= 0f)
@@ -174,13 +182,26 @@ namespace Modules.Space.Scripts.Implementation.State
                 if (module == null)
                     continue;
 
+                float damage = 0f;
+                float range = 0f;
+                float rate = 0f;
+                if (SpaceProfile.TryDefinedSlot(definitions, ship, i, out var defined)
+                    && defined != null
+                    && module.TryGetSizeParameters(defined.SizeType, out var row)
+                    && row != null)
+                {
+                    damage = NonNegative(row.Damage);
+                    range = NonNegative(row.RangeMeters);
+                    rate = row.ShotsPerSecond();
+                }
+
                 weapons.Add(new SpaceFittedWeapon
                 {
                     SlotIndex = i,
                     ModuleId = module.Id,
-                    Damage = Scale(perks, SpacePerkStat.WeaponDamage, 0f),
-                    Range = Scale(perks, SpacePerkStat.WeaponRange, 0f),
-                    Rate = Scale(perks, SpacePerkStat.WeaponRate, 0f)
+                    Damage = Scale(perks, SpacePerkStat.WeaponDamage, damage),
+                    Range = Scale(perks, SpacePerkStat.WeaponRange, range),
+                    Rate = Scale(perks, SpacePerkStat.WeaponRate, rate)
                 });
             }
 

@@ -21,17 +21,17 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         Inertia,
 
         /// <summary>
-        /// Weapon damage. Base is the weapon module.
+        /// Weapon damage. Base is the fitted weapon size row.
         /// </summary>
         WeaponDamage,
 
         /// <summary>
-        /// Weapon range. Base is the weapon module.
+        /// Weapon range in meters. Base is the fitted weapon size row.
         /// </summary>
         WeaponRange,
 
         /// <summary>
-        /// Weapon fire rate. Base is the weapon module.
+        /// Shots per second. Base is the size row's thousandths divided by 1000, not rounded.
         /// </summary>
         WeaponRate,
 
