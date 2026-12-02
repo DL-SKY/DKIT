@@ -3,7 +3,8 @@
   "Description": "hull.fighter.description",
   "Slots": [
     { "SlotTypes": ["Weapon", "Shield"], "SizeType": "S" },
-    { "SlotTypes": ["Engine"], "SizeType": "S" }
+    { "SlotTypes": ["Engine"], "SizeType": "S" },
+    { "SlotTypes": ["Weapon", "Shield"], "SizeType": "S" }
   ],
   "CommandIds": ["cancel_all"],
   "PerkIds": ["engine_speed"],

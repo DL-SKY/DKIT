@@ -379,7 +379,7 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `Objects/player_spawn.json` | `player_spawn` | `Spawn`, без префаба, масштаб `1`, радиус `0` |
 | `Objects/asteroid_near.json` | `asteroid_near` | `Asteroid`, `Prefabs/Asteroids/AsteroidNear`, масштаб `0.08`, радиус `9.967` |
 | `Objects/asteroid_far.json` | `asteroid_far` | `Asteroid`, `Prefabs/Asteroids/AsteroidFar`, масштаб `0.12`, радиус `15.812` |
-| `Hulls/Fighter.json` | `Fighter` | гнездо `S` принимает `Weapon` и `Shield`; гнездо `S` принимает только `Engine`. Перк `engine_speed`. Команда `cancel_all`. Вид `Prefabs/Spaceships/Fighter`, иконка метки `Sprites/Space/Markers/Fighter`, дистанция камеры `32.5`, радиус `8`, манёвренность `90` °/с, прочность `75`, трюм `8` ячеек, типоразмер корпуса `S`. Модификаторы урона: `Physical` `−250`, `Electric` `+500`. Термического нет |
+| `Hulls/Fighter.json` | `Fighter` | два гнезда `S` принимают `Weapon` и `Shield`; гнездо `S` между ними принимает только `Engine`. Перк `engine_speed`. Команда `cancel_all`. Вид `Prefabs/Spaceships/Fighter`, иконка метки `Sprites/Space/Markers/Fighter`, дистанция камеры `32.5`, радиус `8`, манёвренность `90` °/с, прочность `75`, трюм `8` ячеек, типоразмер корпуса `S`. Модификаторы урона: `Physical` `−250`, `Electric` `+500`. Термического нет |
 | `Perks/engine_speed.json` | `engine_speed` | `EngineSpeed`, `DeltaMilli` `100`: +10% к скорости двигателя. Надет на `Fighter` |
 | `Perks/maneuverability.json` | `maneuverability` | `Maneuverability`, `DeltaMilli` `100`: +10% к манёвренности. На корпус не надет |
 | `Perks/skill_engine_speed.json` | `skill_engine_speed` | `EngineSpeed` `+20` за уровень `spaceship_command` |
