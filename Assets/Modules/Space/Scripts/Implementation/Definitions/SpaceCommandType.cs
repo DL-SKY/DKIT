@@ -18,12 +18,12 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         Reload,
 
         /// <summary>
-        /// Aims the one gun that offered the button. Other guns keep their own targets.
+        /// Aims this gun at the clicked ship. Hidden on the ship this gun is already shooting.
         /// </summary>
         Attack,
 
         /// <summary>
-        /// Clears the target of the one gun that offered the button. That gun returns to the nose.
+        /// Clears this gun's target. Shown only on the ship this gun is shooting.
         /// </summary>
         CancelAttack,
 

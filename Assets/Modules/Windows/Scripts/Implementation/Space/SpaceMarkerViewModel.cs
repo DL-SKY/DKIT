@@ -199,7 +199,15 @@ namespace Modules.Windows.Scripts.Implementation.Space
                 if (!command.Allows(ObjectType, Relation))
                     continue;
 
-                if (!SpaceCommandAvailability.Allows(command, definitions, ship, slotIndex, _commandSession))
+                if (!SpaceCommandAvailability.Allows(new SpaceCommandContext
+                {
+                    Command = command,
+                    Definitions = definitions,
+                    Ship = ship,
+                    SlotIndex = slotIndex,
+                    MarkerKey = TargetId,
+                    Session = _commandSession
+                }))
                     continue;
 
                 var label = string.IsNullOrEmpty(command.Name) ? commandId : command.Name;

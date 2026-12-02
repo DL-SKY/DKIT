@@ -304,10 +304,10 @@ namespace Modules.Space.Scripts.Implementation.Session
             return AimPlayerWeapon(world, target, slotIndex);
         }
 
-        public bool IsWeaponAttacking(int slotIndex)
+        public bool IsWeaponAttacking(int slotIndex, string markerKey)
         {
             var world = _session != null ? _session.World : null;
-            if (world == null || !world.IsAlive() || slotIndex < 0)
+            if (world == null || !world.IsAlive() || slotIndex < 0 || string.IsNullOrEmpty(markerKey))
                 return false;
 
             var count = world.GetAllEntities(ref _entityBuffer);
@@ -322,7 +322,10 @@ namespace Modules.Space.Scripts.Implementation.Session
                     continue;
 
                 var order = entity.Get<SpaceWeaponOrder>();
-                return order.HasTarget && order.Target.IsAlive();
+                return order.HasTarget
+                    && order.Target.IsAlive()
+                    && order.Target.Has<SpaceMarkerKey>()
+                    && order.Target.Get<SpaceMarkerKey>().Value == markerKey;
             }
 
             return false;
