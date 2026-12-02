@@ -17,11 +17,12 @@ namespace Modules.Windows.Scripts.Implementation.Space
             SpaceMarkerSnapshot snapshot,
             SpaceDefinitionsManager definitions,
             SpaceProfile profile,
+            SpaceSessionHost session,
             Action<SpaceMarkerViewModel> onClick,
             Action<SpaceMarkerViewModel, string, string, int> onCommand)
         {
             Bind(snapshot, ReadKindIcon(snapshot, definitions), onClick, onCommand);
-            AddPlayerCommands(definitions, profile);
+            AddPlayerCommands(definitions, profile, session);
         }
 
         private static string ReadKindIcon(SpaceMarkerSnapshot snapshot, SpaceDefinitionsManager definitions)

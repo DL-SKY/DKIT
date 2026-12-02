@@ -15,11 +15,12 @@ namespace Modules.Windows.Scripts.Implementation.Space
             SpaceMarkerSnapshot snapshot,
             SpaceDefinitionsManager definitions,
             SpaceProfile profile,
+            SpaceSessionHost session,
             Action<SpaceMarkerViewModel> onClick,
             Action<SpaceMarkerViewModel, string, string, int> onCommand)
         {
             Bind(snapshot, ReadHullIcon(snapshot, definitions), onClick, onCommand);
-            AddPlayerCommands(definitions, profile);
+            AddPlayerCommands(definitions, profile, session);
         }
     }
 }

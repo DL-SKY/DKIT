@@ -13,7 +13,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         HoldOrbit,
 
         /// <summary>
-        /// Fills every fitted gun from cargo. Shown on the player's own ship.
+        /// Fills the one gun that offered the button from cargo. Shown on the player's own ship.
         /// </summary>
         Reload,
 

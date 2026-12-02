@@ -304,6 +304,30 @@ namespace Modules.Space.Scripts.Implementation.Session
             return AimPlayerWeapon(world, target, slotIndex);
         }
 
+        public bool IsWeaponAttacking(int slotIndex)
+        {
+            var world = _session != null ? _session.World : null;
+            if (world == null || !world.IsAlive() || slotIndex < 0)
+                return false;
+
+            var count = world.GetAllEntities(ref _entityBuffer);
+            for (var i = 0; i < count; i++)
+            {
+                var entity = _entityBuffer[i];
+                if (!entity.Has<SpaceWeaponMount>() || !entity.Has<SpaceWeaponOrder>())
+                    continue;
+
+                var mount = entity.Get<SpaceWeaponMount>();
+                if (mount.SlotIndex != slotIndex || !mount.Hull.IsAlive() || !mount.Hull.Has<SpacePlayerHull>())
+                    continue;
+
+                var order = entity.Get<SpaceWeaponOrder>();
+                return order.HasTarget && order.Target.IsAlive();
+            }
+
+            return false;
+        }
+
         public bool TryClearAttack(int slotIndex)
         {
             var world = _session != null ? _session.World : null;
@@ -333,13 +357,19 @@ namespace Modules.Space.Scripts.Implementation.Session
             return stopped || cleared > 0;
         }
 
-        public bool TryReloadWeapons()
+        public bool TryReloadWeapons(int slotIndex)
         {
             var world = _session != null ? _session.World : null;
             var ship = _profile != null && _profile.Profile != null ? _profile.Profile.ActiveShip() : null;
             if (world == null || !world.IsAlive() || ship == null || _definitions == null)
             {
                 UnityEngine.Debug.LogError("[Space] Reload was not started. The sector world is not running.");
+                return false;
+            }
+
+            if (slotIndex < 0)
+            {
+                UnityEngine.Debug.LogError("[Space] Reload was not started. The button is not tied to a gun.");
                 return false;
             }
 
@@ -352,7 +382,7 @@ namespace Modules.Space.Scripts.Implementation.Session
                     continue;
 
                 var mount = entity.Get<SpaceWeaponMount>();
-                if (!mount.Hull.IsAlive() || !mount.Hull.Has<SpacePlayerHull>())
+                if (!mount.Hull.IsAlive() || !mount.Hull.Has<SpacePlayerHull>() || mount.SlotIndex != slotIndex)
                     continue;
 
                 weapons.Add(entity);

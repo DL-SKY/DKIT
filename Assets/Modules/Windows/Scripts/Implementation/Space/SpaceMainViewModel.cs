@@ -143,19 +143,19 @@ namespace Modules.Windows.Scripts.Implementation.Space
             if (snapshot.Player)
             {
                 var player = _viewModelFactory.Create<SpacePlayerMarkerViewModel>();
-                player.Init(snapshot, _definitions, _state != null ? _state.Profile : null, OnMarkerClick, OnMarkerCommand);
+                player.Init(snapshot, _definitions, _state != null ? _state.Profile : null, _sessionHost, OnMarkerClick, OnMarkerCommand);
                 return player;
             }
 
             if (snapshot.Ship)
             {
                 var ship = _viewModelFactory.Create<SpaceShipMarkerViewModel>();
-                ship.Init(snapshot, _definitions, _state != null ? _state.Profile : null, OnMarkerClick, OnMarkerCommand);
+                ship.Init(snapshot, _definitions, _state != null ? _state.Profile : null, _sessionHost, OnMarkerClick, OnMarkerCommand);
                 return ship;
             }
 
             var sector = _viewModelFactory.Create<SpaceSectorMarkerViewModel>();
-            sector.Init(snapshot, _definitions, _state != null ? _state.Profile : null, OnMarkerClick, OnMarkerCommand);
+            sector.Init(snapshot, _definitions, _state != null ? _state.Profile : null, _sessionHost, OnMarkerClick, OnMarkerCommand);
             return sector;
         }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Modules.Space.Scripts.Implementation.Commands;
 using Modules.Space.Scripts.Implementation.Definitions;
 using Modules.Space.Scripts.Implementation.Session;
 using Modules.Space.Scripts.Implementation.State;
@@ -14,6 +15,7 @@ namespace Modules.Windows.Scripts.Implementation.Space
     /// Остальные цели — <see cref="SpaceSectorMarkerViewModel"/>.
     /// Картинку выбирает наследник. Кнопки круга собирает база из корпуса игрока и надетых модулей.
     /// Команда видна, только если тип и отношение этой метки есть в её дефе.
+    /// Живые условия, например «пушка уже атакует», решает <see cref="SpaceCommandAvailability"/>. Круг пересобирается при открытии.
     /// Вид рисует <see cref="MenuButtons"/> и сам кнопки не добавляет и не выбрасывает.
     /// <para>
     /// Скорость, радиус и прочность не приходят событием. Их читают с сущности сектора в том же
@@ -50,6 +52,9 @@ namespace Modules.Windows.Scripts.Implementation.Space
         public const string ON_MENU = "menu";
 
         private readonly List<SpaceMarkerMenuButton> _menuButtons = new List<SpaceMarkerMenuButton>();
+        private SpaceDefinitionsManager _commandDefinitions;
+        private SpaceProfile _commandProfile;
+        private SpaceSessionHost _commandSession;
         private Action<SpaceMarkerViewModel> _onClick;
         private Action<SpaceMarkerViewModel, string, string, int> _onCommand;
         private bool _menuOpen;
@@ -86,6 +91,9 @@ namespace Modules.Windows.Scripts.Implementation.Space
 
         public void SetMenuOpen(bool open)
         {
+            if (open)
+                AddPlayerCommands(_commandDefinitions, _commandProfile, _commandSession);
+
             if (_menuOpen == open)
                 return;
 
@@ -132,8 +140,13 @@ namespace Modules.Windows.Scripts.Implementation.Space
             _menuButtons.Clear();
         }
 
-        protected void AddPlayerCommands(SpaceDefinitionsManager definitions, SpaceProfile profile)
+        protected void AddPlayerCommands(SpaceDefinitionsManager definitions, SpaceProfile profile, SpaceSessionHost session)
         {
+            _commandDefinitions = definitions;
+            _commandProfile = profile;
+            _commandSession = session;
+            _menuButtons.Clear();
+
             var ship = profile != null ? profile.ActiveShip() : null;
             if (definitions == null || ship == null)
                 return;
@@ -177,14 +190,16 @@ namespace Modules.Windows.Scripts.Implementation.Space
                 if (!definitions.TryGetCommand(commandId, out var command) || command == null)
                     continue;
 
-                var perGun = command.CommandType == SpaceCommandType.Attack || command.CommandType == SpaceCommandType.CancelAttack;
+                var perGun = command.CommandType == SpaceCommandType.Reload
+                    || command.CommandType == SpaceCommandType.Attack
+                    || command.CommandType == SpaceCommandType.CancelAttack;
                 if (AlreadyListed(ranked, commandId, slotIndex, perGun))
                     continue;
 
                 if (!command.Allows(ObjectType, Relation))
                     continue;
 
-                if (command.CommandType == SpaceCommandType.AttackOrbit && !SpaceFittedStats.TryAttackGap(definitions, ship, out _))
+                if (!SpaceCommandAvailability.Allows(command, definitions, ship, slotIndex, _commandSession))
                     continue;
 
                 var label = string.IsNullOrEmpty(command.Name) ? commandId : command.Name;

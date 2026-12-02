@@ -3,7 +3,7 @@ using Modules.Space.Scripts.Implementation.Session;
 namespace Modules.Space.Scripts.Implementation.Commands
 {
     /// <summary>
-    /// Starts a cargo reload on every fitted gun.
+    /// Starts a cargo reload on the gun that offered the button.
     /// </summary>
     public sealed class SpaceReloadCommand : SpaceCommand
     {
@@ -16,7 +16,7 @@ namespace Modules.Space.Scripts.Implementation.Commands
             if (session == null)
                 return;
 
-            session.TryReloadWeapons();
+            session.TryReloadWeapons(SlotIndex);
         }
     }
 }
