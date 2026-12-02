@@ -7,6 +7,7 @@ namespace Modules.ECS.Scripts.Space.Systems
     /// <summary>
     /// Stops a moved body on the nearest sphere and pushes it back to the surface.
     /// Writes position of bodies that carry <see cref="SpaceMotion"/>. Does not change speed.
+    /// A zero clock step, including sector pause, leaves every body where it is.
     /// A step that covered less than half of the request marks <see cref="SpaceContact"/> for this frame.
     /// </summary>
     public sealed class SpaceSeparationSystem : IEcsRunSystem
@@ -17,9 +18,12 @@ namespace Modules.ECS.Scripts.Space.Systems
 
         private readonly EcsFilter<SpacePosition, SpaceRadius> _bodies = null;
         private readonly EcsFilter<SpacePosition, SpaceRadius, SpaceMotion> _movers = null;
+        private readonly EcsFilter<SpaceClock> _clocks = null;
 
         public void Run()
         {
+            if (!SpaceClockRead.TryGetDelta(_clocks, out _))
+                return;
             foreach (var index in _movers)
             {
                 ref var position = ref _movers.Get1(index);

@@ -13,6 +13,7 @@ namespace Modules.Windows.Scripts.Implementation.Space
     public sealed class SpaceMainViewModel : ViewModelBase
     {
         public const string ON_MARKERS = "markers";
+        public const string ON_PAUSE = "pause";
 
         [Inject] private readonly ViewModelFactory _viewModelFactory;
         [Inject] private readonly SpaceSessionHost _sessionHost;
@@ -24,6 +25,16 @@ namespace Modules.Windows.Scripts.Implementation.Space
         private SpaceMarkerViewModel _openMarker;
 
         public IReadOnlyList<SpaceMarkerViewModel> Markers => _markers;
+        public bool Paused => _sessionHost != null && _sessionHost.Paused;
+
+        public void TogglePause()
+        {
+            if (_sessionHost == null)
+                return;
+
+            _sessionHost.SetPaused(!_sessionHost.Paused);
+            SendOnChange(ON_PAUSE);
+        }
 
         public void Init()
         {

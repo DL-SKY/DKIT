@@ -22,8 +22,20 @@ namespace Modules.Space.Scripts.Implementation.Session
         private EcsSystems _systems;
         private EcsEntity[] _entities = Array.Empty<EcsEntity>();
         private bool _subscribed;
+        private bool _paused;
 
         public EcsWorld World => _world;
+
+        public bool Paused => _paused;
+
+        public void SetPaused(bool paused)
+        {
+            if (_paused == paused)
+                return;
+
+            _paused = paused;
+            UnityEngine.Debug.Log(_paused ? "[Space] Sector paused." : "[Space] Sector resumed.");
+        }
 
         public SpaceSessionController(Updater updater, EcsSystemFactory ecsSystemFactory, SpaceWeaponSupply weaponSupply)
         {
@@ -129,7 +141,7 @@ namespace Modules.Space.Scripts.Implementation.Session
 
         private void OnUpdate(float deltaTime)
         {
-            _frameTime.DeltaSeconds = deltaTime;
+            _frameTime.DeltaSeconds = _paused ? 0f : deltaTime;
             _systems?.Run();
         }
     }

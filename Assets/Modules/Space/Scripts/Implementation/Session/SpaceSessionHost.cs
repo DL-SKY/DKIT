@@ -23,6 +23,16 @@ namespace Modules.Space.Scripts.Implementation.Session
         private readonly List<GameObject> _spawnedObjects = new List<GameObject>();
         private EcsEntity[] _entityBuffer;
 
+        public bool Paused => _session != null && _session.Paused;
+
+        public void SetPaused(bool paused)
+        {
+            if (_session == null)
+                return;
+
+            _session.SetPaused(paused);
+        }
+
         public bool TrySetMoveTarget(string markerKey)
         {
             var world = _session != null ? _session.World : null;
