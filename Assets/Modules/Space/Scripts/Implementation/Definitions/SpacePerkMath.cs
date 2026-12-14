@@ -5,7 +5,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
     /// <summary>
     /// Scales one base by summed perk effects.
     /// Result = (base + sum(absolute units)) * (1000 + sum(percent deltas)) / 1000.
-    /// Shield points are summed from fitted modules before this runs. Other stats have a single base.
+    /// Shield capacity, delay, and recharge rate use the one fitted shield as the base. Other stats have a single base.
     /// </summary>
     public static class SpacePerkMath
     {

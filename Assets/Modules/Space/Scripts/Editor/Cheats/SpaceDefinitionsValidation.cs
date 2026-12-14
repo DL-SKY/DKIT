@@ -312,25 +312,41 @@ namespace Modules.Space.Scripts.Editor.Cheats
 
         private static void CheckHullSlots(string label, SpaceHullDef hull, List<string> issues)
         {
-            bool exclusiveEngine = false;
             if (hull.Slots != null)
             {
                 for (int i = 0; i < hull.Slots.Count; i++)
                 {
-                    SpaceHullSlotDef slot = hull.Slots[i];
-                    if (slot == null)
-                    {
+                    if (hull.Slots[i] == null)
                         issues.Add(label + " slot " + i + " is empty.");
-                        continue;
-                    }
-
-                    if (AcceptsOnlyEngine(slot.SlotTypes))
-                        exclusiveEngine = true;
                 }
             }
 
-            if (!exclusiveEngine)
-                issues.Add(label + " needs a socket that accepts only Engine.");
+            CheckOneExclusiveSocket(label, hull.Slots, SpaceSlotType.Engine, issues);
+            CheckOneExclusiveSocket(label, hull.Slots, SpaceSlotType.Shield, issues);
+        }
+
+        private static void CheckOneExclusiveSocket(string label, List<SpaceHullSlotDef> slots, SpaceSlotType type, List<string> issues)
+        {
+            int listed = 0;
+            int exclusive = 0;
+            if (slots != null)
+            {
+                for (int i = 0; i < slots.Count; i++)
+                {
+                    SpaceHullSlotDef slot = slots[i];
+                    if (slot == null || !SpaceSlotTypes.Allows(slot.SlotTypes, type))
+                        continue;
+
+                    listed++;
+                    if (AcceptsOnly(slot.SlotTypes, type))
+                        exclusive++;
+                    else
+                        issues.Add(label + " slot " + i + " lists " + type + " next to another type.");
+                }
+            }
+
+            if (listed != 1 || exclusive != 1)
+                issues.Add(label + " needs exactly one socket that accepts only " + type + ".");
         }
 
         private static void CheckSkills(SpaceDefinitionsManager definitions, List<string> issues)
@@ -531,14 +547,14 @@ namespace Modules.Space.Scripts.Editor.Cheats
             }
         }
 
-        private static bool AcceptsOnlyEngine(List<SpaceSlotType> slotTypes)
+        private static bool AcceptsOnly(List<SpaceSlotType> slotTypes, SpaceSlotType required)
         {
             if (slotTypes == null || slotTypes.Count == 0)
                 return false;
 
             for (int i = 0; i < slotTypes.Count; i++)
             {
-                if (slotTypes[i] != SpaceSlotType.Engine)
+                if (slotTypes[i] != required)
                     return false;
             }
 

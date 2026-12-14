@@ -54,6 +54,9 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
             if (!module.AllowsSlotSize(defined.SizeType))
                 return StateActionValidationResult.Fail("Module does not allow this socket size.", 949);
 
+            if (IsOnePerShip(module.SlotType) && AlreadyFitted(ship, module.SlotType))
+                return StateActionValidationResult.Fail("Ship already has this module.", 950);
+
             return StateActionValidationResult.Ok;
         }
 
@@ -80,6 +83,30 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
             }
 
             return null;
+        }
+
+        private static bool IsOnePerShip(SpaceSlotType slotType)
+        {
+            return slotType == SpaceSlotType.Engine || slotType == SpaceSlotType.Shield;
+        }
+
+        private bool AlreadyFitted(SpacePlayerShipState ship, SpaceSlotType slotType)
+        {
+            var slots = ship.Slots;
+            if (slots == null)
+                return false;
+
+            for (var i = 0; i < slots.Count; i++)
+            {
+                var slot = slots[i];
+                if (slot == null || string.IsNullOrEmpty(slot.ModuleId))
+                    continue;
+
+                if (_definitions.TryGetModule(slot.ModuleId, out var fitted) && fitted != null && fitted.SlotType == slotType)
+                    return true;
+            }
+
+            return false;
         }
 
         private static bool TryGetSlot(SpacePlayerShipState ship, int slotIndex, out SpacePlayerShipSlot slot)

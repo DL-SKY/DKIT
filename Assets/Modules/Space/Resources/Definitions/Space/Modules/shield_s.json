@@ -6,6 +6,8 @@
   "SlotType": "Shield",
   "SizeType": "S",
   "ShieldPoints": 100,
+  "RechargeDelayMs": 4000,
+  "RechargePointsPerSecond": 10,
   "MaxStack": 1,
   "DamageModifiers": [
     { "Type": "Thermal", "DeltaMilli": 250, "Layer": "Shield" },

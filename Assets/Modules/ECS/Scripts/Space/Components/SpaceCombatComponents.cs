@@ -79,6 +79,17 @@ namespace Modules.ECS.Scripts.Space.Components
     }
 
     /// <summary>
+    /// Pause and refill copied at sector entry. A shield hit restarts the pause. Sector pause freezes both.
+    /// </summary>
+    public struct SpaceShieldRecharge
+    {
+        public float DelaySeconds;
+        public float PointsPerSecond;
+        public float DelayLeft;
+        public bool Waiting;
+    }
+
+    /// <summary>
     /// Shield and hull points on a ship. Flight does not write these back to the profile.
     /// </summary>
     public struct SpaceHullPoints

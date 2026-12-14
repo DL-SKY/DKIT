@@ -16,9 +16,24 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public SpaceSlotType SlotType;
 
         /// <summary>
-        /// Hit points contributed when this module is fitted as a shield. Other slot types ignore it.
+        /// Hit points of this shield. Other slot types ignore it. A ship uses the one fitted shield, not a sum.
         /// </summary>
         public float ShieldPoints;
+
+        /// <summary>
+        /// Milliseconds after shield damage before recharge starts. Read for <see cref="SpaceSlotType.Shield"/> only.
+        /// </summary>
+        public long RechargeDelayMs;
+
+        /// <summary>
+        /// Shield points restored each second after <see cref="RechargeDelayMs"/>. Read for shields only.
+        /// </summary>
+        public float RechargePointsPerSecond;
+
+        /// <summary>
+        /// Perks granted while this module is fitted. Hull perks and skill perks use the same stats.
+        /// </summary>
+        public List<string> PerkIds;
 
         /// <summary>
         /// Incoming damage modifiers. Empty or missing adds nothing.

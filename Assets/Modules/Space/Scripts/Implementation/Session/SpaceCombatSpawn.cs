@@ -10,7 +10,7 @@ namespace Modules.Space.Scripts.Implementation.Session
 {
     /// <summary>
     /// Copies fitted guns and hit-point pools into the sector world.
-    /// Also spawns the cheat target that orbits the player. Shield recharge is not part of this.
+    /// Also spawns the cheat target that orbits the player. Shield delay and rate are copied here and refilled in flight.
     /// </summary>
     public static class SpaceCombatSpawn
     {
@@ -39,6 +39,8 @@ namespace Modules.Space.Scripts.Implementation.Session
 
             AddFittedShields(ref defense, definitions, ship);
             var shield = NonNegative(stats != null ? stats.Shield.Value : 0f);
+            var delaySeconds = stats != null ? DelaySeconds(stats.ShieldRechargeDelay.Value) : 0f;
+            var rechargeRate = stats != null ? NonNegative(stats.ShieldRechargeRate.Value) : 0f;
             var hullPoints = NonNegative(stats != null ? stats.HullStrength.Value : 0f);
             player.Get<SpaceHullPoints>() = new SpaceHullPoints
             {
@@ -47,11 +49,12 @@ namespace Modules.Space.Scripts.Implementation.Session
                 Hull = hullPoints,
                 HullMax = hullPoints
             };
+            CopyShieldRecharge(player, shield, delaySeconds, rechargeRate);
             player.Get<SpaceDefense>() = defense;
             if (hull != null)
                 player.Get<SpaceHullSize>() = new SpaceHullSize { Value = hull.SizeType };
 
-            UnityEngine.Debug.Log($"[Space] Hull pools. Shield {shield}, hull {hullPoints}.");
+            UnityEngine.Debug.Log($"[Space] Hull pools. Shield {shield}, delay {delaySeconds} s, recharge {rechargeRate}/s, hull {hullPoints}.");
             MountWeapons(world, player, definitions, state, ship, stats);
         }
 
@@ -87,9 +90,13 @@ namespace Modules.Space.Scripts.Implementation.Session
             var defense = default(SpaceDefense);
             AddHullModifiers(ref defense, hull.DamageModifiers);
             var shield = 0f;
+            var delaySeconds = 0f;
+            var rechargeRate = 0f;
             if (definitions.TryGetModule(PracticeShieldModuleId, out var shieldModule) && shieldModule != null && shieldModule.SlotType == SpaceSlotType.Shield)
             {
                 shield = NonNegative(shieldModule.ShieldPoints);
+                delaySeconds = DelaySeconds(shieldModule.RechargeDelayMs);
+                rechargeRate = NonNegative(shieldModule.RechargePointsPerSecond);
                 AddShieldModule(ref defense, shieldModule);
             }
 
@@ -124,10 +131,11 @@ namespace Modules.Space.Scripts.Implementation.Session
                 Hull = hullPoints,
                 HullMax = hullPoints
             };
+            CopyShieldRecharge(entity, shield, delaySeconds, rechargeRate);
             entity.Get<SpaceDefense>() = defense;
             entity.Get<SpaceHullSize>() = new SpaceHullSize { Value = hull.SizeType };
             entity.Get<SpaceView>() = new SpaceView { Transform = view };
-            UnityEngine.Debug.Log($"[Space] Practice target orbiting the player. Surface gap {PracticeStandoffMeters} m, shield {shield}, hull {hullPoints}.");
+            UnityEngine.Debug.Log($"[Space] Practice target orbiting the player. Surface gap {PracticeStandoffMeters} m, shield {shield}, delay {delaySeconds} s, recharge {rechargeRate}/s, hull {hullPoints}.");
             return true;
         }
 
@@ -370,6 +378,24 @@ namespace Modules.Space.Scripts.Implementation.Session
                 case SpaceDamageType.Thermal: defense.HullThermalMilli += delta; break;
                 case SpaceDamageType.Physical: defense.HullPhysicalMilli += delta; break;
             }
+        }
+
+        private static void CopyShieldRecharge(EcsEntity entity, float shield, float delaySeconds, float pointsPerSecond)
+        {
+            if (!entity.IsAlive() || shield <= 0f)
+                return;
+
+            entity.Get<SpaceShieldRecharge>() = new SpaceShieldRecharge
+            {
+                DelaySeconds = delaySeconds,
+                PointsPerSecond = pointsPerSecond
+            };
+        }
+
+        private static float DelaySeconds(float milliseconds)
+        {
+            var safe = NonNegative(milliseconds);
+            return safe / 1000f;
         }
 
         private static float NonNegative(float value)

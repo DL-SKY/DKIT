@@ -16,9 +16,14 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         Engine,
 
         /// <summary>
-        /// Щиты. У корпуса нет своей прочности щита: все очки щита дают только установленные модули этого типа.
+        /// Щиты. У корпуса нет своей прочности щита. Очки, задержку и скорость даёт один надетый модуль этого типа.
         /// </summary>
         Shield,
+
+        /// <summary>
+        /// Shield extender. Changes capacity, delay, or recharge rate through perks. A socket may list this type next to others. It does not provide the shield pool.
+        /// </summary>
+        ShieldExtender,
 
         /// <summary>
         /// Добывающее оборудование. Получает полезные ископаемые из газовых облаков, астероидов и других источников.

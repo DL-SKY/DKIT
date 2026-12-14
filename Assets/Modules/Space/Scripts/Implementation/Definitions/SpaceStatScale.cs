@@ -18,5 +18,24 @@ namespace Modules.Space.Scripts.Implementation.Definitions
             Milli = milli;
             Value = SpacePerkMath.Apply(baseValue, absolute, milli);
         }
+
+        /// <summary>
+        /// Same parts, with a negative, NaN, or infinite result stored as zero.
+        /// </summary>
+        public SpaceStatScale NonNegative()
+        {
+            if (!float.IsNaN(Value) && !float.IsInfinity(Value) && Value >= 0f)
+                return this;
+
+            return new SpaceStatScale(Base, Absolute, Milli, 0f);
+        }
+
+        private SpaceStatScale(float baseValue, int absolute, int milli, float value)
+        {
+            Base = baseValue;
+            Absolute = absolute;
+            Milli = milli;
+            Value = value;
+        }
     }
 }

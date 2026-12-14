@@ -9,7 +9,7 @@ namespace Modules.Space.Scripts.Implementation.Session
 {
     /// <summary>
     /// Owns the flight ECS world for one sector visit.
-    /// Systems run in order: clock, face target, rotation, step, separation, speed, weapon aim, weapon turn, weapon fire, damage, pose sync.
+    /// Systems run in order: clock, face target, rotation, step, separation, speed, weapon aim, weapon turn, weapon fire, damage, shield recharge, pose sync.
     /// </summary>
     public sealed class SpaceSessionController : IDisposable
     {
@@ -78,6 +78,7 @@ namespace Modules.Space.Scripts.Implementation.Session
                     .Add(_ecsSystemFactory.Create<SpaceWeaponTurnSystem>())
                     .Add(_ecsSystemFactory.Create<SpaceWeaponFireSystem>(new object[] { _weaponSupply }))
                     .Add(_ecsSystemFactory.Create<SpaceDamageSystem>())
+                    .Add(_ecsSystemFactory.Create<SpaceShieldRechargeSystem>())
                     .Add(_ecsSystemFactory.Create<SpacePoseSyncSystem>())
                     .Init();
 

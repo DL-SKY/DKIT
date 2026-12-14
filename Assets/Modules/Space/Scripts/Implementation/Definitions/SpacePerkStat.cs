@@ -36,9 +36,19 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         WeaponRate,
 
         /// <summary>
-        /// Shield points. Base is the sum of fitted shield modules. The hull has no shield of its own.
+        /// Shield points. Base is the one fitted shield module. No fitted shield leaves the stat at zero and ignores perks.
         /// </summary>
         Shield,
+
+        /// <summary>
+        /// Milliseconds after shield damage before recharge starts. Base is the fitted shield. No fitted shield leaves it at zero.
+        /// </summary>
+        ShieldRechargeDelay,
+
+        /// <summary>
+        /// Shield points restored per second after the delay. Base is the fitted shield. No fitted shield leaves it at zero.
+        /// </summary>
+        ShieldRechargeRate,
 
         /// <summary>
         /// Hull strength. Base is the hull def.

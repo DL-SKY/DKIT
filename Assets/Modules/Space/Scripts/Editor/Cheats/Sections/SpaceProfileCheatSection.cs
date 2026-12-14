@@ -272,6 +272,8 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             EditorGUILayout.LabelField("    " + FormatScale("Inertia", stats.Inertia));
             EditorGUILayout.LabelField("    " + FormatScale("Maneuverability", stats.Maneuverability));
             EditorGUILayout.LabelField("    " + FormatScale("Shield", stats.Shield));
+            EditorGUILayout.LabelField("    " + FormatScale("ShieldRechargeDelay", stats.ShieldRechargeDelay));
+            EditorGUILayout.LabelField("    " + FormatScale("ShieldRechargeRate", stats.ShieldRechargeRate));
             EditorGUILayout.LabelField("    " + FormatScale("HullStrength", stats.HullStrength));
             EditorGUILayout.LabelField("    " + FormatScale("CargoCells", stats.CargoCells) + " cells " + SpacePerkMath.CeilCells(stats.CargoCells.Base, stats.CargoCells.Absolute, stats.CargoCells.Milli));
 

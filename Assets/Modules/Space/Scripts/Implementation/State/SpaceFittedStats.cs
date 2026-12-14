@@ -26,6 +26,8 @@ namespace Modules.Space.Scripts.Implementation.State
         public SpaceStatScale Inertia;
         public SpaceStatScale Maneuverability;
         public SpaceStatScale Shield;
+        public SpaceStatScale ShieldRechargeDelay;
+        public SpaceStatScale ShieldRechargeRate;
         public SpaceStatScale HullStrength;
         public SpaceStatScale CargoCells;
         public List<SpaceFittedWeapon> Weapons = new List<SpaceFittedWeapon>();
@@ -37,7 +39,7 @@ namespace Modules.Space.Scripts.Implementation.State
                 return stats;
 
             definitions.TryGetHull(ship.HullId, out var hull);
-            var perks = ReadPerks(definitions, profile, hull);
+            var perks = ReadPerks(definitions, profile, ship, hull);
             TryEngineRow(definitions, ship, out var engineRow);
 
             var speedBase = engineRow != null ? engineRow.MaxSpeedMetersPerSecond : 0f;
@@ -47,7 +49,12 @@ namespace Modules.Space.Scripts.Implementation.State
             stats.EngineSpeed = Scale(perks, SpacePerkStat.EngineSpeed, speedBase);
             stats.Inertia = Scale(perks, SpacePerkStat.Inertia, inertiaBase);
             stats.Maneuverability = Scale(perks, SpacePerkStat.Maneuverability, turnBase);
-            stats.Shield = Scale(perks, SpacePerkStat.Shield, SumShield(definitions, ship));
+            if (TryShield(definitions, ship, out var shield))
+            {
+                stats.Shield = Scale(perks, SpacePerkStat.Shield, shield.ShieldPoints).NonNegative();
+                stats.ShieldRechargeDelay = Scale(perks, SpacePerkStat.ShieldRechargeDelay, shield.RechargeDelayMs).NonNegative();
+                stats.ShieldRechargeRate = Scale(perks, SpacePerkStat.ShieldRechargeRate, shield.RechargePointsPerSecond).NonNegative();
+            }
             stats.HullStrength = Scale(perks, SpacePerkStat.HullStrength, HullStrengthOf(hull));
             stats.CargoCells = Scale(perks, SpacePerkStat.CargoCells, CargoCellsOf(hull));
             stats.Weapons = ReadWeapons(definitions, ship, perks);
@@ -59,11 +66,12 @@ namespace Modules.Space.Scripts.Implementation.State
             return SpacePerkMath.Scale(baseValue, SpacePerkMath.CombineAbsolute(perks, stat), SpacePerkMath.CombineMilli(perks, stat));
         }
 
-        private static List<SpacePerkDef> ReadPerks(SpaceDefinitionsManager definitions, SpaceProfile profile, SpaceHullDef hull)
+        private static List<SpacePerkDef> ReadPerks(SpaceDefinitionsManager definitions, SpaceProfile profile, SpacePlayerShipState ship, SpaceHullDef hull)
         {
             var perks = new List<SpacePerkDef>();
             AddPerkIds(definitions, perks, hull != null ? hull.PerkIds : null);
             AddSkillPerks(definitions, profile, perks);
+            AddModulePerks(definitions, ship, perks);
             return perks;
         }
 
@@ -90,6 +98,31 @@ namespace Modules.Space.Scripts.Implementation.State
                     if (level != null)
                         AddPerkIds(definitions, perks, level.PerkIds);
                 }
+            }
+        }
+
+        private static void AddModulePerks(SpaceDefinitionsManager definitions, SpacePlayerShipState ship, List<SpacePerkDef> perks)
+        {
+            var slots = ship != null ? ship.Slots : null;
+            if (slots == null)
+                return;
+
+            for (var i = 0; i < slots.Count; i++)
+            {
+                var slot = slots[i];
+                if (slot == null || string.IsNullOrEmpty(slot.ModuleId))
+                    continue;
+
+                if (!SpaceProfile.TryDefinedSlot(definitions, ship, i, out var defined) || defined == null)
+                    continue;
+
+                if (!definitions.TryGetModule(slot.ModuleId, out var module) || module == null)
+                    continue;
+
+                if (!SpaceSlotTypes.Allows(defined.SlotTypes, module.SlotType) || !module.AllowsSlotSize(defined.SizeType))
+                    continue;
+
+                AddPerkIds(definitions, perks, module.PerkIds);
             }
         }
 
@@ -161,23 +194,24 @@ namespace Modules.Space.Scripts.Implementation.State
             return hull.HullStrength;
         }
 
-        private static float SumShield(SpaceDefinitionsManager definitions, SpacePlayerShipState ship)
+        private static bool TryShield(SpaceDefinitionsManager definitions, SpacePlayerShipState ship, out SpaceModuleDef module)
         {
-            var sum = 0f;
-            var slots = ship.Slots;
+            module = null;
+            var slots = ship != null ? ship.Slots : null;
             if (slots == null)
-                return sum;
+                return false;
 
             for (var i = 0; i < slots.Count; i++)
             {
-                var module = Fitted(definitions, ship, i, SpaceSlotType.Shield);
-                if (module == null || float.IsNaN(module.ShieldPoints) || float.IsInfinity(module.ShieldPoints) || module.ShieldPoints < 0f)
+                var fitted = Fitted(definitions, ship, i, SpaceSlotType.Shield);
+                if (fitted == null)
                     continue;
 
-                sum += module.ShieldPoints;
+                module = fitted;
+                return true;
             }
 
-            return sum;
+            return false;
         }
 
         private static List<SpaceFittedWeapon> ReadWeapons(SpaceDefinitionsManager definitions, SpacePlayerShipState ship, IReadOnlyList<SpacePerkDef> perks)

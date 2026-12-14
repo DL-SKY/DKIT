@@ -55,6 +55,9 @@ namespace Modules.ECS.Scripts.Space.Systems
                 if (burned < 0f)
                     burned = 0f;
 
+                if (points.Shield < before)
+                    RestartShieldDelay(hit.Target);
+
 #if UNITY_EDITOR
                 SpaceShotLog.Hit(hit.Source, hit.SlotIndex, hit.Target, hit, parts, critical, dealt, "shield", points.Shield, points.ShieldMax, burned);
 #endif
@@ -68,6 +71,16 @@ namespace Modules.ECS.Scripts.Space.Systems
 #if UNITY_EDITOR
             SpaceShotLog.Hit(hit.Source, hit.SlotIndex, hit.Target, hit, parts, critical, dealt, "hull", points.Hull, points.HullMax, 0f);
 #endif
+        }
+
+        private static void RestartShieldDelay(EcsEntity target)
+        {
+            if (!target.IsAlive() || !target.Has<SpaceShieldRecharge>())
+                return;
+
+            ref var recharge = ref target.Get<SpaceShieldRecharge>();
+            recharge.Waiting = true;
+            recharge.DelayLeft = recharge.DelaySeconds > 0f ? recharge.DelaySeconds : 0f;
         }
     }
 }
