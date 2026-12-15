@@ -149,7 +149,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             var reloadSeconds = module.ReloadMs > 0 ? module.ReloadMs / 1000f : 0f;
             if (!definitions.TryGetAmmo(SpaceProfile.STARTER_AMMO_ID, out var ammo) || ammo == null)
             {
-                UnityEngine.Debug.LogError("[Space] Practice target has no gun. laser_charge was not loaded.");
+                UnityEngine.Debug.LogError("[Space] Practice target has no gun. laser_battery was not loaded.");
                 return;
             }
             var gun = world.NewEntity();

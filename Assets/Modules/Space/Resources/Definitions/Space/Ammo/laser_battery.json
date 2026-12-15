@@ -1,6 +1,6 @@
 {
-  "Name": "ammo.laser_charge.name",
-  "Description": "ammo.laser_charge.description",
+  "Name": "ammo.laser_battery.name",
+  "Description": "ammo.laser_battery.description",
   "AmmoType": "Energy",
   "SizeType": "S",
   "MaxStack": 9999,
