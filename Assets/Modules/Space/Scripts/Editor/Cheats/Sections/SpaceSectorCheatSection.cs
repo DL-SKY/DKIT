@@ -68,9 +68,9 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             EditorGUILayout.Space(8f);
             EditorGUILayout.LabelField("Цель", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
-                "Орудия копируются при входе в сектор с надетых модулей. Атака записывает эту цель каждому орудию. Подзарядки щита нет.",
+                "Цель стоит перед кораблём и стреляет в него из laser_a. Обойму наполняет сама. Атака записывает эту цель каждому орудию игрока.",
                 MessageType.Info);
-            if (GUILayout.Button("Создать цель на орбите", GUILayout.Height(22f)))
+            if (GUILayout.Button("Создать цель", GUILayout.Height(22f)))
             {
                 if (host == null)
                     UnityEngine.Debug.LogError("[Space] Practice target was not created. Session host is missing.");

@@ -10,6 +10,7 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
     /// Keeps hangar instances, fills a missing active ship, and rebuilds sockets from the hull def.
     /// An empty engine socket receives <see cref="SpaceProfile.STARTER_ENGINE_ID"/>.
     /// An empty weapon socket receives <see cref="SpaceProfile.STARTER_WEAPON_ID"/>.
+    /// An empty shield socket receives <see cref="SpaceProfile.STARTER_SHIELD_ID"/>.
     /// A missing cargo list receives one stack of <see cref="SpaceProfile.STARTER_AMMO_ID"/>.
     /// </summary>
     public sealed class EnsureSpaceShipStateAction : StateActionBase<SpaceProfile>
@@ -60,6 +61,7 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
                 ship.Slots = RebuildSlots(state, ship, hull, ship.Slots);
                 EnsureDefaultModule(ship, SpaceProfile.STARTER_ENGINE_ID, SpaceSlotType.Engine);
                 EnsureDefaultModule(ship, SpaceProfile.STARTER_WEAPON_ID, SpaceSlotType.Weapon);
+                EnsureDefaultModule(ship, SpaceProfile.STARTER_SHIELD_ID, SpaceSlotType.Shield);
                 EnsureStarterCargo(state, ship);
             }
         }

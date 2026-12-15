@@ -10,6 +10,7 @@ namespace Modules.Space.Scripts.Implementation.State
         public const string STARTER_HULL_ID = "Fighter";
         public const string STARTER_ENGINE_ID = "engine_default";
         public const string STARTER_WEAPON_ID = "laser_a";
+        public const string STARTER_SHIELD_ID = "shield_s";
         public const string STARTER_AMMO_ID = "laser_charge";
         public const int STARTER_AMMO_COUNT = 48;
 

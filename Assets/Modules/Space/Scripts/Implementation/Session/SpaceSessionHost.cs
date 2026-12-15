@@ -666,6 +666,16 @@ namespace Modules.Space.Scripts.Implementation.Session
                     maxMetersPerSecond = motion.MaxMetersPerSecond;
                 }
 
+                var hasShield = entity.Has<SpaceHullPoints>();
+                var shield = 0f;
+                var shieldMax = 0f;
+                if (hasShield)
+                {
+                    var points = entity.Get<SpaceHullPoints>();
+                    shield = points.Shield;
+                    shieldMax = points.ShieldMax;
+                }
+
                 target.Add(new SpaceMarkerSnapshot
                 {
                     TargetId = entity.Get<SpaceMarkerKey>().Value,
@@ -676,7 +686,10 @@ namespace Modules.Space.Scripts.Implementation.Session
                     Relation = relation,
                     WorldPosition = entity.Get<SpacePosition>().Value,
                     MetersPerSecond = metersPerSecond,
-                    MaxMetersPerSecond = maxMetersPerSecond
+                    MaxMetersPerSecond = maxMetersPerSecond,
+                    HasShield = hasShield,
+                    Shield = shield,
+                    ShieldMax = shieldMax
                 });
             }
         }

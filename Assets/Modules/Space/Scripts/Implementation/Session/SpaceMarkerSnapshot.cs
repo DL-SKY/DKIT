@@ -19,5 +19,8 @@ namespace Modules.Space.Scripts.Implementation.Session
         public Vector3 WorldPosition;
         public float MetersPerSecond;
         public float MaxMetersPerSecond;
+        public bool HasShield;
+        public float Shield;
+        public float ShieldMax;
     }
 }

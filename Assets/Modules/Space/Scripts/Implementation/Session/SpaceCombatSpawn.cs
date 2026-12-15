@@ -10,7 +10,7 @@ namespace Modules.Space.Scripts.Implementation.Session
 {
     /// <summary>
     /// Copies fitted guns and hit-point pools into the sector world.
-    /// Also spawns the cheat target that orbits the player. Shield delay and rate are copied here and refilled in flight.
+    /// Also spawns the standing cheat target that shoots the player. Shield delay and rate are copied here and refilled in flight.
     /// </summary>
     public static class SpaceCombatSpawn
     {
@@ -70,18 +70,12 @@ namespace Modules.Space.Scripts.Implementation.Session
             var playerPosition = player.Get<SpacePosition>().Value;
             var playerYaw = player.Has<SpaceYaw>() ? player.Get<SpaceYaw>().Degrees : 0f;
             var playerRadius = player.Has<SpaceRadius>() ? player.Get<SpaceRadius>().Meters : 0f;
+            var selfRadius = hull.Radius > 0f ? hull.Radius : 0f;
             var turn = hull.ManeuverabilityDegreesPerSecond > 0f ? hull.ManeuverabilityDegreesPerSecond : 0f;
-            var orbitRadius = SpaceOrbitHeading.ResolveRadius(
-                hull.Radius,
-                playerRadius,
-                PracticeStandoffMeters,
-                turn,
-                PracticeMaxMetersPerSecond);
-            var spawnAt = playerPosition + Quaternion.Euler(0f, playerYaw, 0f) * Vector3.forward * orbitRadius;
-            var clockwise = SpaceOrbitHeading.PickClockwise(spawnAt, playerPosition, playerYaw);
-            if (!SpaceOrbitHeading.TryDegrees(spawnAt, playerPosition, clockwise, orbitRadius, out var yaw)
-                && !SpaceBearing.TryDegrees(spawnAt, playerPosition, out yaw))
-                yaw = playerYaw;
+            var centerDistance = PracticeStandoffMeters + selfRadius + playerRadius;
+            var spawnAt = playerPosition + Quaternion.Euler(0f, playerYaw, 0f) * Vector3.forward * centerDistance;
+            if (!SpaceBearing.TryDegrees(spawnAt, playerPosition, out var yaw))
+                yaw = playerYaw + 180f;
 
             view = SpaceSectorBodies.CreateShipView(hull, spawnAt, yaw, PracticeObjectName);
             if (view == null)
@@ -101,7 +95,6 @@ namespace Modules.Space.Scripts.Implementation.Session
             }
 
             var hullPoints = NonNegative(hull.HullStrength);
-            var cruise = SpaceOrbitHeading.CruiseMetersPerSecond(orbitRadius, turn, PracticeMaxMetersPerSecond);
             var entity = world.NewEntity();
             entity.Get<SpaceHull>();
             entity.Get<SpaceLabel>() = new SpaceLabel { Value = hull.Id };
@@ -114,16 +107,10 @@ namespace Modules.Space.Scripts.Implementation.Session
             {
                 MaxMetersPerSecond = PracticeMaxMetersPerSecond,
                 InertiaSeconds = PracticeInertiaSeconds,
-                MetersPerSecond = cruise
+                MetersPerSecond = 0f
             };
             entity.Get<SpaceDesiredYaw>() = new SpaceDesiredYaw { Degrees = yaw };
-            entity.Get<SpaceMoveTarget>() = new SpaceMoveTarget
-            {
-                Target = player,
-                StandoffMeters = PracticeStandoffMeters,
-                Orbit = true,
-                OrbitClockwise = clockwise
-            };
+            entity.Get<SpaceHoldPosition>();
             entity.Get<SpaceHullPoints>() = new SpaceHullPoints
             {
                 Shield = shield,
@@ -135,8 +122,56 @@ namespace Modules.Space.Scripts.Implementation.Session
             entity.Get<SpaceDefense>() = defense;
             entity.Get<SpaceHullSize>() = new SpaceHullSize { Value = hull.SizeType };
             entity.Get<SpaceView>() = new SpaceView { Transform = view };
-            UnityEngine.Debug.Log($"[Space] Practice target orbiting the player. Surface gap {PracticeStandoffMeters} m, shield {shield}, delay {delaySeconds} s, recharge {rechargeRate}/s, hull {hullPoints}.");
+            MountPracticeWeapon(world, entity, player, definitions);
+            UnityEngine.Debug.Log($"[Space] Practice target holding in front of the player. Surface gap {PracticeStandoffMeters} m, shield {shield}, delay {delaySeconds} s, recharge {rechargeRate}/s, hull {hullPoints}.");
             return true;
+        }
+
+        private static void MountPracticeWeapon(EcsWorld world, EcsEntity hull, EcsEntity player, SpaceDefinitionsManager definitions)
+        {
+            if (definitions == null || !definitions.TryGetModule(SpaceProfile.STARTER_WEAPON_ID, out var module) || module == null)
+            {
+                UnityEngine.Debug.LogError("[Space] Practice target has no gun. laser_a was not loaded.");
+                return;
+            }
+
+            var range = 0f;
+            var rate = 0f;
+            var tracking = 0f;
+            if (module.TryGetSizeParameters(module.SizeType, out var row) && row != null)
+            {
+                range = NonNegative(row.RangeMeters);
+                rate = row.ShotsPerSecondMilli > 0 ? row.ShotsPerSecondMilli / 1000f : 0f;
+                tracking = NonNegative(row.TrackingDegreesPerSecond);
+            }
+
+            var magazine = module.MagazineCount > 0 ? module.MagazineCount : 0;
+            var reloadSeconds = module.ReloadMs > 0 ? module.ReloadMs / 1000f : 0f;
+            if (!definitions.TryGetAmmo(SpaceProfile.STARTER_AMMO_ID, out var ammo) || ammo == null)
+            {
+                UnityEngine.Debug.LogError("[Space] Practice target has no gun. laser_charge was not loaded.");
+                return;
+            }
+            var gun = world.NewEntity();
+            gun.Get<SpaceWeapon>();
+            gun.Get<SpaceWeaponMount>() = new SpaceWeaponMount { Hull = hull, SlotIndex = 0 };
+            gun.Get<SpaceWeaponAim>() = new SpaceWeaponAim { TrackingDegreesPerSecond = tracking };
+            gun.Get<SpaceWeaponOrder>() = new SpaceWeaponOrder { Target = player, HasTarget = player.IsAlive() };
+            gun.Get<SpaceWeaponCycle>() = new SpaceWeaponCycle
+            {
+                RangeMeters = range,
+                ShotsPerSecond = rate,
+                MagazineCount = magazine,
+                ShotsLeft = magazine,
+                ReloadSeconds = reloadSeconds,
+                CritChanceMilli = module.CritChanceMilli,
+                AmmoType = module.AmmoType,
+                AmmoSize = module.AmmoSize,
+                AmmoId = ammo != null ? ammo.Id : SpaceProfile.STARTER_AMMO_ID,
+                LocalMagazine = true
+            };
+            gun.Get<SpaceCharge>() = CopyCharge(ammo);
+            UnityEngine.Debug.Log($"[Space] Practice gun mounted. Range {range}, rate {rate}, tracking {tracking}, shots {magazine}.");
         }
 
         private static void MountWeapons(EcsWorld world, EcsEntity player, SpaceDefinitionsManager definitions, SpaceStateManager state, SpacePlayerShipState ship, SpaceFittedStats stats)

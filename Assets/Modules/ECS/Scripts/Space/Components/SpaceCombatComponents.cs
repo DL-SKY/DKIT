@@ -58,6 +58,11 @@ namespace Modules.ECS.Scripts.Space.Components
         public string PendingAmmoId;
         public bool ManualReload;
         public bool OutOfAmmo;
+
+        /// <summary>
+        /// Reload refills this magazine without the player cargo. The charge already on the gun stays.
+        /// </summary>
+        public bool LocalMagazine;
     }
 
     /// <summary>

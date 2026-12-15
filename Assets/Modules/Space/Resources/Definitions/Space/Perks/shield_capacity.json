@@ -1,0 +1,7 @@
+{
+  "Name": "perk.shield_capacity.name",
+  "Description": "perk.shield_capacity.description",
+  "Effects": [
+    { "Stat": "Shield", "DeltaMilli": 100 }
+  ]
+}

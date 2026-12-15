@@ -1,0 +1,13 @@
+{
+  "Name": "module.shield_extender_s.name",
+  "Description": "module.shield_extender_s.description",
+  "IconResourcesPath": "Sprites/Space/Modules/LaserA",
+  "CommandIds": [],
+  "SlotType": "ShieldExtender",
+  "SizeType": "S",
+  "MaxStack": 1,
+  "PerkIds": ["shield_capacity"],
+  "SizeParameters": [
+    { "SizeType": "S" }
+  ]
+}

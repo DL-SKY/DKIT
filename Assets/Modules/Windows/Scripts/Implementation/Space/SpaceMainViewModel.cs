@@ -72,7 +72,7 @@ namespace Modules.Windows.Scripts.Implementation.Space
                     continue;
                 }
 
-                marker.SetLive(snapshot.WorldPosition, snapshot.MetersPerSecond, snapshot.MaxMetersPerSecond);
+                marker.SetLive(snapshot.WorldPosition, snapshot.MetersPerSecond, snapshot.MaxMetersPerSecond, snapshot.HasShield, snapshot.Shield, snapshot.ShieldMax);
             }
 
             ApplyMenuRadius();

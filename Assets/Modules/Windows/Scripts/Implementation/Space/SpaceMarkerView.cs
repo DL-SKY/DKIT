@@ -117,7 +117,7 @@ namespace Modules.Windows.Scripts.Implementation.Space
             rect.anchorMin = new Vector2(0.5f, 0.5f);
             rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.pivot = new Vector2(0.5f, 1f);
-            rect.sizeDelta = new Vector2(140f, 18f);
+            rect.sizeDelta = new Vector2(160f, 36f);
             rect.anchoredPosition = new Vector2(0f, -26f);
         }
 
@@ -130,7 +130,10 @@ namespace Modules.Windows.Scripts.Implementation.Space
             var percent = max > 0f
                 ? Mathf.RoundToInt(_viewModel.MetersPerSecond / max * 100f)
                 : 0;
-            _speedLabel.text = _viewModel.MetersPerSecond.ToString("0.00") + " (" + percent + "%)";
+            var text = _viewModel.MetersPerSecond.ToString("0.00") + " (" + percent + "%)";
+            if (_viewModel.HasShield)
+                text += "\nщит " + _viewModel.Shield.ToString("0") + "/" + _viewModel.ShieldMax.ToString("0");
+            _speedLabel.text = text;
         }
 
         private void ApplyIcon()

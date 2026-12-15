@@ -152,6 +152,15 @@ namespace Modules.ECS.Scripts.Space.Systems
             cycle.Reloading = false;
             cycle.ReloadLeft = 0f;
             cycle.CooldownLeft = 0f;
+            if (cycle.LocalMagazine)
+            {
+                cycle.ManualReload = false;
+                cycle.PendingAmmoId = null;
+                cycle.ShotsLeft = cycle.MagazineCount > 0 ? cycle.MagazineCount : 0;
+                cycle.OutOfAmmo = cycle.ShotsLeft <= 0;
+                return;
+            }
+
             if (cycle.ManualReload)
             {
                 FinishManualReload(slotIndex, ref cycle, ref charge);
@@ -233,6 +242,21 @@ namespace Modules.ECS.Scripts.Space.Systems
 
         private void TryBeginReload(int slotIndex, ref SpaceWeaponCycle cycle, ref SpaceCharge charge)
         {
+            if (cycle.LocalMagazine)
+            {
+                if (cycle.MagazineCount <= 0)
+                    return;
+
+                if (cycle.ReloadSeconds <= 0f)
+                {
+                    FinishReload(slotIndex, ref cycle, ref charge);
+                    return;
+                }
+
+                BeginReload(slotIndex, ref cycle);
+                return;
+            }
+
             if (cycle.MagazineCount <= 0 || _supply == null || !_supply.HasAmmo(cycle.AmmoId, cycle.AmmoType, cycle.AmmoSize))
             {
                 if (!cycle.OutOfAmmo)

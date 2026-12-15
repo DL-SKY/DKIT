@@ -26,7 +26,8 @@ namespace Modules.Windows.Scripts.Implementation.Space
     /// <para>
     /// Текущая скорость — <c>SpaceMotion.MetersPerSecond</c>, метры в секунду вдоль носа.
     /// Потолок — <c>SpaceMotion.MaxMetersPerSecond</c>. Тестовая подпись корабля копирует оба числа:
-    /// текущую скорость и в скобках процент от потолка. Секторная метка подпись скорости не показывает.
+    /// текущую скорость и в скобках процент от потолка. Если на корпусе есть пул щита, вторая строка
+    /// показывает текущие очки и ёмкость. Секторная метка подпись скорости не показывает.
     /// Если компонента нет, скорость цели равна нулю: так сейчас у неподвижных тел.
     /// <c>MaxMetersPerSecond</c> и <c>InertiaSeconds</c> — потолок и время набора, их при спавне
     /// копируют со строки надетого двигателя для типоразмера гнезда. В дефе корпуса скорости нет.
@@ -42,9 +43,7 @@ namespace Modules.Windows.Scripts.Implementation.Space
     /// и <c>SpacePosition</c> корпуса игрока.
     /// </para>
     /// <para>
-    /// Прочности корпуса и щитов нет ни на сущности, ни в дефе корпуса или объекта.
-    /// Их нельзя выводить из радиуса или из двигателя. Когда появятся, текущие значения
-    /// должны лежать на сущности, а максимумы — в дефе корпуса или модуля.
+    /// Hull and shield points live on SpaceHullPoints. The ship label reads the current shield and its max from there.
     /// </para>
     /// </summary>
     public abstract class SpaceMarkerViewModel : ViewModelBase
@@ -68,6 +67,9 @@ namespace Modules.Windows.Scripts.Implementation.Space
         public Vector3 WorldPosition { get; private set; }
         public float MetersPerSecond { get; private set; }
         public float MaxMetersPerSecond { get; private set; }
+        public bool HasShield { get; private set; }
+        public float Shield { get; private set; }
+        public float ShieldMax { get; private set; }
         public string IconResourcesPath { get; private set; }
         public bool MenuOpen => _menuOpen;
         public float MenuRadius { get; private set; } = 78f;
@@ -82,11 +84,14 @@ namespace Modules.Windows.Scripts.Implementation.Space
             MenuRadius = radius;
         }
 
-        public void SetLive(Vector3 worldPosition, float metersPerSecond, float maxMetersPerSecond)
+        public void SetLive(Vector3 worldPosition, float metersPerSecond, float maxMetersPerSecond, bool hasShield, float shield, float shieldMax)
         {
             WorldPosition = worldPosition;
             MetersPerSecond = metersPerSecond;
             MaxMetersPerSecond = maxMetersPerSecond;
+            HasShield = hasShield;
+            Shield = shield;
+            ShieldMax = shieldMax;
         }
 
         public void SetMenuOpen(bool open)
@@ -134,6 +139,9 @@ namespace Modules.Windows.Scripts.Implementation.Space
             WorldPosition = snapshot.WorldPosition;
             MetersPerSecond = snapshot.MetersPerSecond;
             MaxMetersPerSecond = snapshot.MaxMetersPerSecond;
+            HasShield = snapshot.HasShield;
+            Shield = snapshot.Shield;
+            ShieldMax = snapshot.ShieldMax;
             IconResourcesPath = iconResourcesPath ?? string.Empty;
             _onClick = onClick;
             _onCommand = onCommand;
