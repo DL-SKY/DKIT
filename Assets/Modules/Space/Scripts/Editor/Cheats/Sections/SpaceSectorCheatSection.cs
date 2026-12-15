@@ -68,7 +68,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             EditorGUILayout.Space(8f);
             EditorGUILayout.LabelField("Цель", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
-                "Цель стоит перед кораблём и стреляет в него из laser_a. Обойму наполняет сама. Атака записывает эту цель каждому орудию игрока.",
+                "Цель появляется перед кораблём и кружит вокруг него на зазоре 150 м. Стреляет из laser_a, обойму наполняет сама. Атака записывает эту цель каждому орудию игрока и выводит корабль на орбиту атаки.",
                 MessageType.Info);
             if (GUILayout.Button("Создать цель", GUILayout.Height(22f)))
             {

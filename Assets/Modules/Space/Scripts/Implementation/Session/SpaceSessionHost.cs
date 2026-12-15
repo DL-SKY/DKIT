@@ -293,7 +293,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             }
 
             UnityEngine.Debug.Log($"[Space] Practice target assigned to {aimed} weapon(s).");
-            return true;
+            return TryAttackOrbit(SpaceCombatSpawn.PracticeMarkerKey);
         }
 
         public bool TryAttack(string markerKey, int slotIndex)

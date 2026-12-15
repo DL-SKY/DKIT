@@ -10,7 +10,7 @@ namespace Modules.Space.Scripts.Implementation.Session
 {
     /// <summary>
     /// Copies fitted guns and hit-point pools into the sector world.
-    /// Also spawns the standing cheat target that shoots the player. Shield delay and rate are copied here and refilled in flight.
+    /// Also spawns the cheat target that orbits the player and shoots. Shield delay and rate are copied here and refilled in flight.
     /// </summary>
     public static class SpaceCombatSpawn
     {
@@ -77,6 +77,17 @@ namespace Modules.Space.Scripts.Implementation.Session
             if (!SpaceBearing.TryDegrees(spawnAt, playerPosition, out var yaw))
                 yaw = playerYaw + 180f;
 
+            var clockwise = SpaceOrbitHeading.PickClockwise(spawnAt, playerPosition, yaw);
+            var orbitRadius = SpaceOrbitHeading.ResolveRadius(
+                selfRadius,
+                playerRadius,
+                PracticeStandoffMeters,
+                turn,
+                PracticeMaxMetersPerSecond);
+            if (!SpaceOrbitHeading.TryDegrees(spawnAt, playerPosition, clockwise, orbitRadius, out var orbitYaw)
+                && !SpaceBearing.TryDegrees(spawnAt, playerPosition, out orbitYaw))
+                orbitYaw = yaw;
+
             view = SpaceSectorBodies.CreateShipView(hull, spawnAt, yaw, PracticeObjectName);
             if (view == null)
                 return false;
@@ -109,8 +120,14 @@ namespace Modules.Space.Scripts.Implementation.Session
                 InertiaSeconds = PracticeInertiaSeconds,
                 MetersPerSecond = 0f
             };
-            entity.Get<SpaceDesiredYaw>() = new SpaceDesiredYaw { Degrees = yaw };
-            entity.Get<SpaceHoldPosition>();
+            entity.Get<SpaceDesiredYaw>() = new SpaceDesiredYaw { Degrees = orbitYaw };
+            entity.Get<SpaceMoveTarget>() = new SpaceMoveTarget
+            {
+                Target = player,
+                StandoffMeters = SpaceOrbitHeading.SurfaceGap(PracticeStandoffMeters),
+                Orbit = true,
+                OrbitClockwise = clockwise
+            };
             entity.Get<SpaceHullPoints>() = new SpaceHullPoints
             {
                 Shield = shield,
@@ -123,7 +140,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             entity.Get<SpaceHullSize>() = new SpaceHullSize { Value = hull.SizeType };
             entity.Get<SpaceView>() = new SpaceView { Transform = view };
             MountPracticeWeapon(world, entity, player, definitions);
-            UnityEngine.Debug.Log($"[Space] Practice target holding in front of the player. Surface gap {PracticeStandoffMeters} m, shield {shield}, delay {delaySeconds} s, recharge {rechargeRate}/s, hull {hullPoints}.");
+            UnityEngine.Debug.Log($"[Space] Practice target orbiting the player. Surface gap {PracticeStandoffMeters} m, center distance {orbitRadius} m, shield {shield}, delay {delaySeconds} s, recharge {rechargeRate}/s, hull {hullPoints}.");
             return true;
         }
 
