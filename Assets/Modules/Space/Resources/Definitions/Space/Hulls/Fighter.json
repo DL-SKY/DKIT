@@ -10,7 +10,7 @@
   "CommandIds": ["cancel_all", "loot"],
   "PerkIds": ["engine_speed"],
   "VisualResourcesPath": "Prefabs/Spaceships/Fighter",
-  "Wreck": "Prefabs/Spaceships/FighterWreck",
+  "Wreck": "wreck",
   "IconResourcesPath": "Sprites/Space/Markers/Fighter",
   "CameraDistance": 32.5,
   "Radius": 8,

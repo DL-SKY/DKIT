@@ -77,6 +77,7 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 - `SkillsSettings` загружен, `InitialLevel` не меньше нуля. Каждая добавка называет существующий навык, прибавляет хотя бы 1 уровень и не повторяет id. Сумма базы и добавки не выше числа уровней навыка. Пустой список добавок допустим.
 - у корпуса `HullStrength` больше нуля. Ноль, пустое поле, NaN и бесконечность попадают в отчёт. Старт Play из-за этого не падает.
 - у модуля с типом `Shield` поле `ShieldPoints` не меньше нуля и не NaN. Ноль допустим. У остальных типов поле не читается. `RechargeDelayMs` и `RechargePointsPerSecond` кнопка не проверяет. Старт Play из-за этого не падает.
+- у корпуса непустой `Wreck` указывает на загруженный объект с типом `Wreck`. Пустая строка и отсутствующее поле ошибкой не являются. Префаб этого объекта проверяется общей строкой объекта: путь пустой — вида нет, путь задан — префаб должен грузиться. Старт Play из-за битой ссылки не падает.
 
 Остальные условия кнопки совпадают с готовностью каталога: пустые имя, описание и иконка, повтор или битая ссылка `CommandIds`, пустые или повторяющиеся `ObjectTypes` и `Relations`, радиус и манёвренность корпуса, дистанция камеры внутри пределов, масштаб и радиус объекта, годность камеры, `LootMeters` больше нуля, одна картинка метки на каждый `SpaceObjectType` кроме `Ship`, `MenuRadius` больше нуля, `BaseTimeMs` не короче 1 мс, все пять видов очередей и три разные длительности навыков, у двигателя в каждой строке `SizeParameters` скорость и инерция больше нуля и размеры не повторяются, у сектора есть хотя бы одна точка спавна и каждая запись расстановки указывает на существующий пригодный объект, у каждого корабля сектора есть загруженный корпус, модули входят в гнёзда, дополнительные перки и навыки существуют, уровень навыка лежит от 0 до числа ступеней. Пустой каталог кораблей сектора тоже останавливает Play.
 
@@ -130,7 +131,7 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `SpaceSkillBonusLevel` | `SkillId` | `string` | `SkillId` | id навыка |
 | `SpaceSkillBonusLevel` | `Levels` | `int` | `Levels` | сколько уровней прибавить к `InitialLevel` |
 | `SpaceHullDef` | `VisualResourcesPath` | `string` | `VisualResourcesPath` | путь в `Resources` на префаб корпуса. Пустой путь корпус в сцену не ставит |
-| `SpaceHullDef` | `Wreck` | `string` | `Wreck` | путь в `Resources` на префаб остова этого корпуса. Пустая строка остов не ставит: разрушенный корпус остаётся |
+| `SpaceHullDef` | `Wreck` | `string` | `Wreck` | id объекта с типом `Wreck`. Пустая строка остов не ставит: разрушенный корпус остаётся. Префаб, масштаб и радиус читаются с этого объекта |
 | `SpaceHullDef` | `IconResourcesPath` | `string` | `IconResourcesPath` | картинка метки этого корпуса. Путь в `Resources` на спрайт |
 | `SpaceHullDef` | `CameraDistance` | `float` | `CameraDistance` | стартовая дистанция камеры в секторе. На станции не применяется |
 | `SpaceHullDef` | `Radius` | `float` | `Radius` | радиус сферы корпуса в метрах |
@@ -398,9 +399,9 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `Objects/player_spawn.json` | `player_spawn` | `Spawn`, без префаба, масштаб `1`, радиус `0` |
 | `Objects/asteroid_near.json` | `asteroid_near` | `Asteroid`, `Prefabs/Asteroids/AsteroidNear`, масштаб `0.08`, радиус `9.967` |
 | `Objects/asteroid_far.json` | `asteroid_far` | `Asteroid`, `Prefabs/Asteroids/AsteroidFar`, масштаб `0.12`, радиус `15.812` |
-| `Hulls/Fighter.json` | `Fighter` | первое гнездо `S` принимает только `Weapon`; следующее — только `Engine`; третье — `Weapon` и `ShieldExtender`; четвёртое, добавленное в конец, — только `Shield`. Перк `engine_speed`. Команды `cancel_all` и `loot`. Вид `Prefabs/Spaceships/Fighter`, остов `Prefabs/Spaceships/FighterWreck`, иконка метки `Sprites/Space/Markers/Fighter`, дистанция камеры `32.5`, радиус `8`, манёвренность `90` °/с, прочность `75`, трюм `8` ячеек, типоразмер корпуса `S`. Модификаторы урона: `Physical` `−250`, `Electric` `+500`. Термического нет |
+| `Hulls/Fighter.json` | `Fighter` | первое гнездо `S` принимает только `Weapon`; следующее — только `Engine`; третье — `Weapon` и `ShieldExtender`; четвёртое, добавленное в конец, — только `Shield`. Перк `engine_speed`. Команды `cancel_all` и `loot`. Вид `Prefabs/Spaceships/Fighter`, остов `wreck`, иконка метки `Sprites/Space/Markers/Fighter`, дистанция камеры `32.5`, радиус `8`, манёвренность `90` °/с, прочность `75`, трюм `8` ячеек, типоразмер корпуса `S`. Модификаторы урона: `Physical` `−250`, `Electric` `+500`. Термического нет |
 | `Crafts/practice.json` | `practice` | корпус `Fighter`, гнёзда `laser_a`, `engine_default`, пустое, `shield_s`. Дополнительных перков и навыков нет. Отношение `Enemy`. Кнопка «Создать цель» ставит эту запись. Скорость, щит и прочность считает `SpaceFittedStats`, поэтому перк корпуса `engine_speed` входит в скорость. Обойма по-прежнему локальная и трюм не тратит |
-| `Objects/wreck.json` | `wreck` | `Wreck`, без своего префаба, масштаб `1`, радиус `8`. Вид берётся из `Wreck` уничтоженного корпуса. В расстановку сектора не входит |
+| `Objects/wreck.json` | `wreck` | `Wreck`, вид `Prefabs/Spaceships/FighterWreck`, масштаб `1`, радиус `8`. На него ссылается `Fighter`. В расстановку сектора не входит |
 | `Perks/engine_speed.json` | `engine_speed` | `EngineSpeed`, `DeltaMilli` `100`: +10% к скорости двигателя. Надет на `Fighter` |
 | `Perks/maneuverability.json` | `maneuverability` | `Maneuverability`, `DeltaMilli` `100`: +10% к манёвренности. На корпус не надет |
 | `Perks/skill_engine_speed.json` | `skill_engine_speed` | `EngineSpeed` `+20` за уровень `spaceship_command` |

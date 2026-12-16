@@ -1,5 +1,6 @@
 {
   "ObjectType": "Wreck",
+  "VisualResourcesPath": "Prefabs/Spaceships/FighterWreck",
   "UniformScale": 1,
   "Radius": 8
 }

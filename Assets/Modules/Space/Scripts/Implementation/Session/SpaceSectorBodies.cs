@@ -119,29 +119,6 @@ namespace Modules.Space.Scripts.Implementation.Session
 #endif
         }
 
-        public static Transform CreateWreckView(SpaceHullDef hull, Vector3 position, float yaw, string objectName, float uniformScale, float radius)
-        {
-            if (hull == null || string.IsNullOrWhiteSpace(hull.Wreck))
-            {
-                UnityEngine.Debug.LogError("[Space] Wreck view was not created. The hull has no wreck prefab.");
-                return null;
-            }
-
-            var prefab = Resources.Load<GameObject>(hull.Wreck);
-            if (prefab == null)
-            {
-                UnityEngine.Debug.LogError($"[Space] Wreck visual '{hull.Wreck}' was not found.");
-                return null;
-            }
-
-            var instance = Object.Instantiate(prefab, position, Quaternion.Euler(0f, yaw, 0f));
-            instance.name = string.IsNullOrEmpty(objectName) ? hull.Id : objectName;
-            var scale = uniformScale > 0f ? uniformScale : 1f;
-            instance.transform.localScale = Vector3.one * scale;
-            AddHullGizmo(instance, radius);
-            return instance.transform;
-        }
-
         public static Transform CreateShipView(SpaceHullDef hull, Vector3 position, float yaw, string objectName)
         {
             if (hull == null || string.IsNullOrWhiteSpace(hull.VisualResourcesPath))

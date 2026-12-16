@@ -13,8 +13,6 @@ namespace Modules.Space.Scripts.Implementation.Session
     /// </summary>
     public sealed class SpaceWreckService
     {
-        public const string WRECK_OBJECT_ID = "wreck";
-
         private readonly SpaceDefinitionsManager _definitions;
         private readonly List<GameObject> _spawned;
         private readonly Dictionary<string, List<SpaceCargoStack>> _loot = new Dictionary<string, List<SpaceCargoStack>>();
@@ -44,13 +42,17 @@ namespace Modules.Space.Scripts.Implementation.Session
                 return false;
             }
 
-            _definitions.TryGetObject(WRECK_OBJECT_ID, out var wreckDef);
-            var scale = wreckDef != null && wreckDef.UniformScale > 0f ? wreckDef.UniformScale : 1f;
-            var radius = wreckDef != null && wreckDef.Radius > 0f ? wreckDef.Radius : (hull.Has<SpaceRadius>() ? hull.Get<SpaceRadius>().Meters : 0f);
+            if (string.IsNullOrWhiteSpace(hullDef.Wreck) || !_definitions.TryGetObject(hullDef.Wreck, out var wreckDef) || wreckDef == null || wreckDef.ObjectType != SpaceObjectType.Wreck)
+            {
+                UnityEngine.Debug.LogError($"[Space] Wreck was not created. Hull '{source}' has no wreck object.");
+                return false;
+            }
+
+            var radius = wreckDef.Radius > 0f ? wreckDef.Radius : 0f;
             var position = hull.Has<SpacePosition>() ? hull.Get<SpacePosition>().Value : Vector3.zero;
             var yaw = hull.Has<SpaceYaw>() ? hull.Get<SpaceYaw>().Degrees : 0f;
             var markerKey = "wreck:" + _nextId;
-            var view = SpaceSectorBodies.CreateWreckView(hullDef, position, yaw, markerKey, scale, radius);
+            var view = SpaceSectorBodies.CreateObjectView(wreckDef, position, yaw, markerKey);
             if (view == null)
                 return false;
 

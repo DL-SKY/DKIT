@@ -243,6 +243,7 @@ namespace Modules.Space.Scripts.Editor.Cheats
                     issues.Add(label + " CameraDistance is outside the camera limits.");
 
                 CheckCommandIds(label, hull.CommandIds, definitions, issues);
+                CheckHullWreck(label, hull, definitions, issues);
                 CheckHullSlots(label, hull, issues);
                 CheckHullPerks(label, hull, definitions, issues);
             }
@@ -650,6 +651,21 @@ namespace Modules.Space.Scripts.Editor.Cheats
                 if (settings.InitialLevel >= 0 && total > max)
                     issues.Add(label + " starting level " + total + " is above " + max + ".");
             }
+        }
+
+        private static void CheckHullWreck(string label, SpaceHullDef hull, SpaceDefinitionsManager definitions, List<string> issues)
+        {
+            if (string.IsNullOrWhiteSpace(hull.Wreck))
+                return;
+
+            if (definitions.Objects == null || !definitions.TryGetObject(hull.Wreck, out SpaceObjectDef body) || body == null)
+            {
+                issues.Add(label + " Wreck '" + hull.Wreck + "' was not found.");
+                return;
+            }
+
+            if (body.ObjectType != SpaceObjectType.Wreck)
+                issues.Add(label + " Wreck '" + hull.Wreck + "' is not a wreck object.");
         }
 
         private static void CheckHullPerks(string label, SpaceHullDef hull, SpaceDefinitionsManager definitions, List<string> issues)

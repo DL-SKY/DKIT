@@ -17,7 +17,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public string VisualResourcesPath;
 
         /// <summary>
-        /// Resources path of this hull's wreck prefab. Empty means a destroyed copy of this hull is not replaced.
+        /// Id of the wreck object. Empty means a destroyed copy of this hull is not replaced.
         /// </summary>
         public string Wreck;
         public string IconResourcesPath;
