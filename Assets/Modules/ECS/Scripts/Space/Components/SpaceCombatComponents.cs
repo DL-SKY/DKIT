@@ -95,7 +95,7 @@ namespace Modules.ECS.Scripts.Space.Components
     }
 
     /// <summary>
-    /// Shield and hull points on a ship. Flight does not write these back to the profile.
+    /// Shield and hull points on a body. Flight does not write these back to the profile.
     /// </summary>
     public struct SpaceHullPoints
     {
@@ -103,6 +103,15 @@ namespace Modules.ECS.Scripts.Space.Components
         public float ShieldMax;
         public float Hull;
         public float HullMax;
+    }
+
+    /// <summary>
+    /// Hull points reached zero. The entity and its view stay.
+    /// Route, hold, and this body's gun orders are cleared, and new orders are ignored.
+    /// An empty shield is not this state.
+    /// </summary>
+    public struct SpaceDestroyed
+    {
     }
 
     /// <summary>

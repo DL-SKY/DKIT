@@ -19,6 +19,9 @@ namespace Modules.ECS.Scripts.Space.Systems
 
             foreach (var index in _hulls)
             {
+                if (_hulls.GetEntity(index).Has<SpaceDestroyed>())
+                    continue;
+
                 ref var points = ref _hulls.Get1(index);
                 ref var recharge = ref _hulls.Get2(index);
                 Refill(ref points, ref recharge, deltaSeconds);

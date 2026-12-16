@@ -21,12 +21,15 @@ namespace Modules.ECS.Scripts.Space.Systems
                 ref var position = ref _bodies.Get1(index);
                 ref var target = ref _bodies.Get2(index);
                 ref var desired = ref _bodies.Get3(index);
+                ref var entity = ref _bodies.GetEntity(index);
+                if (entity.Has<SpaceDestroyed>())
+                    continue;
+
                 if (!SpaceMoveTargetRead.TryGetPose(target.Target, out var targetPosition, out var targetRadius))
                     continue;
 
                 if (target.Orbit)
                 {
-                    ref var entity = ref _bodies.GetEntity(index);
                     var selfRadius = entity.Has<SpaceRadius>() ? entity.Get<SpaceRadius>().Meters : 0f;
                     var turnDegrees = entity.Has<SpaceTurnRate>() ? entity.Get<SpaceTurnRate>().DegreesPerSecond : 0f;
                     var maxSpeed = entity.Has<SpaceMotion>() ? entity.Get<SpaceMotion>().MaxMetersPerSecond : 0f;

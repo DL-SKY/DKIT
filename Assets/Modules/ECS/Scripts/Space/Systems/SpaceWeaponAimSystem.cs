@@ -28,6 +28,13 @@ namespace Modules.ECS.Scripts.Space.Systems
                     continue;
                 }
 
+                if (mount.Hull.Has<SpaceDestroyed>())
+                {
+                    order.HasTarget = false;
+                    aim.DesiredOffsetDegrees = 0f;
+                    continue;
+                }
+
                 if (!order.HasTarget || !order.Target.IsAlive() || !order.Target.Has<SpacePosition>())
                 {
                     order.HasTarget = false;

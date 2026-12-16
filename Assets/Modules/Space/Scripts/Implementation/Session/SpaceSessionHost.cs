@@ -42,6 +42,9 @@ namespace Modules.Space.Scripts.Implementation.Session
                 return false;
             }
 
+            if (RejectDestroyedActor(world))
+                return false;
+
             if (string.IsNullOrEmpty(markerKey) || !TryFindMarker(world, markerKey, out var target))
             {
                 UnityEngine.Debug.LogError($"[Space] Move target was not set. Marker '{markerKey}' was not found.");
@@ -92,6 +95,9 @@ namespace Modules.Space.Scripts.Implementation.Session
                 return false;
             }
 
+            if (RejectDestroyedActor(world))
+                return false;
+
             var count = world.GetAllEntities(ref _entityBuffer);
             for (var i = 0; i < count; i++)
             {
@@ -126,6 +132,9 @@ namespace Modules.Space.Scripts.Implementation.Session
                 return false;
             }
 
+            if (RejectDestroyedActor(world))
+                return false;
+
             var count = world.GetAllEntities(ref _entityBuffer);
             for (var i = 0; i < count; i++)
             {
@@ -156,6 +165,9 @@ namespace Modules.Space.Scripts.Implementation.Session
                 UnityEngine.Debug.LogError("[Space] Orbit was not set. The sector world is not running.");
                 return false;
             }
+
+            if (RejectDestroyedActor(world))
+                return false;
 
             if (string.IsNullOrEmpty(markerKey) || !TryFindMarker(world, markerKey, out var target))
             {
@@ -260,6 +272,9 @@ namespace Modules.Space.Scripts.Implementation.Session
                 return false;
             }
 
+            if (RejectDestroyedActor(world))
+                return false;
+
             if (!TryFindMarker(world, SpaceCombatSpawn.PracticeMarkerKey, out var target))
             {
                 UnityEngine.Debug.LogError("[Space] Attack was not set. The practice target is missing.");
@@ -305,6 +320,9 @@ namespace Modules.Space.Scripts.Implementation.Session
                 return false;
             }
 
+            if (RejectDestroyedActor(world))
+                return false;
+
             if (string.IsNullOrEmpty(markerKey) || !TryFindMarker(world, markerKey, out var target) || target.Has<SpacePlayerHull>())
             {
                 UnityEngine.Debug.LogError("[Space] Attack was not set. The target is missing.");
@@ -347,6 +365,9 @@ namespace Modules.Space.Scripts.Implementation.Session
             if (world == null || !world.IsAlive() || slotIndex < 0)
                 return false;
 
+            if (RejectDestroyedActor(world))
+                return false;
+
             var cleared = SetPlayerWeaponOrders(world, default, false, slotIndex, false);
             if (cleared == 0)
             {
@@ -360,8 +381,11 @@ namespace Modules.Space.Scripts.Implementation.Session
 
         public bool TryCancelAllOrders()
         {
-            var stopped = TryStopPlayer();
             var world = _session != null ? _session.World : null;
+            if (world != null && world.IsAlive() && RejectDestroyedActor(world))
+                return false;
+
+            var stopped = TryStopPlayer();
             if (world == null || !world.IsAlive())
                 return stopped;
 
@@ -379,6 +403,9 @@ namespace Modules.Space.Scripts.Implementation.Session
                 UnityEngine.Debug.LogError("[Space] Reload was not started. The sector world is not running.");
                 return false;
             }
+
+            if (RejectDestroyedActor(world))
+                return false;
 
             if (slotIndex < 0)
             {
@@ -538,6 +565,15 @@ namespace Modules.Space.Scripts.Implementation.Session
                 return null;
 
             return _definitions.TryGetHull(ship.HullId, out var hull) ? hull : null;
+        }
+
+        private bool RejectDestroyedActor(EcsWorld world)
+        {
+            if (!TryFindPlayer(world, out var player) || !player.Has<SpaceDestroyed>())
+                return false;
+
+            UnityEngine.Debug.LogError("[Space] Order was not accepted. The hull is destroyed.");
+            return true;
         }
 
         private bool TryFindPlayer(EcsWorld world, out EcsEntity player)

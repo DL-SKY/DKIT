@@ -35,6 +35,21 @@ namespace Modules.ECS.Scripts.Space.Systems
                 ref var order = ref _weapons.Get4(index);
                 ref var cycle = ref _weapons.Get5(index);
                 ref var charge = ref _weapons.Get6(index);
+                if (mount.Hull.IsAlive() && mount.Hull.Has<SpaceDestroyed>())
+                {
+                    order.HasTarget = false;
+                    if (cycle.Reloading || cycle.ManualReload)
+                    {
+                        cycle.Reloading = false;
+                        cycle.ReloadLeft = 0f;
+                        cycle.ManualReload = false;
+                        cycle.PendingAmmoId = null;
+                        cycle.CooldownLeft = 0f;
+                    }
+
+                    continue;
+                }
+
                 if (cycle.Reloading)
                 {
                     if (TickReload(ref cycle, deltaSeconds))

@@ -7,8 +7,8 @@ namespace Modules.ECS.Scripts.Space.Systems
     /// <summary>
     /// Spools speed toward the route, or toward zero when the route is gone, the hull is holding position, or the last step hit a sphere.
     /// An active orbit keeps the speed that the live turn rate can hold on the ring, capped by the engine.
-    /// <see cref="SpaceHoldPosition"/> is not removed.
-    /// Writes <see cref="SpaceMotion.MetersPerSecond"/> only. Does not move the body.
+    /// <see cref="SpaceHoldPosition"/> is not removed, except on a destroyed hull: that hull drops its route and its hold, then brakes.
+    /// Writes <see cref="SpaceMotion.MetersPerSecond"/>. Does not move the body.
     /// InertiaSeconds is the EVE time constant: speed closes 63% of the gap to the desired speed in that many seconds.
     /// </summary>
     public sealed class SpaceSpeedSystem : IEcsRunSystem
@@ -29,13 +29,28 @@ namespace Modules.ECS.Scripts.Space.Systems
                 ref var radius = ref _bodies.Get2(index);
                 ref var motion = ref _bodies.Get3(index);
                 ref var entity = ref _bodies.GetEntity(index);
+                var destroyed = entity.Has<SpaceDestroyed>();
+                if (destroyed)
+                {
+                    if (entity.Has<SpaceMoveTarget>())
+                        entity.Del<SpaceMoveTarget>();
+                    if (entity.Has<SpaceHoldPosition>())
+                        entity.Del<SpaceHoldPosition>();
+                }
+
                 if (motion.MaxMetersPerSecond <= 0f)
                     continue;
 
                 var blocked = entity.Has<SpaceContact>();
                 var holding = entity.Has<SpaceHoldPosition>();
                 var turnDegrees = entity.Has<SpaceTurnRate>() ? entity.Get<SpaceTurnRate>().DegreesPerSecond : 0f;
-                var hasRoute = TryRoute(entity, out var targetPosition, out var targetRadius, out var standoff, out var orbit) && !holding;
+                var targetPosition = default(Vector3);
+                var targetRadius = 0f;
+                var standoff = 0f;
+                var orbit = false;
+                var hasRoute = !destroyed
+                    && TryRoute(entity, out targetPosition, out targetRadius, out standoff, out orbit)
+                    && !holding;
                 var desiredSpeed = 0f;
                 if (hasRoute && (orbit || !blocked))
                 {

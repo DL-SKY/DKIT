@@ -6,10 +6,12 @@ namespace Modules.ECS.Scripts.Space.Systems
     /// <summary>
     /// Applies one hit to shield points, or to hull points when the shield is already empty.
     /// Damage past the remaining shield is discarded. The hit entity is removed in this same pass.
+    /// Hull at zero marks the body destroyed and clears its own orders. The body stays in the world.
     /// </summary>
     public sealed class SpaceDamageSystem : IEcsRunSystem
     {
         private readonly EcsFilter<SpaceShotHit> _hits = null;
+        private readonly EcsFilter<SpaceWeaponMount> _mounts = null;
 
         public void Run()
         {
@@ -68,9 +70,58 @@ namespace Modules.ECS.Scripts.Space.Systems
             if (points.Hull < 0f)
                 points.Hull = 0f;
 
+            if (points.Hull <= 0f)
+                MarkDestroyed(hit.Target);
+
 #if UNITY_EDITOR
             SpaceShotLog.Hit(hit.Source, hit.SlotIndex, hit.Target, hit, parts, critical, dealt, "hull", points.Hull, points.HullMax, 0f);
 #endif
+        }
+
+        private void MarkDestroyed(EcsEntity hull)
+        {
+            if (!hull.IsAlive() || hull.Has<SpaceDestroyed>())
+                return;
+
+            hull.Get<SpaceDestroyed>();
+            if (hull.Has<SpaceYaw>())
+                hull.Get<SpaceDesiredYaw>() = new SpaceDesiredYaw { Degrees = hull.Get<SpaceYaw>().Degrees };
+
+            if (hull.Has<SpaceHoldPosition>())
+                hull.Del<SpaceHoldPosition>();
+
+            if (hull.Has<SpaceMoveTarget>())
+                hull.Del<SpaceMoveTarget>();
+
+            if (_mounts != null)
+            {
+                foreach (var index in _mounts)
+                {
+                    var mount = _mounts.Get1(index);
+                    if (!mount.Hull.IsAlive() || !mount.Hull.Equals(hull))
+                        continue;
+
+                    ref var gun = ref _mounts.GetEntity(index);
+                    if (gun.Has<SpaceWeaponOrder>())
+                        gun.Get<SpaceWeaponOrder>() = new SpaceWeaponOrder();
+
+                    if (!gun.Has<SpaceWeaponCycle>())
+                        continue;
+
+                    ref var cycle = ref gun.Get<SpaceWeaponCycle>();
+                    if (!cycle.Reloading && !cycle.ManualReload)
+                        continue;
+
+                    cycle.Reloading = false;
+                    cycle.ReloadLeft = 0f;
+                    cycle.ManualReload = false;
+                    cycle.PendingAmmoId = null;
+                    cycle.CooldownLeft = 0f;
+                }
+            }
+
+            var name = hull.Has<SpaceLabel>() ? hull.Get<SpaceLabel>().Value : "body";
+            UnityEngine.Debug.Log($"[Space] Hull destroyed. {name} stays in the sector. Its orders are cleared.");
         }
 
         private static void RestartShieldDelay(EcsEntity target)
