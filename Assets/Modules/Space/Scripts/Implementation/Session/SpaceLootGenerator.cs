@@ -10,9 +10,9 @@ namespace Modules.Space.Scripts.Implementation.Session
     /// </summary>
     public sealed class SpaceLootGenerator
     {
-        private readonly SpacePlayerLootNode _player;
-        private readonly SpaceNonPlayerLootNode _nonPlayer;
-        private readonly SpaceDefaultLootNode _default;
+        private readonly ISpaceLootNode<SpacePlayerShipState> _player;
+        private readonly ISpaceLootNode<SpaceNonPlayerCharacterDef> _nonPlayer;
+        private readonly ISpaceLootNode<SpaceObjectDef> _default;
 
         public SpaceLootGenerator(SpaceDefinitionsManager definitions, SpaceStateManager state)
         {

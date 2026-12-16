@@ -8,7 +8,7 @@ namespace Modules.Space.Scripts.Implementation.Session
     /// Loot of a non-player wreck. The character supplies the hull and the fit. The profile is the player, read only.
     /// Weapon magazines on the gun entities are not copied.
     /// </summary>
-    public sealed class SpaceNonPlayerLootNode
+    public sealed class SpaceNonPlayerLootNode : ISpaceLootNode<SpaceNonPlayerCharacterDef>
     {
         private readonly SpaceDefinitionsManager _definitions;
         private readonly SpaceStateManager _state;

@@ -7,7 +7,7 @@ namespace Modules.Space.Scripts.Implementation.Session
     /// <summary>
     /// Loot of the player's own wreck. Reads the active hangar ship and does not write the profile.
     /// </summary>
-    public sealed class SpacePlayerLootNode
+    public sealed class SpacePlayerLootNode : ISpaceLootNode<SpacePlayerShipState>
     {
         private readonly SpaceDefinitionsManager _definitions;
         private readonly SpaceStateManager _state;

@@ -7,7 +7,7 @@ namespace Modules.Space.Scripts.Implementation.Session
     /// <summary>
     /// Loot of a body that is neither the player ship nor a non-player character. A container uses this node.
     /// </summary>
-    public sealed class SpaceDefaultLootNode
+    public sealed class SpaceDefaultLootNode : ISpaceLootNode<SpaceObjectDef>
     {
         private readonly SpaceDefinitionsManager _definitions;
         private readonly SpaceStateManager _state;
