@@ -61,6 +61,14 @@ namespace Modules.ECS.Scripts.Space.Components
     }
 
     /// <summary>
+    /// Relation of a non-player hull toward the player. Missing means neutral.
+    /// </summary>
+    public struct SpaceAllegiance
+    {
+        public SpaceRelation Value;
+    }
+
+    /// <summary>
     /// Short name drawn on the screen marker. The marker reads it and does not invent a title.
     /// </summary>
     public struct SpaceLabel

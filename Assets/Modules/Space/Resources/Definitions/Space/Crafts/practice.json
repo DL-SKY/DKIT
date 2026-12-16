@@ -1,0 +1,5 @@
+{
+  "HullId": "Fighter",
+  "ModuleIds": ["laser_a", "engine_default", "", "shield_s"],
+  "Relation": "Enemy"
+}

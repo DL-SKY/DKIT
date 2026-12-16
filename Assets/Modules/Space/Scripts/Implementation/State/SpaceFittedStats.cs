@@ -34,12 +34,17 @@ namespace Modules.Space.Scripts.Implementation.State
 
         public static SpaceFittedStats Build(SpaceDefinitionsManager definitions, SpaceProfile profile, SpacePlayerShipState ship)
         {
+            return Build(definitions, profile, ship, null);
+        }
+
+        public static SpaceFittedStats Build(SpaceDefinitionsManager definitions, SpaceProfile profile, SpacePlayerShipState ship, IReadOnlyList<string> extraPerkIds)
+        {
             var stats = new SpaceFittedStats();
             if (definitions == null || ship == null)
                 return stats;
 
             definitions.TryGetHull(ship.HullId, out var hull);
-            var perks = ReadPerks(definitions, profile, ship, hull);
+            var perks = ReadPerks(definitions, profile, ship, hull, extraPerkIds);
             TryEngineRow(definitions, ship, out var engineRow);
 
             var speedBase = engineRow != null ? engineRow.MaxSpeedMetersPerSecond : 0f;
@@ -66,12 +71,13 @@ namespace Modules.Space.Scripts.Implementation.State
             return SpacePerkMath.Scale(baseValue, SpacePerkMath.CombineAbsolute(perks, stat), SpacePerkMath.CombineMilli(perks, stat));
         }
 
-        private static List<SpacePerkDef> ReadPerks(SpaceDefinitionsManager definitions, SpaceProfile profile, SpacePlayerShipState ship, SpaceHullDef hull)
+        private static List<SpacePerkDef> ReadPerks(SpaceDefinitionsManager definitions, SpaceProfile profile, SpacePlayerShipState ship, SpaceHullDef hull, IReadOnlyList<string> extraPerkIds)
         {
             var perks = new List<SpacePerkDef>();
             AddPerkIds(definitions, perks, hull != null ? hull.PerkIds : null);
             AddSkillPerks(definitions, profile, perks);
             AddModulePerks(definitions, ship, perks);
+            AddPerkIds(definitions, perks, extraPerkIds);
             return perks;
         }
 
@@ -126,7 +132,7 @@ namespace Modules.Space.Scripts.Implementation.State
             }
         }
 
-        private static void AddPerkIds(SpaceDefinitionsManager definitions, List<SpacePerkDef> perks, List<string> ids)
+        private static void AddPerkIds(SpaceDefinitionsManager definitions, List<SpacePerkDef> perks, IReadOnlyList<string> ids)
         {
             if (ids == null)
                 return;

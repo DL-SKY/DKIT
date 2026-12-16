@@ -15,6 +15,11 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         /// </summary>
         public List<string> PerkIds;
         public string VisualResourcesPath;
+
+        /// <summary>
+        /// Resources path of this hull's wreck prefab. Empty means a destroyed copy of this hull is not replaced.
+        /// </summary>
+        public string Wreck;
         public string IconResourcesPath;
         public float CameraDistance;
         public float Radius;

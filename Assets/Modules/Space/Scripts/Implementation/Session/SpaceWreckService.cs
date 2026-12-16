@@ -36,17 +36,21 @@ namespace Modules.Space.Scripts.Implementation.Session
                 return false;
             }
 
-            if (_definitions == null || !_definitions.TryGetObject(WRECK_OBJECT_ID, out var wreckDef) || wreckDef == null || wreckDef.ObjectType != SpaceObjectType.Wreck)
+            var source = hull.Has<SpaceLabel>() ? hull.Get<SpaceLabel>().Value : null;
+            SpaceHullDef hullDef = null;
+            if (_definitions == null || string.IsNullOrEmpty(source) || !_definitions.TryGetHull(source, out hullDef) || hullDef == null)
             {
-                UnityEngine.Debug.LogError("[Space] Wreck was not created. Object 'wreck' is missing.");
+                UnityEngine.Debug.LogError("[Space] Wreck was not created. The destroyed hull def is missing.");
                 return false;
             }
 
+            _definitions.TryGetObject(WRECK_OBJECT_ID, out var wreckDef);
+            var scale = wreckDef != null && wreckDef.UniformScale > 0f ? wreckDef.UniformScale : 1f;
+            var radius = wreckDef != null && wreckDef.Radius > 0f ? wreckDef.Radius : (hull.Has<SpaceRadius>() ? hull.Get<SpaceRadius>().Meters : 0f);
             var position = hull.Has<SpacePosition>() ? hull.Get<SpacePosition>().Value : Vector3.zero;
             var yaw = hull.Has<SpaceYaw>() ? hull.Get<SpaceYaw>().Degrees : 0f;
-            var source = hull.Has<SpaceLabel>() ? hull.Get<SpaceLabel>().Value : "body";
             var markerKey = "wreck:" + _nextId;
-            var view = SpaceSectorBodies.CreateObjectView(wreckDef, position, yaw, markerKey);
+            var view = SpaceSectorBodies.CreateWreckView(hullDef, position, yaw, markerKey, scale, radius);
             if (view == null)
                 return false;
 
@@ -60,9 +64,9 @@ namespace Modules.Space.Scripts.Implementation.Session
             var entity = world.NewEntity();
             entity.Get<SpacePosition>() = new SpacePosition { Value = position };
             entity.Get<SpaceYaw>() = new SpaceYaw { Degrees = yaw };
-            entity.Get<SpaceRadius>() = new SpaceRadius { Meters = wreckDef.Radius > 0f ? wreckDef.Radius : 0f };
+            entity.Get<SpaceRadius>() = new SpaceRadius { Meters = radius > 0f ? radius : 0f };
             entity.Get<SpaceBodyType>() = new SpaceBodyType { Value = SpaceObjectType.Wreck };
-            entity.Get<SpaceLabel>() = new SpaceLabel { Value = string.IsNullOrEmpty(source) ? wreckDef.Id : source };
+            entity.Get<SpaceLabel>() = new SpaceLabel { Value = source };
             entity.Get<SpaceMarkerKey>() = new SpaceMarkerKey { Value = markerKey };
             entity.Get<SpaceView>() = new SpaceView { Transform = view };
             _loot[markerKey] = new List<SpaceCargoStack>();

@@ -33,6 +33,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             DrawSectionHeader("Space.DefinitionsManager:");
             EditorGUILayout.Space(2f);
             DrawHulls(definitions);
+            DrawCrafts(definitions);
             DrawSkills(definitions);
             DrawModules(definitions);
             DrawAmmo(definitions);
@@ -117,11 +118,32 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                 int slotCount = hull.Slots != null ? hull.Slots.Count : 0;
                 int commandCount = hull.CommandIds != null ? hull.CommandIds.Count : 0;
                 string visual = string.IsNullOrEmpty(hull.VisualResourcesPath) ? "—" : hull.VisualResourcesPath;
+                string wreck = string.IsNullOrEmpty(hull.Wreck) ? "—" : hull.Wreck;
                 string icon = string.IsNullOrEmpty(hull.IconResourcesPath) ? "—" : hull.IconResourcesPath;
-                EditorGUILayout.LabelField((i + 1) + ". " + hull.Id + "  " + hull.SizeType + ", slots " + slotCount + ", cargo " + hull.CargoCells + ", commands " + commandCount + ", camera " + hull.CameraDistance + ", radius " + hull.Radius + ", maneuver " + hull.ManeuverabilityDegreesPerSecond + ", hull " + hull.HullStrength + ", visual " + visual + ", icon " + icon);
+                EditorGUILayout.LabelField((i + 1) + ". " + hull.Id + "  " + hull.SizeType + ", slots " + slotCount + ", cargo " + hull.CargoCells + ", commands " + commandCount + ", camera " + hull.CameraDistance + ", radius " + hull.Radius + ", maneuver " + hull.ManeuverabilityDegreesPerSecond + ", hull " + hull.HullStrength + ", visual " + visual + ", wreck " + wreck + ", icon " + icon);
                 DrawDamageModifiers(hull.DamageModifiers);
                 DrawHullSlots(hull);
                 DrawHullPerks(hull);
+            }
+
+            EditorGUI.indentLevel--;
+        }
+
+        private static void DrawCrafts(SpaceDefinitionsManager definitions)
+        {
+            EditorGUILayout.LabelField("Crafts:");
+            EditorGUI.indentLevel++;
+            List<string> ids = SortedIds(definitions.Crafts);
+            if (ids.Count == 0)
+                EditorGUILayout.LabelField("—", EditorStyles.miniLabel);
+
+            for (int i = 0; i < ids.Count; i++)
+            {
+                SpaceCraftDef craft = definitions.Crafts[ids[i]];
+                int modules = craft.ModuleIds != null ? craft.ModuleIds.Count : 0;
+                int perks = craft.PerkIds != null ? craft.PerkIds.Count : 0;
+                int skills = craft.Skills != null ? craft.Skills.Count : 0;
+                EditorGUILayout.LabelField((i + 1) + ". " + craft.Id + "  hull " + craft.HullId + ", " + craft.Relation + ", modules " + modules + ", perks " + perks + ", skills " + skills);
             }
 
             EditorGUI.indentLevel--;

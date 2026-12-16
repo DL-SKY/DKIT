@@ -29,11 +29,122 @@ namespace Modules.Space.Scripts.Editor.Cheats
             CheckMarkers(definitions, issues);
             CheckSkills(definitions, issues);
             CheckSkillsSettings(definitions, issues);
+            CheckCrafts(definitions, issues);
 
             if (!definitions.IsReady && issues.Count == 0)
                 issues.Add("Catalog is not ready.");
 
             return issues;
+        }
+
+        private static void CheckCrafts(SpaceDefinitionsManager definitions, List<string> issues)
+        {
+            if (definitions.Crafts == null || definitions.Crafts.Count == 0)
+            {
+                issues.Add("Crafts: catalog is empty.");
+                return;
+            }
+
+            foreach (KeyValuePair<string, SpaceCraftDef> pair in definitions.Crafts)
+            {
+                SpaceCraftDef craft = pair.Value;
+                string label = "Craft " + pair.Key;
+                if (craft == null)
+                {
+                    issues.Add(label + " did not load.");
+                    continue;
+                }
+
+                if (definitions.Hulls == null || !definitions.TryGetHull(craft.HullId, out SpaceHullDef hull) || hull == null)
+                {
+                    issues.Add(label + " HullId '" + craft.HullId + "' was not found.");
+                    hull = null;
+                }
+
+                CheckCraftModules(label, craft, hull, definitions, issues);
+                CheckCraftPerks(label, craft, definitions, issues);
+                CheckCraftSkills(label, craft, definitions, issues);
+            }
+        }
+
+        private static void CheckCraftModules(string label, SpaceCraftDef craft, SpaceHullDef hull, SpaceDefinitionsManager definitions, List<string> issues)
+        {
+            List<string> moduleIds = craft.ModuleIds;
+            if (moduleIds == null || moduleIds.Count == 0)
+                return;
+
+            List<SpaceHullSlotDef> slots = hull != null ? hull.Slots : null;
+            int slotCount = slots != null ? slots.Count : 0;
+            for (int i = 0; i < moduleIds.Count; i++)
+            {
+                string moduleId = moduleIds[i];
+                if (string.IsNullOrWhiteSpace(moduleId))
+                    continue;
+
+                string moduleLabel = label + " module " + i;
+                if (i >= slotCount || slots[i] == null)
+                {
+                    issues.Add(moduleLabel + " '" + moduleId + "' has no socket.");
+                    continue;
+                }
+
+                if (!definitions.TryGetModule(moduleId, out SpaceModuleDef module) || module == null)
+                {
+                    issues.Add(moduleLabel + " '" + moduleId + "' was not found.");
+                    continue;
+                }
+
+                if (!SpaceSlotTypes.Allows(slots[i].SlotTypes, module.SlotType) || !module.AllowsSlotSize(slots[i].SizeType))
+                    issues.Add(moduleLabel + " '" + moduleId + "' does not fit the socket.");
+            }
+        }
+
+        private static void CheckCraftPerks(string label, SpaceCraftDef craft, SpaceDefinitionsManager definitions, List<string> issues)
+        {
+            List<string> perkIds = craft.PerkIds;
+            if (perkIds == null || perkIds.Count == 0)
+                return;
+
+            for (int i = 0; i < perkIds.Count; i++)
+            {
+                string perkId = perkIds[i];
+                if (string.IsNullOrWhiteSpace(perkId))
+                {
+                    issues.Add(label + " perk " + i + " has an empty id.");
+                    continue;
+                }
+
+                if (!definitions.TryGetPerk(perkId, out SpacePerkDef perk) || perk == null)
+                    issues.Add(label + " perk '" + perkId + "' was not found.");
+            }
+        }
+
+        private static void CheckCraftSkills(string label, SpaceCraftDef craft, SpaceDefinitionsManager definitions, List<string> issues)
+        {
+            List<SpaceCraftSkill> skills = craft.Skills;
+            if (skills == null || skills.Count == 0)
+                return;
+
+            for (int i = 0; i < skills.Count; i++)
+            {
+                SpaceCraftSkill skill = skills[i];
+                string skillLabel = label + " skill " + i;
+                if (skill == null || string.IsNullOrWhiteSpace(skill.SkillId))
+                {
+                    issues.Add(skillLabel + " has an empty id.");
+                    continue;
+                }
+
+                if (!definitions.TryGetSkill(skill.SkillId, out SpaceSkillDef def) || def == null)
+                {
+                    issues.Add(skillLabel + " '" + skill.SkillId + "' was not found.");
+                    continue;
+                }
+
+                int max = def.Levels != null ? def.Levels.Count : 0;
+                if (skill.Level < 0 || skill.Level > max)
+                    issues.Add(skillLabel + " level " + skill.Level + " is outside 0.." + max + ".");
+            }
         }
 
         private static void CheckCommands(SpaceDefinitionsManager definitions, List<string> issues)

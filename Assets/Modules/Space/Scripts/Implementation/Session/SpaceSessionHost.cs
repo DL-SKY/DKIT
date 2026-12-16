@@ -304,8 +304,13 @@ namespace Modules.Space.Scripts.Implementation.Session
                 return false;
             }
 
-            var hull = PlayerHull();
-            if (!SpaceCombatSpawn.TrySpawnPractice(world, player, _definitions, hull, out var view))
+            if (_definitions == null || !_definitions.TryGetCraft(SpaceCombatSpawn.PracticeCraftId, out var craft))
+            {
+                UnityEngine.Debug.LogError("[Space] Practice target was not created. Craft 'practice' is missing.");
+                return false;
+            }
+
+            if (!SpaceCombatSpawn.TrySpawnPractice(world, player, _definitions, craft, out var view))
                 return false;
 
             if (view != null)
@@ -752,7 +757,9 @@ namespace Modules.Space.Scripts.Implementation.Session
                 if (player || ship)
                 {
                     objectType = SpaceObjectType.Ship;
-                    relation = player ? SpaceRelation.Player : SpaceRelation.Neutral;
+                    relation = player
+                        ? SpaceRelation.Player
+                        : (entity.Has<SpaceAllegiance>() ? entity.Get<SpaceAllegiance>().Value : SpaceRelation.Neutral);
                 }
                 else if (entity.Has<SpaceBodyType>())
                 {
