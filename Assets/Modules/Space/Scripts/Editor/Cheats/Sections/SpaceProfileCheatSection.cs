@@ -123,7 +123,8 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                         continue;
 
                     string name = string.IsNullOrEmpty(ship.Name) ? "—" : ship.Name;
-                    EditorGUILayout.LabelField((i + 1) + ". " + ship.Id + "  " + name + "  " + ship.HullId);
+                    string destroyed = ship.Destroyed ? "  destroyed" : string.Empty;
+                    EditorGUILayout.LabelField((i + 1) + ". " + ship.Id + "  " + name + "  " + ship.HullId + destroyed);
                     DrawSlots(profile, ship, state, definitions);
                     DrawCargo(profile, ship, state, definitions);
                     DrawStats(profile, ship, definitions);

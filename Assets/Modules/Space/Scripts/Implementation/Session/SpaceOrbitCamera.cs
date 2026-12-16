@@ -48,6 +48,27 @@ namespace Modules.Space.Scripts.Implementation.Session
             Apply();
         }
 
+        /// <summary>
+        /// Points the orbit at another body. Yaw, pitch, and distance stay as they are.
+        /// </summary>
+        public void Retarget(Transform target)
+        {
+            if (target == null)
+            {
+                UnityEngine.Debug.LogError("[Space] Orbit camera has no target to follow.");
+                return;
+            }
+
+            _target = target;
+            if (_settings == null || !_settings.IsUsable())
+            {
+                UnityEngine.Debug.LogError("[Space] Orbit camera has no usable camera settings.");
+                return;
+            }
+
+            Apply();
+        }
+
         private void LateUpdate()
         {
             if (_settings == null)

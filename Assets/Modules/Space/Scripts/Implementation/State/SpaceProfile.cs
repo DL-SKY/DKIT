@@ -62,6 +62,12 @@ namespace Modules.Space.Scripts.Implementation.State
         public string Id;
         public string Name;
         public string HullId;
+
+        /// <summary>
+        /// The hull was lost in a sector. Current shield and hull points are not stored.
+        /// A destroyed ship is not selected as <see cref="SpaceProfile.ActiveShipId"/>.
+        /// </summary>
+        public bool Destroyed;
         public List<SpacePlayerShipSlot> Slots = new List<SpacePlayerShipSlot>();
 
         /// <summary>

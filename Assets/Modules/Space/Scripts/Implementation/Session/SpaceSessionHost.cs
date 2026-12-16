@@ -367,6 +367,56 @@ namespace Modules.Space.Scripts.Implementation.Session
             return TryAttackOrbit(SpaceCombatSpawn.PracticeMarkerKey);
         }
 
+        public bool TryZeroPracticeHull()
+        {
+            var world = _session != null ? _session.World : null;
+            if (world == null || !world.IsAlive())
+            {
+                UnityEngine.Debug.LogError("[Space] Practice hull was not zeroed. The sector world is not running.");
+                return false;
+            }
+
+            if (!TryFindMarker(world, SpaceCombatSpawn.PracticeMarkerKey, out var target) || !target.IsAlive())
+            {
+                UnityEngine.Debug.LogError("[Space] Practice hull was not zeroed. The practice target is missing.");
+                return false;
+            }
+
+            if (target.Has<SpacePlayerHull>())
+            {
+                UnityEngine.Debug.LogError("[Space] Practice hull was not zeroed. The marker is the player hull.");
+                return false;
+            }
+
+            if (!target.Has<SpaceHullPoints>())
+            {
+                UnityEngine.Debug.LogError("[Space] Practice hull was not zeroed. The practice target has no hull.");
+                return false;
+            }
+
+            if (target.Has<SpaceDestroyed>())
+            {
+                UnityEngine.Debug.LogError("[Space] Practice hull was not zeroed. The practice target is already destroyed.");
+                return false;
+            }
+
+            ref var points = ref target.Get<SpaceHullPoints>();
+            points.Hull = 0f;
+            target.Get<SpaceDestroyed>();
+            if (target.Has<SpaceYaw>())
+                target.Get<SpaceDesiredYaw>() = new SpaceDesiredYaw { Degrees = target.Get<SpaceYaw>().Degrees };
+
+            if (target.Has<SpaceHoldPosition>())
+                target.Del<SpaceHoldPosition>();
+
+            if (target.Has<SpaceMoveTarget>())
+                target.Del<SpaceMoveTarget>();
+
+            ClearPracticeGuns(world, target);
+            UnityEngine.Debug.Log("[Space] Practice hull set to 0.");
+            return true;
+        }
+
         public bool TryAttack(string markerKey, int slotIndex)
         {
             var world = _session != null ? _session.World : null;
@@ -681,6 +731,37 @@ namespace Modules.Space.Scripts.Implementation.Session
                 entity.Del<SpaceHoldPosition>();
         }
 
+        private void ClearPracticeGuns(EcsWorld world, EcsEntity hull)
+        {
+            var count = world.GetAllEntities(ref _entityBuffer);
+            for (var i = 0; i < count; i++)
+            {
+                var gun = _entityBuffer[i];
+                if (!gun.IsAlive() || !gun.Has<SpaceWeaponMount>())
+                    continue;
+
+                var mount = gun.Get<SpaceWeaponMount>();
+                if (!mount.Hull.IsAlive() || !mount.Hull.Equals(hull))
+                    continue;
+
+                if (gun.Has<SpaceWeaponOrder>())
+                    gun.Get<SpaceWeaponOrder>() = new SpaceWeaponOrder();
+
+                if (!gun.Has<SpaceWeaponCycle>())
+                    continue;
+
+                ref var cycle = ref gun.Get<SpaceWeaponCycle>();
+                if (!cycle.Reloading && !cycle.ManualReload)
+                    continue;
+
+                cycle.Reloading = false;
+                cycle.ReloadLeft = 0f;
+                cycle.ManualReload = false;
+                cycle.PendingAmmoId = null;
+                cycle.CooldownLeft = 0f;
+            }
+        }
+
         private bool TryFindMarker(EcsWorld world, string markerKey, out EcsEntity target)
         {
             target = default;
@@ -710,7 +791,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             if (_session != null)
                 return;
 
-            _wrecks = new SpaceWreckService(definitions, _spawnedObjects);
+            _wrecks = new SpaceWreckService(definitions, state, _spawnedObjects);
             _session = new SpaceSessionController(updater, factory, new SpaceWeaponSupply(state, definitions), _wrecks);
             _session.Start();
             if (_session.World == null)
@@ -862,6 +943,8 @@ namespace Modules.Space.Scripts.Implementation.Session
             var settings = definitions != null ? definitions.CameraSettings : null;
             var shipDistance = ReadShipCameraDistance(definitions, state);
             orbit.Follow(_playerShip, settings, SpaceCameraOrigin.Space, shipDistance);
+            if (_wrecks != null)
+                _wrecks.BindCamera(orbit);
         }
 
         private static float ReadShipCameraDistance(SpaceDefinitionsManager definitions, SpaceStateManager state)

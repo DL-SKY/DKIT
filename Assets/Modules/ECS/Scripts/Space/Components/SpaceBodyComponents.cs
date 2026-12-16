@@ -61,6 +61,15 @@ namespace Modules.ECS.Scripts.Space.Components
     }
 
     /// <summary>
+    /// Id of the <c>SpaceNonPlayerCharacterDef</c> this hull was spawned from.
+    /// The wreck reads it. The player hull does not have it.
+    /// </summary>
+    public struct SpaceNonPlayerCharacter
+    {
+        public string Id;
+    }
+
+    /// <summary>
     /// Relation of a non-player hull toward the player. Missing means neutral.
     /// </summary>
     public struct SpaceAllegiance

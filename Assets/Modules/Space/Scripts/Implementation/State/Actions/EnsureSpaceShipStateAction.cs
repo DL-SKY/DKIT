@@ -8,6 +8,7 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
 {
     /// <summary>
     /// Keeps hangar instances, fills a missing active ship, and rebuilds sockets from the hull def.
+    /// A ship with <see cref="SpacePlayerShipState.Destroyed"/> is not chosen as the active ship.
     /// An empty engine socket receives <see cref="SpaceProfile.STARTER_ENGINE_ID"/>.
     /// An empty weapon socket receives <see cref="SpaceProfile.STARTER_WEAPON_ID"/>.
     /// An empty shield socket receives <see cref="SpaceProfile.STARTER_SHIELD_ID"/>.
@@ -44,12 +45,17 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
                 state.Ships = new List<SpacePlayerShipState>();
 
             state.Ships = KeepKnownShips(state.Ships);
-            if (Find(state.Ships, state.ActiveShipId) == null)
+            var active = Find(state.Ships, state.ActiveShipId);
+            if (active == null || active.Destroyed)
             {
-                if (state.Ships.Count == 0)
+                var living = FirstLiving(state.Ships);
+                if (living == null && state.Ships.Count == 0)
+                {
                     state.Ships.Add(CreateShip(SpaceProfile.STARTER_HULL_ID));
+                    living = state.Ships[0];
+                }
 
-                state.ActiveShipId = state.Ships[0].Id;
+                state.ActiveShipId = living != null ? living.Id : null;
             }
 
             for (var i = 0; i < state.Ships.Count; i++)
@@ -223,6 +229,21 @@ namespace Modules.Space.Scripts.Implementation.State.Actions
             {
                 var ship = ships[i];
                 if (ship != null && ship.Id == shipId)
+                    return ship;
+            }
+
+            return null;
+        }
+
+        private static SpacePlayerShipState FirstLiving(List<SpacePlayerShipState> ships)
+        {
+            if (ships == null)
+                return null;
+
+            for (var i = 0; i < ships.Count; i++)
+            {
+                var ship = ships[i];
+                if (ship != null && !ship.Destroyed)
                     return ship;
             }
 

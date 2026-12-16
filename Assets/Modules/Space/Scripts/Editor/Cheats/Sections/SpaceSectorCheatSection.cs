@@ -85,6 +85,14 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
                 else
                     host.TryAttackPracticeTarget();
             }
+
+            if (GUILayout.Button("Обнулить корпус цели", GUILayout.Height(22f)))
+            {
+                if (host == null)
+                    UnityEngine.Debug.LogError("[Space] Practice hull was not zeroed. Session host is missing.");
+                else
+                    host.TryZeroPracticeHull();
+            }
         }
 
         private static bool TryGetCurrentSector(SpaceDefinitionsManager definitions, out SpaceSectorDef sector)

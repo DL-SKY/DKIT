@@ -106,6 +106,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             var hullPoints = NonNegative(stats.HullStrength.Value);
             var entity = world.NewEntity();
             entity.Get<SpaceHull>();
+            entity.Get<SpaceNonPlayerCharacter>() = new SpaceNonPlayerCharacter { Id = nonPlayer.Id };
             entity.Get<SpaceAllegiance>() = new SpaceAllegiance { Value = nonPlayer.Relation };
             entity.Get<SpaceLabel>() = new SpaceLabel { Value = hull.Id };
             entity.Get<SpaceMarkerKey>() = new SpaceMarkerKey { Value = PracticeMarkerKey };

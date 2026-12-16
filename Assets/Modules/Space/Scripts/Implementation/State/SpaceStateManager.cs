@@ -15,8 +15,8 @@ namespace Modules.Space.Scripts.Implementation.State
 {
     /// <summary>
     /// Space profile on disk. <see cref="Init"/> prepares the folder. <see cref="LoadProfileState"/> reads the file.
-    /// Player-progress writes go through state-actions. The file is written after every 10 successful actions and on quit.
-    /// <see cref="Save"/> writes immediately. The flight ECS world does not store this profile.
+        /// Player-progress writes go through state-actions. The file is written after every 10 successful actions and on quit.
+        /// An action can force that write immediately. <see cref="Save"/> writes immediately. The flight ECS world does not store this profile.
     /// </summary>
     public sealed class SpaceStateManager : IStateManager<SpaceProfile>
     {
@@ -143,6 +143,18 @@ namespace Modules.Space.Scripts.Implementation.State
             return Apply(new ClearSpaceSlotItemStateAction(_definitions, shipId, slotIndex));
         }
 
+        public bool TryDestroyActiveShip()
+        {
+            var ship = Profile != null ? Profile.ActiveShip() : null;
+            if (ship == null || string.IsNullOrEmpty(ship.Id))
+            {
+                UnityEngine.Debug.LogError("[Space] Active ship was not marked destroyed. There is no active ship.");
+                return false;
+            }
+
+            return Apply(new DestroySpaceShipStateAction(ship.Id), true);
+        }
+
         public bool TryGrantSkill(string skillId)
         {
             return Apply(new GrantSpaceSkillStateAction(_definitions, skillId));
@@ -200,12 +212,12 @@ namespace Modules.Space.Scripts.Implementation.State
             return true;
         }
 
-        private bool Apply(IStateAction<SpaceProfile> action)
+        private bool Apply(IStateAction<SpaceProfile> action, bool forceSave = false)
         {
             if (_logic == null || Profile == null)
                 return false;
 
-            var result = _logic.ProcessAction(action, false);
+            var result = _logic.ProcessAction(action, forceSave);
             if (result != null && result.IsValid)
                 return true;
 
