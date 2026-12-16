@@ -22,7 +22,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public SpaceMarkerSettingsDef MarkerSettings { get; private set; }
         public SpaceSkillsSettingsDef SkillsSettings { get; private set; }
         public SpaceLootSettingsDef LootSettings { get; private set; }
-        public IReadOnlyDictionary<string, SpaceCraftDef> Crafts => _crafts;
+        public IReadOnlyDictionary<string, SpaceNonPlayerCharacterDef> NonPlayerCharacters => _nonPlayerCharacters;
 
         private Dictionary<string, SpaceHullDef> _hulls = new Dictionary<string, SpaceHullDef>();
         private Dictionary<string, SpacePerkDef> _perks = new Dictionary<string, SpacePerkDef>();
@@ -33,7 +33,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         private Dictionary<string, SpaceTimedTargetDef> _timedTargets = new Dictionary<string, SpaceTimedTargetDef>();
         private Dictionary<string, SpaceSectorDef> _sectors = new Dictionary<string, SpaceSectorDef>();
         private Dictionary<string, SpaceObjectDef> _objects = new Dictionary<string, SpaceObjectDef>();
-        private Dictionary<string, SpaceCraftDef> _crafts = new Dictionary<string, SpaceCraftDef>();
+        private Dictionary<string, SpaceNonPlayerCharacterDef> _nonPlayerCharacters = new Dictionary<string, SpaceNonPlayerCharacterDef>();
 
         public void Init()
         {
@@ -50,7 +50,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
             MarkerSettings = SpaceDefinitionLoader.LoadSingle<SpaceMarkerSettingsDef>(SpaceDefinitionLoader.MARKER_SETTINGS_PATH);
             SkillsSettings = SpaceDefinitionLoader.LoadSingle<SpaceSkillsSettingsDef>(SpaceDefinitionLoader.SKILLS_SETTINGS_PATH);
             LootSettings = SpaceDefinitionLoader.LoadSingle<SpaceLootSettingsDef>(SpaceDefinitionLoader.LOOT_SETTINGS_PATH);
-            _crafts = SpaceDefinitionLoader.Load<SpaceCraftDef>(SpaceDefinitionLoader.CRAFTS_PATH);
+            _nonPlayerCharacters = SpaceDefinitionLoader.Load<SpaceNonPlayerCharacterDef>(SpaceDefinitionLoader.NON_PLAYER_CHARACTERS_PATH);
             IsReady = HasRequiredRecords();
         }
 
@@ -102,10 +102,10 @@ namespace Modules.Space.Scripts.Implementation.Definitions
             return _commands != null && !string.IsNullOrEmpty(commandId) && _commands.TryGetValue(commandId, out command);
         }
 
-        public bool TryGetCraft(string craftId, out SpaceCraftDef craft)
+        public bool TryGetNonPlayerCharacter(string nonPlayerId, out SpaceNonPlayerCharacterDef nonPlayer)
         {
-            craft = null;
-            return _crafts != null && !string.IsNullOrEmpty(craftId) && _crafts.TryGetValue(craftId, out craft);
+            nonPlayer = null;
+            return _nonPlayerCharacters != null && !string.IsNullOrEmpty(nonPlayerId) && _nonPlayerCharacters.TryGetValue(nonPlayerId, out nonPlayer);
         }
 
         public bool TryGetTimedTarget(string targetId, out SpaceTimedTargetDef target)
@@ -125,7 +125,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
             if (LootSettings == null || !LootSettings.IsUsable())
                 return false;
 
-            if (!CommandsFit() || !HullsFit() || !ModulesFit() || !ObjectsFit() || !SectorsFit() || !CraftsFit())
+            if (!CommandsFit() || !HullsFit() || !ModulesFit() || !ObjectsFit() || !SectorsFit() || !NonPlayerCharactersFit())
                 return false;
 
             var skillDurations = new HashSet<long>();
@@ -149,12 +149,12 @@ namespace Modules.Space.Scripts.Implementation.Definitions
                 && types.Contains(SpaceQueueType.Production);
         }
 
-        private bool CraftsFit()
+        private bool NonPlayerCharactersFit()
         {
-            if (_crafts == null || _crafts.Count < 1)
+            if (_nonPlayerCharacters == null || _nonPlayerCharacters.Count < 1)
                 return false;
 
-            foreach (var pair in _crafts)
+            foreach (var pair in _nonPlayerCharacters)
             {
                 if (pair.Value == null || !pair.Value.IsUsable(this))
                     return false;

@@ -304,13 +304,13 @@ namespace Modules.Space.Scripts.Implementation.Session
                 return false;
             }
 
-            if (_definitions == null || !_definitions.TryGetCraft(SpaceCombatSpawn.PracticeCraftId, out var craft))
+            if (_definitions == null || !_definitions.TryGetNonPlayerCharacter(SpaceCombatSpawn.PracticeNonPlayerCharacterId, out var nonPlayer))
             {
-                UnityEngine.Debug.LogError("[Space] Practice target was not created. Craft 'practice' is missing.");
+                UnityEngine.Debug.LogError("[Space] Practice target was not created. Non-player character 'practice' is missing.");
                 return false;
             }
 
-            if (!SpaceCombatSpawn.TrySpawnPractice(world, player, _definitions, craft, out var view))
+            if (!SpaceCombatSpawn.TrySpawnPractice(world, player, _definitions, nonPlayer, out var view))
                 return false;
 
             if (view != null)

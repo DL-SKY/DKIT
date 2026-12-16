@@ -29,7 +29,7 @@ namespace Modules.Space.Scripts.Editor.Cheats
             CheckMarkers(definitions, issues);
             CheckSkills(definitions, issues);
             CheckSkillsSettings(definitions, issues);
-            CheckCrafts(definitions, issues);
+            CheckNonPlayerCharacters(definitions, issues);
 
             if (!definitions.IsReady && issues.Count == 0)
                 issues.Add("Catalog is not ready.");
@@ -37,39 +37,39 @@ namespace Modules.Space.Scripts.Editor.Cheats
             return issues;
         }
 
-        private static void CheckCrafts(SpaceDefinitionsManager definitions, List<string> issues)
+        private static void CheckNonPlayerCharacters(SpaceDefinitionsManager definitions, List<string> issues)
         {
-            if (definitions.Crafts == null || definitions.Crafts.Count == 0)
+            if (definitions.NonPlayerCharacters == null || definitions.NonPlayerCharacters.Count == 0)
             {
-                issues.Add("Crafts: catalog is empty.");
+                issues.Add("Non-player characters: catalog is empty.");
                 return;
             }
 
-            foreach (KeyValuePair<string, SpaceCraftDef> pair in definitions.Crafts)
+            foreach (KeyValuePair<string, SpaceNonPlayerCharacterDef> pair in definitions.NonPlayerCharacters)
             {
-                SpaceCraftDef craft = pair.Value;
-                string label = "Craft " + pair.Key;
-                if (craft == null)
+                SpaceNonPlayerCharacterDef nonPlayer = pair.Value;
+                string label = "Non-player character " + pair.Key;
+                if (nonPlayer == null)
                 {
                     issues.Add(label + " did not load.");
                     continue;
                 }
 
-                if (definitions.Hulls == null || !definitions.TryGetHull(craft.HullId, out SpaceHullDef hull) || hull == null)
+                if (definitions.Hulls == null || !definitions.TryGetHull(nonPlayer.HullId, out SpaceHullDef hull) || hull == null)
                 {
-                    issues.Add(label + " HullId '" + craft.HullId + "' was not found.");
+                    issues.Add(label + " HullId '" + nonPlayer.HullId + "' was not found.");
                     hull = null;
                 }
 
-                CheckCraftModules(label, craft, hull, definitions, issues);
-                CheckCraftPerks(label, craft, definitions, issues);
-                CheckCraftSkills(label, craft, definitions, issues);
+                CheckNonPlayerCharacterModules(label, nonPlayer, hull, definitions, issues);
+                CheckNonPlayerCharacterPerks(label, nonPlayer, definitions, issues);
+                CheckNonPlayerCharacterSkills(label, nonPlayer, definitions, issues);
             }
         }
 
-        private static void CheckCraftModules(string label, SpaceCraftDef craft, SpaceHullDef hull, SpaceDefinitionsManager definitions, List<string> issues)
+        private static void CheckNonPlayerCharacterModules(string label, SpaceNonPlayerCharacterDef nonPlayer, SpaceHullDef hull, SpaceDefinitionsManager definitions, List<string> issues)
         {
-            List<string> moduleIds = craft.ModuleIds;
+            List<string> moduleIds = nonPlayer.ModuleIds;
             if (moduleIds == null || moduleIds.Count == 0)
                 return;
 
@@ -99,9 +99,9 @@ namespace Modules.Space.Scripts.Editor.Cheats
             }
         }
 
-        private static void CheckCraftPerks(string label, SpaceCraftDef craft, SpaceDefinitionsManager definitions, List<string> issues)
+        private static void CheckNonPlayerCharacterPerks(string label, SpaceNonPlayerCharacterDef nonPlayer, SpaceDefinitionsManager definitions, List<string> issues)
         {
-            List<string> perkIds = craft.PerkIds;
+            List<string> perkIds = nonPlayer.PerkIds;
             if (perkIds == null || perkIds.Count == 0)
                 return;
 
@@ -119,15 +119,15 @@ namespace Modules.Space.Scripts.Editor.Cheats
             }
         }
 
-        private static void CheckCraftSkills(string label, SpaceCraftDef craft, SpaceDefinitionsManager definitions, List<string> issues)
+        private static void CheckNonPlayerCharacterSkills(string label, SpaceNonPlayerCharacterDef nonPlayer, SpaceDefinitionsManager definitions, List<string> issues)
         {
-            List<SpaceCraftSkill> skills = craft.Skills;
+            List<SpaceNonPlayerCharacterSkill> skills = nonPlayer.Skills;
             if (skills == null || skills.Count == 0)
                 return;
 
             for (int i = 0; i < skills.Count; i++)
             {
-                SpaceCraftSkill skill = skills[i];
+                SpaceNonPlayerCharacterSkill skill = skills[i];
                 string skillLabel = label + " skill " + i;
                 if (skill == null || string.IsNullOrWhiteSpace(skill.SkillId))
                 {

@@ -33,7 +33,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             DrawSectionHeader("Space.DefinitionsManager:");
             EditorGUILayout.Space(2f);
             DrawHulls(definitions);
-            DrawCrafts(definitions);
+            DrawNonPlayerCharacters(definitions);
             DrawSkills(definitions);
             DrawModules(definitions);
             DrawAmmo(definitions);
@@ -129,21 +129,21 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             EditorGUI.indentLevel--;
         }
 
-        private static void DrawCrafts(SpaceDefinitionsManager definitions)
+        private static void DrawNonPlayerCharacters(SpaceDefinitionsManager definitions)
         {
-            EditorGUILayout.LabelField("Crafts:");
+            EditorGUILayout.LabelField("Non-player characters:");
             EditorGUI.indentLevel++;
-            List<string> ids = SortedIds(definitions.Crafts);
+            List<string> ids = SortedIds(definitions.NonPlayerCharacters);
             if (ids.Count == 0)
                 EditorGUILayout.LabelField("—", EditorStyles.miniLabel);
 
             for (int i = 0; i < ids.Count; i++)
             {
-                SpaceCraftDef craft = definitions.Crafts[ids[i]];
-                int modules = craft.ModuleIds != null ? craft.ModuleIds.Count : 0;
-                int perks = craft.PerkIds != null ? craft.PerkIds.Count : 0;
-                int skills = craft.Skills != null ? craft.Skills.Count : 0;
-                EditorGUILayout.LabelField((i + 1) + ". " + craft.Id + "  hull " + craft.HullId + ", " + craft.Relation + ", modules " + modules + ", perks " + perks + ", skills " + skills);
+                SpaceNonPlayerCharacterDef nonPlayer = definitions.NonPlayerCharacters[ids[i]];
+                int modules = nonPlayer.ModuleIds != null ? nonPlayer.ModuleIds.Count : 0;
+                int perks = nonPlayer.PerkIds != null ? nonPlayer.PerkIds.Count : 0;
+                int skills = nonPlayer.Skills != null ? nonPlayer.Skills.Count : 0;
+                EditorGUILayout.LabelField((i + 1) + ". " + nonPlayer.Id + "  hull " + nonPlayer.HullId + ", " + nonPlayer.Relation + ", modules " + modules + ", perks " + perks + ", skills " + skills);
             }
 
             EditorGUI.indentLevel--;

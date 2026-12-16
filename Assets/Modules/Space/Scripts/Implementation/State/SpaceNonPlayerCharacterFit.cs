@@ -4,31 +4,31 @@ using Modules.Space.Scripts.Implementation.Definitions;
 namespace Modules.Space.Scripts.Implementation.State
 {
     /// <summary>
-    /// Builds a temporary ship from a craft record so <see cref="SpaceFittedStats"/> can resolve it.
+    /// Builds a temporary ship from a non-player character so <see cref="SpaceFittedStats"/> can resolve it.
     /// Nothing here is written to the profile.
     /// </summary>
-    public static class SpaceCraftFit
+    public static class SpaceNonPlayerCharacterFit
     {
-        public static bool TryResolve(SpaceDefinitionsManager definitions, SpaceCraftDef craft, out SpacePlayerShipState ship, out SpaceFittedStats stats)
+        public static bool TryResolve(SpaceDefinitionsManager definitions, SpaceNonPlayerCharacterDef nonPlayer, out SpacePlayerShipState ship, out SpaceFittedStats stats)
         {
             ship = null;
             stats = null;
-            if (definitions == null || craft == null || !craft.IsUsable(definitions))
+            if (definitions == null || nonPlayer == null || !nonPlayer.IsUsable(definitions))
                 return false;
 
-            if (!definitions.TryGetHull(craft.HullId, out var hull) || hull == null)
+            if (!definitions.TryGetHull(nonPlayer.HullId, out var hull) || hull == null)
                 return false;
 
             ship = new SpacePlayerShipState
             {
-                Id = craft.Id,
-                HullId = craft.HullId,
+                Id = nonPlayer.Id,
+                HullId = nonPlayer.HullId,
                 Slots = new List<SpacePlayerShipSlot>()
             };
 
             var slots = hull.Slots;
             var slotCount = slots != null ? slots.Count : 0;
-            var modules = craft.ModuleIds;
+            var modules = nonPlayer.ModuleIds;
             for (var i = 0; i < slotCount; i++)
             {
                 var moduleId = modules != null && i < modules.Count ? modules[i] : null;
@@ -39,11 +39,11 @@ namespace Modules.Space.Scripts.Implementation.State
             }
 
             var profile = new SpaceProfile();
-            if (craft.Skills != null)
+            if (nonPlayer.Skills != null)
             {
-                for (var i = 0; i < craft.Skills.Count; i++)
+                for (var i = 0; i < nonPlayer.Skills.Count; i++)
                 {
-                    var skill = craft.Skills[i];
+                    var skill = nonPlayer.Skills[i];
                     if (skill == null)
                         continue;
 
@@ -55,7 +55,7 @@ namespace Modules.Space.Scripts.Implementation.State
                 }
             }
 
-            stats = SpaceFittedStats.Build(definitions, profile, ship, craft.PerkIds);
+            stats = SpaceFittedStats.Build(definitions, profile, ship, nonPlayer.PerkIds);
             return stats != null;
         }
     }

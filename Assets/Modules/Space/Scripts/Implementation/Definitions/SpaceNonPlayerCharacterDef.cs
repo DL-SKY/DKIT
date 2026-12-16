@@ -4,15 +4,15 @@ using Modules.Definitions.Scripts.Defs;
 namespace Modules.Space.Scripts.Implementation.Definitions
 {
     /// <summary>
-    /// One ship that can appear in a sector. The file name is the id.
+    /// One non-player character that can appear in a sector. The file name is the id.
     /// Hull, fitted modules, extra perks, and skill levels resolve through the same fitted-stat pass as a hangar ship.
     /// </summary>
-    public sealed class SpaceCraftDef : AbstractDefinition
+    public sealed class SpaceNonPlayerCharacterDef : AbstractDefinition
     {
         public string HullId;
         public List<string> ModuleIds;
         public List<string> PerkIds;
-        public List<SpaceCraftSkill> Skills;
+        public List<SpaceNonPlayerCharacterSkill> Skills;
         public SpaceRelation Relation;
 
         public bool IsUsable(SpaceDefinitionsManager definitions)
@@ -94,9 +94,9 @@ namespace Modules.Space.Scripts.Implementation.Definitions
     }
 
     /// <summary>
-    /// One skill level on a craft. Level 0 grants no perks. Disabled skills still count as present and add nothing.
+    /// One skill level on a non-player character. Level 0 grants no perks. Disabled skills still count as present and add nothing.
     /// </summary>
-    public sealed class SpaceCraftSkill
+    public sealed class SpaceNonPlayerCharacterSkill
     {
         public string SkillId;
         public int Level;

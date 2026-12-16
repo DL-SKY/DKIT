@@ -14,7 +14,7 @@ namespace Modules.Space.Scripts.Implementation.Session
     /// </summary>
     public static class SpaceCombatSpawn
     {
-        public const string PracticeCraftId = "practice";
+        public const string PracticeNonPlayerCharacterId = "practice";
         public const string PracticeMarkerKey = "practice";
         public const string PracticeObjectName = "PracticeTarget";
         public const float PracticeStandoffMeters = 150f;
@@ -56,7 +56,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             MountWeapons(world, player, definitions, state, ship, stats);
         }
 
-        public static bool TrySpawnPractice(EcsWorld world, EcsEntity player, SpaceDefinitionsManager definitions, SpaceCraftDef craft, out Transform view)
+        public static bool TrySpawnPractice(EcsWorld world, EcsEntity player, SpaceDefinitionsManager definitions, SpaceNonPlayerCharacterDef nonPlayer, out Transform view)
         {
             view = null;
             if (world == null || definitions == null || !player.IsAlive() || !player.Has<SpacePosition>())
@@ -65,9 +65,9 @@ namespace Modules.Space.Scripts.Implementation.Session
                 return false;
             }
 
-            if (!SpaceCraftFit.TryResolve(definitions, craft, out var ship, out var stats) || !definitions.TryGetHull(craft.HullId, out var hull) || hull == null)
+            if (!SpaceNonPlayerCharacterFit.TryResolve(definitions, nonPlayer, out var ship, out var stats) || !definitions.TryGetHull(nonPlayer.HullId, out var hull) || hull == null)
             {
-                UnityEngine.Debug.LogError("[Space] Practice target was not created. Craft '" + (craft != null ? craft.Id : "none") + "' is not usable.");
+                UnityEngine.Debug.LogError("[Space] Practice target was not created. Non-player character '" + (nonPlayer != null ? nonPlayer.Id : "none") + "' is not usable.");
                 return false;
             }
 
@@ -106,7 +106,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             var hullPoints = NonNegative(stats.HullStrength.Value);
             var entity = world.NewEntity();
             entity.Get<SpaceHull>();
-            entity.Get<SpaceAllegiance>() = new SpaceAllegiance { Value = craft.Relation };
+            entity.Get<SpaceAllegiance>() = new SpaceAllegiance { Value = nonPlayer.Relation };
             entity.Get<SpaceLabel>() = new SpaceLabel { Value = hull.Id };
             entity.Get<SpaceMarkerKey>() = new SpaceMarkerKey { Value = PracticeMarkerKey };
             entity.Get<SpacePosition>() = new SpacePosition { Value = spawnAt };
@@ -139,7 +139,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             entity.Get<SpaceHullSize>() = new SpaceHullSize { Value = hull.SizeType };
             entity.Get<SpaceView>() = new SpaceView { Transform = view };
             MountPracticeWeapons(world, entity, player, definitions, ship, stats);
-            UnityEngine.Debug.Log($"[Space] Practice target '{craft.Id}' orbiting the player. Relation {craft.Relation}, surface gap {PracticeStandoffMeters} m, center distance {orbitRadius} m, speed {maxSpeed}, shield {shield}, hull {hullPoints}.");
+            UnityEngine.Debug.Log($"[Space] Practice target '{nonPlayer.Id}' orbiting the player. Relation {nonPlayer.Relation}, surface gap {PracticeStandoffMeters} m, center distance {orbitRadius} m, speed {maxSpeed}, shield {shield}, hull {hullPoints}.");
             return true;
         }
 
