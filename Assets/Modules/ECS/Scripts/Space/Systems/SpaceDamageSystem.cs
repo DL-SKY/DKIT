@@ -27,7 +27,7 @@ namespace Modules.ECS.Scripts.Space.Systems
             }
         }
 
-        private static void Apply(SpaceShotHit hit)
+        private void Apply(SpaceShotHit hit)
         {
             if (!hit.Target.IsAlive() || !hit.Target.Has<SpaceHullPoints>())
             {
