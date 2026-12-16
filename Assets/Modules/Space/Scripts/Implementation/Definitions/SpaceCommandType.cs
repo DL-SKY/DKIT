@@ -36,6 +36,11 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         /// <summary>
         /// Drops every flight and weapon order. Shown on the player's own ship.
         /// </summary>
-        CancelAll
+        CancelAll,
+
+        /// <summary>
+        /// Opens a wreck or container inside loot range. Farther away, approaches to contact.
+        /// </summary>
+        Loot
     }
 }

@@ -21,6 +21,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public SpaceCameraSettingsDef CameraSettings { get; private set; }
         public SpaceMarkerSettingsDef MarkerSettings { get; private set; }
         public SpaceSkillsSettingsDef SkillsSettings { get; private set; }
+        public SpaceLootSettingsDef LootSettings { get; private set; }
 
         private Dictionary<string, SpaceHullDef> _hulls = new Dictionary<string, SpaceHullDef>();
         private Dictionary<string, SpacePerkDef> _perks = new Dictionary<string, SpacePerkDef>();
@@ -46,6 +47,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
             CameraSettings = SpaceDefinitionLoader.LoadSingle<SpaceCameraSettingsDef>(SpaceDefinitionLoader.CAMERA_SETTINGS_PATH);
             MarkerSettings = SpaceDefinitionLoader.LoadSingle<SpaceMarkerSettingsDef>(SpaceDefinitionLoader.MARKER_SETTINGS_PATH);
             SkillsSettings = SpaceDefinitionLoader.LoadSingle<SpaceSkillsSettingsDef>(SpaceDefinitionLoader.SKILLS_SETTINGS_PATH);
+            LootSettings = SpaceDefinitionLoader.LoadSingle<SpaceLootSettingsDef>(SpaceDefinitionLoader.LOOT_SETTINGS_PATH);
             IsReady = HasRequiredRecords();
         }
 
@@ -109,6 +111,9 @@ namespace Modules.Space.Scripts.Implementation.Definitions
                 return false;
 
             if (CameraSettings == null || !CameraSettings.IsUsable() || MarkerSettings == null || !MarkerSettings.IsUsable())
+                return false;
+
+            if (LootSettings == null || !LootSettings.IsUsable())
                 return false;
 
             if (!CommandsFit() || !HullsFit() || !ModulesFit() || !ObjectsFit() || !SectorsFit())

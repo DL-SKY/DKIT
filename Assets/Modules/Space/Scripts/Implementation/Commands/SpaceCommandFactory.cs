@@ -35,6 +35,8 @@ namespace Modules.Space.Scripts.Implementation.Commands
                     return new SpaceAttackOrbitCommand(sourceId);
                 case SpaceCommandType.CancelAll:
                     return new SpaceCancelAllCommand(sourceId);
+                case SpaceCommandType.Loot:
+                    return new SpaceLootCommand(sourceId);
                 default:
                     return new SpaceNoneCommand(sourceId);
             }

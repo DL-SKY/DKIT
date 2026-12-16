@@ -50,7 +50,7 @@ namespace Modules.Space.Scripts.Implementation.Session
                 entity.Get<SpaceLabel>() = new SpaceLabel { Value = body.Id };
                 entity.Get<SpaceMarkerKey>() = new SpaceMarkerKey { Value = PlacementKey(i) };
 
-                var view = CreateView(body, position, placement.Yaw);
+                var view = CreateObjectView(body, position, placement.Yaw, null);
                 if (view == null)
                     continue;
 
@@ -90,9 +90,9 @@ namespace Modules.Space.Scripts.Implementation.Session
             UnityEngine.Debug.Log($"[Space] Player hull entity created. Radius {hull.Radius}. Speed {maxMetersPerSecond}.");
         }
 
-        private static Transform CreateView(SpaceObjectDef body, Vector3 position, float yaw)
+        public static Transform CreateObjectView(SpaceObjectDef body, Vector3 position, float yaw, string objectName)
         {
-            if (string.IsNullOrWhiteSpace(body.VisualResourcesPath))
+            if (body == null || string.IsNullOrWhiteSpace(body.VisualResourcesPath))
                 return null;
 
             var prefab = Resources.Load<GameObject>(body.VisualResourcesPath);
@@ -103,7 +103,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             }
 
             var instance = Object.Instantiate(prefab, position, Quaternion.Euler(0f, yaw, 0f));
-            instance.name = body.Id;
+            instance.name = string.IsNullOrEmpty(objectName) ? body.Id : objectName;
             instance.transform.localScale = Vector3.one * body.UniformScale;
             AddBodyGizmo(instance, body);
             return instance.transform;

@@ -28,6 +28,7 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `SpaceObjectDef` | `AbstractDefinition` | `Definitions/Space/Objects` | `SpaceDefinitionsManager.Objects` |
 | `SpaceCameraSettingsDef` | `AbstractDefinition` | `Definitions/Space/CameraSettings/CameraSettings` | `SpaceDefinitionsManager.CameraSettings`. Одна запись, не словарь |
 | `SpaceMarkerSettingsDef` | `AbstractDefinition` | `Definitions/Space/MarkerSettings/MarkerSettings` | `SpaceDefinitionsManager.MarkerSettings`. Одна запись, не словарь. Картинки типов тел, кроме `Ship`, и радиус круга. Корабль картинку отсюда не читает |
+| `SpaceLootSettingsDef` | `AbstractDefinition` | `Definitions/Space/LootSettings/LootSettings` | `SpaceDefinitionsManager.LootSettings`. Одна запись, не словарь. Дистанция, с которой команда `loot` открывает трюм остова или контейнера |
 
 `Id` в JSON не пишется. `SpaceDefinitionLoader` ставит его из имени файла (`approach.json` → `approach`). Файл из одних пробелов пропускается. Повторный id пропускается с предупреждением, в словарь остаётся первая запись. Битый JSON из загрузчика не глотается: исключение выходит из `Init` до `IsReady`.
 
@@ -46,17 +47,18 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 - у каждой команды непустые `Name`, `Description` и `IconResourcesPath`, а в `ObjectTypes` и `Relations` хотя бы по одному неповторяющемуся значению;
 - у каждого модуля непустые `Name`, `Description` и `IconResourcesPath`, и те же правила для `CommandIds`;
 - `MarkerSettings` загружен, `MenuRadius` больше нуля и покрывает каждое значение `SpaceObjectType`, кроме `Ship`, ровно одной непустой картинкой;
+- `LootSettings` загружен и `LootMeters` больше нуля. Ноль, пустое поле, NaN и отрицательное число останавливают старт Play;
 - среди модулей есть пригодный двигатель: в `SizeParameters` хотя бы одна строка, размеры не повторяются, в каждой скорость и инерция больше нуля. Строка на каждый `SpaceSizeType` не обязательна;
 - хотя бы один объект, и у каждого масштаб больше нуля, а радиус не меньше нуля;
 - хотя бы один сектор, и у каждого есть имя сцены, расстановка из известных объектов и хотя бы одна точка спавна.
 
-Иначе задача старта падает с кодом `SpaceInitErrorCodes.DEFINITIONS` (2). В Play окно `Tools/Space`, секция Definitions, показывает словари каталога и одиночную запись камеры. Вне Play эта часть секции пишет, что менеджера нет.
+Иначе задача старта падает с кодом `SpaceInitErrorCodes.DEFINITIONS` (2). В Play окно `Tools/Space`, секция Definitions, показывает словари каталога, одиночную запись камеры и дистанцию лута. Вне Play эта часть секции пишет, что менеджера нет.
 
 ## Проверка дефов кнопкой
 
 Это отчёт, не запрет запуска. Кнопка **Test definitions** стоит вверху секции Definitions окна `Tools/Space` и работает без Play.
 
-Кнопка создаёт новый `SpaceDefinitionsManager` и вызывает его `Init()`. В отчёт попадают только те записи, которые этот менеджер загружает для сборки: корпуса, перки, модули, батарейки, команды, объекты, сектора, временные цели, камера и настройки меток. Батарейки каталог читает, отдельных строк отчёта по ним нет. Список проблем собирает `Assets/Modules/Space/Scripts/Editor/Cheats/SpaceDefinitionsValidation.cs`, метод `Test()`. Условий в JSON нет: каждое требование — отдельная строка в методе `Check*` этого файла. Повторное нажатие читает каталог заново.
+Кнопка создаёт новый `SpaceDefinitionsManager` и вызывает его `Init()`. В отчёт попадают только те записи, которые этот менеджер загружает для сборки: корпуса, перки, модули, батарейки, команды, объекты, сектора, временные цели, камера, настройки меток и настройки лута. Батарейки каталог читает, отдельных строк отчёта по ним нет. Список проблем собирает `Assets/Modules/Space/Scripts/Editor/Cheats/SpaceDefinitionsValidation.cs`, метод `Test()`. Условий в JSON нет: каждое требование — отдельная строка в методе `Check*` этого файла. Повторное нажатие читает каталог заново.
 
 Кнопка строже старта Play там, где проверяет файлы и связи, которых `IsReady` не открывает:
 
@@ -74,7 +76,7 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 - у корпуса `HullStrength` больше нуля. Ноль, пустое поле, NaN и бесконечность попадают в отчёт. Старт Play из-за этого не падает.
 - у модуля с типом `Shield` поле `ShieldPoints` не меньше нуля и не NaN. Ноль допустим. У остальных типов поле не читается. `RechargeDelayMs` и `RechargePointsPerSecond` кнопка не проверяет. Старт Play из-за этого не падает.
 
-Остальные условия кнопки совпадают с готовностью каталога: пустые имя, описание и иконка, повтор или битая ссылка `CommandIds`, пустые или повторяющиеся `ObjectTypes` и `Relations`, радиус и манёвренность корпуса, дистанция камеры внутри пределов, масштаб и радиус объекта, годность камеры, одна картинка метки на каждый `SpaceObjectType` кроме `Ship`, `MenuRadius` больше нуля, `BaseTimeMs` не короче 1 мс, все пять видов очередей и три разные длительности навыков, у двигателя в каждой строке `SizeParameters` скорость и инерция больше нуля и размеры не повторяются, у сектора есть хотя бы одна точка спавна и каждая запись расстановки указывает на существующий пригодный объект.
+Остальные условия кнопки совпадают с готовностью каталога: пустые имя, описание и иконка, повтор или битая ссылка `CommandIds`, пустые или повторяющиеся `ObjectTypes` и `Relations`, радиус и манёвренность корпуса, дистанция камеры внутри пределов, масштаб и радиус объекта, годность камеры, `LootMeters` больше нуля, одна картинка метки на каждый `SpaceObjectType` кроме `Ship`, `MenuRadius` больше нуля, `BaseTimeMs` не короче 1 мс, все пять видов очередей и три разные длительности навыков, у двигателя в каждой строке `SizeParameters` скорость и инерция больше нуля и размеры не повторяются, у сектора есть хотя бы одна точка спавна и каждая запись расстановки указывает на существующий пригодный объект.
 
 Установка модуля в ангар эту кнопку не вызывает. Она смотрит `AllowsSlotSize` и тип гнезда. Второй модуль типа `Engine` или `Shield` на тот же корабль она не ставит, даже если в дефе два таких гнезда. `ShieldExtender` можно ставить в каждое гнездо, которое его принимает. Двигатель без строк `SizeParameters` кнопка уже бракует, а `AllowsSlotSize` при совпадении `SizeType` его ещё пропускает.
 
@@ -93,7 +95,7 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `SpaceSectorPlacement` | `Y` | `float` | `Y` | метры в сцене сектора, ось вверх |
 | `SpaceSectorPlacement` | `Z` | `float` | `Z` | метры в сцене сектора, ось вперёд |
 | `SpaceSectorPlacement` | `Yaw` | `float` | `Yaw` | градусы вокруг вертикали. `0` — нос по +Z. Положительный угол поворачивает нос к +X |
-| `SpaceObjectDef` | `ObjectType` | `SpaceObjectType` | `ObjectType` | `PointOfInterest`, `Station`, `Asteroid`, `Spawn`. `Ship` в расстановке не пишется: это тип метки корпуса |
+| `SpaceObjectDef` | `ObjectType` | `SpaceObjectType` | `ObjectType` | `PointOfInterest`, `Station`, `Asteroid`, `Spawn`, `Wreck`, `Container`. `Ship` в расстановке не пишется: это тип метки корпуса. `Container` пока только тип и картинка метки, сущности контейнера нет |
 | `SpaceObjectDef` | `VisualResourcesPath` | `string` | `VisualResourcesPath` | путь префаба в `Resources`. Пустая строка — сущность без объекта |
 | `SpaceObjectDef` | `UniformScale` | `float` | `UniformScale` | единый масштаб префаба. На расстановке не переопределяется |
 | `SpaceObjectDef` | `Radius` | `float` | `Radius` | радиус сферы в метрах. Ноль не отталкивает другие тела |
@@ -193,11 +195,12 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `SpaceMarkerSettingsDef` | `MenuRadius` | `float` | `MenuRadius` | расстояние кнопок круга от центра метки, в пикселях. Больше нуля |
 | `SpaceMarkerSettingsDef` | `Icons` | `List<SpaceMarkerTypeIcon>` | `Icons` | по одной записи на каждый `SpaceObjectType`, кроме `Ship` |
 | `SpaceMarkerTypeIcon` | `ObjectType` | `SpaceObjectType` | `ObjectType` | тип тела, которому принадлежит картинка |
+| `SpaceLootSettingsDef` | `LootMeters` | `float` | `LootMeters` | зазор между сферами, в метрах. Больше нуля. Дальше этой дистанции `loot` сближает до касания, не дальше — пишет в лог запрос открыть трюм |
 | `SpaceMarkerTypeIcon` | `IconResourcesPath` | `string` | `IconResourcesPath` | путь спрайта в `Resources` |
 
 Точка появления — место корпуса в уже загруженной сцене сектора. `X`, `Y`, `Z` задают это место в метрах: вправо, вверх и вперёд. `Yaw` только крутит корпус вокруг вертикали, крен и наклон точки не задают. Ноль градусов смотрит носом по +Z. Код ставит поворот как `Quaternion.Euler(0, Yaw, 0)`. Нуля в коде нет: числа берутся из выбранной точки.
 
-Гнёзда и команды на корпусе — разные списки. Гнездо задаёт `SlotTypes` и `SizeType`. Модуль называет свой один `SlotType` и не хранит id гнезда. Команда — это id `SpaceCommandDef`. Круг берёт команды только активного корабля игрока: с его корпуса и с надетых модулей. Тип метки и отношение к игроку — разные оси. `SpaceObjectType`: `PointOfInterest`, `Station`, `Asteroid`, `Spawn`, `Ship`. `SpaceRelation`: `Player`, `Ally`, `Enemy`, `Neutral`. Свой корпус пишет `Ship` и `Player`. Чужой корпус пишет `Ship` и `Neutral`. Тело сектора пишет свой `ObjectType` и `Neutral`.
+Гнёзда и команды на корпусе — разные списки. Гнездо задаёт `SlotTypes` и `SizeType`. Модуль называет свой один `SlotType` и не хранит id гнезда. Команда — это id `SpaceCommandDef`. Круг берёт команды только активного корабля игрока: с его корпуса и с надетых модулей. Тип метки и отношение к игроку — разные оси. `SpaceObjectType`: `PointOfInterest`, `Station`, `Asteroid`, `Spawn`, `Wreck`, `Container`, `Ship`. `SpaceRelation`: `Player`, `Ally`, `Enemy`, `Neutral`. Свой корпус пишет `Ship` и `Player`. Чужой корпус пишет `Ship` и `Neutral`. Тело сектора пишет свой `ObjectType` и `Neutral`.
 
 `BaseTimeMs` временной цели в деф не запекается с бонусами. Её срок считает `SpaceQueueTime`: база умножается на произведение факторов, результат не короче 1 мс. Процент `−25` даёт множитель `0.75`, явный множитель `2` удваивает срок. Изучение навыка эту формулу не вызывает. Его срок считает `SpaceStudyClock`: база ступени делится на скорость `1000 + сумма процентов`.
 
@@ -385,7 +388,8 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `Objects/player_spawn.json` | `player_spawn` | `Spawn`, без префаба, масштаб `1`, радиус `0` |
 | `Objects/asteroid_near.json` | `asteroid_near` | `Asteroid`, `Prefabs/Asteroids/AsteroidNear`, масштаб `0.08`, радиус `9.967` |
 | `Objects/asteroid_far.json` | `asteroid_far` | `Asteroid`, `Prefabs/Asteroids/AsteroidFar`, масштаб `0.12`, радиус `15.812` |
-| `Hulls/Fighter.json` | `Fighter` | первое гнездо `S` принимает только `Weapon`; следующее — только `Engine`; третье — `Weapon` и `ShieldExtender`; четвёртое, добавленное в конец, — только `Shield`. Перк `engine_speed`. Команда `cancel_all`. Вид `Prefabs/Spaceships/Fighter`, иконка метки `Sprites/Space/Markers/Fighter`, дистанция камеры `32.5`, радиус `8`, манёвренность `90` °/с, прочность `75`, трюм `8` ячеек, типоразмер корпуса `S`. Модификаторы урона: `Physical` `−250`, `Electric` `+500`. Термического нет |
+| `Hulls/Fighter.json` | `Fighter` | первое гнездо `S` принимает только `Weapon`; следующее — только `Engine`; третье — `Weapon` и `ShieldExtender`; четвёртое, добавленное в конец, — только `Shield`. Перк `engine_speed`. Команды `cancel_all` и `loot`. Вид `Prefabs/Spaceships/Fighter`, иконка метки `Sprites/Space/Markers/Fighter`, дистанция камеры `32.5`, радиус `8`, манёвренность `90` °/с, прочность `75`, трюм `8` ячеек, типоразмер корпуса `S`. Модификаторы урона: `Physical` `−250`, `Electric` `+500`. Термического нет |
+| `Objects/wreck.json` | `wreck` | `Wreck`, вид `Prefabs/Spaceships/Fighter`, масштаб `1`, радиус `8`. В расстановку сектора не входит: его ставит замена уничтоженного корпуса |
 | `Perks/engine_speed.json` | `engine_speed` | `EngineSpeed`, `DeltaMilli` `100`: +10% к скорости двигателя. Надет на `Fighter` |
 | `Perks/maneuverability.json` | `maneuverability` | `Maneuverability`, `DeltaMilli` `100`: +10% к манёвренности. На корпус не надет |
 | `Perks/skill_engine_speed.json` | `skill_engine_speed` | `EngineSpeed` `+20` за уровень `spaceship_command` |
@@ -399,7 +403,7 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `Skills/covert_calibration.json` | `covert_calibration` | `Hidden`, один уровень. В новый профиль не попадает, пока не нажата книга |
 | `Skills/legacy_survey.json` | `legacy_survey` | `Disabled`. В новый профиль не кладётся |
 | `SkillsSettings/SkillsSettings.json` | `SkillsSettings` | `InitialLevel` `0`, список добавок пуст |
-| `MarkerSettings/MarkerSettings.json` | `MarkerSettings` | `MenuRadius` `78`. `PointOfInterest` → `Sprites/Space/Markers/Point`, `Station` → `Sprites/Space/Markers/Station`, `Asteroid` → `Sprites/Space/Markers/Asteroid`, `Spawn` → `Sprites/Space/Markers/Spawn` |
+| `MarkerSettings/MarkerSettings.json` | `MarkerSettings` | `MenuRadius` `200`. `PointOfInterest` → `Sprites/Space/Markers/Point`, `Station` → `Sprites/Space/Markers/Station`, `Asteroid` → `Sprites/Space/Markers/Asteroid`, `Spawn` → `Sprites/Space/Markers/Spawn`, `Wreck` и `Container` → `Sprites/Space/Markers/Asteroid` |
 | `Modules/engine_default.json` | `engine_default` | `Engine`, команды `stop`, `hold_position`, `approach`, `hold_orbit`, `attack_orbit`, типоразмер модуля `S`, стак `1`. Строки гнёзд: `XXS` 70 м/с и 0.6 с, `XS` 55 м/с и 1 с, `S` 40 м/с и 1.5 с, `M` 32 м/с и 2.2 с, `L` 24 м/с и 3.2 с, `XL` 18 м/с и 4.5 с, `XXL` 12 м/с и 6.5 с |
 | `Modules/laser_a.json` | `laser_a` | `Weapon`, команды `reload`, `attack`, `cancel_attack`, типоразмер `S`, стак `1`. Принимает батарейку `Energy` размера `S`. Обойма `12`, перезарядка `5000` мс, шанс крита `0`. Строка `S`: дальность `200` м, скорострельность `2000` тысячных (2 выстрела в секунду), слежение `40` °/с. Урона на орудии нет. Стартовый `Fighter` получает его в первое свободное гнездо оружия |
 | `Modules/shield_s.json` | `shield_s` | `Shield`, типоразмер `S`, стак `1`, `ShieldPoints` `100`, задержка `4000` мс, восстановление `10` очков в секунду. Модификаторы: `Thermal` `+250`, `Electric` `−500`, слой `Shield`. Картинка пока та же, что у `laser_a`. Пустое гнездо щита при сборке профиля получает `shield_s`, как пустое оружейное получает `laser_a`. Списка `SizeParameters` нет, кнопка Test definitions это покажет |
@@ -415,6 +419,8 @@ JSON: `Assets/Modules/Space/Resources/Definitions/Space`.
 | `Commands/attack_orbit.json` | `attack_orbit` | `CommandType` `AttackOrbit`. Тип `Ship`, отношения `Ally`, `Enemy`, `Neutral`: те же метки, что у `attack`. Зазор — минимальная `RangeMeters` орудий, надетых на свой корабль. Дальность `0` тоже считается. Если орудия нет, кнопка скрыта. Цель стрельбы не назначает. Если круг не повернуть, радиус расширяется как у `hold_orbit` |
 | `Commands/cancel_attack.json` | `cancel_attack` | `CommandType` `CancelAttack`. Тип `Ship`, отношения `Ally`, `Enemy`, `Neutral`. Снимает цель только у того орудия, чья кнопка нажата. Кнопка этого гнезда создаётся только на той метке, которую это орудие сейчас атакует. Ствол возвращается к носу сам. Перезарядку этого орудия не останавливает. У каждого гнезда своя кнопка. Порядок `18` |
 | `Commands/cancel_all.json` | `cancel_all` | `CommandType` `CancelAll`. Тип `Ship`, отношение `Player`. Только свой корабль, с корпуса `Fighter`. Порядок `2`. Останавливает корабль по инерции, снимает маршрут, орбиту и удержание позиции, снимает цель со всех орудий и обрывает их перезарядку. Уже заряженные батарейки остаются в модуле. Стволы возвращаются к носу |
+| `Commands/loot.json` | `loot` | `CommandType` `Loot`. Типы `Wreck` и `Container`, отношение `Neutral`. Порядок `12`. Иконка та же, что у `approach`. На корпусе `Fighter`. Дальше `LootMeters` вызывает сближение до касания и трюм сам не открывает. Не дальше этой дистанции пишет в лог число стаков. Окна инвентаря нет. Список стаков у нового остова пуст |
+| `LootSettings/LootSettings.json` | `LootSettings` | `LootMeters` `40` |
 | `CameraSettings/CameraSettings.json` | `CameraSettings` | дистанция 4..160, поворот 141.474, наклон 28.779 (−75..75), 0.2°/пиксель, шаг зума 2, порог 6 |
 | `TimedTargets/skill_survey.json` | `skill_survey` | `Skill`, 45000 мс |
 | `TimedTargets/skill_mining.json` | `skill_mining` | `Skill`, 90000 мс |

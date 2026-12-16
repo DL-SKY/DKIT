@@ -25,6 +25,7 @@ namespace Modules.Space.Scripts.Editor.Cheats
             CheckSectors(definitions, issues);
             CheckTimedTargets(definitions, issues);
             CheckCamera(definitions, issues);
+            CheckLootSettings(definitions, issues);
             CheckMarkers(definitions, issues);
             CheckSkills(definitions, issues);
             CheckSkillsSettings(definitions, issues);
@@ -238,6 +239,19 @@ namespace Modules.Space.Scripts.Editor.Cheats
 
             if (!camera.IsUsable())
                 issues.Add("Camera settings distances, pitch, or steps are not usable.");
+        }
+
+        private static void CheckLootSettings(SpaceDefinitionsManager definitions, List<string> issues)
+        {
+            SpaceLootSettingsDef loot = definitions.LootSettings;
+            if (loot == null)
+            {
+                issues.Add("Loot settings did not load.");
+                return;
+            }
+
+            if (!loot.IsUsable())
+                issues.Add("Loot settings LootMeters must be greater than zero.");
         }
 
         private static void CheckMarkers(SpaceDefinitionsManager definitions, List<string> issues)

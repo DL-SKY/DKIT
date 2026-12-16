@@ -20,6 +20,7 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         public const string OBJECTS_PATH = "Definitions/Space/Objects";
         public const string CAMERA_SETTINGS_PATH = "Definitions/Space/CameraSettings/CameraSettings";
         public const string MARKER_SETTINGS_PATH = "Definitions/Space/MarkerSettings/MarkerSettings";
+        public const string LOOT_SETTINGS_PATH = "Definitions/Space/LootSettings/LootSettings";
 
         private static readonly JsonSerializerSettings SETTINGS = new JsonSerializerSettings
         {

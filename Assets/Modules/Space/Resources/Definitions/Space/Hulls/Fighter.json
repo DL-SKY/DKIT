@@ -7,7 +7,7 @@
     { "SlotTypes": ["Weapon", "ShieldExtender"], "SizeType": "S" },
     { "SlotTypes": ["Shield"], "SizeType": "S" }
   ],
-  "CommandIds": ["cancel_all"],
+  "CommandIds": ["cancel_all", "loot"],
   "PerkIds": ["engine_speed"],
   "VisualResourcesPath": "Prefabs/Spaceships/Fighter",
   "IconResourcesPath": "Sprites/Space/Markers/Fighter",

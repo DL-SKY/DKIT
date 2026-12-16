@@ -1,63 +1,75 @@
 using System.Collections.Generic;
 using Leopotam.Ecs;
 using Modules.ECS.Scripts.Space.Components;
+using Modules.Space.Scripts.Implementation.Session;
 
 namespace Modules.ECS.Scripts.Space.Systems
 {
     /// <summary>
-    /// Notices a destroyed hull that is not the player. The body and its view stay.
-    /// Removal and a wreck come later.
+    /// Replaces a destroyed hull that is not the player with a wreck in the same frame.
+    /// The player hull is left for <see cref="SpaceDestroyedPlayerWatchSystem"/>.
     /// </summary>
     public sealed class SpaceDestroyedBodyWatchSystem : IEcsRunSystem
     {
         private readonly EcsFilter<SpaceDestroyed> _bodies = null;
-        private readonly List<EcsEntity> _seen = new List<EcsEntity>();
+        private readonly EcsWorld _world = null;
+        private readonly SpaceWreckService _wrecks;
+        private readonly List<EcsEntity> _pending = new List<EcsEntity>();
+        private readonly List<EcsEntity> _failed = new List<EcsEntity>();
+
+        public SpaceDestroyedBodyWatchSystem(SpaceWreckService wrecks)
+        {
+            _wrecks = wrecks;
+        }
 
         public void Run()
         {
-            if (_bodies == null)
+            if (_bodies == null || _world == null)
                 return;
 
             ForgetDead();
+            _pending.Clear();
             foreach (var index in _bodies)
             {
                 ref var entity = ref _bodies.GetEntity(index);
                 if (!entity.IsAlive() || entity.Has<SpacePlayerHull>() || Contains(entity))
                     continue;
 
-                _seen.Add(entity);
-                UnityEngine.Debug.Log($"[Space] Destroyed body watched. {Describe(entity)}.");
+                _pending.Add(entity);
+            }
+
+            for (var i = 0; i < _pending.Count; i++)
+            {
+                var entity = _pending[i];
+                if (!entity.IsAlive())
+                    continue;
+
+                if (_wrecks != null && _wrecks.TryReplace(_world, entity))
+                    continue;
+
+                _failed.Add(entity);
+                UnityEngine.Debug.LogError("[Space] Destroyed body was not replaced with a wreck.");
             }
         }
 
         private void ForgetDead()
         {
-            for (var i = _seen.Count - 1; i >= 0; i--)
+            for (var i = _failed.Count - 1; i >= 0; i--)
             {
-                if (!_seen[i].IsAlive())
-                    _seen.RemoveAt(i);
+                if (!_failed[i].IsAlive())
+                    _failed.RemoveAt(i);
             }
         }
 
         private bool Contains(EcsEntity entity)
         {
-            for (var i = 0; i < _seen.Count; i++)
+            for (var i = 0; i < _failed.Count; i++)
             {
-                if (_seen[i].Equals(entity))
+                if (_failed[i].Equals(entity))
                     return true;
             }
 
             return false;
-        }
-
-        private static string Describe(EcsEntity entity)
-        {
-            var name = entity.Has<SpaceLabel>() ? entity.Get<SpaceLabel>().Value : "body";
-            if (!entity.Has<SpaceMarkerKey>())
-                return name;
-
-            var key = entity.Get<SpaceMarkerKey>().Value;
-            return string.IsNullOrEmpty(key) ? name : name + " " + key;
         }
     }
 }

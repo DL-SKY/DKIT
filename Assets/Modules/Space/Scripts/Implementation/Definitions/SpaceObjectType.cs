@@ -10,6 +10,8 @@ namespace Modules.Space.Scripts.Implementation.Definitions
         Station,
         Asteroid,
         Spawn,
+        Wreck,
+        Container,
         Ship
     }
 }

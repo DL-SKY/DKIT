@@ -4,6 +4,8 @@
     { "ObjectType": "PointOfInterest", "IconResourcesPath": "Sprites/Space/Markers/Point" },
     { "ObjectType": "Station", "IconResourcesPath": "Sprites/Space/Markers/Station" },
     { "ObjectType": "Asteroid", "IconResourcesPath": "Sprites/Space/Markers/Asteroid" },
-    { "ObjectType": "Spawn", "IconResourcesPath": "Sprites/Space/Markers/Spawn" }
+    { "ObjectType": "Spawn", "IconResourcesPath": "Sprites/Space/Markers/Spawn" },
+    { "ObjectType": "Wreck", "IconResourcesPath": "Sprites/Space/Markers/Asteroid" },
+    { "ObjectType": "Container", "IconResourcesPath": "Sprites/Space/Markers/Asteroid" }
   ]
 }

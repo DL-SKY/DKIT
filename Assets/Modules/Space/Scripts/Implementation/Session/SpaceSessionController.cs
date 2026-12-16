@@ -9,13 +9,14 @@ namespace Modules.Space.Scripts.Implementation.Session
 {
     /// <summary>
     /// Owns the flight ECS world for one sector visit.
-    /// Systems run in order: clock, face target, rotation, step, separation, speed, weapon aim, weapon turn, weapon fire, damage, shield recharge, pose sync, then the two destroyed-hull watches.
+    /// Systems run in order: clock, face target, rotation, step, separation, speed, weapon aim, weapon turn, weapon fire, damage, shield recharge, pose sync, then the two destroyed-hull watches. The body watch replaces a non-player hull with a wreck.
     /// </summary>
     public sealed class SpaceSessionController : IDisposable
     {
         private readonly Updater _updater;
         private readonly EcsSystemFactory _ecsSystemFactory;
         private readonly SpaceWeaponSupply _weaponSupply;
+        private readonly SpaceWreckService _wrecks;
         private readonly SpaceFrameTime _frameTime = new SpaceFrameTime();
 
         private EcsWorld _world;
@@ -37,11 +38,12 @@ namespace Modules.Space.Scripts.Implementation.Session
             UnityEngine.Debug.Log(_paused ? "[Space] Sector paused." : "[Space] Sector resumed.");
         }
 
-        public SpaceSessionController(Updater updater, EcsSystemFactory ecsSystemFactory, SpaceWeaponSupply weaponSupply)
+        public SpaceSessionController(Updater updater, EcsSystemFactory ecsSystemFactory, SpaceWeaponSupply weaponSupply, SpaceWreckService wrecks)
         {
             _updater = updater;
             _ecsSystemFactory = ecsSystemFactory;
             _weaponSupply = weaponSupply;
+            _wrecks = wrecks;
         }
 
         public void Start()
@@ -80,7 +82,7 @@ namespace Modules.Space.Scripts.Implementation.Session
                     .Add(_ecsSystemFactory.Create<SpaceDamageSystem>())
                     .Add(_ecsSystemFactory.Create<SpaceShieldRechargeSystem>())
                     .Add(_ecsSystemFactory.Create<SpacePoseSyncSystem>())
-                    .Add(_ecsSystemFactory.Create<SpaceDestroyedBodyWatchSystem>())
+                    .Add(_ecsSystemFactory.Create<SpaceDestroyedBodyWatchSystem>(new object[] { _wrecks }))
                     .Add(_ecsSystemFactory.Create<SpaceDestroyedPlayerWatchSystem>())
                     .Init();
 

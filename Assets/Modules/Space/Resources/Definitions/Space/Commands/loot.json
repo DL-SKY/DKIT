@@ -1,0 +1,9 @@
+{
+  "Name": "command.loot.name",
+  "Description": "command.loot.description",
+  "IconResourcesPath": "Sprites/Space/Commands/Approach",
+  "PriorityOrder": 12,
+  "CommandType": "Loot",
+  "ObjectTypes": ["Wreck", "Container"],
+  "Relations": ["Neutral"]
+}

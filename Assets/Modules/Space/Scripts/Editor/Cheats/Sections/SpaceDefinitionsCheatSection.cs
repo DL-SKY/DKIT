@@ -41,6 +41,7 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             DrawObjects(definitions);
             DrawSectors(definitions);
             DrawCameraSettings(definitions);
+            DrawLootSettings(definitions);
             DrawMarkerIcons(definitions);
         }
 
@@ -372,6 +373,22 @@ namespace Modules.Space.Scripts.Editor.Cheats.Sections
             EditorGUILayout.LabelField("distance " + settings.MinDistance + ".." + settings.MaxDistance);
             EditorGUILayout.LabelField("yaw " + settings.DefaultYaw + "  pitch " + settings.DefaultPitch + "  " + settings.MinPitch + ".." + settings.MaxPitch);
             EditorGUILayout.LabelField("degrees/pixel " + settings.DegreesPerPixel + "  scroll " + settings.ScrollStep + "  drag " + settings.DragThresholdPixels);
+            EditorGUI.indentLevel--;
+        }
+
+        private static void DrawLootSettings(SpaceDefinitionsManager definitions)
+        {
+            SpaceLootSettingsDef settings = definitions.LootSettings;
+            EditorGUILayout.LabelField("Loot:");
+            EditorGUI.indentLevel++;
+            if (settings == null)
+            {
+                EditorGUILayout.LabelField("—", EditorStyles.miniLabel);
+                EditorGUI.indentLevel--;
+                return;
+            }
+
+            EditorGUILayout.LabelField("range " + settings.LootMeters + " m");
             EditorGUI.indentLevel--;
         }
 

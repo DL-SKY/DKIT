@@ -17,6 +17,7 @@ namespace Modules.Space.Scripts.Implementation.Session
     public sealed class SpaceSessionHost : MonoBehaviour
     {
         private SpaceSessionController _session;
+        private SpaceWreckService _wrecks;
         private SpaceStateManager _profile;
         private SpaceDefinitionsManager _definitions;
         private Transform _playerShip;
@@ -84,6 +85,56 @@ namespace Modules.Space.Scripts.Implementation.Session
 
             UnityEngine.Debug.LogError("[Space] Move target was not set. The player hull entity is missing.");
             return false;
+        }
+
+        public bool TryLoot(string markerKey)
+        {
+            var world = _session != null ? _session.World : null;
+            if (world == null || !world.IsAlive())
+            {
+                UnityEngine.Debug.LogError("[Space] Loot was not opened. The sector world is not running.");
+                return false;
+            }
+
+            if (RejectDestroyedActor(world))
+                return false;
+
+            var settings = _definitions != null ? _definitions.LootSettings : null;
+            if (settings == null || !settings.IsUsable())
+            {
+                UnityEngine.Debug.LogError("[Space] Loot was not opened. Loot range is missing.");
+                return false;
+            }
+
+            if (string.IsNullOrEmpty(markerKey) || !TryFindMarker(world, markerKey, out var target) || !target.Has<SpacePosition>())
+            {
+                UnityEngine.Debug.LogError($"[Space] Loot was not opened. Marker '{markerKey}' was not found.");
+                return false;
+            }
+
+            if (!CanLoot(target))
+            {
+                UnityEngine.Debug.LogError($"[Space] Loot was not opened. Marker '{markerKey}' is not a wreck or container.");
+                return false;
+            }
+
+            if (!TryFindPlayer(world, out var player) || !player.Has<SpacePosition>())
+            {
+                UnityEngine.Debug.LogError("[Space] Loot was not opened. The player hull entity is missing.");
+                return false;
+            }
+
+            var gap = SurfaceGap(player, target);
+            if (gap > settings.LootMeters)
+                return TrySetMoveTarget(markerKey);
+
+            if (_wrecks == null)
+            {
+                UnityEngine.Debug.LogError("[Space] Loot was not opened. The wreck service is missing.");
+                return false;
+            }
+
+            return _wrecks.TryOpen(markerKey);
         }
 
         public bool TryStopPlayer()
@@ -596,6 +647,29 @@ namespace Modules.Space.Scripts.Implementation.Session
             return false;
         }
 
+        private static bool CanLoot(EcsEntity target)
+        {
+            if (!target.IsAlive() || !target.Has<SpaceBodyType>())
+                return false;
+
+            var type = target.Get<SpaceBodyType>().Value;
+            return type == SpaceObjectType.Wreck || type == SpaceObjectType.Container;
+        }
+
+        private static float SurfaceGap(EcsEntity player, EcsEntity target)
+        {
+            var center = Vector3.Distance(player.Get<SpacePosition>().Value, target.Get<SpacePosition>().Value);
+            var selfRadius = player.Has<SpaceRadius>() ? player.Get<SpaceRadius>().Meters : 0f;
+            var targetRadius = target.Has<SpaceRadius>() ? target.Get<SpaceRadius>().Meters : 0f;
+            if (selfRadius < 0f)
+                selfRadius = 0f;
+            if (targetRadius < 0f)
+                targetRadius = 0f;
+
+            var gap = center - selfRadius - targetRadius;
+            return gap > 0f ? gap : 0f;
+        }
+
         private static void ClearHold(EcsEntity entity)
         {
             if (entity.Has<SpaceHoldPosition>())
@@ -631,7 +705,8 @@ namespace Modules.Space.Scripts.Implementation.Session
             if (_session != null)
                 return;
 
-            _session = new SpaceSessionController(updater, factory, new SpaceWeaponSupply(state, definitions));
+            _wrecks = new SpaceWreckService(definitions, _spawnedObjects);
+            _session = new SpaceSessionController(updater, factory, new SpaceWeaponSupply(state, definitions), _wrecks);
             _session.Start();
             if (_session.World == null)
                 return;
