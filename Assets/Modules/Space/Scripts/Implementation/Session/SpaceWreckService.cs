@@ -8,25 +8,27 @@ using UnityEngine;
 namespace Modules.Space.Scripts.Implementation.Session
 {
     /// <summary>
-    /// Replaces a destroyed hull with a wreck. Non-player loot stays on that wreck.
-    /// The player wreck does not call <see cref="SpaceLootGenerator"/>. The orbit camera follows the player wreck, or an escape craft when one is created beside it.
+    /// Replaces a destroyed hull with a wreck. <see cref="SpaceLootGenerator"/> fills the hold.
+    /// The player node runs before the hangar ship is marked destroyed. The orbit camera follows the player wreck, or an escape craft when one is created beside it.
     /// </summary>
     public sealed class SpaceWreckService
     {
         private readonly SpaceDefinitionsManager _definitions;
         private readonly SpaceStateManager _state;
         private readonly List<GameObject> _spawned;
+        private readonly SpaceLootGenerator _lootGenerator;
         private readonly Dictionary<string, List<SpaceCargoStack>> _loot = new Dictionary<string, List<SpaceCargoStack>>();
         private readonly List<EcsEntity> _guns = new List<EcsEntity>();
         private EcsEntity[] _buffer = System.Array.Empty<EcsEntity>();
         private SpaceOrbitCamera _camera;
         private int _nextId = 1;
 
-        public SpaceWreckService(SpaceDefinitionsManager definitions, SpaceStateManager state, List<GameObject> spawned)
+        public SpaceWreckService(SpaceDefinitionsManager definitions, SpaceStateManager state, List<GameObject> spawned, SpaceLootGenerator lootGenerator)
         {
             _definitions = definitions;
             _state = state;
             _spawned = spawned;
+            _lootGenerator = lootGenerator;
         }
 
         public void BindCamera(SpaceOrbitCamera camera)
@@ -76,7 +78,7 @@ namespace Modules.Space.Scripts.Implementation.Session
             if (!TryCreateWreck(world, wreckDef, nonPlayer.HullId, position, yaw, out _, out var markerKey))
                 return false;
 
-            var stacks = SpaceLootGenerator.Generate(_definitions, nonPlayer, _state != null ? _state.Profile : null);
+            var stacks = _lootGenerator != null ? _lootGenerator.GenerateForNonPlayer(nonPlayer) : null;
             _loot[markerKey] = stacks ?? new List<SpaceCargoStack>();
 
             ReleaseHull(world, hull);
@@ -111,6 +113,10 @@ namespace Modules.Space.Scripts.Implementation.Session
             if (!TryCreateWreck(world, wreckDef, hullId, position, yaw, out var wreckView, out var markerKey))
                 return false;
 
+            var ship = _state != null && _state.Profile != null ? _state.Profile.ActiveShip() : null;
+            var stacks = _lootGenerator != null ? _lootGenerator.GenerateForPlayer(ship) : null;
+            _loot[markerKey] = stacks ?? new List<SpaceCargoStack>();
+
             if (_state == null || !_state.TryDestroyActiveShip())
                 UnityEngine.Debug.LogError("[Space] Player wreck was created. The active ship was not marked destroyed.");
 
@@ -123,7 +129,7 @@ namespace Modules.Space.Scripts.Implementation.Session
 
             ReleaseHull(world, hull);
             var followed = escapeCraft != null ? "escape craft" : "wreck";
-            UnityEngine.Debug.Log($"[Space] Player wreck {markerKey} replaced {hullId}. Camera follows {followed}.");
+            UnityEngine.Debug.Log($"[Space] Player wreck {markerKey} replaced {hullId}. Camera follows {followed}. Loot stacks {_loot[markerKey].Count}.");
             return true;
         }
 

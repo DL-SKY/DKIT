@@ -791,7 +791,8 @@ namespace Modules.Space.Scripts.Implementation.Session
             if (_session != null)
                 return;
 
-            _wrecks = new SpaceWreckService(definitions, state, _spawnedObjects);
+            var loot = new SpaceLootGenerator(definitions, state);
+            _wrecks = new SpaceWreckService(definitions, state, _spawnedObjects, loot);
             _session = new SpaceSessionController(updater, factory, new SpaceWeaponSupply(state, definitions), _wrecks);
             _session.Start();
             if (_session.World == null)

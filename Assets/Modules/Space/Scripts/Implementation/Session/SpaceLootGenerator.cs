@@ -5,20 +5,35 @@ using Modules.Space.Scripts.Implementation.State;
 namespace Modules.Space.Scripts.Implementation.Session
 {
     /// <summary>
-    /// Builds the cargo stacks left in a wreck. The list is empty until drop rules exist.
-    /// The non-player character supplies the hull and the fit. The profile is the player, read only.
+    /// One loot generator for a sector visit. The three nodes are created with it and reused for every wreck.
+    /// Each node returns an empty list until drop rules exist. The profile is read only.
     /// </summary>
-    public static class SpaceLootGenerator
+    public sealed class SpaceLootGenerator
     {
-        public static List<SpaceCargoStack> Generate(SpaceDefinitionsManager definitions, SpaceNonPlayerCharacterDef nonPlayer, SpaceProfile profile)
+        private readonly SpacePlayerLootNode _player;
+        private readonly SpaceNonPlayerLootNode _nonPlayer;
+        private readonly SpaceDefaultLootNode _default;
+
+        public SpaceLootGenerator(SpaceDefinitionsManager definitions, SpaceStateManager state)
         {
-            if (definitions == null || nonPlayer == null || string.IsNullOrEmpty(nonPlayer.Id))
-                return new List<SpaceCargoStack>();
+            _player = new SpacePlayerLootNode(definitions, state);
+            _nonPlayer = new SpaceNonPlayerLootNode(definitions, state);
+            _default = new SpaceDefaultLootNode(definitions, state);
+        }
 
-            if (profile == null)
-                return new List<SpaceCargoStack>();
+        public List<SpaceCargoStack> GenerateForPlayer(SpacePlayerShipState ship)
+        {
+            return _player.Generate(ship);
+        }
 
-            return new List<SpaceCargoStack>();
+        public List<SpaceCargoStack> GenerateForNonPlayer(SpaceNonPlayerCharacterDef nonPlayer)
+        {
+            return _nonPlayer.Generate(nonPlayer);
+        }
+
+        public List<SpaceCargoStack> GenerateDefault(SpaceObjectDef body)
+        {
+            return _default.Generate(body);
         }
     }
 }
