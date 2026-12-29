@@ -21,16 +21,28 @@ namespace Zenject.Scripts.Roguelike.Installers
             if (_windowsManagerPrefab == null)
                 throw new System.InvalidOperationException("[Roguelike] WindowsManager prefab is not assigned.");
 
-            // Bound first so the log file also has messages from the services created below. The file is written on Dispose.
-            Container.BindInterfacesAndSelfTo<Modules.Debug.Scripts.Logger.Logger>().AsSingle().NonLazy();
+            //Debug
+            //Stays first: the log file must also have messages from the services created below
+            Container.BindInterfacesAndSelfTo<Modules.Debug.Scripts.Logger.Logger>().AsSingle().NonLazy();  //IDisposable
+            //...
 
+            //Utils
             Container.Bind<Updater>().FromNewComponentOnNewGameObject().AsSingle().NonLazy();
             Container.Bind<CoroutineHolder>().FromNewComponentOnNewGameObject().AsSingle().NonLazy();
-            Container.Bind<ViewModelFactory>().AsSingle();
-            Container.Bind<WindowsManager>().FromComponentInNewPrefab(_windowsManagerPrefab).AsSingle().NonLazy();
+            //...
 
+            //Core classes
             Container.Bind<RoguelikeDefinitionsManager>().AsSingle().NonLazy();
             Container.Bind<RoguelikeStateManager>().AsSingle().NonLazy();
+            //...
+
+            //Core prefabs
+            Container.Bind<WindowsManager>().FromComponentInNewPrefab(_windowsManagerPrefab).AsSingle().NonLazy();
+            //...
+
+            //Factories
+            Container.Bind<ViewModelFactory>().AsSingle();
+            //...
         }
     }
 }
