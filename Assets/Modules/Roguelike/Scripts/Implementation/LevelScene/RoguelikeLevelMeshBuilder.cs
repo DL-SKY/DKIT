@@ -16,16 +16,20 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private const float CURB_HEIGHT = 0.4f;
         private const float CURB_WIDTH = 0.25f;
 
-        // Full alpha: the light above the way out is seen in any darkness.
-        private static readonly Color SKY = new Color(1f, 0.85f, 0.55f, 1f);
+        // The sky is paler than the light it gives.
+        private const float SKY_WHITENESS = 0.5f;
 
         private readonly RoguelikeLevel _level;
         private readonly RoguelikeLevelStyle _style;
+        private readonly Color _sky;
 
         public RoguelikeLevelMeshBuilder(RoguelikeLevel level, RoguelikeLevelStyle style)
         {
             _level = level;
             _style = style;
+            _sky = Color.Lerp(style.Light.Entrance, Color.white, SKY_WHITENESS);
+            // Full alpha: the light above the way out is seen in any darkness.
+            _sky.a = 1f;
         }
 
         public RoguelikeMeshData Build(IEnumerable<Vector2Int> cells)
@@ -86,9 +90,9 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         {
             const float SIZE = RoguelikeLevelGeometry.CELL_SIZE;
             Texture2D texture = _style.GetShaftTexture(RoguelikeRoomSymbols.ENTRANCE);
-            AddWalls(data, texture, cell, ceiling, SIZE, RoguelikeLevelGeometry.SHAFT_DEPTH, false, Shade(SHAFT_SHADE), SKY);
+            AddWalls(data, texture, cell, ceiling, SIZE, RoguelikeLevelGeometry.SHAFT_DEPTH, false, Shade(SHAFT_SHADE), _sky);
             Vector3 end = ceiling + Vector3.up * RoguelikeLevelGeometry.SHAFT_DEPTH;
-            data.AddQuad(texture, end, Vector3.right * SIZE, Vector3.back * SIZE, 0, SKY, SKY);
+            data.AddQuad(texture, end, Vector3.right * SIZE, Vector3.back * SIZE, 0, _sky, _sky);
         }
 
         // The curb makes the hole visible from afar, a hole alone is hidden by the low view.

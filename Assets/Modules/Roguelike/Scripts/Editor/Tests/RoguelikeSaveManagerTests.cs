@@ -62,6 +62,19 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
+        public void RestoredNewerFileSurvivesTheNextInterruptedWrite()
+        {
+            Save("first");
+            Save("second");
+            File.Move(_path, _path + RoguelikeSaveManager.TEMP_EXTENSION);
+            Assert.AreEqual("second", Load());
+
+            // The next write starts with the temporary file and stops there.
+            File.WriteAllText(_path + RoguelikeSaveManager.TEMP_EXTENSION, string.Empty);
+            Assert.AreEqual("second", Load());
+        }
+
+        [Test]
         public void UnreadableSaveIsKeptAside()
         {
             File.WriteAllText(_path, "not json");

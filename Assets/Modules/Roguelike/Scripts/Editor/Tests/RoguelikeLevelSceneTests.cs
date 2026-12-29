@@ -14,6 +14,8 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
 {
     public sealed class RoguelikeLevelSceneTests
     {
+        private static readonly Color ENTRANCE_LIGHT = Color.blue;
+
         private const int SEED_COUNT = 50;
 
         private readonly List<Object> _created = new List<Object>();
@@ -98,6 +100,19 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             // 8 faces around the square room, one of them is a secret wall, 5 in the way out,
             // 5 in the way down and 12 in its curb.
             Assert.AreEqual(30, data.GetQuadCount(_wall));
+        }
+
+        [Test]
+        public void SkyAboveTheWayOutHasTheLightColorOfTheStyle()
+        {
+            RoguelikeMeshData data = new RoguelikeLevelMeshBuilder(CreateSmallLevel(), CreateStyle()).Build(GetAllCells(CreateSmallLevel()));
+            Mesh mesh = data.ToMesh("Test", new List<Texture2D>());
+            _created.Add(mesh);
+
+            List<Color> shining = mesh.colors.Where(color => color.a > 0.5f).ToList();
+            Assert.IsNotEmpty(shining);
+            foreach (Color color in shining)
+                Assert.Greater(color.b, color.r);
         }
 
         [Test]
@@ -239,7 +254,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             foreach ((char symbol, RoguelikeStyleCell cell) in extraCells)
                 cells.Add(symbol, cell);
 
-            return new RoguelikeLevelStyle(cells, null);
+            return new RoguelikeLevelStyle(cells, new RoguelikeStyleLight(new RoguelikeStyleLightDef(), Color.black, ENTRANCE_LIGHT, Color.green));
         }
 
         private static List<Vector2Int> GetAllCells(RoguelikeLevel level)

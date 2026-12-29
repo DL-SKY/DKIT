@@ -53,7 +53,11 @@ namespace Modules.Roguelike.Scripts.Implementation.State
                 return true;
 
             // The write could stop after the old file was moved away. The temporary file is newer than the backup.
-            if (TryRead(path + TEMP_EXTENSION, out data) || TryRead(path + BACKUP_EXTENSION, out data))
+            bool isTempRestored = TryRead(path + TEMP_EXTENSION, out data);
+            if (isTempRestored)
+                PromoteTempFile(path);
+
+            if (isTempRestored || TryRead(path + BACKUP_EXTENSION, out data))
             {
                 UnityEngine.Debug.LogWarning($"[Roguelike] Save '{profileId}' was restored from a spare file.");
                 return true;
@@ -89,6 +93,14 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             }
 
             return data != null;
+        }
+
+        // Finishes the stopped write. Otherwise the next save would start by erasing the only copy of the newest data.
+        private static void PromoteTempFile(string path)
+        {
+            KeepCorruptFile(path);
+            File.Delete(path);
+            File.Move(path + TEMP_EXTENSION, path);
         }
 
         // The caller creates a new save after a failed load, so the unreadable one is put aside for recovery by hand.

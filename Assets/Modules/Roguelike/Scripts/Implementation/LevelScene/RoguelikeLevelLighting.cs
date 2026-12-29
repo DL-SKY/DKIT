@@ -23,7 +23,8 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         public static void Apply(RoguelikeLevel level, RoguelikeStyleLight light)
         {
             RoguelikeStyleLightDef settings = light.Settings;
-            Shader.SetGlobalColor(DARKNESS_ID, light.Darkness);
+            // The project uses linear color space, and Unity does not convert global shader colors.
+            Shader.SetGlobalColor(DARKNESS_ID, light.Darkness.linear);
             Shader.SetGlobalVector(DISTANCES_ID, new Vector4(
                 settings.BrightDistance * RoguelikeLevelGeometry.CELL_SIZE,
                 settings.DarkDistance * RoguelikeLevelGeometry.CELL_SIZE));
@@ -51,7 +52,6 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                     Vector3 position = RoguelikeLevelGeometry.GetFloorCenter(cell) + Vector3.up * (RoguelikeLevelGeometry.WALL_HEIGHT * 0.5f);
                     float radius = settings.SpotRadius * RoguelikeLevelGeometry.CELL_SIZE;
                     positions[count] = new Vector4(position.x, position.y, position.z, radius);
-                    // Unity converts single colors itself, but not arrays. The project uses linear color space.
                     colors[count] = color.linear * settings.SpotPower;
                     areas[count] = GetArea(level, cell);
                     count++;
