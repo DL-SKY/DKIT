@@ -8,7 +8,8 @@
 
 | Что | Путь |
 |---|---|
-| Сцена | `Assets/Scenes/Roguelike/MainScene.unity` (камера, свет, `RoguelikeInitializer`) |
+| Стартовая сцена | `Assets/Scenes/Roguelike/MainScene.unity` (камера, свет, `RoguelikeInitializer`) |
+| Сцена главного меню | `Assets/Scenes/Roguelike/MainMenuScene.unity` (камера, свет) |
 | Код | `Assets/Modules/Roguelike/Scripts/Implementation` |
 | Дефы | `Assets/Modules/Roguelike/Resources/Definitions/Roguelike` |
 | Окна | `Assets/Modules/Windows/Scripts/Implementation/Roguelike` |
@@ -23,10 +24,13 @@
 
 1. `RoguelikeDefinitionsInitTask` — загрузка каталога дефов.
 2. `RoguelikeStateInitTask` — загрузка или создание профиля.
-3. `RoguelikeCameraInitTask` — перенос `CameraSettings` на `Camera.main`.
-4. `PauseTask` — 0,25 с с полной полосой.
-5. `RoguelikeOpenMainViewTask` — пустое `RoguelikeMainView` под загрузчиком.
-6. `CloseViewTask` — закрытие загрузчика.
+3. `RoguelikeLoadMainMenuSceneTask` — `MainMenuScene` заменяет стартовую сцену под загрузчиком.
+4. `RoguelikeCameraInitTask` — перенос `CameraSettings` на `Camera.main` сцены меню.
+5. `PauseTask` — 0,25 с с полной полосой.
+6. `RoguelikeOpenMainMenuViewTask` — `MainMenuView` под загрузчиком. Окно пока пустое.
+7. `CloseViewTask` — закрытие загрузчика. Он закрывается, только когда загружены и сцена, и окно.
+
+Смена сцены уничтожает `RoguelikeInitializer` посреди очереди. Очередь продолжается: корутину держит `CoroutineHolder` из `ProjectContext`. Поэтому `Dispose` у `InitializeTasker` нельзя вызывать в `OnDestroy`.
 
 Ошибка задачи останавливает очередь. Коды: `RoguelikeInitErrorCodes`.
 

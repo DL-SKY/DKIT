@@ -26,4 +26,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Roguelike/MainScene.unity
     guid: 707acee6c2b11dd4ebfb57509941cc5d
+  - enabled: 1
+    path: Assets/Scenes/Roguelike/MainMenuScene.unity
+    guid: 6e9fbc9bde5cebb45ab9587a3d1127eb
   m_configObjects: {}

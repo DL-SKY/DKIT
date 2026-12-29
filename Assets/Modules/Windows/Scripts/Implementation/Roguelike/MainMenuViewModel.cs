@@ -3,7 +3,7 @@ using Modules.Windows.Scripts.Settings;
 
 namespace Modules.Windows.Scripts.Implementation.Roguelike
 {
-    public sealed class RoguelikeMainViewModel : ViewModelBase
+    public sealed class MainMenuViewModel : ViewModelBase
     {
         protected override Options CreateOptions()
         {

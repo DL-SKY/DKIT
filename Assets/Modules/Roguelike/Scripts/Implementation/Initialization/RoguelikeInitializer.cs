@@ -14,6 +14,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
 {
     /// <summary>
     /// Startup for the Roguelike scene. Does not run Adventure, Match3 or Space init tasks.
+    /// The last steps load the main menu scene and its window under the loader, so this object is destroyed before the queue ends.
+    /// Do not dispose the tasker in OnDestroy: that would stop the remaining tasks.
     /// </summary>
     public sealed class RoguelikeInitializer : MonoBehaviour
     {
@@ -30,15 +32,17 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
             var definitions = container.Resolve<RoguelikeDefinitionsManager>();
             var state = container.Resolve<RoguelikeStateManager>();
             var updater = container.Resolve<Updater>();
+            var coroutineHolder = container.Resolve<CoroutineHolder>();
             var loaderViewModel = viewModelFactory.Create<RoguelikeLoadViewModel>();
 
             var tasks = new List<TaskBase>
             {
                 new RoguelikeDefinitionsInitTask(TASK_WEIGHT, definitions),
                 new RoguelikeStateInitTask(TASK_WEIGHT, state),
+                new RoguelikeLoadMainMenuSceneTask(TASK_WEIGHT, coroutineHolder),
                 new RoguelikeCameraInitTask(TASK_WEIGHT, definitions),
                 new PauseTask(updater, FULL_BAR_PAUSE_SECONDS, 0),
-                new RoguelikeOpenMainViewTask(0, windowsManager, viewModelFactory),
+                new RoguelikeOpenMainMenuViewTask(0, windowsManager, viewModelFactory),
                 new CloseViewTask(windowsManager, loaderViewModel, 0),
             };
 
@@ -50,15 +54,17 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
 
         private void OnCompleted()
         {
+            FinishStartup();
             UnityEngine.Debug.Log("[Roguelike] Initialization complete.");
         }
 
         private void OnFailed(int errorCode)
         {
+            FinishStartup();
             UnityEngine.Debug.LogError($"[Roguelike] Initialization failed with error {errorCode}.");
         }
 
-        private void OnDestroy()
+        private void FinishStartup()
         {
             _tasker?.Dispose();
             _tasker = null;

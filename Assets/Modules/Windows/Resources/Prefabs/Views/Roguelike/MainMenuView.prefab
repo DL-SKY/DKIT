@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 810000004}
   - component: {fileID: 810000005}
   m_Layer: 0
-  m_Name: RoguelikeMainView
+  m_Name: MainMenuView
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90,4 +90,4 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 41028fc4613fa7c47b3c827f19eb7ecb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Modules.Windows.Scripts.Implementation.Roguelike.RoguelikeMainView
+  m_EditorClassIdentifier: Assembly-CSharp::Modules.Windows.Scripts.Implementation.Roguelike.MainMenuView
