@@ -30,6 +30,12 @@
 
 Ошибка задачи останавливает очередь. Коды: `RoguelikeInitErrorCodes`.
 
+## Экран
+
+Только портрет, без поворота. Опорное разрешение `WindowsManager.prefab` — 1080×2160 (`Expand`). Эти настройки и `ProjectSettings` общие со Space, а там нужна горизонталь: при слиянии веток их не переносить. Решение и причины: `.claude/roguelike/design/screen-orientation.md`.
+
+`RoguelikeLoadView` растянут якорями. Фон выходит за safe area на 512 единиц с каждой стороны, полоса стоит внизу с отступом 64.
+
 ## Дефы
 
 `RoguelikeDefinitionsManager.IsReady` требует годный `CameraSettings`. Это сингл-деф с полями `FieldOfView`, `NearClipPlane`, `FarClipPlane`. Положения камеры в нём нет, пока не выбран её тип.
