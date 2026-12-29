@@ -1,0 +1,27 @@
+{
+  "RoomCount": 7,
+  "FinalRoomCount": 1,
+  "MaxRoomCopies": 2,
+  "CorridorRoomChance": 30,
+  "Rooms": [
+    "Corridor_01",
+    "Corridor_02",
+    "Corridor_03",
+    "Corridor_04",
+    "Corridor_05",
+    "Corridor_06",
+    "Final_01",
+    "Final_02",
+    "Normal_01",
+    "Normal_02",
+    "Normal_03",
+    "Normal_04",
+    "Normal_05",
+    "Normal_06",
+    "Normal_07",
+    "Normal_08",
+    "Normal_09",
+    "Start_01",
+    "Start_02"
+  ]
+}

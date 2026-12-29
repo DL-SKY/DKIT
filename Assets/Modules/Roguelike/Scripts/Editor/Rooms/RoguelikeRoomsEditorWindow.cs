@@ -39,6 +39,7 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
         [SerializeField] private char _brush = RoguelikeRoomSymbols.FLOOR;
         [SerializeField] private bool _isPreviewOpen = true;
 
+        private readonly RoguelikeRoomFiles _files = new RoguelikeRoomFiles();
         private readonly List<RoomEntry> _entries = new List<RoomEntry>();
         private readonly RoguelikeCellsDrawer _cellsDrawer = new RoguelikeCellsDrawer();
         private readonly List<string> _issues = new List<string>();
@@ -272,12 +273,6 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
             EditorGUI.BeginChangeCheck();
             RoguelikeRoomType type = (RoguelikeRoomType)EditorGUILayout.EnumPopup("Type", _document.Type);
             int weight = EditorGUILayout.IntField("Weight", _document.Weight);
-            int minDepth = EditorGUILayout.IntField("Min depth", _document.MinDepth);
-            bool hasMaxDepth = EditorGUILayout.Toggle("Limit max depth", _document.HasMaxDepth);
-            int maxDepth = _document.MaxDepth;
-            if (hasMaxDepth)
-                maxDepth = EditorGUILayout.IntField("Max depth", maxDepth);
-
             bool isTransformLocked = EditorGUILayout.Toggle("Forbid rotation", _document.IsTransformLocked);
             if (!EditorGUI.EndChangeCheck())
                 return;
@@ -285,9 +280,6 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
             Undo.RecordObject(_document, "Edit room properties");
             _document.Type = type;
             _document.Weight = weight;
-            _document.MinDepth = minDepth;
-            _document.HasMaxDepth = hasMaxDepth;
-            _document.MaxDepth = maxDepth;
             _document.IsTransformLocked = isTransformLocked;
         }
 
@@ -455,7 +447,7 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
 
         private void Select(string id)
         {
-            if (!RoguelikeRoomFiles.Exists(id))
+            if (!_files.Exists(id))
             {
                 ClearSelection();
                 RefreshList();
@@ -464,9 +456,9 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
 
             _roomId = id;
             _nameInput = id;
-            _savedText = RoguelikeRoomFiles.ReadText(id);
+            _savedText = _files.ReadText(id);
             _savedJson = null;
-            RoguelikeRoomDef definition = RoguelikeRoomFiles.Parse(id, _savedText, out _parseError);
+            RoguelikeRoomDef definition = _files.Parse(id, _savedText, out _parseError);
             if (definition != null)
             {
                 _savedJson = RoguelikeRoomFiles.ToJson(definition);
@@ -518,13 +510,13 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
             if (!IsEditable)
                 return false;
 
-            bool isChangedOutside = !RoguelikeRoomFiles.Exists(_roomId) || RoguelikeRoomFiles.ReadText(_roomId) != _savedText;
+            bool isChangedOutside = !_files.Exists(_roomId) || _files.ReadText(_roomId) != _savedText;
             if (isChangedOutside && !EditorUtility.DisplayDialog(
                 WINDOW_TITLE, "The file of room '" + _roomId + "' was changed or deleted outside this window. Overwrite it?", "Overwrite", "Cancel"))
                 return false;
 
             string json = RoguelikeRoomFiles.ToJson(_document.ToDefinition(_roomId));
-            RoguelikeRoomFiles.Write(_roomId, json);
+            _files.Write(_roomId, json);
             _savedText = json;
             _savedJson = json;
             RefreshState();
@@ -554,7 +546,7 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
 
         private void WriteNewRoom(string id, RoguelikeRoomDef definition)
         {
-            RoguelikeRoomFiles.Write(id, RoguelikeRoomFiles.ToJson(definition));
+            _files.Write(id, RoguelikeRoomFiles.ToJson(definition));
             RefreshList();
             Select(id);
         }
@@ -565,7 +557,7 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
             if (!IsNewIdAllowed(id))
                 return;
 
-            string error = RoguelikeRoomFiles.Rename(_roomId, id);
+            string error = _files.Rename(_roomId, id);
             if (error != null)
             {
                 ShowError(error);
@@ -582,7 +574,7 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
             if (!EditorUtility.DisplayDialog(WINDOW_TITLE, "Move room '" + _roomId + "' to the system trash?", "Delete", "Cancel"))
                 return;
 
-            if (!RoguelikeRoomFiles.MoveToTrash(_roomId))
+            if (!_files.MoveToTrash(_roomId))
             {
                 ShowError("Room '" + _roomId + "' was not deleted.");
                 return;
@@ -592,9 +584,9 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
             RefreshList();
         }
 
-        private static bool IsNewIdAllowed(string id)
+        private bool IsNewIdAllowed(string id)
         {
-            string error = RoguelikeRoomFiles.CheckNewId(id);
+            string error = _files.CheckNewId(id);
             if (error == null)
                 return true;
 
@@ -643,9 +635,9 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
         {
             _entries.Clear();
             List<string> issues = new List<string>();
-            foreach (string id in RoguelikeRoomFiles.GetIds())
+            foreach (string id in _files.GetIds())
             {
-                RoguelikeRoomDef definition = RoguelikeRoomFiles.Parse(id, RoguelikeRoomFiles.ReadText(id), out _);
+                RoguelikeRoomDef definition = _files.Parse(id, _files.ReadText(id), out _);
                 issues.Clear();
                 if (definition != null)
                     RoguelikeRoomsValidation.CheckRoom(definition, issues);

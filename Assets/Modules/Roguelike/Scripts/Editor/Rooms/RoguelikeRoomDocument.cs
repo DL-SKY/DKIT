@@ -13,9 +13,6 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
         public RoguelikeRoomType Type;
         public List<string> Rows = new List<string>();
         public int Weight = 1;
-        public int MinDepth = 1;
-        public bool HasMaxDepth;
-        public int MaxDepth = 1;
         public bool IsTransformLocked;
 
         public int Width => Rows.Count == 0 ? 0 : Rows[0].Length;
@@ -28,9 +25,6 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
         {
             Type = definition.Type;
             Weight = definition.Weight;
-            MinDepth = definition.MinDepth;
-            HasMaxDepth = definition.MaxDepth.HasValue;
-            MaxDepth = definition.MaxDepth ?? definition.MinDepth;
             IsTransformLocked = definition.IsTransformLocked;
 
             List<string> source = definition.Rows ?? new List<string>();
@@ -54,8 +48,6 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
                 Type = Type,
                 Rows = new List<string>(Rows),
                 Weight = Weight,
-                MinDepth = MinDepth,
-                MaxDepth = HasMaxDepth ? MaxDepth : (int?)null,
                 IsTransformLocked = IsTransformLocked,
             };
         }

@@ -5,49 +5,52 @@ using Modules.Roguelike.Scripts.Implementation.Definitions;
 namespace Modules.Roguelike.Scripts.Implementation.Generation
 {
     /// <summary>
-    /// What level to build. The room count includes the start, the finals and the ones between, but not corridor rooms.
+    /// What level to build: settings from a level definition and a seed chosen at runtime.
+    /// The fields of <see cref="RoguelikeLevelDef"/> with the same names describe the settings.
     /// </summary>
     public sealed class RoguelikeLevelRequest
     {
-        public const int DEFAULT_FINAL_ROOM_COUNT = 1;
-        public const int DEFAULT_MAX_ROOM_COPIES = 2;
-        public const int DEFAULT_CORRIDOR_ROOM_CHANCE = 30;
         public const int MAX_CORRIDOR_ROOM_CHANCE = 100;
+
+        private const int FALLBACK_FINAL_ROOM_COUNT = 1;
 
         // The start and at least one room between it and the finals.
         private const int MIN_OTHER_ROOM_COUNT = 2;
 
         public int Seed { get; }
-
-        /// <summary>Level number in the raid, starts from 1.</summary>
-        public int Depth { get; }
-
+        public string LevelId { get; }
+        public IReadOnlyCollection<string> RoomIds { get; }
         public int RoomCount { get; }
-
-        /// <summary>Rooms with a way to the next level. All of them lead to the same level.</summary>
         public int FinalRoomCount { get; }
-
-        /// <summary>How many times one normal, final or corridor room may be used on the level.</summary>
         public int MaxRoomCopies { get; }
-
-        /// <summary>Types allowed besides start, normal and final. Each appears at most once.</summary>
-        public IReadOnlyCollection<RoguelikeRoomType> SpecialTypes { get; }
-
-        /// <summary>Percent of links made with a corridor room instead of an empty corridor, when it fits.</summary>
         public int CorridorRoomChance { get; }
 
-        public RoguelikeLevelRequest(
-            int seed,
-            int depth,
-            int roomCount,
-            int finalRoomCount = DEFAULT_FINAL_ROOM_COUNT,
-            int maxRoomCopies = DEFAULT_MAX_ROOM_COPIES,
-            IReadOnlyCollection<RoguelikeRoomType> specialTypes = null,
-            int corridorRoomChance = DEFAULT_CORRIDOR_ROOM_CHANCE)
-        {
-            if (depth < 1)
-                throw new ArgumentOutOfRangeException(nameof(depth));
+        /// <summary>False for the fallback: a treasure or a trader must not take its only middle room.</summary>
+        public bool AreSpecialRoomsAllowed { get; }
 
+        public RoguelikeLevelRequest(int seed, RoguelikeLevelDef level)
+            : this(
+                seed,
+                level.Id,
+                new HashSet<string>(level.Rooms ?? new List<string>()),
+                level.RoomCount,
+                level.FinalRoomCount,
+                level.MaxRoomCopies,
+                level.CorridorRoomChance,
+                true)
+        {
+        }
+
+        private RoguelikeLevelRequest(
+            int seed,
+            string levelId,
+            IReadOnlyCollection<string> roomIds,
+            int roomCount,
+            int finalRoomCount,
+            int maxRoomCopies,
+            int corridorRoomChance,
+            bool areSpecialRoomsAllowed)
+        {
             if (finalRoomCount < 1)
                 throw new ArgumentOutOfRangeException(nameof(finalRoomCount));
 
@@ -61,12 +64,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
                 throw new ArgumentOutOfRangeException(nameof(corridorRoomChance));
 
             Seed = seed;
-            Depth = depth;
+            LevelId = levelId;
+            RoomIds = roomIds;
             RoomCount = roomCount;
             FinalRoomCount = finalRoomCount;
             MaxRoomCopies = maxRoomCopies;
-            SpecialTypes = specialTypes ?? Array.Empty<RoguelikeRoomType>();
             CorridorRoomChance = corridorRoomChance;
+            AreSpecialRoomsAllowed = areSpecialRoomsAllowed;
         }
 
         public static int GetMinRoomCount(int finalRoomCount)
@@ -75,12 +79,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
         }
 
         /// <summary>
-        /// The simplest level for the same place: one room between the start and a single final.
+        /// The simplest level from the same rooms: one normal room between the start and a single final.
         /// </summary>
         public RoguelikeLevelRequest ToFallback()
         {
             return new RoguelikeLevelRequest(
-                Seed, Depth, GetMinRoomCount(DEFAULT_FINAL_ROOM_COUNT), DEFAULT_FINAL_ROOM_COUNT, MaxRoomCopies, null, 0);
+                Seed, LevelId, RoomIds, GetMinRoomCount(FALLBACK_FINAL_ROOM_COUNT), FALLBACK_FINAL_ROOM_COUNT, MaxRoomCopies, 0, false);
         }
     }
 }

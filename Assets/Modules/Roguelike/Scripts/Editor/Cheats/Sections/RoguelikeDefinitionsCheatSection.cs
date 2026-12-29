@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Modules.Cheats.Scripts.Editor.Core;
+using Modules.Roguelike.Scripts.Editor.Levels;
 using Modules.Roguelike.Scripts.Editor.Rooms;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using UnityEditor;
@@ -21,6 +22,9 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
             if (GUILayout.Button("Open room editor", GUILayout.Height(24f)))
                 RoguelikeRoomsEditorWindow.Open();
 
+            if (GUILayout.Button("Open level editor", GUILayout.Height(24f)))
+                RoguelikeLevelWindow.Open();
+
             DrawDefinitionTest();
             EditorGUILayout.Space(6f);
 
@@ -35,6 +39,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
             EditorGUILayout.Space(2f);
             DrawCameraSettings(definitions.CameraSettings);
             DrawRooms(definitions.Rooms);
+            DrawLevels(definitions.Levels);
         }
 
         private void DrawDefinitionTest()
@@ -79,6 +84,15 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
             EditorGUI.indentLevel++;
             foreach (RoguelikeRoomDef room in rooms.Values)
                 EditorGUILayout.LabelField(room.Id + " (" + room.Type + ")");
+            EditorGUI.indentLevel--;
+        }
+
+        private static void DrawLevels(IReadOnlyDictionary<string, RoguelikeLevelDef> levels)
+        {
+            EditorGUILayout.LabelField("Levels: " + levels.Count);
+            EditorGUI.indentLevel++;
+            foreach (RoguelikeLevelDef level in levels.Values)
+                EditorGUILayout.LabelField(level.Id + " (" + level.RoomCount + " rooms)");
             EditorGUI.indentLevel--;
         }
     }

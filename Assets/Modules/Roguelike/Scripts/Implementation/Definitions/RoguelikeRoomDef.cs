@@ -17,10 +17,6 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         public List<string> Rows;
 
         public int Weight = 1;
-        public int MinDepth = 1;
-
-        /// <summary>Null means there is no upper limit.</summary>
-        public int? MaxDepth;
 
         /// <summary>Forbids rotation and mirroring.</summary>
         public bool IsTransformLocked;

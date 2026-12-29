@@ -14,17 +14,15 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
     /// </summary>
     public sealed class RoguelikeLevelBatchReport
     {
-        private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeLevelGenerator _generator;
 
-        public RoguelikeLevelBatchReport(RoguelikeDefinitionsManager definitions, RoguelikeLevelGenerator generator)
+        public RoguelikeLevelBatchReport(RoguelikeLevelGenerator generator)
         {
-            _definitions = definitions;
             _generator = generator;
         }
 
         /// <param name="onProgress">Gets the finished part, from zero to one.</param>
-        public string Build(int firstSeed, int levelCount, Func<int, RoguelikeLevelRequest> createRequest, Action<float> onProgress = null)
+        public string Build(RoguelikeLevelDef definition, int firstSeed, int levelCount, Action<float> onProgress = null)
         {
             int failedCount = 0;
             int fallbackCount = 0;
@@ -37,7 +35,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
             List<int> paths = new List<int>();
             List<int> widths = new List<int>();
             List<int> heights = new List<int>();
-            Dictionary<string, int> levelsByRoom = _definitions.Rooms.Keys.ToDictionary(id => id, id => 0);
+            Dictionary<string, int> levelsByRoom = definition.Rooms.Where(id => id != null).Distinct().ToDictionary(id => id, id => 0);
 
             Stopwatch stopwatch = new Stopwatch();
             double totalMilliseconds = 0;
@@ -45,7 +43,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
             {
                 onProgress?.Invoke((float)i / levelCount);
                 stopwatch.Restart();
-                RoguelikeLevelGenerationResult result = _generator.Generate(createRequest(unchecked(firstSeed + i)));
+                RoguelikeLevelGenerationResult result = _generator.Generate(new RoguelikeLevelRequest(unchecked(firstSeed + i), definition));
                 double milliseconds = stopwatch.Elapsed.TotalMilliseconds;
                 totalMilliseconds += milliseconds;
                 maxMilliseconds = Math.Max(maxMilliseconds, milliseconds);

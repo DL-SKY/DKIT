@@ -12,14 +12,15 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
         public const int MIN_SIZE = 3;
         public const int MAX_SIZE = 15;
 
-        private const int NO_AREA = -1;
-
-        private static readonly RoguelikeRoomType[] REQUIRED_TYPES =
+        /// <summary>A level cannot be generated without a room of each of these types.</summary>
+        public static readonly IReadOnlyList<RoguelikeRoomType> REQUIRED_TYPES = new[]
         {
             RoguelikeRoomType.Start,
             RoguelikeRoomType.Final,
             RoguelikeRoomType.Normal,
         };
+
+        private const int NO_AREA = -1;
 
         private static readonly (int Row, int Column)[] DIRECTIONS = { (-1, 0), (1, 0), (0, -1), (0, 1) };
 
@@ -61,12 +62,6 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
 
             if (room.Weight <= 0)
                 issues.Add(prefix + "Weight must be greater than zero.");
-
-            if (room.MinDepth < 1)
-                issues.Add(prefix + "MinDepth must be at least 1.");
-
-            if (room.MaxDepth.HasValue && room.MaxDepth.Value < room.MinDepth)
-                issues.Add(prefix + "MaxDepth must not be less than MinDepth.");
         }
 
         private static bool CheckMatrix(List<string> rows, string prefix, List<string> issues)

@@ -10,6 +10,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
     {
         public const string CAMERA_SETTINGS_PATH = "Definitions/Roguelike/CameraSettings/CameraSettings";
         public const string ROOMS_PATH = "Definitions/Roguelike/Rooms";
+        public const string LEVELS_PATH = "Definitions/Roguelike/Levels";
 
         private static readonly JsonSerializerSettings SETTINGS = new JsonSerializerSettings
         {

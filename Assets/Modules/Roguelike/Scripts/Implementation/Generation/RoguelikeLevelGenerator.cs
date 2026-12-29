@@ -34,7 +34,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
         public RoguelikeLevelGenerationResult Generate(RoguelikeLevelRequest request)
         {
             RoguelikeRandom random = new RoguelikeRandom(request.Seed);
-            List<RoguelikeRoomDef> rooms = GetRoomsForDepth(request.Depth);
+            List<RoguelikeRoomDef> rooms = GetAllowedRooms(request);
 
             bool canHaveLoop = request.RoomCount - request.FinalRoomCount >= MIN_ROOM_COUNT_FOR_LOOP;
 
@@ -69,16 +69,16 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
                 failedCount++;
             }
 
-            UnityEngine.Debug.LogError($"[Roguelike] Level was not generated: seed {request.Seed}, depth {request.Depth}, rooms {request.RoomCount}.");
+            UnityEngine.Debug.LogError($"[Roguelike] Level was not generated: level '{request.LevelId}', seed {request.Seed}.");
             return new RoguelikeLevelGenerationResult(null, MAX_ATTEMPTS + MAX_FALLBACK_ATTEMPTS, failedCount, true);
         }
 
-        private List<RoguelikeRoomDef> GetRoomsForDepth(int depth)
+        private List<RoguelikeRoomDef> GetAllowedRooms(RoguelikeLevelRequest request)
         {
             // Sorted because the load order of definitions is not guaranteed and would change the result.
             return _definitions.Rooms.Values
                 .Where(room => room.HasRectangularRows())
-                .Where(room => depth >= room.MinDepth && (!room.MaxDepth.HasValue || depth <= room.MaxDepth.Value))
+                .Where(room => request.RoomIds.Contains(room.Id))
                 .OrderBy(room => room.Id, StringComparer.Ordinal)
                 .ToList();
         }
@@ -144,7 +144,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
                     return HasCopiesLeft(draft, room, request);
                 case RoguelikeRoomType.Treasure:
                 case RoguelikeRoomType.Trader:
-                    return request.SpecialTypes.Contains(room.Type)
+                    return request.AreSpecialRoomsAllowed
                         && draft.Rooms.Count(placed => placed.Type == room.Type) < MAX_SPECIAL_ROOMS_OF_TYPE;
                 default:
                     return false;
