@@ -10,6 +10,7 @@
 |---|---|
 | Стартовая сцена | `Assets/Scenes/Roguelike/MainScene.unity` (камера, свет, `RoguelikeInitializer`) |
 | Сцена главного меню | `Assets/Scenes/Roguelike/MainMenuScene.unity` (камера, свет) |
+| Игровая сцена | `Assets/Scenes/Roguelike/GameplayScene.unity` (камера, свет) |
 | Код | `Assets/Modules/Roguelike/Scripts/Implementation` |
 | Дефы | `Assets/Modules/Roguelike/Resources/Definitions/Roguelike` |
 | Окна | `Assets/Modules/Windows/Scripts/Implementation/Roguelike` |
@@ -24,15 +25,21 @@
 
 1. `RoguelikeDefinitionsInitTask` — загрузка каталога дефов.
 2. `RoguelikeStateInitTask` — загрузка или создание профиля.
-3. `RoguelikeLoadMainMenuSceneTask` — `MainMenuScene` заменяет стартовую сцену под загрузчиком.
+3. `RoguelikeLoadSceneTask` — `MainMenuScene` заменяет стартовую сцену под загрузчиком.
 4. `RoguelikeCameraInitTask` — перенос `CameraSettings` на `Camera.main` сцены меню.
 5. `PauseTask` — 0,25 с с полной полосой.
-6. `RoguelikeOpenMainMenuViewTask` — `MainMenuView` под загрузчиком. Окно пока пустое.
+6. `RoguelikeOpenViewTask` — `MainMenuView` под загрузчиком. В окне одна кнопка «Играть».
 7. `CloseViewTask` — закрытие загрузчика. Он закрывается, только когда загружены и сцена, и окно.
 
 Смена сцены уничтожает `RoguelikeInitializer` посреди очереди. Очередь продолжается: корутину держит `CoroutineHolder` из `ProjectContext`. Поэтому `Dispose` у `InitializeTasker` нельзя вызывать в `OnDestroy`.
 
 Ошибка задачи останавливает очередь. Коды: `RoguelikeInitErrorCodes`.
+
+## Переход в игру
+
+Кнопка «Играть» вызывает `RoguelikeGameplayLauncher.Launch`. Под `RoguelikeLoadView` он загружает `GameplayScene`, настраивает камеру, открывает `GameplayView`, закрывает `MainMenuView`, последним закрывает загрузчик. Повторное нажатие во время загрузки игнорируется. Если сцена не загрузилась, загрузчик закрывается и игрок остаётся в меню.
+
+`GameplayScene` — игровое поле кор-геймплея (лабиринт, игровые зоны). `GameplayView` — его управление (движение, повороты). Сейчас оба пустые: визуала, логики и механик нет, выхода в меню тоже нет.
 
 ## Логи
 

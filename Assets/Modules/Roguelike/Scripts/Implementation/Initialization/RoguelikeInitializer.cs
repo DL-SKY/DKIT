@@ -39,10 +39,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
             {
                 new RoguelikeDefinitionsInitTask(TASK_WEIGHT, definitions),
                 new RoguelikeStateInitTask(TASK_WEIGHT, state),
-                new RoguelikeLoadMainMenuSceneTask(TASK_WEIGHT, coroutineHolder),
+                new RoguelikeLoadSceneTask(TASK_WEIGHT, RoguelikeSceneNames.MAIN_MENU, coroutineHolder),
                 new RoguelikeCameraInitTask(TASK_WEIGHT, definitions),
                 new PauseTask(updater, FULL_BAR_PAUSE_SECONDS, 0),
-                new RoguelikeOpenMainMenuViewTask(0, windowsManager, viewModelFactory),
+                new RoguelikeOpenViewTask<MainMenuView, MainMenuViewModel>(0, MainMenuView.Path, windowsManager, viewModelFactory),
                 new CloseViewTask(windowsManager, loaderViewModel, 0),
             };
 

@@ -1,4 +1,5 @@
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Initialization;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Modules.Utils.Scripts.Components;
 using Modules.Windows.Scripts.Managers;
@@ -34,6 +35,7 @@ namespace Zenject.Scripts.Roguelike.Installers
             //Core classes
             Container.Bind<RoguelikeDefinitionsManager>().AsSingle().NonLazy();
             Container.Bind<RoguelikeStateManager>().AsSingle().NonLazy();
+            Container.Bind<RoguelikeGameplayLauncher>().AsSingle();
             //...
 
             //Core prefabs
