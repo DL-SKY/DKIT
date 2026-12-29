@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Modules.Cheats.Scripts.Editor.Core;
+using Modules.Roguelike.Scripts.Editor.Rooms;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using UnityEditor;
 using UnityEngine;
@@ -17,6 +18,9 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
 
         public override void DrawContent()
         {
+            if (GUILayout.Button("Open room editor", GUILayout.Height(24f)))
+                RoguelikeRoomsEditorWindow.Open();
+
             DrawDefinitionTest();
             EditorGUILayout.Space(6f);
 
@@ -30,6 +34,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
             DrawSectionHeader("Roguelike.DefinitionsManager:");
             EditorGUILayout.Space(2f);
             DrawCameraSettings(definitions.CameraSettings);
+            DrawRooms(definitions.Rooms);
         }
 
         private void DrawDefinitionTest()
@@ -65,6 +70,15 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
             EditorGUI.indentLevel++;
             EditorGUILayout.LabelField("field of view " + settings.FieldOfView);
             EditorGUILayout.LabelField("clip planes " + settings.NearClipPlane + ".." + settings.FarClipPlane);
+            EditorGUI.indentLevel--;
+        }
+
+        private static void DrawRooms(IReadOnlyDictionary<string, RoguelikeRoomDef> rooms)
+        {
+            EditorGUILayout.LabelField("Rooms: " + rooms.Count);
+            EditorGUI.indentLevel++;
+            foreach (RoguelikeRoomDef room in rooms.Values)
+                EditorGUILayout.LabelField(room.Id + " (" + room.Type + ")");
             EditorGUI.indentLevel--;
         }
     }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Modules.Definitions.Scripts.Defs;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
@@ -8,11 +9,52 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
     public static class RoguelikeDefinitionLoader
     {
         public const string CAMERA_SETTINGS_PATH = "Definitions/Roguelike/CameraSettings/CameraSettings";
+        public const string ROOMS_PATH = "Definitions/Roguelike/Rooms";
 
         private static readonly JsonSerializerSettings SETTINGS = new JsonSerializerSettings
         {
             Converters = { new StringEnumConverter() }
         };
+
+        public static T Deserialize<T>(string json) where T : AbstractDefinition
+        {
+            return JsonConvert.DeserializeObject<T>(json, SETTINGS);
+        }
+
+        /// <summary>
+        /// Loads every record of a folder. A broken record is skipped and reported, the rest still load.
+        /// </summary>
+        public static Dictionary<string, T> Load<T>(string resourcesPath, List<string> issues) where T : AbstractDefinition
+        {
+            var result = new Dictionary<string, T>();
+            var assets = Resources.LoadAll<TextAsset>(resourcesPath);
+            for (var i = 0; i < assets.Length; i++)
+            {
+                var asset = assets[i];
+                T definition = null;
+                var reason = "the file is empty";
+                try
+                {
+                    definition = Deserialize<T>(asset.text);
+                }
+                catch (JsonException exception)
+                {
+                    reason = exception.Message;
+                }
+
+                if (definition == null)
+                {
+                    AddIssue(issues, $"Definition '{asset.name}' in '{resourcesPath}' was skipped: {reason}");
+                    continue;
+                }
+
+                definition.Id = asset.name;
+                if (!result.TryAdd(definition.Id, definition))
+                    AddIssue(issues, $"Duplicate definition id '{definition.Id}' in '{resourcesPath}'.");
+            }
+
+            return result;
+        }
 
         public static T LoadSingle<T>(string resourcesPath) where T : AbstractDefinition
         {
@@ -23,7 +65,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
                 return null;
             }
 
-            var definition = JsonConvert.DeserializeObject<T>(asset.text, SETTINGS);
+            var definition = Deserialize<T>(asset.text);
             if (definition == null)
             {
                 UnityEngine.Debug.LogWarning($"[Roguelike] Single definition '{resourcesPath}' did not deserialize.");
@@ -32,6 +74,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
             definition.Id = asset.name;
             return definition;
+        }
+
+        private static void AddIssue(List<string> issues, string message)
+        {
+            issues.Add(message);
+            UnityEngine.Debug.LogWarning("[Roguelike] " + message);
         }
     }
 }

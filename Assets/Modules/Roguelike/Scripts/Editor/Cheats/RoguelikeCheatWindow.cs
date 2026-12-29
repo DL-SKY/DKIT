@@ -8,7 +8,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
 {
     public sealed class RoguelikeCheatWindow : EditorWindow
     {
-        private const string MENU_PATH = "Tools/Roguelike";
+        private const string MENU_PATH = "Tools/Roguelike/Cheats";
         private const string WINDOW_TITLE = "Roguelike";
         private const string FOLDOUT_KEY_PREFIX = "Modules.Roguelike.Editor.RoguelikeCheatWindow.Foldout.";
 

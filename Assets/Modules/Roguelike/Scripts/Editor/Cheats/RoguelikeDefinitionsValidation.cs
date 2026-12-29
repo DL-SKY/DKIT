@@ -23,7 +23,9 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                 return issues;
             }
 
+            issues.AddRange(definitions.LoadIssues);
             CheckCamera(definitions, issues);
+            RoguelikeRoomsValidation.CheckCatalog(definitions.Rooms.Values, issues);
 
             if (!definitions.IsReady && issues.Count == 0)
                 issues.Add("Catalog is not ready.");
