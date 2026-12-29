@@ -1,0 +1,71 @@
+using System.Collections.Generic;
+using Modules.Cheats.Scripts.Editor.Core;
+using Modules.Roguelike.Scripts.Implementation.Definitions;
+using UnityEditor;
+using UnityEngine;
+using Zenject;
+
+namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
+{
+    public sealed class RoguelikeDefinitionsCheatSection : CheatSectionBase
+    {
+        private List<string> _definitionIssues;
+
+        public override string Id => "Definitions";
+
+        public override int Order => -998;
+
+        public override void DrawContent()
+        {
+            DrawDefinitionTest();
+            EditorGUILayout.Space(6f);
+
+            RoguelikeDefinitionsManager definitions = TryGetDefinitions();
+            if (definitions == null || !definitions.IsReady)
+            {
+                DrawHelpInfo("Нет RoguelikeDefinitionsManager.");
+                return;
+            }
+
+            DrawSectionHeader("Roguelike.DefinitionsManager:");
+            EditorGUILayout.Space(2f);
+            DrawCameraSettings(definitions.CameraSettings);
+        }
+
+        private void DrawDefinitionTest()
+        {
+            if (GUILayout.Button("Test definitions", GUILayout.Height(24f)))
+                _definitionIssues = RoguelikeDefinitionsValidation.Test();
+
+            if (_definitionIssues == null)
+                return;
+
+            if (_definitionIssues.Count == 0)
+            {
+                DrawHelpInfo("Definitions are valid.");
+                return;
+            }
+
+            EditorGUILayout.HelpBox(_definitionIssues.Count + " problem(s).", MessageType.Warning);
+            for (int i = 0; i < _definitionIssues.Count; i++)
+                EditorGUILayout.LabelField(_definitionIssues[i], EditorStyles.wordWrappedMiniLabel);
+        }
+
+        private static RoguelikeDefinitionsManager TryGetDefinitions()
+        {
+            if (!Application.isPlaying || !ProjectContext.HasInstance)
+                return null;
+
+            return ProjectContext.Instance.Container.TryResolve<RoguelikeDefinitionsManager>();
+        }
+
+        private static void DrawCameraSettings(RoguelikeCameraSettingsDef settings)
+        {
+            EditorGUILayout.LabelField("Camera:");
+            EditorGUI.indentLevel++;
+            EditorGUILayout.LabelField("field of view " + settings.FieldOfView);
+            EditorGUILayout.LabelField("clip planes " + settings.NearClipPlane + ".." + settings.FarClipPlane);
+            EditorGUI.indentLevel--;
+        }
+    }
+}

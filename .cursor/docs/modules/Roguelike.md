@@ -46,6 +46,15 @@
 
 `PlayerId` выдаёт `EnsureRoguelikePlayerIdStateAction`, а не `CreateNewState`: базовая загрузка создаёт новый стейт дважды, и случайный id в памяти разошёлся бы с записанным. Прогресс игрока меняют только стейт-экшены. Файл пишется после каждых 10 успешных экшенов и при выходе, экшен может потребовать запись сразу.
 
+## Окно читов
+
+`Tools/Roguelike`, код в `Assets/Modules/Roguelike/Scripts/Editor/Cheats`. Устроено как `Tools/Space`: фильтр, `Reload`, секции-foldout.
+
+- `Profile` — путь к файлу, кнопка папки, `PlayerId`. В Play читает `RoguelikeStateManager`, вне Play — файл.
+- `Definitions` — кнопка **Test definitions** (работает без Play) и, в Play, загруженные дефы.
+
+Новая секция: наследник `CheatSectionBase` плюс строка в `RoguelikeCheatSectionsProvider`. Проверки дефов лежат в `RoguelikeDefinitionsValidation`. Это отчёт, запуск он не блокирует.
+
 ## Чего пока нет
 
-Локализации, хинтов, ввода, мира ECS, читов и валидатора дефов.
+Локализации, хинтов, ввода и мира ECS.
