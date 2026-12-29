@@ -16,6 +16,7 @@
 - [design/level-generation.md](design/level-generation.md) — генерация уровней из комнат-шаблонов, окружение.
 - [design/items.md](design/items.md) — предметы: особенности, опознание, проклятия, черновик инвентаря.
 - [design/base.md](design/base.md) — база Игрока: общий инвентарь и улучшения.
+- [design/hiring.md](design/hiring.md) — найм из кандидатов и платное создание своего наёмника.
 - [design/races.md](design/races.md) — расы, слоты оснащения и общие особенности.
 - [design/visual-style.md](design/visual-style.md) — визуальный стиль: пиксельное 3D, спрайты, повёрнутые к игроку.
 - [design/screen-orientation.md](design/screen-orientation.md) — решение о вертикальной ориентации.
