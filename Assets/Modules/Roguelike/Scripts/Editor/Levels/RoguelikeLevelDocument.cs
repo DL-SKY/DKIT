@@ -10,6 +10,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
     /// </summary>
     public sealed class RoguelikeLevelDocument : ScriptableObject
     {
+        public string Style;
         public int RoomCount;
         public int FinalRoomCount;
         public int MaxRoomCopies;
@@ -18,6 +19,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
 
         public void Load(RoguelikeLevelDef definition)
         {
+            Style = definition.Style;
             RoomCount = definition.RoomCount;
             FinalRoomCount = definition.FinalRoomCount;
             MaxRoomCopies = definition.MaxRoomCopies;
@@ -30,6 +32,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
             return new RoguelikeLevelDef
             {
                 Id = id,
+                Style = Style,
                 RoomCount = RoomCount,
                 FinalRoomCount = FinalRoomCount,
                 MaxRoomCopies = MaxRoomCopies,

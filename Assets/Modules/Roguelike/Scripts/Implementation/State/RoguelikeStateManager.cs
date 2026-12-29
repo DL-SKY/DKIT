@@ -1,8 +1,10 @@
+using System;
+using System.IO;
 using Modules.Roguelike.Scripts.Implementation.State.Actions;
-using Modules.Save.Scripts.Core;
 using Modules.State.Scripts.Actions.Core;
 using Modules.State.Scripts.Actions.Interfaces;
 using Modules.State.Scripts.Core;
+using UnityEngine;
 
 namespace Modules.Roguelike.Scripts.Implementation.State
 {
@@ -23,7 +25,7 @@ namespace Modules.Roguelike.Scripts.Implementation.State
 
         public void Init()
         {
-            Init(SAVE_FOLDER, SaveManager.DEFAULT_FILE_EXTENSION, SaveManager.DEFAULT_ENCRYPTION_KEY);
+            Init(new RoguelikeSaveManager(Path.Combine(Application.persistentDataPath, SAVE_FOLDER)));
             _logic = new StateLogic<RoguelikeProfile>(this, Save, SAVE_BATCH_SIZE);
             State = null;
             IsReady = false;
@@ -40,6 +42,31 @@ namespace Modules.Roguelike.Scripts.Implementation.State
         {
             if (State != null)
                 SaveProfileState(PROFILE_ID);
+        }
+
+        /// <summary>
+        /// Saved at once: the level must be the same after a restart. When the save fails, the profile keeps its previous raid.
+        /// </summary>
+        public bool StartRaid(RoguelikeLevelState level, bool canReplace = false)
+        {
+            RoguelikeRaidState previous = State?.Raid;
+            try
+            {
+                return Apply(new StartRoguelikeRaidStateAction(level, canReplace), true);
+            }
+            catch (Exception exception)
+            {
+                UnityEngine.Debug.LogError($"[Roguelike] The new raid was not saved: {exception.Message}");
+                if (State != null)
+                    State.Raid = previous;
+
+                return false;
+            }
+        }
+
+        public bool DropRaid()
+        {
+            return Apply(new DropRoguelikeRaidStateAction(), true);
         }
 
         protected override void OnApplicationQuitting()

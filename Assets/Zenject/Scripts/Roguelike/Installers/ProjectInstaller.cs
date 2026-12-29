@@ -1,5 +1,8 @@
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Generation;
 using Modules.Roguelike.Scripts.Implementation.Initialization;
+using Modules.Roguelike.Scripts.Implementation.LevelScene;
+using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Modules.Utils.Scripts.Components;
 using Modules.Windows.Scripts.Managers;
@@ -35,6 +38,10 @@ namespace Zenject.Scripts.Roguelike.Installers
             //Core classes
             Container.Bind<RoguelikeDefinitionsManager>().AsSingle().NonLazy();
             Container.Bind<RoguelikeStateManager>().AsSingle().NonLazy();
+            Container.Bind<RoguelikeLevelChecker>().AsSingle();
+            Container.Bind<RoguelikeLevelGenerator>().AsSingle();
+            Container.Bind<RoguelikeRaidStarter>().AsSingle();
+            Container.Bind<RoguelikeLevelPresenter>().AsSingle();
             Container.Bind<RoguelikeGameplayLauncher>().AsSingle();
             //...
 

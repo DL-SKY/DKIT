@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.LevelScene;
 using Newtonsoft.Json;
 
 namespace Modules.Roguelike.Scripts.Editor.Cheats
@@ -27,6 +28,11 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             CheckCamera(definitions, issues);
             RoguelikeRoomsValidation.CheckCatalog(definitions.Rooms.Values, issues);
             RoguelikeLevelsValidation.CheckCatalog(definitions, issues);
+            foreach (RoguelikeLevelStyleDef style in definitions.Styles.Values)
+                RoguelikeLevelStyleLoader.Load(style, issues);
+
+            if (!definitions.Styles.ContainsKey(RoguelikeLevelStyleDef.DEFAULT_ID))
+                issues.Add("Default style '" + RoguelikeLevelStyleDef.DEFAULT_ID + "' does not exist.");
 
             if (!definitions.IsReady && issues.Count == 0)
                 issues.Add("Catalog is not ready.");

@@ -11,12 +11,15 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
         public static void CheckCatalog(RoguelikeDefinitionsManager definitions, List<string> issues)
         {
             foreach (RoguelikeLevelDef level in definitions.Levels.Values)
-                CheckLevel(level, definitions.Rooms, issues);
+                CheckLevel(level, definitions, issues);
         }
 
-        public static void CheckLevel(RoguelikeLevelDef level, IReadOnlyDictionary<string, RoguelikeRoomDef> rooms, List<string> issues)
+        public static void CheckLevel(RoguelikeLevelDef level, RoguelikeDefinitionsManager definitions, List<string> issues)
         {
             string prefix = "Level '" + level.Id + "': ";
+            if (level.Style == null || !definitions.Styles.ContainsKey(level.Style))
+                issues.Add(prefix + "style '" + level.Style + "' does not exist.");
+
             HashSet<string> checkedIds = new HashSet<string>();
             HashSet<string> repeatedIds = new HashSet<string>();
             HashSet<RoguelikeRoomType> foundTypes = new HashSet<RoguelikeRoomType>();
@@ -30,7 +33,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                     continue;
                 }
 
-                if (roomId != null && rooms.TryGetValue(roomId, out RoguelikeRoomDef room))
+                if (roomId != null && definitions.Rooms.TryGetValue(roomId, out RoguelikeRoomDef room))
                     foundTypes.Add(room.Type);
                 else
                     issues.Add(prefix + "room '" + roomId + "' does not exist.");

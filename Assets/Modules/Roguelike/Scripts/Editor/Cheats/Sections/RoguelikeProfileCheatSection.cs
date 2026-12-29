@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using Modules.Cheats.Scripts.Editor.Core;
 using Modules.Roguelike.Scripts.Implementation.State;
-using Modules.Save.Scripts.Core;
 using Newtonsoft.Json;
 using UnityEditor;
 using UnityEngine;
@@ -21,7 +20,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
         public override void DrawContent()
         {
             string directory = Path.Combine(Application.persistentDataPath, RoguelikeStateManager.SAVE_FOLDER);
-            string filePath = Path.Combine(directory, RoguelikeStateManager.PROFILE_ID + SaveManager.DEFAULT_FILE_EXTENSION);
+            string filePath = Path.Combine(directory, RoguelikeStateManager.PROFILE_ID + RoguelikeSaveManager.FILE_EXTENSION);
 
             DrawSectionHeader("Profile file:");
             EditorGUILayout.LabelField(filePath, GetPathStyle());
@@ -56,6 +55,12 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
             DrawSectionHeader(isLive ? "Roguelike profile (play):" : "Roguelike profile (file):");
             string playerId = string.IsNullOrEmpty(profile.PlayerId) ? "—" : profile.PlayerId;
             EditorGUILayout.LabelField("PlayerId: " + playerId);
+            EditorGUILayout.LabelField("Raid: " + GetRaidText(profile.Raid));
+        }
+
+        private static string GetRaidText(RoguelikeRaidState raid)
+        {
+            return raid?.Level == null ? "—" : $"depth {raid.Depth}, {raid.Level.LevelId}, seed {raid.Level.Seed}";
         }
 
         private static RoguelikeProfile TryGetLive()

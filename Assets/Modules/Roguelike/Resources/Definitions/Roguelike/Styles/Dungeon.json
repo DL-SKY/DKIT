@@ -1,0 +1,26 @@
+{
+  "Cells": {
+    "#": {
+      "Texture": "Styles/Roguelike/Dungeon/DungeonWall"
+    },
+    ".": {
+      "Texture": "Styles/Roguelike/Dungeon/DungeonFloor",
+      "CeilingTexture": "Styles/Roguelike/Dungeon/DungeonCeiling"
+    },
+    "+": {
+      "Texture": "Styles/Roguelike/Dungeon/DungeonDoor"
+    }
+  },
+  "Light": {
+    "BrightDistance": 1.0,
+    "DarkDistance": 7.0,
+    "DarknessColor": "#000000",
+    "Steps": 7,
+    "Dithering": 0.6,
+    "DitherPixelSize": 3,
+    "EntranceColor": "#FF9E47",
+    "DescentColor": "#59FFBF",
+    "SpotRadius": 3.0,
+    "SpotPower": 1.8
+  }
+}

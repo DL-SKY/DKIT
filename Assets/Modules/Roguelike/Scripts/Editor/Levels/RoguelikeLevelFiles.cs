@@ -14,6 +14,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
         {
             return Format(new JObject
             {
+                [nameof(RoguelikeLevelDef.Style)] = definition.Style,
                 [nameof(RoguelikeLevelDef.RoomCount)] = definition.RoomCount,
                 [nameof(RoguelikeLevelDef.FinalRoomCount)] = definition.FinalRoomCount,
                 [nameof(RoguelikeLevelDef.MaxRoomCopies)] = definition.MaxRoomCopies,

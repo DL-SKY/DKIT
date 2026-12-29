@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using Modules.Initializer.Scripts.Core;
 using Modules.Initializer.Scripts.Tasks;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.LevelScene;
+using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Utils.Scripts.Components;
 using Modules.Windows.Scripts.Base;
 using Modules.Windows.Scripts.Implementation.Roguelike;
@@ -22,13 +24,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
         [Inject] private readonly WindowsManager _windowsManager;
         [Inject] private readonly ViewModelFactory _viewModelFactory;
         [Inject] private readonly RoguelikeDefinitionsManager _definitions;
+        [Inject] private readonly RoguelikeRaidStarter _raidStarter;
+        [Inject] private readonly RoguelikeLevelPresenter _levelPresenter;
         [Inject] private readonly Updater _updater;
         [Inject] private readonly CoroutineHolder _coroutineHolder;
 
         private InitializeTasker _tasker;
         private RoguelikeLoadViewModel _loaderViewModel;
 
-        /// <param name="previousView">Closed after the gameplay window is open. Stays open when the scene does not load.</param>
+        /// <param name="previousView">Closed after the gameplay window is open. Stays open when the raid or the scene does not load.</param>
         public void Launch(ViewModelBase previousView)
         {
             if (_tasker != null)
@@ -37,8 +41,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
             _loaderViewModel = _viewModelFactory.Create<RoguelikeLoadViewModel>();
             var tasks = new List<TaskBase>
             {
+                new RoguelikeRaidInitTask(TASK_WEIGHT, _raidStarter),
                 new RoguelikeLoadSceneTask(TASK_WEIGHT, RoguelikeSceneNames.GAMEPLAY, _coroutineHolder),
                 new RoguelikeCameraInitTask(TASK_WEIGHT, _definitions),
+                new RoguelikeShowLevelTask(TASK_WEIGHT, _levelPresenter),
                 new PauseTask(_updater, FULL_BAR_PAUSE_SECONDS, 0),
                 new RoguelikeOpenViewTask<GameplayView, GameplayViewModel>(0, GameplayView.Path, _windowsManager, _viewModelFactory),
                 new CloseViewTask(_windowsManager, previousView, 0),

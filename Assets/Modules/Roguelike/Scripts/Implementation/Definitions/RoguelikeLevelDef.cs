@@ -10,6 +10,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
     /// </summary>
     public sealed class RoguelikeLevelDef : AbstractDefinition
     {
+        /// <summary>
+        /// Look of the level: id of a <see cref="RoguelikeLevelStyleDef"/>. It does not affect generation.
+        /// </summary>
+        [JsonProperty(Required = Required.Always)]
+        public string Style;
+
         /// <summary>The start, the finals and the rooms between them, but not corridor rooms.</summary>
         [JsonProperty(Required = Required.Always)]
         public int RoomCount;

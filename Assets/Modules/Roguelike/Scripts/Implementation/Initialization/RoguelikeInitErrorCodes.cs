@@ -7,5 +7,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
         public const int CAMERA = 3;
         public const int VIEW = 4;
         public const int SCENE = 5;
+        public const int RAID = 6;
+        public const int LEVEL = 7;
     }
 }

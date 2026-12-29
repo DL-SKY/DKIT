@@ -53,6 +53,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
         private readonly RoguelikeCellsDrawer _cellsDrawer = new RoguelikeCellsDrawer();
         private readonly List<string> _issues = new List<string>();
         private List<string> _levelIds = new List<string>();
+        private List<string> _styles = new List<string>();
         private RoguelikeDefinitionsManager _definitions;
         private RoguelikeLevelGenerationResult _result;
         private string _summary;
@@ -183,6 +184,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
             using (EditorGUILayout.ScrollViewScope scope = new EditorGUILayout.ScrollViewScope(_scroll))
             {
                 _scroll = scope.scrollPosition;
+                DrawStyle();
                 DrawParameters();
                 DrawRooms();
                 if (_issues.Count > 0)
@@ -221,6 +223,19 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
                 if (GUILayout.Button("Test " + BATCH_SIZE + " levels"))
                     _pendingAction = TestBatch;
             }
+        }
+
+        private void DrawStyle()
+        {
+            // An unknown style shows as an empty choice, the warning below names it.
+            int current = _styles.IndexOf(_document.Style);
+            int selected = EditorGUILayout.Popup("Style", current, _styles.ToArray());
+            if (selected == current)
+                return;
+
+            Undo.RecordObject(_document, "Edit level style");
+            _document.Style = _styles[selected];
+            Generate();
         }
 
         private void DrawParameters()
@@ -314,6 +329,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
             _definitions = new RoguelikeDefinitionsManager();
             _definitions.Init();
             _levelIds = _files.GetIds();
+            _styles = _definitions.Styles.Keys.OrderBy(id => id, StringComparer.Ordinal).ToList();
 
             bool isSelectionLost = !HasLevel || !_files.Exists(_levelId);
             if (isSelectionLost && !hasUnsavedChanges)
@@ -332,7 +348,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
             {
                 RoguelikeLevelDef definition = _document.ToDefinition(_levelId);
                 hasUnsavedChanges = RoguelikeLevelFiles.ToJson(definition) != _savedJson;
-                RoguelikeLevelsValidation.CheckLevel(definition, _definitions.Rooms, _issues);
+                RoguelikeLevelsValidation.CheckLevel(definition, _definitions, _issues);
                 try
                 {
                     _result = CreateGenerator().Generate(new RoguelikeLevelRequest(_seed, definition));
@@ -477,6 +493,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
         {
             return new RoguelikeLevelDef
             {
+                Style = RoguelikeLevelStyleDef.DEFAULT_ID,
                 RoomCount = NEW_LEVEL_ROOM_COUNT,
                 FinalRoomCount = NEW_LEVEL_FINAL_ROOM_COUNT,
                 MaxRoomCopies = NEW_LEVEL_ROOM_COPIES,

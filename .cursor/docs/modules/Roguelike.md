@@ -2,7 +2,7 @@
 
 **Последнее обновление:** 2026-12-29
 
-Заготовка запуска нового прототипа. Геймплея нет, концепт не зафиксирован. Ветка: `ROGUELIKE_PROJECT_MAIN`. Дизайн и аналитика: `.claude/roguelike`.
+Прототип. Есть запуск, генерация уровня, его сохранение и показ в 3D. Ходьбы и механик нет. Ветка: `ROGUELIKE_PROJECT_MAIN`. Дизайн и аналитика: `.claude/roguelike`.
 
 ## Где что лежит
 
@@ -12,6 +12,9 @@
 | Сцена главного меню | `Assets/Scenes/Roguelike/MainMenuScene.unity` (камера, свет) |
 | Игровая сцена | `Assets/Scenes/Roguelike/GameplayScene.unity` (камера, свет) |
 | Код | `Assets/Modules/Roguelike/Scripts/Implementation` |
+| Временные текстуры, материалы, шейдер | `Assets/Modules/Roguelike/Art` |
+| Вид уровня | `Assets/Modules/Roguelike/Resources/Environments/Roguelike` |
+| Тесты (EditMode) | `Assets/Modules/Roguelike/Scripts/Editor/Tests` |
 | Дефы | `Assets/Modules/Roguelike/Resources/Definitions/Roguelike` |
 | Окна | `Assets/Modules/Windows/Scripts/Implementation/Roguelike` |
 | Префабы окон | `Assets/Modules/Windows/Resources/Prefabs/Views/Roguelike` |
@@ -37,9 +40,36 @@
 
 ## Переход в игру
 
-Кнопка «Играть» вызывает `RoguelikeGameplayLauncher.Launch`. Под `RoguelikeLoadView` он загружает `GameplayScene`, настраивает камеру, открывает `GameplayView`, закрывает `MainMenuView`, последним закрывает загрузчик. Повторное нажатие во время загрузки игнорируется. Если сцена не загрузилась, загрузчик закрывается и игрок остаётся в меню.
+Кнопка «Играть» вызывает `RoguelikeGameplayLauncher.Launch`. Под `RoguelikeLoadView` он выполняет:
 
-`GameplayScene` — игровое поле кор-геймплея (лабиринт, игровые зоны). `GameplayView` — его управление (движение, повороты). Сейчас оба пустые: визуала, логики и механик нет, выхода в меню тоже нет.
+1. `RoguelikeRaidInitTask` — если в профиле нет вылазки, создаёт её. Стоит первым: при ошибке игрок остаётся в меню.
+2. Загрузка `GameplayScene` и настройка камеры.
+3. `RoguelikeShowLevelTask` — строит уровень из профиля.
+4. Открывает `GameplayView`, закрывает `MainMenuView`, последним закрывает загрузчик.
+
+Повторное нажатие во время загрузки игнорируется.
+
+`GameplayScene` — игровое поле кор-геймплея (лабиринт, игровые зоны). `GameplayView` — его управление (движение, повороты). Окно пока пустое, выхода в меню нет.
+
+## Вылазка
+
+`RoguelikeRaidStarter` создаёт вылазку: собирает `Level_01` по новому сиду и сразу пишет карту в профиль через `StartRoguelikeRaidStateAction`. Если вылазка уже есть, генератор не вызывается. Если генератор не собрал уровень, вылазка не создаётся.
+
+В профиле лежит вся карта (`RoguelikeLevelState`: ряды, комнаты, соединения), а не только сид. Поэтому правка дефа комнаты не меняет начатый уровень. `RoguelikeLevelStateMapper` переводит `RoguelikeLevel` в состояние и обратно. Закончить вылазку в игре пока нельзя, только читом.
+
+## Уровень на сцене
+
+Код в `Scripts/Implementation/LevelScene`. `RoguelikeLevelPresenter.TryShow()` строит уровень только из профиля, для новой и для загруженной вылазки одинаково, и ставит камеру на `<`.
+
+- `RoguelikeLevelGeometry` — размеры: клетка 2, высота 2, глаза на высоте 1. Ряды карты идут вниз, то есть в сторону `-z`.
+- `RoguelikeLevelMeshBuilder` — пол, потолок и стены по матрице, только видимые грани. Скрытая стена неотличима от обычной. `<` — шахта вверх, `>` — колодец с бортиком. Символы содержимого рисуются как пол.
+- `RoguelikeDoorFinder` — двери. У комнат вплотную два прохода подряд, но дверь одна. Двери — отдельные объекты и пока только картинка.
+- `RoguelikeLevelRoot` — объект на сцене: по мешу на комнату и на коридор. Меши создаются в игре и удаляются вместе с ним.
+- `RoguelikeEnvironmentSet` — вид уровня: материалы, темнота, пятна света. Сейчас один, `Dungeon`. На правила не влияет.
+- `RoguelikeLevelLighting` передаёт эти значения шейдеру `Roguelike/Level`. Источников света Unity нет: темнота растёт с расстоянием ступенями, до 4 пятен света — у `<` и `>`. Число пятен задано и в коде, и в шейдере.
+- `RoguelikeCameraFrame` — держит 3D-окно с пропорцией 0,9 у верха safe area. Место под ним чёрное, для кнопок.
+
+Текстура поверхности — полоса из 4 квадратных плиток 48×48, у двери одна плитка. Фильтр `Point`, без mip и сжатия.
 
 ## Логи
 
@@ -57,7 +87,7 @@
 
 ### Комнаты
 
-`RoguelikeRoomDef` — шаблон комнаты. Из комнат собирает уровень `RoguelikeLevelGenerator`, в игре он пока не вызывается. Один JSON в `Definitions/Roguelike/Rooms` — одна комната, id — имя файла.
+`RoguelikeRoomDef` — шаблон комнаты. Из комнат собирает уровень `RoguelikeLevelGenerator`. Один JSON в `Definitions/Roguelike/Rooms` — одна комната, id — имя файла.
 
 | Поле | Обязательное | Что это |
 |---|---|---|
@@ -98,7 +128,9 @@
 
 ## Профиль
 
-`RoguelikeStateManager` наследует общий `StateManager<RoguelikeProfile>`. Файл: `persistentDataPath/Roguelike/profile.json`. В профиле одно поле, `PlayerId`.
+`RoguelikeStateManager` наследует общий `StateManager<RoguelikeProfile>`. Файл: `persistentDataPath/Roguelike/profile.json`. Поля: `PlayerId` и `Raid` (текущая вылазка, `null` — её нет). Старт и сброс вылазки пишут файл сразу.
+
+Пишет `RoguelikeSaveManager`: сначала `.tmp`, затем прежний файл становится `.bak`, а `.tmp` — основным. Если основной файл не читается, берётся `.tmp`, потом `.bak`; испорченный остаётся рядом как `.corrupt`. Шифрования нет.
 
 `PlayerId` выдаёт `EnsureRoguelikePlayerIdStateAction`, а не `CreateNewState`: базовая загрузка создаёт новый стейт дважды, и случайный id в памяти разошёлся бы с записанным. Прогресс игрока меняют только стейт-экшены. Файл пишется после каждых 10 успешных экшенов и при выходе, экшен может потребовать запись сразу.
 
@@ -107,6 +139,7 @@
 `Tools/Roguelike/Cheats`, код в `Assets/Modules/Roguelike/Scripts/Editor/Cheats`. Устроено как `Tools/Space`: фильтр, `Reload`, секции-foldout.
 
 - `Profile` — путь к файлу, кнопка папки, `PlayerId`. В Play читает `RoguelikeStateManager`, вне Play — файл.
+- `Raid` — только в Play: заменить вылазку уровнем с заданными id и сидом, сбросить её, осмотреть уровень по комнатам. Временная замена ходьбе и выходу.
 - `Definitions` — кнопки **Open room editor** и **Open level editor**, кнопка **Test definitions** (работает без Play) и, в Play, загруженные дефы.
 
 Новая секция: наследник `CheatSectionBase` плюс строка в `RoguelikeCheatSectionsProvider`. Проверки дефов лежат в `RoguelikeDefinitionsValidation`. Это отчёт, запуск он не блокирует.
@@ -125,7 +158,7 @@
 
 ## Генератор уровней
 
-Код в `Assets/Modules/Roguelike/Scripts/Implementation/Generation`. В игре пока не вызывается и в DI не зарегистрирован.
+Код в `Assets/Modules/Roguelike/Scripts/Implementation/Generation`. В игре его вызывает `RoguelikeRaidStarter`.
 
 - `RoguelikeLevelGenerator` — обычный класс, получает `RoguelikeDefinitionsManager` и `RoguelikeLevelChecker` через конструктор. Те же комнаты и тот же запрос дают тот же уровень.
 - `RoguelikeLevelRequest` — что собрать: сид и деф уровня, `new RoguelikeLevelRequest(seed, level)`.
@@ -147,4 +180,4 @@
 
 ## Чего пока нет
 
-Локализации, хинтов, ввода и мира ECS.
+Локализации, хинтов, ввода, ходьбы и содержимого клеток. ECS не планируется: `.claude/roguelike/tech/raid-architecture.md`.

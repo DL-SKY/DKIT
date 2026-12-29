@@ -11,6 +11,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
         {
             typeof(RoguelikeProfileCheatSection),
             typeof(RoguelikeDefinitionsCheatSection),
+            typeof(RoguelikeRaidCheatSection),
         };
 
         public static List<CheatSectionBase> CreateSections()

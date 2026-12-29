@@ -40,6 +40,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
             DrawCameraSettings(definitions.CameraSettings);
             DrawRooms(definitions.Rooms);
             DrawLevels(definitions.Levels);
+            EditorGUILayout.LabelField("Styles: " + string.Join(", ", definitions.Styles.Keys));
         }
 
         private void DrawDefinitionTest()
@@ -92,7 +93,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
             EditorGUILayout.LabelField("Levels: " + levels.Count);
             EditorGUI.indentLevel++;
             foreach (RoguelikeLevelDef level in levels.Values)
-                EditorGUILayout.LabelField(level.Id + " (" + level.RoomCount + " rooms)");
+                EditorGUILayout.LabelField(level.Id + " (" + level.RoomCount + " rooms, " + level.Style + ")");
             EditorGUI.indentLevel--;
         }
     }
