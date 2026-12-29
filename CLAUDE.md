@@ -5,13 +5,13 @@ Unity-проект (версия редактора — в `ProjectSettings/Proj
 ## Документация
 
 - Индекс модулей: `.cursor/docs/README.md`. Подробности: `.cursor/docs/modules/<Модуль>.md`.
-- Планы и дизайн-документы: `.cursor/plans/` (Space — `.cursor/plans/SPACE/`, веб-TEA — `.cursor/plans/TEA/`).
+- Планы и дизайн-документы: `.cursor/plans/` (Space — `.cursor/plans/SPACE/`, веб-TEA — `.cursor/plans/TEA/`). Roguelike — `.claude/roguelike`.
 - Перед работой с модулем прочитай его документ. Файлы большие: сначала ищи нужный раздел, не читай целиком без необходимости.
 - Если изменение делает документ модуля неверным, обнови документ в той же задаче.
 
 ## Ветки
 
-Направления разработки живут в отдельных ветках: `SPACE_PROJECT_MAIN`, `ADVENTURE_MAIN`, `RPG_MAIN`, `MATCH3_MAIN`. Перед правками проверь, что текущая ветка соответствует задаче.
+Направления разработки живут в отдельных ветках: `SPACE_PROJECT_MAIN`, `ROGUELIKE_PROJECT_MAIN`, `ADVENTURE_MAIN`, `RPG_MAIN`, `MATCH3_MAIN`. Перед правками проверь, что текущая ветка соответствует задаче.
 
 ## Правила и скиллы
 

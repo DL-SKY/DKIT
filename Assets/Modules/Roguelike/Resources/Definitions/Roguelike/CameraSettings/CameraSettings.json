@@ -1,0 +1,5 @@
+{
+  "FieldOfView": 60,
+  "NearClipPlane": 0.3,
+  "FarClipPlane": 1000
+}

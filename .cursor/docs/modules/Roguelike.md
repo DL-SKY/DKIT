@@ -1,0 +1,45 @@
+# Модуль Roguelike
+
+**Последнее обновление:** 2026-12-29
+
+Заготовка запуска нового прототипа. Геймплея нет, концепт не зафиксирован. Ветка: `ROGUELIKE_PROJECT_MAIN`. Дизайн и аналитика: `.claude/roguelike`.
+
+## Где что лежит
+
+| Что | Путь |
+|---|---|
+| Сцена | `Assets/Scenes/Roguelike/MainScene.unity` (камера, свет, `RoguelikeInitializer`) |
+| Код | `Assets/Modules/Roguelike/Scripts/Implementation` |
+| Дефы | `Assets/Modules/Roguelike/Resources/Definitions/Roguelike` |
+| Окна | `Assets/Modules/Windows/Scripts/Implementation/Roguelike` |
+| Префабы окон | `Assets/Modules/Windows/Resources/Prefabs/Views/Roguelike` |
+| DI | `Assets/Zenject/Scripts/Roguelike/Installers/ProjectInstaller.cs` |
+
+`Assets/Zenject/Resources/ProjectContext.prefab` в этой ветке ссылается на `Zenject.Scripts.Roguelike.Installers.ProjectInstaller`. Поэтому сцены Space, Приключений и Match-3 в этой ветке не запускаются: их сервисы не зарегистрированы.
+
+## Запуск
+
+`RoguelikeInitializer.Start()` открывает `RoguelikeLoadView` и выполняет задачи по порядку:
+
+1. `RoguelikeDefinitionsInitTask` — загрузка каталога дефов.
+2. `RoguelikeStateInitTask` — загрузка или создание профиля.
+3. `RoguelikeCameraInitTask` — перенос `CameraSettings` на `Camera.main`.
+4. `PauseTask` — 0,25 с с полной полосой.
+5. `RoguelikeOpenMainViewTask` — пустое `RoguelikeMainView` под загрузчиком.
+6. `CloseViewTask` — закрытие загрузчика.
+
+Ошибка задачи останавливает очередь. Коды: `RoguelikeInitErrorCodes`.
+
+## Дефы
+
+`RoguelikeDefinitionsManager.IsReady` требует годный `CameraSettings`. Это сингл-деф с полями `FieldOfView`, `NearClipPlane`, `FarClipPlane`. Положения камеры в нём нет, пока не выбран её тип.
+
+## Профиль
+
+`RoguelikeStateManager` наследует общий `StateManager<RoguelikeProfile>`. Файл: `persistentDataPath/Roguelike/profile.json`. В профиле одно поле, `PlayerId`.
+
+`PlayerId` выдаёт `EnsureRoguelikePlayerIdStateAction`, а не `CreateNewState`: базовая загрузка создаёт новый стейт дважды, и случайный id в памяти разошёлся бы с записанным. Прогресс игрока меняют только стейт-экшены. Файл пишется после каждых 10 успешных экшенов и при выходе, экшен может потребовать запись сразу.
+
+## Чего пока нет
+
+Локализации, хинтов, ввода, мира ECS, читов и валидатора дефов.
