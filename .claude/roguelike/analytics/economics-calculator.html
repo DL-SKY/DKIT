@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Экономика roguelike: калькулятор</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:1050px;margin:24px auto;padding:0 16px;color:#1c1c1c;background:#fff}
+table{border-collapse:collapse;width:100%;margin:12px 0 28px}
+th,td{border-bottom:1px solid #ddd;padding:6px 8px;text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}td.note{text-align:left;color:#555;font-size:13px}
+input{width:90px;text-align:right;font:inherit;color:#1c1c1c;background:#fff7d6;border:1px solid #ccc;padding:2px 4px}
+.bad{color:#b00020;font-weight:600}.good{color:#12701f;font-weight:600}
+</style></head><body>
+<h1>Экономика roguelike: калькулятор</h1>
+<p>Жёлтые поля можно менять, результат пересчитывается сразу. Изменения не сохраняются. Стартовые значения – допущения и ориентиры, не прогноз. Воскрешение, крафт и магазин оплачиваются валютой, поэтому отдельно не считаются. Пояснения – в файле profitability.md рядом.</p>
+<h2>Вводные</h2><table id="in"></table>
+<h2>Результат</h2><table id="out"></table>
+<h2>Какой ARPDAU нужен для окупаемости рекламы за 180 дней</h2>
+<p>До комиссии магазина, $ на активного игрока в день. Структура дохода и комиссия – из колонки сценария.</p><table id="need"></table>
+<script>
+const names=["Пессимистичный","Базовый","Оптимистичный"];
+const F=[
+["d1","D1, %",[25,32,42],"GameAnalytics 2026, все игры: топ-25% ~30%, топ-10% ~40%"],
+["d7","D7, %",[5,9,17],"Топ-25% 6–7%, топ-10% 11–12%"],
+["d30","D30, %",[1,3,8],"Топ-25% 1,6–1,8%; 8% – допущение ниже сильных midcore (11–12%)"],
+["viewers","Смотрят рекламу, % активных игроков в день",[20,35,50],"Kongregate: 25–50% (старые данные)"],
+["views","Просмотров в день на смотрящего",[3,4,5],"Kongregate: около 4"],
+["ecpm","eCPM рекламы за награду, $",[6,10,15],"Допущение для смеси стран; США около $16–20"],
+["curPay","Покупают валюту, % активных игроков в день",[0.3,0.7,1.2],"Допущение; все платящие – ориентир около 1% в день"],
+["curSum","Средняя покупка валюты, $",[6,8,10],"Допущение"],
+["offPay","Покупают офферы, % активных игроков в день",[0.3,0.8,1.5],"Допущение"],
+["offSum","Средний оффер, $",[4,6,9],"Допущение"],
+["fee","Комиссия с покупок, %",[15,15,30],"15% до $1 млн в год, 30% – с запасом для масштаба"],
+["cpi","CPI платный, $",[5,3.2,1.8],"Idle RPG в мире $3,19 (Adjust 2026); RPG в США $7,93–8,95 (AppsFlyer Q3 2026)"],
+["org","Доля органики, %",[10,20,35],"Допущение"],
+["dev","Разработка до релиза, $",[250000,250000,250000],"ЗАГЛУШКА, заменить своим бюджетом"],
+["opex","Расходы после релиза, $ в месяц",[10000,10000,10000],"ЗАГЛУШКА: команда, серверы"]];
+// Power-law retention between D1-D7 and D7-D30, the last slope is extended beyond D30
+function ret(p,t){
+  const s=(a,b,x,y)=>a*Math.pow(t/x,Math.log(b/a)/Math.log(y/x));
+  return t<=7?s(p.d1/100,p.d7/100,1,7):s(p.d7/100,p.d30/100,7,30);
+}
+function days(p,n){let s=1;for(let t=1;t<n;t++)s+=ret(p,t);return s;}
+function calc(p){
+  const r={};
+  r.l90=days(p,90);r.l180=days(p,180);
+  r.ads=p.viewers/100*p.views*p.ecpm/1000;r.cur=p.curPay/100*p.curSum;r.off=p.offPay/100*p.offSum;
+  r.gross=r.ads+r.cur+r.off;r.net=(r.cur+r.off)*(1-p.fee/100)+r.ads;
+  r.ltv90=r.l90*r.net;r.ltv=r.l180*r.net;
+  r.ecpi=p.cpi*(1-p.org/100);r.roas=r.ltv/r.ecpi*100;r.margin=r.ltv-r.ecpi;
+  r.need=r.ecpi/r.l180*r.gross/r.net;
+  r.fixed=p.dev+12*p.opex;r.paid=r.margin>0?r.fixed/r.margin:null;r.free=r.fixed/r.ltv;
+  return r;
+}
+const f=(x,d)=>x===null||!isFinite(x)?"не окупается":x.toLocaleString("ru-RU",{minimumFractionDigits:d,maximumFractionDigits:d});
+const O=[["l90","Игровых дней за 90 дней",1],["l180","Игровых дней за 180 дней",1],["ads","ARPDAU: реклама за награду, $",3],["cur","ARPDAU: премиальная валюта, $",3],["off","ARPDAU: офферы, $",3],["gross","ARPDAU всего, $",3],["net","ARPDAU после комиссии, $",3],["ltv90","LTV90 после комиссии, $",2],["ltv","LTV180 после комиссии, $",2],["ecpi","Цена установки с учётом органики, $",2],["roas","ROAS за 180 дней, %",0],["margin","Заработок с установки после рекламы, $",2],["need","Нужный ARPDAU до комиссии, $",2],["paid","Установок для возврата разработки и года поддержки",0],["free","То же, если все установки бесплатные",0]];
+const el=id=>document.getElementById(id);
+const head="<tr><th></th>"+names.map(n=>"<th>"+n+"</th>").join("");
+el("in").innerHTML=head+"<th></th></tr>"+F.map(a=>"<tr><td>"+a[1]+"</td>"+a[2].map((v,i)=>'<td><input type="number" step="any" min="0" aria-label="'+a[1]+", "+names[i]+'" id="'+a[0]+i+'" value="'+v+'"></td>').join("")+'<td class="note">'+a[3]+"</td></tr>").join("");
+function draw(){
+  const P=[0,1,2].map(i=>Object.fromEntries(F.map(a=>[a[0],+el(a[0]+i).value])));
+  const R=window.R=P.map(calc);
+  el("out").innerHTML=head+"</tr>"+O.map(o=>"<tr><td>"+o[1]+"</td>"+R.map(r=>'<td class="'+(o[0]==="roas"?(r.roas>=100?"good":"bad"):"")+'">'+f(r[o[0]],o[2])+"</td>").join("")+"</tr>").join("");
+  el("need").innerHTML="<tr><th>Цена установки с учётом органики</th>"+names.map(n=>"<th>Удержание: "+n.toLowerCase()+"</th>").join("")+"</tr>"+[0.5,1,1.5,2,3,5,8].map(e=>"<tr><td>$"+f(e,2)+"</td>"+R.map(r=>"<td>"+f(e/r.l180*r.gross/r.net,2)+"</td>").join("")+"</tr>").join("");
+}
+el("in").addEventListener("input",draw);draw();
+</script></body></html>
