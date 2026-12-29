@@ -34,6 +34,10 @@
 
 Ошибка задачи останавливает очередь. Коды: `RoguelikeInitErrorCodes`.
 
+## Логи
+
+`Modules.Debug.Scripts.Logger.Logger` зарегистрирован первым в `ProjectInstaller`. Он собирает сообщения Unity и пишет их в `persistentDataPath/Logs/<UTC-дата>.log`, хранятся последние 5 файлов. Файл пишется только при штатном завершении (`Dispose`): после падения или выгрузки приложения лога сессии не будет.
+
 ## Экран
 
 Только портрет, без поворота. Опорное разрешение `WindowsManager.prefab` — 1080×2160 (`Expand`). Эти настройки и `ProjectSettings` общие со Space, а там нужна горизонталь: при слиянии веток их не переносить. Решение и причины: `.claude/roguelike/design/screen-orientation.md`.
