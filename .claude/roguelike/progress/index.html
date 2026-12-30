@@ -48,11 +48,127 @@ ul { margin:6px 0; padding-left:20px; } li { max-width:72ch; }
 <tr><td>—</td><td>Новый экран вылазки, выбор цели</td><td class="done">Готов</td></tr>
 <tr><td>—</td><td>Здоровье и шанс над головой цели</td><td class="done">Готово</td></tr>
 <tr><td>—</td><td>Полоска света на скрытой стене</td><td class="done">Готово</td></tr>
+<tr><td>—</td><td>Проверка QA: перевод и механики</td><td class="done">Проведена</td></tr>
 </table></div>
 <p class="soft">На телефоне пока ничего не проверено. Шаги 1–8 и полоса над целью записаны в git.</p>
 </section>
 
 <!-- STEPS -->
+<!-- QA 2026-12-30 -->
+<section>
+<h2>Проверка QA: перевод и механики</h2>
+<p class="status done">Проверено в игре, серьёзных ошибок не найдено</p>
+<p>Новая ошибка одна и мелкая: опечатка в описании «Живучести». Ещё три известные ошибки остаются открытыми. Полный список с шагами: <a href="../qa/bugs.md">bugs.md</a>.</p>
+<ul>
+<li>Play Mode в редакторе, экран 1080×2160, отдельно 1080×1920 и 1080×2400. Коммит <code>38e1551a</code>.</li>
+<li>Бои шли в тестовых комнатах: враги, вещи, здоровье и перезарядка подставлены в память игры. Нажимались настоящие кнопки.</li>
+<li>Автотесты всего проекта: 716 из 716. Ошибок игры в консоли нет.</li>
+<li>На телефоне не проверено.</li>
+</ul>
+
+<h3>Ошибки и замечания</h3>
+<div class="scroll"><table>
+<tr><th>№</th><th>Что</th><th>Серьёзность</th><th>Состояние</th></tr>
+<tr><td>7</td><td>«Живучесть»: «1 здоровья каждые 10 ходов» вместо «1 здоровье» или «+1 к здоровью»</td><td>Низкая</td><td class="now">Новая</td></tr>
+<tr><td>6</td><td>«Огненная волна» обещает поджог, но враги не горят. Урон проходит</td><td>Средняя</td><td class="now">Открыта</td></tr>
+<tr><td>4</td><td>«Выйти домой» закрывает вещь перед наёмником, а также низ врага вплотную</td><td>Низкая</td><td class="now">Открыта</td></tr>
+<tr><td>3</td><td>Подписи слотов лежат поверх значков вещей</td><td>Низкая</td><td class="now">Открыта</td></tr>
+<tr><td>5</td><td>Меню переводится сразу. Вылазка, рюкзак и снаряжение, открытые в момент смены языка, — нет</td><td>Низкая</td><td class="now">Остаток отложен</td></tr>
+<tr><td>1</td><td>Быстрые нажатия больше не удаляют вещь со склада</td><td>Высокая</td><td class="done">Исправлена</td></tr>
+</table></div>
+<div class="shots">
+<figure><img src="shots/qa_rus_reward_perk.png" alt="№ 7. «1 здоровья» в описании «Живучести»"><figcaption>№ 7. «1 здоровья» в описании «Живучести»</figcaption></figure>
+<figure><img src="shots/qa_m_wave_info.png" alt="№ 6. Описание обещает поджог: set them ablaze"><figcaption>№ 6. Описание обещает поджог: set them ablaze</figcaption></figure>
+<figure><img src="shots/qa_m_wave.png" alt="№ 6. После волны у слизи нет значка огня"><figcaption>№ 6. После волны у слизи нет значка огня</figcaption></figure>
+<figure><img src="../qa/shots/bug-04-exit-button.png" alt="№ 4. Кнопка закрывает вещь. Снимок прошлой проверки"><figcaption>№ 4. Кнопка закрывает вещь. Снимок прошлой проверки</figcaption></figure>
+<figure><img src="shots/qa_rus_fight.png" alt="№ 4. Кнопка закрывает ноги врага"><figcaption>№ 4. Кнопка закрывает ноги врага</figcaption></figure>
+<figure><img src="shots/qa_rus_backpack.png" alt="№ 3. Подписи слотов поверх значков"><figcaption>№ 3. Подписи слотов поверх значков</figcaption></figure>
+</div>
+<p>Вопрос к тебе: на экране гибели от огня написано «Погиб от состояния: горит». Понятно, но звучит неровно. В ошибки не внесено.</p>
+<div class="shots">
+<figure><img src="shots/qa_r10_burn.png" alt="Гибель от огня"><figcaption>Гибель от огня</figcaption></figure>
+</div>
+
+<h3>Перевод: работает</h3>
+<ul>
+<li>245 текстов есть на обоих языках. На проверенных экранах нет пустых строк, ключей и текста, вылезающего за рамку.</li>
+<li>Пройдены меню, снаряжение, вылазка, рюкзак, карта, сундук, подсказки, награды и гибель. Экран возвращения домой смотрел только на русском.</li>
+<li>Меню переводится сразу в обе стороны. Выбранный язык сохраняется после перезапуска.</li>
+<li>Имена старых наёмников остаются русскими: они записаны в сохранение. Это известно и не ошибка.</li>
+</ul>
+<div class="shots">
+<figure><img src="shots/qa_rus_menu.png" alt="Меню на русском"><figcaption>Меню на русском</figcaption></figure>
+<figure><img src="shots/qa_eng_menu.png" alt="Меню на английском. «Яра» — имя из старого сохранения"><figcaption>Меню на английском. «Яра» — имя из старого сохранения</figcaption></figure>
+<figure><img src="shots/qa_eng_reward_stat.png" alt="Награда за уровень"><figcaption>Награда за уровень</figcaption></figure>
+<figure><img src="shots/qa_eng_chest.png" alt="Сундук"><figcaption>Сундук</figcaption></figure>
+<figure><img src="shots/qa_eng_death.png" alt="Гибель"><figcaption>Гибель</figcaption></figure>
+</div>
+
+<h3>Бой Воина: работает</h3>
+<div class="shots">
+<figure><img src="shots/qa_w1_windup.png" alt="Громила замахнулся, клетка отмечена. Если уйти, удар проходит мимо"><figcaption>Громила замахнулся, клетка отмечена. Если уйти, удар проходит мимо</figcaption></figure>
+<figure><img src="shots/qa_w3_stun.png" alt="Оглушение срывает сильный удар"><figcaption>Оглушение срывает сильный удар</figcaption></figure>
+<figure><img src="shots/qa_w3_immune.png" alt="Повторное оглушение не проходит, урон остаётся"><figcaption>Повторное оглушение не проходит, урон остаётся</figcaption></figure>
+<figure><img src="shots/qa_w4_guard.png" alt="Щит: защита +4"><figcaption>Щит: защита +4</figcaption></figure>
+<figure><img src="shots/qa_w5_whirl.png" alt="Круговой удар ранит слизь и убивает волка сбоку. Врага по диагонали не задевает"><figcaption>Круговой удар ранит слизь и убивает волка сбоку. Врага по диагонали не задевает</figcaption></figure>
+</div>
+<ul>
+<li>Спящий враг просыпается от удара. Поворот и шаг в стену хода не тратят.</li>
+<li>Когда счётчик промахов равен двум, показан шанс 100%, и удар попадает. Счётчик подставлен.</li>
+</ul>
+
+<h3>Стрелок и Маг: работает</h3>
+<div class="shots">
+<figure><img src="shots/qa_r2_pierce.png" alt="Пробивающий выстрел: три врага на линии, одна стрела"><figcaption>Пробивающий выстрел: три врага на линии, одна стрела</figcaption></figure>
+<figure><img src="shots/qa_r3_volley.png" alt="Залп: три стрелы. Первая цель убита, остальные летят в следующую"><figcaption>Залп: три стрелы. Первая цель убита, остальные летят в следующую</figcaption></figure>
+<figure><img src="shots/qa_r5_target.png" alt="Касание волка делает целью его"><figcaption>Касание волка делает целью его</figcaption></figure>
+<figure><img src="shots/qa_r6_noammo.png" alt="Без стрел окно объясняет, почему лук недоступен"><figcaption>Без стрел окно объясняет, почему лук недоступен</figcaption></figure>
+<figure><img src="shots/qa_m_leap.png" alt="Скачок через волка на три клетки, волк остался за спиной. Проверен с умением, выданным Стрелку"><figcaption>Скачок через волка на три клетки, волк остался за спиной. Проверен с умением, выданным Стрелку</figcaption></figure>
+</div>
+<ul>
+<li>«Огненная стрела» поджигает: по 2 урона в ход.</li>
+<li>Лучник стреляет издалека, может промахнуться.</li>
+</ul>
+
+<h3>Подземелье: работает</h3>
+<div class="shots">
+<figure><img src="shots/qa_w8_after.png" alt="Тайник открыт касанием стены"><figcaption>Тайник открыт касанием стены</figcaption></figure>
+<figure><img src="shots/qa_d_inside.png" alt="Настоящий уровень: проход через двери"><figcaption>Настоящий уровень: проход через двери</figcaption></figure>
+<figure><img src="shots/qa_w9_descent.png" alt="Спуск. Здоровье и перезарядка переходят на следующий уровень"><figcaption>Спуск. Здоровье и перезарядка переходят на следующий уровень</figcaption></figure>
+<figure><img src="shots/qa_m_chest_enemy.png" alt="Пока открываешь сундук, волк подходит на клетку"><figcaption>Пока открываешь сундук, волк подходит на клетку</figcaption></figure>
+<figure><img src="shots/qa_w11_last.png" alt="Последний уровень пройден"><figcaption>Последний уровень пройден</figcaption></figure>
+</div>
+<ul>
+<li>Зелья лечат и сокращают перезарядку, как написано. Живучесть лечит на 1 и останавливается на половине здоровья.</li>
+<li>Три быстрых нажатия «вперёд» — ровно три шага и три хода.</li>
+</ul>
+
+<h3>Перезапуск посреди боя: работает</h3>
+<p>После перезапуска Play всё осталось прежним: место, здоровье 12 из 16, горящий Громила, перезарядка, вещи, золото и английский язык.</p>
+<div class="shots">
+<figure><img src="shots/qa_restart_before.png" alt="До перезапуска"><figcaption>До перезапуска</figcaption></figure>
+<figure><img src="shots/qa_restart_menu.png" alt="Меню предлагает продолжить вылазку"><figcaption>Меню предлагает продолжить вылазку</figcaption></figure>
+<figure><img src="shots/qa_restart_after.png" alt="После возвращения в бой"><figcaption>После возвращения в бой</figcaption></figure>
+</div>
+
+<h3>Другие экраны: работает</h3>
+<p>На 1080×1920 и 1080×2400 просмотрены бой, рюкзак, окно врага, награда и меню; гибель и снаряжение — только на 1080×1920. Кнопки и тексты помещаются.</p>
+<div class="shots">
+<figure><img src="shots/qa_size1920_fight.png" alt="Бой, 1080×1920"><figcaption>Бой, 1080×1920</figcaption></figure>
+<figure><img src="shots/qa_size1920_death.png" alt="Гибель, 1080×1920"><figcaption>Гибель, 1080×1920</figcaption></figure>
+<figure><img src="shots/qa_size2400_fight.png" alt="Бой, 1080×2400"><figcaption>Бой, 1080×2400</figcaption></figure>
+<figure><img src="shots/qa_size2400_menu.png" alt="Меню, 1080×2400"><figcaption>Меню, 1080×2400</figcaption></figure>
+</div>
+
+<h3>Не проверено</h3>
+<ul>
+<li>Телефон и планшет.</li>
+<li>Обычное прохождение всех пяти уровней подряд без подстановок.</li>
+<li>Сложность и баланс: в тестовых комнатах их не оценить.</li>
+</ul>
+</section>
+
+<!-- /QA -->
 <section>
 <h2>Полоска света на скрытой стене</h2>
 <p class="status done">Готово, ты выбрал яркость 35%</p>
