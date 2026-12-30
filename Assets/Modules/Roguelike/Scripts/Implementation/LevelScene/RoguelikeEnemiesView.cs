@@ -29,16 +29,14 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         // They have their own animations and do not make the player wait.
         private const float FREE_SECONDS = 0.02f;
 
+        // Over the head. All of them are in the window of the enemy.
+        private const int MAX_SIGNS = 3;
+
         // Part of the screen width.
         private const float TOUCH_SIZE = 0.16f;
 
-        // From this distance the sign of the target grows, but not more than the scale.
-        private const float SIGN_DISTANCE = 5f;
-        private const float MAX_SIGN_SCALE = 1.6f;
-
         private static readonly Color DAMAGE_COLOR = new Color(1f, 0.9f, 0.5f);
         private static readonly Color CRITICAL_COLOR = new Color(1f, 0.45f, 0.2f);
-        private static readonly Color SKIP_COLOR = new Color(0.75f, 0.8f, 0.9f);
         private static readonly Color NOTICE_COLOR = new Color(1f, 0.3f, 0.3f);
 
         private readonly Dictionary<int, RoguelikeEnemyView> _enemies = new Dictionary<int, RoguelikeEnemyView>();
@@ -48,6 +46,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private Material _material;
         private RoguelikeDefinitionsManager _definitions;
         private RoguelikeShotView _shot;
+        private Camera _view;
         private Transform _camera;
         private RoguelikeLevelRoot _root;
         private RoguelikeTurnEvent _event;
@@ -69,19 +68,21 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         public void Init(
             IReadOnlyList<RoguelikeEnemyState> enemies,
             RoguelikeDefinitionsManager definitions,
-            Transform cameraTransform,
+            Camera eye,
             RoguelikeLevelRoot root)
         {
             _root = root;
             _definitions = definitions;
-            _camera = cameraTransform;
+            _view = eye;
+            _camera = eye.transform;
             _mesh = CreateQuad();
             _material = Resources.Load<Material>(MATERIAL_PATH);
             _shot = RoguelikeShotView.Create(transform, _mesh, _material);
             Shadow = Resources.Load<Texture2D>(SHADOW_PATH);
             foreach (RoguelikeEnemyState enemy in enemies)
             {
-                Texture2D texture = Resources.Load<Texture2D>(definitions.Enemies[enemy.EnemyId].Sprite ?? string.Empty);
+                RoguelikeEnemyDef definition = definitions.Enemies[enemy.EnemyId];
+                Texture2D texture = Resources.Load<Texture2D>(definition.Sprite ?? string.Empty);
                 if (texture == null)
                 {
                     // The enemy still fights, so something must be seen.
@@ -89,7 +90,8 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                     texture = Texture2D.whiteTexture;
                 }
 
-                RoguelikeEnemyView view = RoguelikeEnemyView.Create(transform, $"Enemy {enemy.Id} {enemy.EnemyId}", texture, Shadow, _mesh, _material);
+                RoguelikeEnemyView view = RoguelikeEnemyView.Create(
+                    transform, $"Enemy {enemy.Id} {enemy.EnemyId}", texture, definition.SignHeight, Shadow, _mesh, _material);
                 view.PlaceAt(enemy.Cell.ToVector());
                 _root.SetDoorOpen(view.Cell, true);
                 view.Mood = enemy.Mood;
@@ -126,31 +128,20 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             return _enemies.Values.Any(enemy => enemy.Cell == cell);
         }
 
-        /// <summary>Signs above the heads: who is the target and the chance to hit it, who acts twice in the next turn, who prepares a strike and all statuses.</summary>
-        public void ShowMarks(IReadOnlyList<RoguelikeEnemyState> enemies, RoguelikeTarget? target, Predicate<RoguelikeEnemyState> isExtraActionNext)
+        /// <summary>Signs above the heads: who is the target and icons of the states, the most urgent ones.</summary>
+        public void ShowMarks(
+            IReadOnlyList<RoguelikeEnemyState> enemies,
+            IReadOnlyCollection<RoguelikeEnemyState> visible,
+            int targetId,
+            Func<RoguelikeEnemyState, List<RoguelikeSign>> getSigns)
         {
             foreach (RoguelikeEnemyState enemy in enemies)
             {
                 if (!_enemies.TryGetValue(enemy.Id, out RoguelikeEnemyView view))
                     continue;
 
-                List<string> lines = new List<string>();
-                foreach (RoguelikeStatusState status in enemy.Statuses)
-                {
-                    if (_definitions.Statuses.TryGetValue(status.StatusId, out RoguelikeStatusDef definition))
-                        lines.Add($"<color={definition.Color}>{definition.Name} {status.TurnsLeft}</color>");
-                }
-
-                if (enemy.StrikeCell.HasValue)
-                    lines.Add("<color=#FF4A3C>замах!</color>");
-
-                if (isExtraActionNext(enemy))
-                    lines.Add("<color=#FFD84A>»»</color>");
-
-                // One line: there is no room for more under the ceiling.
-                float distance = Vector3.Distance(view.transform.position, _camera.position);
-                float scale = Mathf.Clamp(distance / SIGN_DISTANCE, 1f, MAX_SIGN_SCALE);
-                view.ShowMark(string.Join(" ", lines), target?.Id == enemy.Id ? target?.HitPercent : null, scale);
+                view.IsSeen = visible.Contains(enemy);
+                view.ShowMarks(getSigns(enemy).Where(sign => sign.IsOverHead).Take(MAX_SIGNS).ToList(), enemy.Id == targetId);
             }
         }
 
@@ -232,7 +223,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private void LateUpdate()
         {
             foreach (RoguelikeEnemyView enemy in _enemies.Values)
-                enemy.Face(_camera.forward);
+                enemy.Face(_view);
         }
 
         private void OnDestroy()
@@ -253,7 +244,10 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                         enemy.ShowText("мимо", Color.white);
                         break;
                     case RoguelikeTurnEventKind.EnemyDamaged:
-                        enemy.ShowText(turnEvent.IsCritical ? turnEvent.Damage + "!" : turnEvent.Damage.ToString(), turnEvent.IsCritical ? CRITICAL_COLOR : DAMAGE_COLOR);
+                        enemy.ShowText(
+                            turnEvent.IsCritical ? turnEvent.Damage + "!" : turnEvent.Damage.ToString(),
+                            turnEvent.IsCritical ? CRITICAL_COLOR : DAMAGE_COLOR,
+                            FindStatus(turnEvent.StatusId)?.Sprite);
                         break;
                     case RoguelikeTurnEventKind.HeroShot:
                         _shot.Fly(turnEvent.Shot, GetHandPoint(), enemy.Middle, SHOT_SECONDS);
@@ -262,26 +256,29 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                         _shot.Fly(turnEvent.Shot, enemy.Middle, GetHandPoint(), SHOT_SECONDS);
                         break;
                     case RoguelikeTurnEventKind.StrikePrepared:
-                        enemy.ShowText("замах!", NOTICE_COLOR);
+                        enemy.ShowText(string.Empty, NOTICE_COLOR, RoguelikeSignDescriber.STRIKE_SPRITE);
                         ShowDanger(turnEvent.EnemyId, turnEvent.Cell);
                         break;
                     case RoguelikeTurnEventKind.StatusApplied:
-                        ShowStatus(enemy, turnEvent.StatusId);
+                        enemy.ShowText(string.Empty, NOTICE_COLOR, FindStatus(turnEvent.StatusId)?.Sprite);
                         break;
                     case RoguelikeTurnEventKind.StatusBlocked:
-                        enemy.ShowText("неуязвим", SKIP_COLOR);
+                        // The icon of what protects the enemy.
+                        enemy.ShowText(string.Empty, NOTICE_COLOR, FindStatus(FindStatus(turnEvent.StatusId)?.BlockedBy.FirstOrDefault())?.Sprite);
                         break;
                     case RoguelikeTurnEventKind.EnemyDied:
-                        enemy.ShowMark(string.Empty, null);
+                        enemy.ShowMarks(new List<RoguelikeSign>(), false);
                         break;
                     case RoguelikeTurnEventKind.StrikeCancelled:
                     case RoguelikeTurnEventKind.EnemySkipped:
-                        enemy.ShowText("пропуск", SKIP_COLOR);
+                        enemy.ShowText(string.Empty, NOTICE_COLOR, RoguelikeSignDescriber.SKIP_SPRITE);
                         break;
                     case RoguelikeTurnEventKind.EnemyWokeUp:
                     case RoguelikeTurnEventKind.EnemyNoticed:
-                        enemy.ShowText("!", NOTICE_COLOR);
+                        enemy.ShowText(string.Empty, NOTICE_COLOR, RoguelikeSignDescriber.CHASING_SPRITE);
+                        enemy.HideSign(RoguelikeSignDescriber.ASLEEP_ID);
                         enemy.Mood = RoguelikeEnemyMood.Chasing;
+                        enemy.IsSeen = true;
                         break;
                 }
             }
@@ -300,16 +297,16 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 || turnEvent.Kind == RoguelikeTurnEventKind.StrikeMissed
                 || turnEvent.Kind == RoguelikeTurnEventKind.StrikeCancelled
                 || turnEvent.Kind == RoguelikeTurnEventKind.EnemyDied)
+            {
                 HideDanger(turnEvent.EnemyId);
+                if (_enemies.TryGetValue(turnEvent.EnemyId, out RoguelikeEnemyView enemy))
+                    enemy.HideSign(RoguelikeSignDescriber.STRIKE_ID);
+            }
         }
 
-        private void ShowStatus(RoguelikeEnemyView enemy, string statusId)
+        private RoguelikeStatusDef FindStatus(string statusId)
         {
-            if (!_definitions.Statuses.TryGetValue(statusId, out RoguelikeStatusDef status))
-                return;
-
-            ColorUtility.TryParseHtmlString(status.Color, out Color color);
-            enemy.ShowText(status.Name, color);
+            return statusId != null && _definitions.Statuses.TryGetValue(statusId, out RoguelikeStatusDef status) ? status : null;
         }
 
         // A little below the eye, where the weapon is.

@@ -65,8 +65,11 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (string.IsNullOrWhiteSpace(status.Name))
                 issues.Add(prefix + "Name is empty.");
 
-            if (!ColorUtility.TryParseHtmlString(status.Color, out _))
-                issues.Add(prefix + "Color '" + status.Color + "' is not a color like #FF8A3C.");
+            if (string.IsNullOrWhiteSpace(status.Description))
+                issues.Add(prefix + "Description is empty.");
+
+            if (string.IsNullOrEmpty(status.Sprite) || Resources.Load<Sprite>(status.Sprite) == null)
+                issues.Add(prefix + "Sprite '" + status.Sprite + "' was not found in Resources.");
 
             if (status.Turns < 1)
                 issues.Add(prefix + "Turns must be at least 1.");

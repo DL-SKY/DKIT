@@ -13,8 +13,11 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Answers the question what is with the creature.</summary>
         public string Name;
 
-        /// <summary>HTML color of the name.</summary>
-        public string Color;
+        /// <summary>What it does, without numbers: the window takes them from the other fields.</summary>
+        public string Description;
+
+        /// <summary>Icon, a path from a Resources folder without an extension.</summary>
+        public string Sprite;
 
         /// <summary>For a status that skips actions it is the number of skipped actions.</summary>
         public int Turns;

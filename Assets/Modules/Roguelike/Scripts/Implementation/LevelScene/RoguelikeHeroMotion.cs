@@ -19,9 +19,6 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private const float ATTACK_DISTANCE = 0.35f;
         private const float WAIT_SECONDS = 0.1f;
 
-        // Longer than a step: an ordinary tap must not spend a second turn.
-        private const float HOLD_SECONDS = 0.4f;
-
         // The eye is close to the back edge of its cell and must not get into the wall behind.
         private const float BACK_BUMP_DISTANCE = 0.05f;
 
@@ -51,8 +48,6 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private Vector2Int? _doorToClose;
         private RoguelikeHeroAction? _nextAction;
         private bool _isNextBlind;
-        private RoguelikeHeroCommand? _heldStep;
-        private float _holdTime;
 
         /// <summary>The state has changed: an action has begun.</summary>
         public event Action Acted;
@@ -98,23 +93,9 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             _isNextBlind = _isMoving;
         }
 
-        /// <summary>Makes a step and keeps walking until <see cref="Release"/> or a wall.</summary>
-        public void Hold(RoguelikeHeroCommand step)
-        {
-            _heldStep = step;
-            _holdTime = 0f;
-            Send(step);
-        }
-
-        public void Release()
-        {
-            _heldStep = null;
-        }
-
         /// <summary>Forgets everything the player has asked for: a window is open now.</summary>
         public void Pause()
         {
-            _heldStep = null;
             _nextAction = null;
         }
 
@@ -133,10 +114,6 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             _turn = turn;
             _stopsSteps = turn.StopsWalking || turn.Events.Exists(turnEvent => IsStop(turnEvent.Kind));
             RoguelikeHeroMove move = turn.Move;
-            // Walking stops when something happens: the player decides what to do next.
-            if (_stopsSteps)
-                _heldStep = null;
-
             _fromPoint = _toPoint;
             _fromRotation = _toRotation;
             _toPoint = RoguelikeLevelGeometry.GetFloorCenter(move.Cell);
@@ -157,7 +134,6 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 case RoguelikeHeroMoveKind.Attack:
                     _duration = ATTACK_SECONDS;
                     _hands.PlayAttack(turn.WeaponUid);
-                    _heldStep = null;
                     _bump = RoguelikeLevelGeometry.GetDirection(move.Way.ToOffset()) * ATTACK_DISTANCE;
                     break;
                 case RoguelikeHeroMoveKind.UseSkill:
@@ -182,7 +158,6 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                     break;
                 default:
                     _duration = BUMP_SECONDS;
-                    _heldStep = null;
                     bool isBack = move.Way == move.Facing.Turn(2);
                     _bump = RoguelikeLevelGeometry.GetDirection(move.Way.ToOffset()) * (isBack ? BACK_BUMP_DISTANCE : BUMP_DISTANCE);
                     break;
@@ -202,20 +177,8 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
 
         private void Update()
         {
-            if (_heldStep.HasValue)
-                _holdTime += Time.deltaTime;
-
             if (_isWatching && !_enemies.IsPlaying)
                 FinishTurn();
-
-            if (!IsBusy && _heldStep.HasValue && _holdTime >= HOLD_SECONDS)
-            {
-                // Holding only walks: it must not start a fight with a sleeping enemy.
-                if (_logic.IsStep(_heldStep.Value))
-                    Execute(_heldStep.Value);
-                else
-                    _heldStep = null;
-            }
 
             _look.Tick(Time.deltaTime);
             if (_isMoving)
@@ -264,9 +227,9 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
 
             RoguelikeHeroAction action = _nextAction.Value;
             _nextAction = null;
-            if (_stopsSteps && _isNextBlind && IsStep(action.Command))
-                _heldStep = null;
-            else if (!_logic.IsTargetLost(action))
+            // Something has happened after the step was asked for: the player decides what to do next.
+            bool isStale = _stopsSteps && _isNextBlind && IsStep(action.Command);
+            if (!isStale && !_logic.IsTargetLost(action))
                 Execute(action);
         }
 

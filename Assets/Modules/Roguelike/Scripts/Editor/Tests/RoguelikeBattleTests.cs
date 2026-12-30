@@ -209,13 +209,6 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
-        public void HoldingAStepDoesNotAttack()
-        {
-            Assert.IsFalse(_logic.IsStep(RoguelikeHeroCommand.StepForward));
-            Assert.IsTrue(_logic.IsStep(RoguelikeHeroCommand.StepBack) || _logic.IsStep(RoguelikeHeroCommand.StepLeft) || _logic.IsStep(RoguelikeHeroCommand.StepRight));
-        }
-
-        [Test]
         public void CharacterWithoutAWeaponFightsWithBareHands()
         {
             RoguelikeCharacterState warrior = new RoguelikeCharacterFactory(_definitions).Create("Warrior", "Human");
@@ -235,9 +228,10 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             slime.StartMood = RoguelikeEnemyMood.None;
             slime.WakeChance = 101;
             slime.Sprite = "Nope";
+            slime.SignHeight = 0;
             List<string> issues = new List<string>();
             RoguelikeEnemiesValidation.CheckEnemy(slime, issues);
-            Assert.AreEqual(5, issues.Count, string.Join("\n", issues));
+            Assert.AreEqual(6, issues.Count, string.Join("\n", issues));
 
             RoguelikeLevelDef level = _definitions.Levels["Level_01"];
             level.Enemies = new List<RoguelikeLevelEnemyDef> { new RoguelikeLevelEnemyDef { Id = "Nope", Weight = 1 } };

@@ -103,8 +103,6 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                     return "До выбранной цели не достать.";
                 case RoguelikeBlockReason.NoWay:
                     return "Впереди нет свободного места.";
-                case RoguelikeBlockReason.Useless:
-                    return "Сейчас не поможет.";
                 default:
                     return string.Empty;
             }
@@ -148,9 +146,6 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         {
             if (slot.Type == RoguelikeSlotType.Body)
                 return "Тело";
-
-            if (slot.Type == RoguelikeSlotType.Belt)
-                return "Пояс";
 
             return slot.Side == RoguelikeSlotSide.Left ? "Левая рука" : "Правая рука";
         }

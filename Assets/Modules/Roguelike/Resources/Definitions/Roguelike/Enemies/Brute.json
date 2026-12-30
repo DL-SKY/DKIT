@@ -17,5 +17,6 @@
   "Experience": 15,
   "DropChance": 30,
   "Gold": "2+2d6",
-  "Sprite": "Enemies/Roguelike/Brute"
+  "Sprite": "Enemies/Roguelike/Brute",
+  "SignHeight": 45
 }

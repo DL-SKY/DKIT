@@ -20,7 +20,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         }
 
         /// <summary>Slots for the item. Null when it is not worn or the backpack has no place for what it replaces.</summary>
-        /// <param name="slotId">Null to choose by itself: a second weapon or potion goes to a free slot, other things replace the same type, then free slots, then the first one.</param>
+        /// <param name="slotId">Null to choose by itself: a second weapon goes to a free slot, other things replace the same type, then free slots, then the first one.</param>
         public List<string> FindSlots(RoguelikeCharacterState character, string itemUid, string slotId = null)
         {
             RoguelikeItemState item = character?.FindItem(itemUid);
@@ -55,6 +55,14 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 character.Equipment[slotId] = itemUid;
         }
 
+        /// <summary>Worn items in slots the race does not have any more. They already take place in the backpack, but cannot be thrown.</summary>
+        public List<string> FindLost(RoguelikeCharacterState character)
+        {
+            return character.RaceId == null || !_definitions.Races.TryGetValue(character.RaceId, out RoguelikeRaceDef race)
+                ? new List<string>()
+                : character.Equipment.Where(pair => !race.Slots.Exists(slot => slot?.Id == pair.Key)).Select(pair => pair.Value).Distinct().ToList();
+        }
+
         public static void TakeOff(RoguelikeCharacterState character, string itemUid)
         {
             foreach (string slotId in character.Equipment.Keys.Where(slotId => character.Equipment[slotId] == itemUid).ToList())
@@ -81,10 +89,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         private List<string> ChooseSlots(RoguelikeCharacterState character, RoguelikeRaceDef race, RoguelikeItemDef item)
         {
             List<string> free = race.FindFreeSlots(item, character.Equipment.Keys);
-            // A second weapon or potion has its own button, so it takes a free slot. A second shield would only add up the armor.
+            // A second weapon has its own button, so it takes a free slot. A second shield would only add up the armor.
             string sameType = FindFitting(race, item).Find(slotId => FindWornType(character, slotId) == item.Type);
-            bool canHaveTwo = item.Type == RoguelikeItemType.Weapon || item.SlotTypes.Contains(RoguelikeSlotType.Belt);
-            if (sameType != null && (!canHaveTwo || free == null))
+            if (sameType != null && (item.Type != RoguelikeItemType.Weapon || free == null))
                 return SelectSlots(race, item, sameType);
 
             return free ?? SelectSlots(race, item, FindFitting(race, item).FirstOrDefault());

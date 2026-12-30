@@ -171,10 +171,10 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             List<string> issues)
         {
             int oldIssueCount = issues.Count;
-            if (item.StackSize < 1 || (item.StackSize > 1 && item.SlotTypes.Exists(type => type != RoguelikeSlotType.Belt)))
-                issues.Add(prefix + "StackSize must be at least 1, and exactly 1 for an item that is worn anywhere but on the belt.");
+            if (item.StackSize < 1 || (item.StackSize > 1 && item.SlotTypes.Count > 0))
+                issues.Add(prefix + "StackSize must be at least 1, and exactly 1 for an item that is worn.");
 
-            if (item.Type == RoguelikeItemType.Ammo || item.Type == RoguelikeItemType.Gold)
+            if (item.Type == RoguelikeItemType.Ammo || item.Type == RoguelikeItemType.Gold || item.Type == RoguelikeItemType.Potion)
             {
                 if (item.SlotTypes.Count > 0 || item.SlotCount != 0)
                     issues.Add(prefix + "it is not worn, SlotTypes must be empty and SlotCount zero.");
@@ -231,7 +231,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (activation == null)
             {
                 if (item.Weapon != null || item.Potion != null || item.Type == RoguelikeItemType.Shield)
-                    issues.Add(prefix + "a weapon, a shield and a potion need Activation, or the player cannot use them.");
+                    issues.Add(prefix + "a weapon, a shield and a potion need Activation.");
 
                 return;
             }
@@ -240,7 +240,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                 issues.Add(prefix + "Activation has a missing or unknown Kind.");
 
             if (item.Type == RoguelikeItemType.Ammo || item.Type == RoguelikeItemType.Gold)
-                issues.Add(prefix + "only a worn item may have Activation.");
+                issues.Add(prefix + "only a worn item and a potion may have Activation.");
 
             if ((activation.Kind == RoguelikeActivationKind.Attack) != (item.Weapon != null))
                 issues.Add(prefix + "Activation Attack needs the Weapon block, and a weapon needs Activation Attack.");

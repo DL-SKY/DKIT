@@ -27,6 +27,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeItemDescriber _describer;
         private readonly RoguelikeEnemyDescriber _enemyDescriber;
+        private readonly RoguelikeSignDescriber _signDescriber;
         private readonly WindowsManager _windowsManager;
         private readonly ViewModelFactory _viewModelFactory;
 
@@ -55,8 +56,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         /// <summary>Worn items with a button.</summary>
         public IReadOnlyList<RoguelikeActionInfo> Items { get; private set; } = new List<RoguelikeActionInfo>();
 
-        /// <summary>Statuses of the hero with colors. Empty when there are none.</summary>
-        public string Statuses { get; private set; } = string.Empty;
+        /// <summary>Icons of the statuses of the hero.</summary>
+        public IReadOnlyList<RoguelikeSign> Signs { get; private set; } = new List<RoguelikeSign>();
 
         /// <summary>Level, experience and gold.</summary>
         public string Progress { get; private set; } = string.Empty;
@@ -95,6 +96,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeDefinitionsManager definitions,
             RoguelikeItemDescriber describer,
             RoguelikeEnemyDescriber enemyDescriber,
+            RoguelikeSignDescriber signDescriber,
             WindowsManager windowsManager,
             ViewModelFactory viewModelFactory)
         {
@@ -108,6 +110,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _definitions = definitions;
             _describer = describer;
             _enemyDescriber = enemyDescriber;
+            _signDescriber = signDescriber;
             _windowsManager = windowsManager;
             _viewModelFactory = viewModelFactory;
             _presenter.Changed += UpdateFromState;
@@ -134,7 +137,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (!_heroLogic.TryCreateActivation(uid, GetTargetId(), out RoguelikeHeroAction action))
                 return;
 
-            // A second tap during the turn must not drink one more potion or guard once more.
+            // A second tap during the turn must not guard once more.
             if (action.Command != RoguelikeHeroCommand.Attack && _presenter.IsTurnPlaying && _usedItemUid == uid)
                 return;
 
@@ -171,6 +174,18 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     _describer.Find(info.ItemId).Sprite);
         }
 
+        /// <summary>An icon of the hero.</summary>
+        public void ShowSignInfo(string id)
+        {
+            // The turns left may change by the end of the turn. The shield is gone by then, so its text is kept.
+            if (id != RoguelikeSignDescriber.GUARD_ID && IsInfoDelayed(() => ShowSignInfo(id)))
+                return;
+
+            RoguelikeSign sign = Signs.FirstOrDefault(item => item.Id == id);
+            if (sign.Id != null)
+                ShowInfo(sign.Name, sign.Text, sign.Sprite);
+        }
+
         /// <summary>A long press on the 3D window.</summary>
         public void ShowEnemyInfo(Vector2 screenPoint)
         {
@@ -191,17 +206,17 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
             int? percent = _heroLogic.TryGetTarget(out RoguelikeTarget target, enemyId) && target.Id == enemyId ? target.HitPercent : (int?)null;
             RoguelikeEnemyDef definition = _definitions.Enemies[enemy.EnemyId];
-            ShowInfo(definition.Name, _enemyDescriber.Describe(enemy, percent), definition.Sprite);
+            ShowInfo(definition.Name, _enemyDescriber.Describe(enemy, percent), definition.Sprite, _signDescriber.GetEnemySigns(enemy));
         }
 
         /// <summary>It is free: the hero only waits while the player reads.</summary>
-        public void ShowInfo(string title, string text, string sprite = null)
+        public void ShowInfo(string title, string text, string sprite = null, IReadOnlyList<RoguelikeSign> signs = null)
         {
-            if (IsInfoDelayed(() => ShowInfo(title, text, sprite)) || !CanOpenWindow())
+            if (IsInfoDelayed(() => ShowInfo(title, text, sprite, signs)) || !CanOpenWindow())
                 return;
 
             RoguelikeInfoViewModel model = _viewModelFactory.Create<RoguelikeInfoViewModel>();
-            model.Init(title, text, sprite);
+            model.Init(title, text, sprite, signs);
             OpenWindow<RoguelikeInfoView, RoguelikeInfoViewModel>(RoguelikeInfoView.Path, model);
         }
 
@@ -273,17 +288,6 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         {
             _isWindowOpen = false;
             UpdateFromState();
-        }
-
-        public void HoldStep(RoguelikeHeroCommand step)
-        {
-            _usedItemUid = null;
-            _presenter.HoldStep(step);
-        }
-
-        public void ReleaseStep()
-        {
-            _presenter.ReleaseStep();
         }
 
         public void DragLook(Vector2 screenPixels)
@@ -391,7 +395,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 UpdateProgress(raid);
                 if (raid?.Hero != null)
                 {
-                    Statuses = FormatStatuses(raid.Hero);
+                    Signs = _signDescriber.GetStatusSigns(raid.Hero);
                     ShowSurroundings(raid);
                 }
             }
@@ -407,18 +411,6 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
             int? next = _heroLogic.GetNextExperience();
             Progress = $"Герой {character.Level} ур., опыт {character.Experience}{(next.HasValue ? "/" + next : string.Empty)}\nЗолото: {raid.Gold}";
-        }
-
-        private string FormatStatuses(RoguelikeCreatureState hero)
-        {
-            List<string> parts = new List<string>();
-            foreach (RoguelikeStatusState status in hero.Statuses)
-            {
-                if (_definitions.Statuses.TryGetValue(status.StatusId, out RoguelikeStatusDef definition))
-                    parts.Add($"<color={definition.Color}>{definition.Name} {status.TurnsLeft}</color>");
-            }
-
-            return string.Join(", ", parts);
         }
 
         private void ShowSurroundings(RoguelikeRaidState raid)
@@ -476,7 +468,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     break;
                 case RoguelikeTurnEventKind.HeroDamaged:
                     AddMessage(turnEvent.StatusId != null
-                        ? $"Ты {GetStatusName(turnEvent.StatusId)}: {turnEvent.Damage}."
+                        ? $"Урон ({GetStatusName(turnEvent.StatusId)}): {turnEvent.Damage}."
                         : turnEvent.IsCritical ? $"Сильный удар: {turnEvent.Damage}!" : $"Враг ударил: {turnEvent.Damage}.");
                     Health = turnEvent.HealthLeft;
                     HitCount++;
@@ -506,6 +498,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     break;
                 case RoguelikeTurnEventKind.HeroGuarded:
                     AddMessage($"Закрылся щитом: защита +{turnEvent.Damage}.");
+                    // Till the end of the turn, then the state is shown again.
+                    Signs = Signs.Append(RoguelikeSignDescriber.GetGuardSign(turnEvent.Damage)).ToList();
                     break;
                 case RoguelikeTurnEventKind.HeroHealed:
                     AddMessage($"Здоровье +{turnEvent.Damage}.");

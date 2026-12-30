@@ -1,11 +1,14 @@
+using System.Collections.Generic;
+using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Raid;
 using TMPro;
 using UnityEngine;
 
 namespace Modules.Roguelike.Scripts.Implementation.LevelScene
 {
     /// <summary>
-    /// One enemy on the scene: a flat picture that faces the camera, a shadow and a short text above.
+    /// One enemy on the scene: a flat picture that faces the camera, a shadow and signs above the head.
     /// </summary>
     public sealed class RoguelikeEnemyView : MonoBehaviour
     {
@@ -19,31 +22,48 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private const float LUNGE_DISTANCE = 0.7f;
         private const float SHAKE_DISTANCE = 0.12f;
         private const float SHAKE_COUNT = 3f;
-        private const float TEXT_HEIGHT = 0.75f;
         private const float TEXT_RISE = 0.35f;
-        private const float TEXT_SIZE = 4f;
+        private const float TEXT_SIZE = 4.2f;
         private const float TEXT_ROOM = 0.6f;
-        private const float MARK_GAP = 0.06f;
-        private const float MARK_SIZE = 2.6f;
-        private const float MARK_ROOM = 0.45f;
-        private const float MARK_SHIFT = -0.15f;
+        private const float TEXT_GAP = 0.05f;
+        private const float TARGET_SIZE = 2.6f;
+        private const float MARK_ROOM = 0.35f;
 
-        // Two lines: the arrow and the chance to hit.
-        private const float TARGET_ROOM = 0.62f;
+        // The arrow is smaller than its room.
+        private const float SIGNS_RISE = 0.24f;
+
+        // At this distance the signs have their own size. Nearer and farther they stay almost the same on the screen.
+        private const float SIGN_DISTANCE = 5f;
+        private const float MIN_SIGN_SCALE = 0.46f;
+        private const float MAX_SIGN_SCALE = 1.6f;
+        private const float CEILING_GAP = 0.03f;
+
+        // The level, the experience and the gold are written at the top of the frame.
+        private const float FRAME_GAP = 0.22f;
+
+        // To the camera: the picture must not cut the signs.
+        private const float SIGN_SHIFT = 0.15f;
 
         private static readonly int FLASH_ID = Shader.PropertyToID("_Flash");
 
         private MaterialPropertyBlock _properties;
         private RoguelikeFigureView _figure;
         private TextMeshPro _text;
-        private TextMeshPro _mark;
+        private SpriteRenderer _textIcon;
+        private RoguelikeSignRowView _signs;
         private TextMeshPro _target;
         private RoguelikeEnemyAnimation _animation;
+        private IReadOnlyList<RoguelikeSign> _shownSigns = new List<RoguelikeSign>();
+        private float _signHeight;
+        private float _textHeight;
         private float _breathShift;
         private Vector3 _fromPoint;
         private float _moveTime = MOVE_SECONDS;
 
         public RoguelikeEnemyMood Mood { get; set; }
+
+        /// <summary>The hero sees it. Signs of a hidden enemy must not come out of a wall.</summary>
+        public bool IsSeen { get; set; }
 
         public Vector2Int Cell { get; private set; }
 
@@ -52,10 +72,13 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
 
         public bool IsMoving => _moveTime < MOVE_SECONDS;
 
-        public static RoguelikeEnemyView Create(Transform parent, string viewName, Texture2D texture, Texture2D shadow, Mesh mesh, Material material)
+        /// <param name="signHeight">From the feet to the lowest sign, in pixels of the picture.</param>
+        public static RoguelikeEnemyView Create(
+            Transform parent, string viewName, Texture2D texture, int signHeight, Texture2D shadow, Mesh mesh, Material material)
         {
             RoguelikeFigureView figure = RoguelikeFigureView.Create(parent, viewName, texture, shadow, mesh, material, PIXELS_PER_UNIT);
             RoguelikeEnemyView view = figure.gameObject.AddComponent<RoguelikeEnemyView>();
+            view._signHeight = signHeight / PIXELS_PER_UNIT;
             view.Build(figure);
             return view;
         }
@@ -118,33 +141,36 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             _figure.Body.localScale = new Vector3(_figure.Size.x, _figure.Size.y * height, 1f);
             _properties.SetFloat(FLASH_ID, flash);
             _figure.BodyRenderer.SetPropertyBlock(_properties);
-            // The ceiling must not cut the text of a tall enemy.
-            float textHeight = Mathf.Min(_figure.Size.y * TEXT_HEIGHT + part * TEXT_RISE, RoguelikeLevelGeometry.WALL_HEIGHT - TEXT_ROOM);
-            _text.transform.localPosition = Vector3.up * textHeight + Vector3.back * 0.1f;
+            // The head goes up when the enemy stretches.
+            _textHeight = _signHeight * Mathf.Max(height, 1f) + part * TEXT_RISE;
         }
 
-        public void ShowText(string text, Color color)
+        /// <param name="sprite">Icon before the text, or alone when the text is empty. A path in Resources, null when there is none.</param>
+        public void ShowText(string text, Color color, string sprite = null)
         {
             _text.text = text;
             _text.color = color;
-            // All of them are over the head.
-            _mark.enabled = false;
+            float shift = text.Length > 0 ? _text.GetPreferredValues(text).x * 0.5f + RoguelikeSignRowView.ICON_SIZE * 0.5f + TEXT_GAP : 0f;
+            RoguelikeSignRowView.ShowIcon(_textIcon, sprite == null ? null : Resources.Load<Sprite>(sprite), -shift);
+            // All of them take the same place.
+            _signs.gameObject.SetActive(false);
             _target.enabled = false;
         }
 
         /// <summary>Signs that stay above the enemy between turns.</summary>
-        /// <param name="hitPercent">Chance to hit the current target. Null for other enemies.</param>
-        /// <param name="scale">Makes the chance of a far enemy readable.</param>
-        public void ShowMark(string text, int? hitPercent, float scale = 1f)
+        public void ShowMarks(IReadOnlyList<RoguelikeSign> signs, bool isTarget)
         {
-            _mark.text = text;
-            _target.text = hitPercent.HasValue ? $"▼\n{hitPercent}%" : string.Empty;
-            // A tall enemy almost touches the ceiling, so its signs are over the head and not above it.
-            float room = hitPercent.HasValue ? TARGET_ROOM * scale : 0f;
-            float height = Mathf.Min(_figure.Size.y + MARK_GAP, RoguelikeLevelGeometry.WALL_HEIGHT - MARK_ROOM - room);
-            _target.transform.localScale = Vector3.one * scale;
-            _target.transform.localPosition = new Vector3(0f, height, MARK_SHIFT);
-            _mark.transform.localPosition = new Vector3(0f, height + room, MARK_SHIFT);
+            _shownSigns = signs;
+            _signs.Show(
+                signs.Select(sign => Resources.Load<Sprite>(sign.Sprite ?? string.Empty)).ToList(),
+                signs.Select(sign => sign.TurnsLeft).ToList());
+            _target.text = isTarget ? "▼" : string.Empty;
+        }
+
+        /// <summary>The state has ended in the middle of a turn. The rest of the signs change after it.</summary>
+        public void HideSign(string id)
+        {
+            ShowMarks(_shownSigns.Where(sign => sign.Id != id).ToList(), _target.text.Length > 0);
         }
 
         /// <param name="minSize">The least size of the touch zone in pixels: a far enemy is smaller than a finger. Zero for the picture itself.</param>
@@ -165,19 +191,41 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         {
             Animate(RoguelikeEnemyAnimation.None, 0f);
             _text.text = string.Empty;
-            _mark.enabled = true;
+            _textIcon.sprite = null;
+            _signs.gameObject.SetActive(true);
             _target.enabled = true;
         }
 
-        public void Face(Vector3 cameraForward)
+        public void Face(Camera view)
         {
-            _figure.Face(cameraForward);
+            _figure.Face(view.transform.forward);
+            Vector3 eye = view.transform.position;
+            float scale = Mathf.Clamp(Vector3.Distance(transform.position, eye) / SIGN_DISTANCE, MIN_SIGN_SCALE, MAX_SIGN_SCALE);
+            // An event over a tall enemy must not go out of the frame. Looking up and down does not count.
+            float depth = Vector3.Dot(transform.position - eye, transform.forward) - SIGN_SHIFT;
+            float frameTop = eye.y + depth * Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad) - transform.position.y;
+            float textHeight = Mathf.Min(_textHeight, frameTop - TEXT_ROOM * scale - FRAME_GAP);
+            PlaceSign(_text.transform, eye, textHeight, scale, TEXT_ROOM);
+            PlaceSign(_target.transform, eye, _signHeight, scale, MARK_ROOM);
+            PlaceSign(_signs.transform, eye, _signHeight + (_target.text.Length > 0 ? SIGNS_RISE * scale : 0f), scale, RoguelikeSignRowView.ICON_SIZE);
             if (_animation != RoguelikeEnemyAnimation.None)
                 return;
 
             float speed = Mood == RoguelikeEnemyMood.Asleep ? BREATH_SPEED * 0.5f : BREATH_SPEED;
             float breath = Mathf.Sin(Time.time * speed + _breathShift) * BREATH_SIZE;
             _figure.Body.localScale = new Vector3(_figure.Size.x * (1f - breath), _figure.Size.y * (1f + breath), 1f);
+        }
+
+        // The head of a tall enemy is just under the ceiling. A sign that does not fit there comes closer to the eye
+        // and gets smaller: on the screen it stays in the same place over the head, and the ceiling does not cut it.
+        private void PlaceSign(Transform sign, Vector3 eye, float height, float scale, float room)
+        {
+            Vector3 point = transform.position + Vector3.up * height - transform.forward * SIGN_SHIFT;
+            float top = point.y + room * scale - eye.y;
+            float limit = RoguelikeLevelGeometry.WALL_HEIGHT - CEILING_GAP - eye.y;
+            float part = IsSeen && top > limit ? limit / top : 1f;
+            sign.position = Vector3.Lerp(eye, point, part);
+            sign.localScale = Vector3.one * (scale * part);
         }
 
         private void Build(RoguelikeFigureView figure)
@@ -188,9 +236,10 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             _figure.BodyRenderer.GetPropertyBlock(_properties);
 
             _text = CreateText("Text", TEXT_SIZE);
-            _mark = CreateText("Mark", MARK_SIZE);
-            _target = CreateText("Target", MARK_SIZE);
-            ShowMark(string.Empty, null);
+            _textIcon = RoguelikeSignRowView.CreateIcon(_text.transform);
+            _signs = RoguelikeSignRowView.Create(transform);
+            _target = CreateText("Target", TARGET_SIZE);
+            ShowMarks(new List<RoguelikeSign>(), false);
             Stop();
         }
 

@@ -1,6 +1,7 @@
 {
   "Name": "горит",
-  "Color": "#FF8A3C",
+  "Description": "Огонь жжёт в конце каждого хода и мешает защищаться.",
+  "Sprite": "Statuses/Roguelike/Burning",
   "Turns": 3,
   "Damage": "2",
   "ArmorClass": -2,

@@ -3,7 +3,7 @@ using Newtonsoft.Json;
 namespace Modules.Roguelike.Scripts.Implementation.Definitions
 {
     /// <summary>
-    /// Behavior of a worn item on its button. Damage and healing stay in the blocks of the item.
+    /// Behavior of an item when it is used. Damage and healing stay in the blocks of the item.
     /// </summary>
     public sealed class RoguelikeActivationDef
     {

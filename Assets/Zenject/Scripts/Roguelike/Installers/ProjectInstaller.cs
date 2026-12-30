@@ -60,6 +60,7 @@ namespace Zenject.Scripts.Roguelike.Installers
             Container.Bind<RoguelikeEnemyFightLogic>().AsSingle();
             Container.Bind<RoguelikeEnemyLogic>().AsSingle();
             Container.Bind<RoguelikeEnemyDescriber>().AsSingle();
+            Container.Bind<RoguelikeSignDescriber>().AsSingle();
             Container.Bind<RoguelikeHeroAttackLogic>().AsSingle();
             Container.Bind<RoguelikeTurnLogic>().AsSingle();
             Container.Bind<RoguelikeRaidTravel>().AsSingle();

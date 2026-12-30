@@ -1,5 +1,6 @@
 using System;
 using Modules.Initializer.Scripts.Tasks;
+using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.State;
 
 namespace Modules.Roguelike.Scripts.Implementation.Initialization
@@ -7,10 +8,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
     public sealed class RoguelikeStateInitTask : TaskBase
     {
         private readonly RoguelikeStateManager _stateManager;
+        private readonly RoguelikeEquipmentRules _equipmentRules;
 
-        public RoguelikeStateInitTask(int weight, RoguelikeStateManager stateManager) : base(weight)
+        public RoguelikeStateInitTask(int weight, RoguelikeStateManager stateManager, RoguelikeEquipmentRules equipmentRules) : base(weight)
         {
             _stateManager = stateManager;
+            _equipmentRules = equipmentRules;
         }
 
         public override void Run()
@@ -33,6 +36,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
                 return;
             }
 
+            _stateManager.TakeOffLostItems(_equipmentRules);
             UnityEngine.Debug.Log($"[Roguelike] Profile ready. Player {_stateManager.State.PlayerId}.");
             Complete();
         }

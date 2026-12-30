@@ -18,7 +18,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeHeroLogic _heroLogic;
         private readonly RoguelikeLevelMapCache _maps;
-        private readonly RoguelikeEnemyLogic _enemyLogic;
+        private readonly RoguelikeSignDescriber _signDescriber;
 
         private RoguelikeLevelRoot _root;
         private RoguelikeHeroMotion _heroMotion;
@@ -55,13 +55,13 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             RoguelikeDefinitionsManager definitions,
             RoguelikeHeroLogic heroLogic,
             RoguelikeLevelMapCache maps,
-            RoguelikeEnemyLogic enemyLogic)
+            RoguelikeSignDescriber signDescriber)
         {
             _stateManager = stateManager;
             _definitions = definitions;
             _heroLogic = heroLogic;
             _maps = maps;
-            _enemyLogic = enemyLogic;
+            _signDescriber = signDescriber;
             _stateManager.EquipmentChanged += ShowHands;
         }
 
@@ -101,7 +101,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             RoguelikeLevelLighting.Apply(level, style.Light);
             RoguelikeCameraFrame.Attach(camera);
             _enemies = _root.gameObject.AddComponent<RoguelikeEnemiesView>();
-            _enemies.Init(raid.Enemies, _definitions, camera.transform, _root);
+            _enemies.Init(raid.Enemies, _definitions, camera, _root);
             _enemies.EventStarted += OnTurnEventStarted;
             _floor = _root.gameObject.AddComponent<RoguelikeFloorView>();
             _floor.Init(raid, _definitions, camera.transform, _enemies);
@@ -144,7 +144,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 ChosenEnemyId = 0;
 
             _markedEnemyId = target?.Id ?? 0;
-            _enemies.ShowMarks(raid.Enemies, target, _enemyLogic.IsExtraActionNext);
+            _enemies.ShowMarks(raid.Enemies, _heroLogic.FindVisibleEnemies(), _markedEnemyId, _signDescriber.GetEnemySigns);
         }
 
         private void OnTurnEventStarted(RoguelikeTurnEvent turnEvent)
@@ -282,19 +282,6 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 UnityEngine.Debug.LogError("[Roguelike] " + string.Join("\n", issues));
 
             return style;
-        }
-
-        /// <summary>Makes a step and keeps walking until <see cref="ReleaseStep"/> or a wall.</summary>
-        public void HoldStep(RoguelikeHeroCommand step)
-        {
-            if (_heroMotion != null)
-                _heroMotion.Hold(step);
-        }
-
-        public void ReleaseStep()
-        {
-            if (_heroMotion != null)
-                _heroMotion.Release();
         }
 
         /// <param name="screenPixels">Movement of the pointer since the last call.</param>

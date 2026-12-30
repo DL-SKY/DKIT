@@ -2,10 +2,8 @@
   "Type": "Potion",
   "Name": "Зелье полной перезарядки",
   "StackSize": 5,
-  "SlotTypes": [
-    "Belt"
-  ],
-  "SlotCount": 1,
+  "SlotTypes": [],
+  "SlotCount": 0,
   "ArmorClass": 0,
   "Potion": {
     "Heal": null,

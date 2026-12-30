@@ -239,11 +239,17 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 int turns = command == RoguelikeHeroCommand.StepForward ? 0
                     : command == RoguelikeHeroCommand.StepRight ? 1
                     : command == RoguelikeHeroCommand.StepBack ? 2 : 3;
-                if (_game.Raid.Hero.Facing.Turn(turns).ToOffset() == step && _game.Logic.IsStep(command))
+                if (_game.Raid.Hero.Facing.Turn(turns).ToOffset() == step && IsStep(command))
                     return game => game.Execute(command);
             }
 
             return game => game.Execute(RoguelikeHeroCommand.Wait);
+        }
+
+        private bool IsStep(RoguelikeHeroCommand command)
+        {
+            RoguelikeLevel level = RoguelikeLevelStateMapper.ToLevel(_game.Raid.Level);
+            return RoguelikeHeroRules.Resolve(level, _game.Raid, command).Kind == RoguelikeHeroMoveKind.Step;
         }
 
         // To the nearest chest or thing, then to the way down.

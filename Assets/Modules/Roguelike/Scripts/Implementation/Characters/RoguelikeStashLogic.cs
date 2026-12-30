@@ -28,7 +28,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             return profile.Stash.Items.Count < Size || HasStackFor(profile.Stash.Items, itemId);
         }
 
-        /// <summary>At least one piece fits into the backpack or on the belt.</summary>
+        /// <summary>At least one piece fits into the backpack.</summary>
         public bool CanTake(RoguelikeCharacterState character, string itemId)
         {
             return _backpackLogic.CanTake(character, itemId);

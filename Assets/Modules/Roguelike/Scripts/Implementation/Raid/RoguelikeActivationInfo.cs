@@ -11,7 +11,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         public readonly string ItemId;
         public readonly RoguelikeActivationKind Kind;
 
-        /// <summary>Potions in the stack or shots of the weapon. Null when there is nothing to count.</summary>
+        /// <summary>Shots of the weapon. Null when there is nothing to count.</summary>
         public readonly int? Count;
         public readonly RoguelikeBlockReason Reason;
 

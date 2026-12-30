@@ -63,5 +63,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         /// <summary>Path from a Resources folder, without an extension.</summary>
         public string Sprite;
+
+        /// <summary>From the feet to the lowest sign above the enemy, in pixels of the picture. It must be over the head.</summary>
+        public int SignHeight;
     }
 }

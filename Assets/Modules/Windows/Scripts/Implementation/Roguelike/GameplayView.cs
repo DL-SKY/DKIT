@@ -1,3 +1,4 @@
+using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.LevelScene;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Windows.Scripts.Base;
@@ -9,7 +10,7 @@ using UnityEngine.UI;
 namespace Modules.Windows.Scripts.Implementation.Roguelike
 {
     /// <summary>
-    /// Core gameplay controls. A short tap on a button acts, a long one shows information. The step buttons walk while they are held.
+    /// Core gameplay controls. A short tap on a button acts, a long one shows information.
     /// </summary>
     public sealed class GameplayView : ViewBase<GameplayViewModel>
     {
@@ -22,10 +23,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private const float LEVEL_COVER_POWER = 2.2f;
         private const int MINI_MAP_CELLS = 13;
 
-        [SerializeField] private HoldButton _stepForwardButton;
-        [SerializeField] private HoldButton _stepRightButton;
-        [SerializeField] private HoldButton _stepBackButton;
-        [SerializeField] private HoldButton _stepLeftButton;
+        [SerializeField] private PressButton _stepForwardButton;
+        [SerializeField] private PressButton _stepRightButton;
+        [SerializeField] private PressButton _stepBackButton;
+        [SerializeField] private PressButton _stepLeftButton;
         [SerializeField] private PressButton _turnRightButton;
         [SerializeField] private PressButton _turnLeftButton;
         [SerializeField] private PressButton _waitButton;
@@ -37,6 +38,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private DragArea _lookArea;
         [SerializeField] private TMP_Text _turnText;
         [SerializeField] private TMP_Text _healthText;
+        [Tooltip("Statuses of the hero near the health.")]
+        [SerializeField] private RoguelikeActionRowView _signs;
         [SerializeField] private TMP_Text _targetText;
         [SerializeField] private TMP_Text _messageText;
         [SerializeField] private TMP_Text _depthText;
@@ -87,14 +90,14 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _lookArea.Released += ReleaseLook;
             _lookArea.Tapped += Interact;
             _lookArea.LongPressed += ShowEnemyInfo;
-            _stepForwardButton.Pressed += StepForward;
-            _stepForwardButton.Released += ReleaseStep;
-            _stepRightButton.Pressed += StepRight;
-            _stepRightButton.Released += ReleaseStep;
-            _stepBackButton.Pressed += StepBack;
-            _stepBackButton.Released += ReleaseStep;
-            _stepLeftButton.Pressed += StepLeft;
-            _stepLeftButton.Released += ReleaseStep;
+            _stepForwardButton.Tapped += StepForward;
+            _stepForwardButton.LongPressed += ShowStepInfo;
+            _stepRightButton.Tapped += StepRight;
+            _stepRightButton.LongPressed += ShowStepInfo;
+            _stepBackButton.Tapped += StepBack;
+            _stepBackButton.LongPressed += ShowStepInfo;
+            _stepLeftButton.Tapped += StepLeft;
+            _stepLeftButton.LongPressed += ShowStepInfo;
             _turnRightButton.Tapped += TurnRight;
             _turnRightButton.LongPressed += ShowTurnInfo;
             _turnLeftButton.Tapped += TurnLeft;
@@ -105,6 +108,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _skills.LongPressed += _viewModel.ShowSkillInfo;
             _items.Tapped += _viewModel.UseItem;
             _items.LongPressed += _viewModel.ShowItemInfo;
+            _signs.Tapped += _viewModel.ShowSignInfo;
+            _signs.LongPressed += _viewModel.ShowSignInfo;
             _backpackButton.Tapped += _viewModel.OpenBackpack;
             _backpackButton.LongPressed += ShowBackpackInfo;
             _menuButton.onClick.AddListener(ReturnToMenu);
@@ -120,14 +125,14 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _lookArea.Released -= ReleaseLook;
             _lookArea.Tapped -= Interact;
             _lookArea.LongPressed -= ShowEnemyInfo;
-            _stepForwardButton.Pressed -= StepForward;
-            _stepForwardButton.Released -= ReleaseStep;
-            _stepRightButton.Pressed -= StepRight;
-            _stepRightButton.Released -= ReleaseStep;
-            _stepBackButton.Pressed -= StepBack;
-            _stepBackButton.Released -= ReleaseStep;
-            _stepLeftButton.Pressed -= StepLeft;
-            _stepLeftButton.Released -= ReleaseStep;
+            _stepForwardButton.Tapped -= StepForward;
+            _stepForwardButton.LongPressed -= ShowStepInfo;
+            _stepRightButton.Tapped -= StepRight;
+            _stepRightButton.LongPressed -= ShowStepInfo;
+            _stepBackButton.Tapped -= StepBack;
+            _stepBackButton.LongPressed -= ShowStepInfo;
+            _stepLeftButton.Tapped -= StepLeft;
+            _stepLeftButton.LongPressed -= ShowStepInfo;
             _turnRightButton.Tapped -= TurnRight;
             _turnRightButton.LongPressed -= ShowTurnInfo;
             _turnLeftButton.Tapped -= TurnLeft;
@@ -138,6 +143,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _skills.LongPressed -= _viewModel.ShowSkillInfo;
             _items.Tapped -= _viewModel.UseItem;
             _items.LongPressed -= _viewModel.ShowItemInfo;
+            _signs.Tapped -= _viewModel.ShowSignInfo;
+            _signs.LongPressed -= _viewModel.ShowSignInfo;
             _backpackButton.Tapped -= _viewModel.OpenBackpack;
             _backpackButton.LongPressed -= ShowBackpackInfo;
             _menuButton.onClick.RemoveListener(ReturnToMenu);
@@ -164,7 +171,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private void UpdateAll()
         {
             _turnText.text = "Ход: " + _viewModel.TurnCount;
-            _healthText.text = $"Здоровье: {_viewModel.Health}/{_viewModel.MaxHealth} {_viewModel.Statuses}";
+            _healthText.text = $"Здоровье: {_viewModel.Health}/{_viewModel.MaxHealth}";
+            _signs.Show(_viewModel.Signs.Select(RoguelikeActionInfo.FromSign).ToList());
             _targetText.text = _viewModel.Target.HasValue
                 ? $"{_viewModel.Target.Value.Name}: {_viewModel.Target.Value.Health}/{_viewModel.Target.Value.MaxHealth}, попадание {_viewModel.Target.Value.HitPercent}%"
                 : string.Empty;
@@ -239,6 +247,11 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _mapPanel.SetActive(false);
         }
 
+        private void ShowStepInfo()
+        {
+            _viewModel.ShowInfo("Шаг", "Наёмник переходит на соседнюю клетку и смотрит в ту же сторону. Тратит ход. «Вперёд» во врага — удар.");
+        }
+
         private void ShowTurnInfo()
         {
             _viewModel.ShowInfo("Поворот", "Наёмник поворачивается на месте. Ход не тратится.");
@@ -266,22 +279,22 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         private void StepForward()
         {
-            _viewModel.HoldStep(RoguelikeHeroCommand.StepForward);
+            _viewModel.Send(RoguelikeHeroCommand.StepForward);
         }
 
         private void StepRight()
         {
-            _viewModel.HoldStep(RoguelikeHeroCommand.StepRight);
+            _viewModel.Send(RoguelikeHeroCommand.StepRight);
         }
 
         private void StepBack()
         {
-            _viewModel.HoldStep(RoguelikeHeroCommand.StepBack);
+            _viewModel.Send(RoguelikeHeroCommand.StepBack);
         }
 
         private void StepLeft()
         {
-            _viewModel.HoldStep(RoguelikeHeroCommand.StepLeft);
+            _viewModel.Send(RoguelikeHeroCommand.StepLeft);
         }
 
         private void DragLook(Vector2 screenPixels)
@@ -292,11 +305,6 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private void ReleaseLook()
         {
             _viewModel.ReleaseLook();
-        }
-
-        private void ReleaseStep()
-        {
-            _viewModel.ReleaseStep();
         }
 
         private void TurnRight()

@@ -1,11 +1,13 @@
+using Modules.Roguelike.Scripts.Implementation.Raid;
+
 namespace Modules.Windows.Scripts.Implementation.Roguelike
 {
     /// <summary>
-    /// What a square button of a skill or of a worn item shows.
+    /// What a square button of a skill, of a worn item or of a status shows.
     /// </summary>
     public readonly struct RoguelikeActionInfo
     {
-        /// <summary>Id of the skill or uid of the item.</summary>
+        /// <summary>Id of the skill or of the status, uid of the item.</summary>
         public readonly string Id;
 
         /// <summary>Path of the picture in Resources.</summary>
@@ -25,6 +27,11 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             Count = count;
             TurnsLeft = turnsLeft;
             CanUse = canUse;
+        }
+
+        public static RoguelikeActionInfo FromSign(RoguelikeSign sign)
+        {
+            return new RoguelikeActionInfo(sign.Id, sign.Sprite, sign.TurnsLeft, 0, true);
         }
     }
 }

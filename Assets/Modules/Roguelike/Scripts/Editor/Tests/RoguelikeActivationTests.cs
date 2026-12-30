@@ -10,7 +10,7 @@ using NUnit.Framework;
 namespace Modules.Roguelike.Scripts.Editor.Tests
 {
     /// <summary>
-    /// Buttons of worn items: weapons, a shield, potions on the belt.
+    /// Buttons of worn items: weapons, a shield.
     /// </summary>
     public sealed class RoguelikeActivationTests
     {
@@ -49,16 +49,14 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Wear("LeatherArmor", "Body");
             Wear("WoodenShield", "LeftHand");
             Wear("Sword", "RightHand");
-            Wear("HealingPotion", "Belt1", 3);
+            Hero.Items.Add(Create("HealingPotion", 3));
             Hero.Items.Add(Create("Dagger"));
 
             List<RoguelikeActivationInfo> buttons = _logic.GetActivations();
-            CollectionAssert.AreEqual(new[] { "Sword", "WoodenShield", "HealingPotion" }, buttons.Select(info => info.ItemId));
+            CollectionAssert.AreEqual(new[] { "Sword", "WoodenShield" }, buttons.Select(info => info.ItemId));
             Assert.AreEqual(RoguelikeBlockReason.NoTarget, buttons[0].Reason);
             Assert.IsNull(buttons[0].Count);
             Assert.IsTrue(buttons[1].CanUse);
-            Assert.AreEqual(RoguelikeBlockReason.Useless, buttons[2].Reason);
-            Assert.AreEqual(3, buttons[2].Count);
         }
 
         [Test]
@@ -142,34 +140,6 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
-        public void TakenPotionsFillTheBeltFirst()
-        {
-            Start("Warrior");
-            Clear();
-            RoguelikeBackpackLogic backpack = new RoguelikeBackpackLogic(_definitions, new RoguelikeCharacterCalculator(_definitions));
-
-            backpack.Take(Hero, Create("HealingPotion", 4));
-            Assert.AreEqual(4, Hero.FindEquipped("Belt1").Count);
-            backpack.Take(Hero, Create("HealingPotion", 3));
-            Assert.AreEqual(5, Hero.FindEquipped("Belt1").Count);
-            Assert.AreEqual(2, Hero.FindEquipped("Belt2").Count);
-
-            backpack.Take(Hero, Create("CooldownPotion"));
-            Assert.IsFalse(Hero.IsEquipped(Hero.Items.Find(item => item.ItemId == "CooldownPotion").Uid));
-        }
-
-        [Test]
-        public void TakenPotionPrefersTheBeltToAStackInTheBackpack()
-        {
-            Start("Warrior");
-            Clear();
-            Hero.Items.Add(Create("HealingPotion"));
-            new RoguelikeBackpackLogic(_definitions, new RoguelikeCharacterCalculator(_definitions)).Take(Hero, Create("HealingPotion", 2));
-            Assert.AreEqual(2, Hero.FindEquipped("Belt1").Count);
-            Assert.AreEqual(1, Hero.Items[0].Count);
-        }
-
-        [Test]
         public void ChosenEnemyOutOfReachBlocksTheButtonInsteadOfAnotherTarget()
         {
             Start("Warrior", RoguelikeTestLevels.CreateEnemy(1, 2, 2), RoguelikeTestLevels.CreateEnemy(2, 4, 1));
@@ -221,32 +191,30 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
-        public void TheLastPotionFreesTheBelt()
+        public void ItemFromARemovedSlotReturnsToAnOverfullBackpack()
         {
             Start("Warrior");
-            Clear();
-            string potion = Wear("HealingPotion", "Belt1");
+            RoguelikeCharacterCalculator calculator = new RoguelikeCharacterCalculator(_definitions);
+            while (calculator.Calculate(Hero).BackpackUsed < calculator.Calculate(Hero).BackpackSize)
+                Hero.Items.Add(Create("Dagger"));
+
+            int used = calculator.Calculate(Hero).BackpackUsed;
+            Dictionary<string, string> worn = new Dictionary<string, string>(Hero.Equipment);
+            string potion = Wear("HealingPotion", "Belt1", 3);
+            RoguelikeCharacterState candidate = new RoguelikeCharacterFactory(_definitions).Create("Mage", "Human");
+            candidate.Items.Add(Create("CooldownPotion"));
+            candidate.Equipment["Belt2"] = candidate.Items.Last().Uid;
+            _stateManager.State.Candidates = new List<RoguelikeCharacterState> { candidate };
+
+            _stateManager.TakeOffLostItems(new RoguelikeEquipmentRules(_definitions, calculator));
+            Assert.IsFalse(candidate.IsEquipped(candidate.Items.Last().Uid));
+            Assert.AreEqual(used + 1, calculator.Calculate(Hero).BackpackUsed);
+            Assert.AreEqual(3, Hero.FindItem(potion).Count);
+            CollectionAssert.AreEquivalent(worn, Hero.Equipment);
+
             Raid.Hero.Health = 5;
-
-            Assert.IsTrue(_logic.TryCreateActivation(potion, 0, out RoguelikeHeroAction action));
-            Execute(action);
-            Assert.IsNull(Hero.FindEquipped("Belt1"));
-            Assert.IsFalse(Hero.Equipment.ContainsValue(potion));
-            Assert.IsEmpty(_logic.GetActivations());
-        }
-
-        [Test]
-        public void SecondPotionTakesTheFreeBeltSlot()
-        {
-            Start("Warrior");
-            Clear();
-            string first = Wear("HealingPotion", "Belt1");
-            RoguelikeItemState second = Create("CooldownPotion");
-            Hero.Items.Add(second);
-
-            Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.Equip, itemUid: second.Uid));
-            Assert.AreEqual(first, Hero.Equipment["Belt1"]);
-            Assert.AreEqual(second.Uid, Hero.Equipment["Belt2"]);
+            Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.UseItem, itemUid: potion));
+            Assert.AreEqual(2, Hero.FindItem(potion).Count);
         }
 
         [TestCase(false, "LeftHand")]

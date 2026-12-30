@@ -1,0 +1,42 @@
+using System.Collections.Generic;
+using System.Linq;
+using Modules.Roguelike.Scripts.Implementation.Characters;
+using Modules.State.Scripts.Actions.Core;
+using Modules.State.Scripts.Actions.Models;
+
+namespace Modules.Roguelike.Scripts.Implementation.State.Actions
+{
+    /// <summary>
+    /// Moves items from slots that the race does not have any more to the backpack, for characters and candidates.
+    /// </summary>
+    public sealed class TakeOffLostRoguelikeItemsStateAction : StateActionBase<RoguelikeProfile>
+    {
+        private readonly RoguelikeEquipmentRules _rules;
+
+        public override StateChangeSource Source => StateChangeSource.Profile;
+
+        public TakeOffLostRoguelikeItemsStateAction(RoguelikeEquipmentRules rules)
+        {
+            _rules = rules;
+        }
+
+        public bool HasWork(RoguelikeProfile state)
+        {
+            return GetCharacters(state).Any(character => _rules.FindLost(character).Count > 0);
+        }
+
+        public override void Execute(RoguelikeProfile state)
+        {
+            foreach (RoguelikeCharacterState character in GetCharacters(state))
+            {
+                foreach (string itemUid in _rules.FindLost(character))
+                    RoguelikeEquipmentRules.TakeOff(character, itemUid);
+            }
+        }
+
+        private static IEnumerable<RoguelikeCharacterState> GetCharacters(RoguelikeProfile state)
+        {
+            return state.Characters.Concat(state.Candidates ?? new List<RoguelikeCharacterState>());
+        }
+    }
+}

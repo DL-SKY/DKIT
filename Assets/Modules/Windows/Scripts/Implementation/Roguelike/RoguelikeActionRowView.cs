@@ -16,6 +16,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         private readonly List<RoguelikeActionButtonView> _buttons = new List<RoguelikeActionButtonView>();
 
+        /// <summary>Width of all shown buttons.</summary>
+        public float ContentWidth => _root.rect.width;
+
         public event Action<string> Tapped;
         public event Action<string> LongPressed;
 

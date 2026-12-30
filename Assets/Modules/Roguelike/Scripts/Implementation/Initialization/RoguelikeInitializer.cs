@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Modules.Initializer.Scripts.Core;
 using Modules.Initializer.Scripts.Tasks;
+using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Modules.Utils.Scripts.Components;
@@ -38,7 +39,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
             var tasks = new List<TaskBase>
             {
                 new RoguelikeDefinitionsInitTask(TASK_WEIGHT, definitions),
-                new RoguelikeStateInitTask(TASK_WEIGHT, state),
+                new RoguelikeStateInitTask(TASK_WEIGHT, state, container.Resolve<RoguelikeEquipmentRules>()),
                 new RoguelikeLoadSceneTask(TASK_WEIGHT, RoguelikeSceneNames.MAIN_MENU, coroutineHolder),
                 new RoguelikeCameraInitTask(TASK_WEIGHT, definitions),
                 new PauseTask(updater, FULL_BAR_PAUSE_SECONDS, 0),

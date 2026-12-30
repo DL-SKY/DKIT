@@ -17,8 +17,5 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
         /// <summary>There is no free cell to leap to.</summary>
         NoWay,
-
-        /// <summary>A potion would do nothing.</summary>
-        Useless,
     }
 }

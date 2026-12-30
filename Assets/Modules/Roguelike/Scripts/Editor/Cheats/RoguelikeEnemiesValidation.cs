@@ -74,6 +74,9 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (enemy.DropChance < 0 || enemy.DropChance > 100)
                 issues.Add(prefix + "DropChance must be from 0 to 100.");
 
+            if (enemy.SignHeight <= 0)
+                issues.Add(prefix + "SignHeight must be greater than zero.");
+
             RoguelikeLootValidation.CheckGold(enemy.Gold, "Gold", 0, prefix, issues);
             Texture2D sprite = string.IsNullOrEmpty(enemy.Sprite) ? null : Resources.Load<Texture2D>(enemy.Sprite);
             int maxHeight = (int)(RoguelikeLevelGeometry.WALL_HEIGHT * RoguelikeEnemyView.PIXELS_PER_UNIT);

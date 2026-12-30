@@ -1,6 +1,7 @@
 {
   "Name": "не оглушить",
-  "Color": "#B8C4D8",
+  "Description": "Оглушить снова пока нельзя.",
+  "Sprite": "Statuses/Roguelike/StunImmunity",
   "Turns": 3,
   "Damage": null,
   "ArmorClass": 0,

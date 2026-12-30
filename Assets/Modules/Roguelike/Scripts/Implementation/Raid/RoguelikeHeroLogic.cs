@@ -56,12 +56,6 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             return true;
         }
 
-        /// <summary>True when the command moves the hero now, and does not hit an enemy or a wall.</summary>
-        public bool IsStep(RoguelikeHeroCommand command)
-        {
-            return Is(command, RoguelikeHeroMoveKind.Step);
-        }
-
         /// <summary>The hero looks at a secret wall and can open it.</summary>
         public bool CanOpenWall()
         {
@@ -163,9 +157,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 if (info.ItemUid != itemUid)
                     continue;
 
-                RoguelikeHeroCommand command = info.Kind == RoguelikeActivationKind.Attack ? RoguelikeHeroCommand.Attack
-                    : info.Kind == RoguelikeActivationKind.Guard ? RoguelikeHeroCommand.Guard
-                    : RoguelikeHeroCommand.UseItem;
+                RoguelikeHeroCommand command = info.Kind == RoguelikeActivationKind.Attack ? RoguelikeHeroCommand.Attack : RoguelikeHeroCommand.Guard;
                 action = new RoguelikeHeroAction(command, command == RoguelikeHeroCommand.Attack ? targetId : 0, itemUid: itemUid);
                 return true;
             }
@@ -189,12 +181,6 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                         reason = RoguelikeBlockReason.NoAmmo;
                     else
                         reason = FindTargetReason(FindTargets(item.Uid), targetId);
-
-                    break;
-                case RoguelikeActivationKind.Drink:
-                    count = item.Count;
-                    if (!CanDrink(item.Uid))
-                        reason = RoguelikeBlockReason.Useless;
 
                     break;
             }

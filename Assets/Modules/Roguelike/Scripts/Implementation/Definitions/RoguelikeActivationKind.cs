@@ -1,7 +1,7 @@
 namespace Modules.Roguelike.Scripts.Implementation.Definitions
 {
     /// <summary>
-    /// What the button of a worn item does. It always spends a turn.
+    /// What using an item does. It always spends a turn.
     /// </summary>
     public enum RoguelikeActivationKind
     {

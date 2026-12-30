@@ -134,6 +134,14 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             return true;
         }
 
+        /// <summary>A profile may be older than the slots of its race. What was worn in a removed slot goes to the backpack, even an overfull one.</summary>
+        public void TakeOffLostItems(RoguelikeEquipmentRules rules)
+        {
+            TakeOffLostRoguelikeItemsStateAction action = new TakeOffLostRoguelikeItemsStateAction(rules);
+            if (action.HasWork(State))
+                ApplyAndTrySave(action, true);
+        }
+
         public bool TakeOffItem(string characterId, string itemUid)
         {
             if (!ApplyAndTrySave(new TakeOffRoguelikeItemStateAction(characterId, itemUid), true))

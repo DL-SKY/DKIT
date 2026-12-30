@@ -85,9 +85,9 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             CollectionAssert.AreEqual(new[] { "Sword", "WoodenShield", "ChainMail" }, warrior.StartingItems.Select(item => item.Id));
 
             List<RoguelikeSlotDef> slots = _definitions.Races["Human"].Slots;
-            CollectionAssert.AreEqual(new[] { "RightHand", "LeftHand", "Body", "Belt1", "Belt2" }, slots.Select(slot => slot.Id));
+            CollectionAssert.AreEqual(new[] { "RightHand", "LeftHand", "Body" }, slots.Select(slot => slot.Id));
             CollectionAssert.AreEqual(
-                new[] { RoguelikeSlotSide.Right, RoguelikeSlotSide.Left, RoguelikeSlotSide.None, RoguelikeSlotSide.None, RoguelikeSlotSide.None },
+                new[] { RoguelikeSlotSide.Right, RoguelikeSlotSide.Left, RoguelikeSlotSide.None },
                 slots.Select(slot => slot.Side));
 
             RoguelikeItemDef sword = _definitions.Items["Sword"];

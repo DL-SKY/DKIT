@@ -17,5 +17,6 @@
   "Experience": 8,
   "DropChance": 15,
   "Gold": "d6",
-  "Sprite": "Enemies/Roguelike/Archer"
+  "Sprite": "Enemies/Roguelike/Archer",
+  "SignHeight": 42
 }

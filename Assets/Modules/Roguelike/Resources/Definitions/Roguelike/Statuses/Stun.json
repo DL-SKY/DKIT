@@ -1,6 +1,7 @@
 {
   "Name": "оглушён",
-  "Color": "#FFE066",
+  "Description": "Не может ни двигаться, ни бить. Готовый замах срывается.",
+  "Sprite": "Statuses/Roguelike/Stun",
   "Turns": 1,
   "Damage": null,
   "ArmorClass": 0,

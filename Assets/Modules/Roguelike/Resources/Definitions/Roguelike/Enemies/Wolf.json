@@ -17,5 +17,6 @@
   "Experience": 7,
   "DropChance": 5,
   "Gold": null,
-  "Sprite": "Enemies/Roguelike/Wolf"
+  "Sprite": "Enemies/Roguelike/Wolf",
+  "SignHeight": 37
 }

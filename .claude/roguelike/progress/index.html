@@ -47,7 +47,7 @@ ul { margin:6px 0; padding-left:20px; } li { max-width:72ch; }
 <tr><td>8</td><td>Статистика, проверка сохранения</td><td class="done">Готов</td></tr>
 <tr><td>—</td><td>Новый экран вылазки, выбор цели</td><td class="done">Готов</td></tr>
 </table></div>
-<p class="soft">На телефоне пока ничего не проверено. В git шаг 2 и дальше не записаны: ждут твоего разрешения.</p>
+<p class="soft">На телефоне пока ничего не проверено. Шаги 1–8 записаны в git, последние правки экрана ждут твоего разрешения.</p>
 </section>
 
 <!-- STEPS -->
@@ -56,18 +56,25 @@ ul { margin:6px 0; padding-left:20px; } li { max-width:72ch; }
 <p class="status done">Готов, два ревью пройдены</p>
 <p>Кнопки с иконками вместо надписей: умения, надетые предметы, движение. Бьёт кнопка оружия или умения, касание врага только выбирает цель.</p>
 <div class="shots">
-<figure><img src="shots/s9_target.png" alt="Лук, выбран Громила"><figcaption>Касание выбрало Громилу. Под отметкой — шанс попадания</figcaption></figure>
-<figure><img src="shots/s9_enemy.png" alt="Окно со сведениями о Громиле"><figcaption>Долгое касание врага открывает сведения о нём</figcaption></figure>
-<figure><img src="shots/s9_shield.png" alt="Воин закрылся щитом"><figcaption>Щит: +4 к защите на ответный ход врагов</figcaption></figure>
-<figure><img src="shots/s9_skills.png" alt="Ряд умений с прокруткой"><figcaption>Много умений — ряд прокручивается. Здесь они выданы для проверки</figcaption></figure>
+<figure><img src="shots/s9_target.png" alt="Три врага, над ними иконки"><figcaption>Иконки состояний: спит, горит, не оглушить. Число — ходы</figcaption></figure>
+<figure><img src="shots/s9_near.png" alt="Громила вплотную, над ним три иконки"><figcaption>Вплотную. Статусы наёмника — рядом со здоровьем, их можно нажать</figcaption></figure>
+<figure><img src="shots/s9_step.png" alt="Окно с подсказкой «Шаг»"><figcaption>Удержание кнопки движения показывает подсказку</figcaption></figure>
+<figure><img src="shots/s9_potion.png" alt="Инвентарь с выбранным зельем"><figcaption>Зелье пьют из инвентаря</figcaption></figure>
+<figure><img src="shots/s9_enemy.png" alt="Окно Громилы с рядом иконок"><figcaption>Долгое касание врага: сведения и иконки</figcaption></figure>
+<figure><img src="shots/s9_status.png" alt="Окно «Замах» поверх окна врага"><figcaption>Касание иконки открывает её окно</figcaption></figure>
+<figure><img src="shots/s9_icons.png" alt="Десять иконок состояний"><figcaption>Все иконки: горит, оглушён, не оглушить, спит, не заметил, заметил, замах, двойное действие, щит, пропуск</figcaption></figure>
+<figure><img src="shots/s9_shield.png" alt="Воин закрылся щитом"><figcaption>Щит: +4 к защите на ответный ход врагов. Снимок старый, зелий в этом ряду больше нет</figcaption></figure>
+<figure><img src="shots/s9_skills.png" alt="Ряд умений с прокруткой"><figcaption>Много умений — ряд прокручивается. Здесь они выданы для проверки, снимок старый</figcaption></figure>
 </div>
 <h3>Заметки</h3>
 <ul>
 <li>Короткое нажатие действует, долгое открывает сведения. Окно объясняет и то, почему кнопка недоступна.</li>
 <li>Цель отмечена всегда. Если оружие или умение до неё не достаёт, его кнопка тёмная.</li>
 <li>«Отдых» убран. «Ждать» — песочные часы рядом с номером хода.</li>
-<li>Зелья носятся на поясе, у Человека два слота.</li>
-<li>Недочёт: длинные статусы над врагом вплотную обрезаются по краям, видно на снимке с умениями.</li>
+<li>Зелья лежат в рюкзаке. Пояса нет.</li>
+<li>У каждого состояния своя иконка. Над врагом не больше трёх, все — в его окне.</li>
+<li>Описание и иконка статуса лежат в его дефе, числа в тексте берутся оттуда же.</li>
+<li>У каждого врага своя высота знаков: поле <code>SignHeight</code> в дефе.</li>
 </ul>
 </section>
 
@@ -132,10 +139,10 @@ ul { margin:6px 0; padding-left:20px; } li { max-width:72ch; }
 <p class="status done">Готов, два ревью пройдены</p>
 <p>Появились Волк, Лучник и Громила, а к Воину добавились Стрелок и Маг. У каждого класса свои умения с перезарядкой.</p>
 <div class="shots">
-<figure><img src="shots/step5-ranger.png" alt="Стрелок против волка, лучника и слизи"><figcaption>Стрелок. ▼ — цель атаки, »» — волк следующим ходом сходит дважды</figcaption></figure>
-<figure><img src="shots/step5-hit.png" alt="Воин бьёт громилу"><figcaption>Воин бьёт Громилу «Оглушающим ударом»</figcaption></figure>
-<figure><img src="shots/step5-stun.png" alt="Громила после оглушения"><figcaption>Сильный удар Громилы сорван. Ещё 3 хода его не оглушить</figcaption></figure>
-<figure><img src="shots/step5-mage.png" alt="Маг бьёт огненной волной"><figcaption>«Огненная волна» Мага бьёт ряд из трёх клеток</figcaption></figure>
+<figure><img src="shots/step5-ranger.png" alt="Стрелок против волка, лучника и слизи"><figcaption>Стрелок. ▼ — цель атаки, »» — волк следующим ходом сходит дважды. Прежний вид, без иконок</figcaption></figure>
+<figure><img src="shots/step5-hit.png" alt="Воин бьёт громилу"><figcaption>Воин бьёт Громилу «Оглушающим ударом». Прежний вид, без иконок</figcaption></figure>
+<figure><img src="shots/step5-stun.png" alt="Громила после оглушения"><figcaption>Сильный удар Громилы сорван. Ещё 3 хода его не оглушить. Прежний вид, без иконок</figcaption></figure>
+<figure><img src="shots/step5-mage.png" alt="Маг бьёт огненной волной"><figcaption>«Огненная волна» Мага бьёт ряд из трёх клеток. Прежний вид, без иконок</figcaption></figure>
 </div>
 <h3>Заметки</h3>
 <ul>
@@ -188,7 +195,7 @@ ul { margin:6px 0; padding-left:20px; } li { max-width:72ch; }
 <li>Закрытая дверь прячет тебя от врага, а врага от тебя. Дверь открыта, пока в ней кто-то стоит.</li>
 <li>Преследователь вне кадра виден красной меткой у края окна: слева, справа или сзади.</li>
 <li>Враги не проходят друг сквозь друга. Короткий обход до четырёх лишних клеток они используют, иначе ждут в очереди.</li>
-<li>Удержание шага останавливается, когда появляется новый враг. Второй шаг, нажатый заранее, тоже отменяется.</li>
+<li>Второй шаг, нажатый заранее, отменяется, когда появляется новый враг.</li>
 <li>Выход через точку появления сделан в шаге 7.</li>
 </ul>
 </section>
@@ -198,7 +205,7 @@ ul { margin:6px 0; padding-left:20px; } li { max-width:72ch; }
 <p class="status done">Сделано</p>
 <p>Каждая клетка пола и потолка обведена тёмной окантовкой, внутри неё тонкие швы между плитами. У вещи для рук теперь два рисунка: обычный и «в руке».</p>
 <div class="shots">
-<figure><img src="shots/step3-slime.png" alt="Старый пол и щит лицом к нам"><figcaption>Было: сплошная кладка, щит лицом к нам</figcaption></figure>
+<figure><img src="shots/step3-slime.png" alt="Старый пол и щит лицом к нам"><figcaption>Было: сплошная кладка, щит лицом к нам. Прежний вид, без иконок</figcaption></figure>
 <figure><img src="shots/fix-floor-slime.png" alt="Новый пол и изнанка щита"><figcaption>Стало: видно, что до Слизи две клетки. У щита изнанка</figcaption></figure>
 <figure><img src="shots/fix-floor-shield.png" alt="Стартовая комната"><figcaption>То же в стартовой комнате</figcaption></figure>
 <figure class="wide"><img src="../design/references/gloomgrave/02-enemies-room.jpg" alt="Скриншот Gloomgrave: сетка клеток на полу"><figcaption>Gloomgrave: та же сетка клеток на полу и потолке</figcaption></figure>
@@ -216,20 +223,20 @@ ul { margin:6px 0; padding-left:20px; } li { max-width:72ch; }
 <p class="status done">Готов, два ревью пройдены</p>
 <p>Слизь спит, пока ты не подойдёшь или не ударишь. Проснулась — отвечает. Видны здоровье, шанс попасть и что произошло за ход. Погиб — наёмник и его вещи потеряны, «Играть» создаёт нового.</p>
 <div class="shots">
-<figure><img src="shots/step3-slime.png" alt="Слизь перед Воином"><figcaption>Слизь спит. Попадание 80%</figcaption></figure>
-<figure><img src="shots/step3-hit.png" alt="Удар на 3"><figcaption>Удар на 3: здоровье врага 7 из 10</figcaption></figure>
+<figure><img src="shots/step3-slime.png" alt="Слизь перед Воином"><figcaption>Слизь спит. Попадание 80%. Прежний вид, без иконок</figcaption></figure>
+<figure><img src="shots/step3-hit.png" alt="Удар на 3"><figcaption>Удар на 3: здоровье врага 7 из 10. Прежний вид, без иконок</figcaption></figure>
 <figure><img src="shots/step3-death.png" alt="Экран гибели"><figcaption>Гибель и возврат в меню</figcaption></figure>
 </div>
 <h3>Было и стало</h3>
 <div class="shots">
 <figure><img src="shots/step2-sword-shield.png" alt="Экран до шага 3"><figcaption>Было: пустое подземелье, шесть кнопок</figcaption></figure>
-<figure><img src="shots/step3-slime.png" alt="Экран после шага 3"><figcaption>Стало: враг, здоровье, «Атака» и «Ждать»</figcaption></figure>
+<figure><img src="shots/step3-slime.png" alt="Экран после шага 3"><figcaption>Стало: враг, здоровье, «Атака» и «Ждать». Прежний вид, без иконок</figcaption></figure>
 <figure class="wide"><img src="../design/references/gloomgrave/02-enemies-room.jpg" alt="Скриншот Gloomgrave: враги в комнате"><figcaption>Gloomgrave для сравнения. Враги тоже плоские, с тенью под ногами</figcaption></figure>
 </div>
 <h3>Заметки</h3>
 <ul>
 <li>Воин снова в кольчуге: класс защиты 12, как в плане. Слизь попадает по нему в половине случаев.</li>
-<li>«Вперёд» во врага — тоже атака. Одно нажатие — один удар, удержание не бьёт подряд.</li>
+<li>«Вперёд» во врага — тоже атака. Одно нажатие — один удар.</li>
 <li>Слизь пока не ходит: отойдёшь — она останется на месте. Погоня в шаге 4.</li>
 <li>Закрыть игру, чтобы переиграть бросок, нельзя: результат тот же.</li>
 </ul>

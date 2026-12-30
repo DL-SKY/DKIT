@@ -77,7 +77,6 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Start("Warrior");
             Hero.Items.Add(Create("HealingPotion", 4));
             FillBackpack();
-            FillBelt();
             PutOnFloor(2, 2, "HealingPotion", 3);
             Execute(RoguelikeHeroCommand.StepForward);
 
@@ -163,7 +162,6 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         {
             Start("Warrior");
             FillBackpack();
-            FillBelt();
             Raid.Chests.Add(new RoguelikeChestState { Cell = new RoguelikeCellState { X = 2, Y = 2 } });
             RoguelikeTurn turn = Execute(RoguelikeHeroCommand.StepForward);
 
@@ -466,16 +464,6 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         {
             while (Calculate().BackpackUsed < Calculate().BackpackSize)
                 Hero.Items.Add(Create("Dagger"));
-        }
-
-        private void FillBelt()
-        {
-            foreach (string slotId in new[] { "Belt1", "Belt2" })
-            {
-                RoguelikeItemState potion = Create("RareCooldownPotion", _definitions.Items["RareCooldownPotion"].StackSize);
-                Hero.Items.Add(potion);
-                Hero.Equipment[slotId] = potion.Uid;
-            }
         }
 
         private void PutOnFloor(int x, int y, string itemId, int count = 1)

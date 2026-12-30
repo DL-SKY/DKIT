@@ -31,16 +31,6 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             if (definition.ExtraActionEvery > 0)
                 lines.Add("В погоне иногда действует дважды за ход.");
 
-            List<string> statuses = new List<string>();
-            foreach (RoguelikeStatusState status in enemy.Statuses)
-            {
-                if (_definitions.Statuses.TryGetValue(status.StatusId, out RoguelikeStatusDef statusDefinition))
-                    statuses.Add($"<color={statusDefinition.Color}>{statusDefinition.Name} {status.TurnsLeft}</color>");
-            }
-
-            if (statuses.Count > 0)
-                lines.Add(string.Join(", ", statuses));
-
             lines.Add(hitPercent.HasValue ? $"\nШанс попасть: {hitPercent}%." : "\nПрицельно сейчас не достать.");
             return string.Join("\n", lines);
         }

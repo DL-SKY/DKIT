@@ -24,6 +24,7 @@
 - [design/races.md](design/races.md) — расы, слоты оснащения и общие особенности.
 - [design/visual-style.md](design/visual-style.md) — визуальный стиль: пиксельное 3D, спрайты, повёрнутые к игроку.
 - [design/screen-orientation.md](design/screen-orientation.md) — решение о вертикальной ориентации.
+- [ui-mockups/ui-mockup-prompt.md](ui-mockups/ui-mockup-prompt.md) — промт для макетов интерфейса и снимки текущих экранов.
 - [tech/raid-architecture.md](tech/raid-architecture.md) — техническое устройство вылазки: логика без ECS, состояние, порядок хода, сохранение, построение 3D-уровня и первый шаг прототипа.
 
 Новые документы добавляй в эту папку и указывай здесь ссылку с кратким описанием.
