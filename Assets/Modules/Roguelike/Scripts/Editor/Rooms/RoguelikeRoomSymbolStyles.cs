@@ -19,6 +19,7 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
             new Style(RoguelikeRoomSymbols.TRAP, "Trap place", new Color(0.95f, 0.6f, 0.2f)),
             new Style(RoguelikeRoomSymbols.ENEMY, "Enemy place", new Color(0.88f, 0.35f, 0.3f)),
             new Style(RoguelikeRoomSymbols.ITEM, "Item place", new Color(0.95f, 0.85f, 0.3f)),
+            new Style(RoguelikeRoomSymbols.CHEST, "Chest place", new Color(0.62f, 0.42f, 0.2f)),
             new Style(RoguelikeRoomSymbols.NPC, "NPC place", new Color(0.35f, 0.75f, 0.85f)),
             new Style(RoguelikeRoomSymbols.ENTRANCE, "Entrance and exit", new Color(0.4f, 0.55f, 0.95f)),
             new Style(RoguelikeRoomSymbols.DESCENT, "Way to next level", new Color(0.9f, 0.5f, 0.8f)),

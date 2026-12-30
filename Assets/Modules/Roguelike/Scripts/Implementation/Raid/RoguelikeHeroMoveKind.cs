@@ -10,5 +10,29 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
         /// <summary>Does not spend a turn.</summary>
         Turn,
+
+        /// <summary>Hits an enemy with the weapon. Spends a turn.</summary>
+        Attack,
+
+        /// <summary>Spends a turn.</summary>
+        Wait,
+
+        /// <summary>Opens a secret wall. Spends a turn.</summary>
+        OpenWall,
+
+        /// <summary>Spends a turn.</summary>
+        UseSkill,
+
+        /// <summary>Hides behind the shield. Spends a turn.</summary>
+        Guard,
+
+        /// <summary>Drinks a potion. Spends a turn.</summary>
+        UseItem,
+
+        /// <summary>Spends a turn.</summary>
+        Equip,
+
+        /// <summary>Spends a turn.</summary>
+        TakeOff,
     }
 }

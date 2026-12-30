@@ -1,0 +1,258 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Modules.Roguelike.Scripts.Implementation.Characters;
+using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Raid;
+using Modules.Roguelike.Scripts.Implementation.State;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Modules.Roguelike.Scripts.Editor.Tests
+{
+    /// <summary>
+    /// Candidates, the common inventory and the two ends of a raid.
+    /// </summary>
+    public sealed class RoguelikeHomeTests
+    {
+        private static readonly string[] HALL =
+        {
+            "#####",
+            "#<..#",
+            "#####",
+        };
+
+        private RoguelikeDefinitionsManager _definitions;
+        private RoguelikeMemorySaveManager _saves;
+        private RoguelikeStateManager _stateManager;
+        private RoguelikeHiring _hiring;
+        private RoguelikeStashLogic _stashLogic;
+        private RoguelikeHeroLogic _heroLogic;
+        private RoguelikeRaidTravel _travel;
+
+        private RoguelikeProfile Profile => _stateManager.State;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _definitions = new RoguelikeDefinitionsManager();
+            _definitions.Init();
+            _saves = new RoguelikeMemorySaveManager();
+            LoadGame();
+        }
+
+        [Test]
+        public void ThreeCandidatesOfDifferentClassesSurviveARestart()
+        {
+            Assert.IsTrue(_hiring.TryPrepareCandidates());
+            Assert.AreEqual(3, Profile.Candidates.Select(candidate => candidate.ClassId).Distinct().Count());
+            Assert.AreEqual(3, Profile.Candidates.Select(candidate => candidate.Name).Distinct().Count());
+
+            List<string> ids = Profile.Candidates.Select(candidate => candidate.Id).ToList();
+            LoadGame();
+            Assert.IsTrue(_hiring.TryPrepareCandidates());
+            CollectionAssert.AreEqual(ids, Profile.Candidates.Select(candidate => candidate.Id));
+        }
+
+        [Test]
+        public void HiredCandidateLeavesTheListAndPlacesAreLimited()
+        {
+            Hire();
+            LoadGame();
+            Assert.AreEqual(1, Profile.Characters.Count);
+            Assert.AreEqual(2, Profile.Candidates.Count);
+
+            Hire();
+            Hire();
+            // Nobody new comes without a raid.
+            Assert.IsTrue(_hiring.TryPrepareCandidates());
+            Assert.IsEmpty(Profile.Candidates);
+            Assert.IsFalse(_hiring.CanHire());
+        }
+
+        [Test]
+        public void PlayerWithoutAnybodyAlwaysGetsCandidates()
+        {
+            for (int i = 0; i < 3; i++)
+                Hire();
+
+            foreach (string id in Profile.Characters.Select(character => character.Id).ToList())
+                Assert.IsTrue(_hiring.TryDismiss(id));
+
+            Assert.AreEqual(3, Profile.Candidates.Count);
+        }
+
+        [Test]
+        public void CandidatesOfALostClassAreReplaced()
+        {
+            _hiring.TryPrepareCandidates();
+            Profile.Candidates[1].ClassId = "Lost";
+            Assert.IsTrue(_hiring.TryPrepareCandidates());
+            Assert.IsTrue(Profile.Candidates.TrueForAll(candidate => _definitions.Classes.ContainsKey(candidate.ClassId)));
+        }
+
+        [Test]
+        public void WornThingGoesToTheStashAndBack()
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            string sword = warrior.Equipment["RightHand"];
+            Assert.IsTrue(_stateManager.StoreItem(_stashLogic, warrior.Id, sword));
+            Assert.IsFalse(warrior.Equipment.ContainsKey("RightHand"));
+            Assert.IsNull(warrior.FindItem(sword));
+            Assert.AreEqual(sword, Profile.Stash.Items.Single().Uid);
+
+            Assert.IsTrue(_stateManager.TakeItem(_stashLogic, warrior.Id, sword));
+            Assert.IsEmpty(Profile.Stash.Items);
+            Assert.IsNotNull(warrior.FindItem(sword));
+        }
+
+        [Test]
+        public void StacksJoinAndTheRestStaysWhereItWas()
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            FillStash(29);
+            Profile.Stash.Items.Add(Create("HealingPotion", 4));
+            RoguelikeItemState potions = Create("HealingPotion", 3);
+            warrior.Items.Add(potions);
+
+            Assert.IsTrue(_stateManager.StoreItem(_stashLogic, warrior.Id, potions.Uid));
+            Assert.AreEqual(5, Profile.Stash.Items.Last().Count);
+            Assert.AreEqual(2, warrior.FindItem(potions.Uid).Count);
+            Assert.IsFalse(_stashLogic.CanStore(Profile, "HealingPotion"));
+        }
+
+        [Test]
+        public void FullBackpackTakesNothing()
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            for (int i = 0; i < 14; i++)
+                warrior.Items.Add(Create("Dagger"));
+
+            FillStash(1);
+            LogAssert.Expect(LogType.Warning, new Regex("backpack is full"));
+            Assert.IsFalse(_stateManager.TakeItem(_stashLogic, warrior.Id, Profile.Stash.Items[0].Uid));
+            Assert.AreEqual(1, Profile.Stash.Items.Count);
+        }
+
+        [Test]
+        public void DismissedCharacterLeavesItsThings()
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            int count = warrior.Items.Count;
+            FillStash(30 - count + 1);
+            Assert.IsFalse(_hiring.CanDismiss(warrior.Id));
+
+            Assert.IsTrue(_stateManager.DeleteStashItem(Profile.Stash.Items[0].Uid));
+            Assert.IsTrue(_hiring.TryDismiss(warrior.Id));
+            Assert.IsEmpty(Profile.Characters);
+            Assert.AreEqual(30, Profile.Stash.Items.Count);
+        }
+
+        [Test]
+        public void ThingsOfACharacterInARaidAreOutOfReach()
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            StartRaid(warrior);
+            FillStash(1);
+            LogAssert.Expect(LogType.Warning, new Regex("at home"));
+            LogAssert.Expect(LogType.Warning, new Regex("at home"));
+            Assert.IsFalse(_stateManager.StoreItem(_stashLogic, warrior.Id, warrior.Items[0].Uid));
+            Assert.IsFalse(_stateManager.TakeItem(_stashLogic, warrior.Id, Profile.Stash.Items[0].Uid));
+            Assert.IsFalse(_hiring.CanDismiss(warrior.Id));
+        }
+
+        [Test]
+        public void HeroLeavesFromTheEntranceWithEverything()
+        {
+            Hire();
+            RoguelikeCharacterState hero = Profile.Characters[0];
+            StartRaid(hero);
+            Profile.Raid.Gold = 25;
+            List<string> old = Profile.Candidates.Select(candidate => candidate.Id).ToList();
+            Assert.IsTrue(_travel.CanLeave());
+
+            Execute(RoguelikeHeroCommand.StepForward);
+            Assert.IsFalse(_travel.CanLeave());
+            Assert.IsFalse(_travel.TryLeave());
+            Execute(RoguelikeHeroCommand.StepBack);
+            int count = hero.Items.Count;
+            Assert.IsTrue(_travel.TryLeave());
+
+            LoadGame();
+            Assert.IsNull(Profile.Raid);
+            Assert.AreEqual(25, Profile.Gold);
+            Assert.AreEqual(count, Profile.Characters.Single().Items.Count);
+            _hiring.TryPrepareCandidates();
+            Assert.AreEqual(3, Profile.Candidates.Count);
+            Assert.IsFalse(Profile.Candidates.Exists(candidate => old.Contains(candidate.Id)));
+        }
+
+        [Test]
+        public void DeadHeroLosesEverythingAndNewCandidatesCome()
+        {
+            Hire();
+            StartRaid(Profile.Characters[0], RoguelikeTestLevels.CreateEnemy(1, 2, 1, RoguelikeEnemyMood.Chasing));
+            Profile.Raid.Gold = 25;
+            Profile.Raid.Hero.Health = 1;
+            _definitions.Enemies["Slime"].AttackBonus = 100;
+            Execute(RoguelikeHeroCommand.Wait);
+
+            LoadGame();
+            Assert.IsNull(Profile.Raid);
+            Assert.IsEmpty(Profile.Characters);
+            Assert.IsEmpty(Profile.Stash.Items);
+            Assert.AreEqual(0, Profile.Gold);
+            Assert.IsNull(Profile.Candidates);
+            Hire();
+            Assert.AreEqual(1, Profile.Characters.Count);
+        }
+
+        private void Hire()
+        {
+            Assert.IsTrue(_hiring.TryPrepareCandidates());
+            Assert.IsTrue(_hiring.TryHire(Profile.Candidates[0].Id));
+        }
+
+        private RoguelikeCharacterState AddWarrior()
+        {
+            RoguelikeCharacterState warrior = new RoguelikeCharacterFactory(_definitions).Create("Warrior", "Human");
+            _stateManager.AddCharacter(warrior);
+            return warrior;
+        }
+
+        private void StartRaid(RoguelikeCharacterState character, params RoguelikeEnemyState[] enemies)
+        {
+            Assert.IsTrue(_stateManager.StartRaid(RoguelikeTestLevels.CreateRaid(character.Id, enemies.ToList(), HALL)));
+        }
+
+        private void FillStash(int count)
+        {
+            for (int i = 0; i < count; i++)
+                Profile.Stash.Items.Add(Create("Dagger"));
+        }
+
+        private static RoguelikeItemState Create(string itemId, int count = 1)
+        {
+            return new RoguelikeItemState { Uid = RoguelikeItemState.CreateUid(), ItemId = itemId, Count = count };
+        }
+
+        private void Execute(RoguelikeHeroAction action)
+        {
+            Assert.IsTrue(_heroLogic.TryExecute(action, out _));
+        }
+
+        private void LoadGame()
+        {
+            _stateManager = new RoguelikeStateManager();
+            _stateManager.InitWith(_saves);
+            _stateManager.Load();
+            RoguelikeCharacterCalculator calculator = new RoguelikeCharacterCalculator(_definitions);
+            _stashLogic = new RoguelikeStashLogic(_definitions, new RoguelikeBackpackLogic(_definitions, calculator));
+            _hiring = new RoguelikeHiring(_definitions, _stateManager, new RoguelikeCharacterFactory(_definitions), calculator, _stashLogic);
+            _heroLogic = RoguelikeTestLevels.CreateLogic(_definitions, _stateManager);
+            _travel = new RoguelikeRaidTravel(
+                _stateManager, RoguelikeTestLevels.CreateLevelFactory(_definitions), new RoguelikeLevelMapCache(), calculator, _definitions);
+        }
+    }
+}

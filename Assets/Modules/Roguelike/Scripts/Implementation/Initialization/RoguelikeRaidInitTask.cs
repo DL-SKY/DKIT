@@ -9,11 +9,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
     /// </summary>
     public sealed class RoguelikeRaidInitTask : TaskBase
     {
-        private readonly RoguelikeRaidStarter _raidStarter;
+        private readonly RoguelikeRaidPreparation _preparation;
+        private readonly string _characterId;
 
-        public RoguelikeRaidInitTask(int weight, RoguelikeRaidStarter raidStarter) : base(weight)
+        public RoguelikeRaidInitTask(int weight, RoguelikeRaidPreparation preparation, string characterId) : base(weight)
         {
-            _raidStarter = raidStarter;
+            _preparation = preparation;
+            _characterId = characterId;
         }
 
         public override void Run()
@@ -21,7 +23,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
             bool isDone;
             try
             {
-                isDone = _raidStarter.TryEnsureRaid();
+                isDone = _preparation.TryPrepare(_characterId);
             }
             catch (Exception exception)
             {

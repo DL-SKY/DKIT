@@ -1,0 +1,17 @@
+{
+  "Name": "Круговой удар",
+  "Description": "Удар по всем врагам вокруг.",
+  "Sprite": "Skills/Roguelike/Whirlwind",
+  "Cooldown": 15,
+  "Shape": "Around",
+  "Range": 1,
+  "Shots": 1,
+  "Damage": null,
+  "AttackStats": [],
+  "IsSureHit": false,
+  "WeaponKinds": [
+    "Melee"
+  ],
+  "Status": null,
+  "Shot": null
+}

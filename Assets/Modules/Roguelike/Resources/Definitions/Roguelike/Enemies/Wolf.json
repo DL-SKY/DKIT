@@ -1,0 +1,21 @@
+{
+  "Name": "Волк",
+  "MaxHealth": 7,
+  "ArmorClass": 8,
+  "AttackBonus": 1,
+  "Damage": "d4",
+  "AttackRange": 1,
+  "Shot": null,
+  "KeepsDistance": false,
+  "StrongDamage": null,
+  "StrongEvery": 0,
+  "ExtraActionEvery": 3,
+  "StartMood": "OnGuard",
+  "WakeChance": 0,
+  "SightRange": 5,
+  "SearchTurns": 5,
+  "Experience": 7,
+  "DropChance": 5,
+  "Gold": null,
+  "Sprite": "Enemies/Roguelike/Wolf"
+}

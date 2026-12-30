@@ -1,0 +1,25 @@
+{
+  "BackpackSlots": 12,
+  "MinCritChance": 1,
+  "CritChancePerLuck": 5,
+  "MaxCritChance": 20,
+  "MissesBeforeSureHit": 2,
+  "SightRange": 7,
+  "AmmoLeftChance": 50,
+  "RareChancePerLuck": 10,
+  "MinCooldown": 2,
+  "PerkChoiceCount": 3,
+  "CharacterSlots": 3,
+  "CandidateCount": 3,
+  "StashSize": 30,
+  "Unarmed": {
+    "Damage": "1",
+    "AttackStats": [
+      "Strength"
+    ],
+    "Range": 1,
+    "Kind": "Melee",
+    "Ammo": null,
+    "Shot": null
+  }
+}

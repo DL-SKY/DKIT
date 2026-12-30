@@ -1,0 +1,223 @@
+using System.Collections.Generic;
+using System.Linq;
+using Modules.Roguelike.Scripts.Implementation.Characters;
+using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.State;
+using UnityEngine;
+
+namespace Modules.Roguelike.Scripts.Implementation.Raid
+{
+    /// <summary>
+    /// What the hero does with things in a raid: potions, things on the floor and chests.
+    /// It changes the profile, so only state-actions may call it, except for the checks.
+    /// </summary>
+    public sealed class RoguelikeHeroItemLogic
+    {
+        private const int PERCENT = 100;
+
+        private readonly RoguelikeDefinitionsManager _definitions;
+        private readonly RoguelikeCharacterCalculator _calculator;
+        private readonly RoguelikeBackpackLogic _backpackLogic;
+        private readonly RoguelikeFloorLogic _floorLogic;
+        private readonly RoguelikeLootFactory _lootFactory;
+        private readonly RoguelikeLevelMapCache _maps;
+
+        public RoguelikeHeroItemLogic(
+            RoguelikeDefinitionsManager definitions,
+            RoguelikeCharacterCalculator calculator,
+            RoguelikeBackpackLogic backpackLogic,
+            RoguelikeFloorLogic floorLogic,
+            RoguelikeLootFactory lootFactory,
+            RoguelikeLevelMapCache maps)
+        {
+            _definitions = definitions;
+            _calculator = calculator;
+            _backpackLogic = backpackLogic;
+            _floorLogic = floorLogic;
+            _lootFactory = lootFactory;
+            _maps = maps;
+        }
+
+        /// <summary>Null for an item without a definition.</summary>
+        public RoguelikeItemDef FindDefinition(string itemId)
+        {
+            return itemId != null && _definitions.Items.TryGetValue(itemId, out RoguelikeItemDef definition) ? definition : null;
+        }
+
+        /// <summary>False for everything but a potion, and for a potion that would do nothing now.</summary>
+        public bool CanDrink(RoguelikeProfile profile, string itemUid)
+        {
+            RoguelikeCharacterState character = profile.FindCharacter(profile.Raid.CharacterId);
+            RoguelikePotionDef potion = FindPotion(character?.FindItem(itemUid));
+            if (potion == null)
+                return false;
+
+            bool isHurt = profile.Raid.Hero.Health < (_calculator.Calculate(character)?.MaxHealth ?? 0);
+            return (potion.Heal != null && isHurt) || (potion.CooldownCut > 0 && profile.Raid.Cooldowns.Count > 0);
+        }
+
+        public void Drink(RoguelikeTurnContext context, string itemUid)
+        {
+            RoguelikeItemState item = context.Character.FindItem(itemUid);
+            RoguelikePotionDef potion = FindPotion(item);
+            RemoveOne(context.Character, item);
+            if (RoguelikeDamage.TryParse(potion.Heal, out RoguelikeDamage heal, out _))
+                context.HealHero(heal.Roll(context.Random), context.Stats.MaxHealth);
+
+            if (potion.CooldownCut <= 0 || context.Raid.Cooldowns.Count == 0)
+                return;
+
+            foreach (string skillId in context.Raid.Cooldowns.Keys.ToList())
+            {
+                int left = context.Raid.Cooldowns[skillId] * (PERCENT - potion.CooldownCut) / PERCENT;
+                if (left > 0)
+                    context.Raid.Cooldowns[skillId] = left;
+                else
+                    context.Raid.Cooldowns.Remove(skillId);
+            }
+
+            context.Events.Add(new RoguelikeTurnEvent(RoguelikeTurnEventKind.CooldownsCut, 0));
+        }
+
+        /// <summary>A worn item must be taken off first.</summary>
+        public bool CanThrow(RoguelikeProfile profile, string itemUid)
+        {
+            RoguelikeCharacterState character = profile.FindCharacter(profile.Raid.CharacterId);
+            return character?.FindItem(itemUid) != null && !character.IsEquipped(itemUid);
+        }
+
+        /// <summary>
+        /// Throws a whole stack out of the backpack. Then the hero takes the thing under the feet, if it was waiting for a place.
+        /// False when the level has no free cell: nothing changes.
+        /// </summary>
+        public bool TryThrow(RoguelikeProfile profile, string itemUid)
+        {
+            RoguelikeRaidState raid = profile.Raid;
+            RoguelikeCharacterState character = profile.FindCharacter(raid.CharacterId);
+            RoguelikeItemState item = character.FindItem(itemUid);
+            if (!_floorLogic.TryPut(raid, _maps.Get(raid.Level), raid.Hero.Cell.ToVector(), item, out _))
+                return false;
+
+            character.Items.Remove(item);
+            TakeUnderFeet(raid, character);
+            return true;
+        }
+
+        /// <summary>The end of a turn: the hero takes the thing from the own cell and opens the chest.</summary>
+        /// <param name="hasMoved">The hero has come to the cell in this turn.</param>
+        /// <returns>Content of the chest. Null when there is nothing to show.</returns>
+        public List<RoguelikeChestItem> CollectFromCell(RoguelikeTurnContext context, bool hasMoved)
+        {
+            RoguelikeFloorItemState floorItem = context.Raid.FindItemAt(context.HeroCell);
+            if (floorItem != null)
+            {
+                int count = TakeUnderFeet(context.Raid, context.Character);
+                if (count > 0)
+                    AddEvent(context, RoguelikeTurnEventKind.ItemTaken, context.HeroCell, floorItem.Item.ItemId, count);
+
+                if (hasMoved && context.Raid.FloorItems.Contains(floorItem))
+                    AddEvent(context, RoguelikeTurnEventKind.ItemLeft, context.HeroCell, floorItem.Item.ItemId, floorItem.Item.Count);
+            }
+
+            RoguelikeChestState chest = hasMoved ? context.Raid.FindChestAt(context.HeroCell) : null;
+            return chest == null || (chest.IsOpen && chest.Items.Count == 0) ? null : OpenChest(context, chest);
+        }
+
+        /// <summary>Things of a dead enemy, from its cell and farther.</summary>
+        public void DropLoot(RoguelikeTurnContext context, RoguelikeEnemyState enemy)
+        {
+            foreach (RoguelikeItemState item in _lootFactory.RollDrop(
+                context.Raid, _definitions.Enemies[enemy.EnemyId], context.Stats.Stats.Luck, context.Random))
+                TryDrop(context, enemy.Cell.ToVector(), item);
+        }
+
+        /// <summary>Some of the shot arrows stay near the target.</summary>
+        public void LeaveAmmo(RoguelikeTurnContext context, string itemId, Vector2Int cell)
+        {
+            if (context.Random.Next(PERCENT) < _definitions.Rules.AmmoLeftChance)
+                TryDrop(context, cell, new RoguelikeItemState { Uid = RoguelikeItemState.CreateUid(), ItemId = itemId });
+        }
+
+        public static void RemoveOne(RoguelikeCharacterState character, RoguelikeItemState item)
+        {
+            item.Count--;
+            if (item.Count > 0)
+                return;
+
+            RoguelikeEquipmentRules.TakeOff(character, item.Uid);
+            character.Items.Remove(item);
+        }
+
+        private List<RoguelikeChestItem> OpenChest(RoguelikeTurnContext context, RoguelikeChestState chest)
+        {
+            if (!chest.IsOpen)
+            {
+                chest.IsOpen = true;
+                chest.Items = _lootFactory.RollChest(context.Raid, context.Stats.Stats.Luck, context.Random);
+            }
+
+            AddEvent(context, RoguelikeTurnEventKind.ChestOpened, context.HeroCell, null, 0);
+            List<RoguelikeChestItem> result = new List<RoguelikeChestItem>();
+            List<RoguelikeItemState> left = new List<RoguelikeItemState>();
+            foreach (RoguelikeItemState item in chest.Items)
+            {
+                int count = item.Count;
+                int taken = Take(context.Raid, context.Character, item);
+                bool isLeft = item.Count > 0 && !TryDrop(context, context.HeroCell, item);
+                if (isLeft)
+                    left.Add(item);
+
+                result.Add(new RoguelikeChestItem(item.ItemId, count, taken, isLeft));
+            }
+
+            chest.Items = left;
+            return result;
+        }
+
+        private bool TryDrop(RoguelikeTurnContext context, Vector2Int origin, RoguelikeItemState item)
+        {
+            // The stack may join another one, so its size is remembered.
+            int count = item.Count;
+            if (!_floorLogic.TryPut(context.Raid, context.Map, origin, item, out Vector2Int cell))
+                return false;
+
+            AddEvent(context, RoguelikeTurnEventKind.ItemDropped, cell, item.ItemId, count);
+            return true;
+        }
+
+        private int TakeUnderFeet(RoguelikeRaidState raid, RoguelikeCharacterState character)
+        {
+            RoguelikeFloorItemState floorItem = raid.FindItemAt(raid.Hero.Cell.ToVector());
+            if (floorItem == null)
+                return 0;
+
+            int count = Take(raid, character, floorItem.Item);
+            if (floorItem.Item.Count <= 0)
+                raid.FloorItems.Remove(floorItem);
+
+            return count;
+        }
+
+        // Gold needs no place.
+        private int Take(RoguelikeRaidState raid, RoguelikeCharacterState character, RoguelikeItemState item)
+        {
+            if (item.ItemId == null || !_definitions.Items.TryGetValue(item.ItemId, out RoguelikeItemDef definition) || definition.Type != RoguelikeItemType.Gold)
+                return _backpackLogic.Take(character, item);
+
+            int count = item.Count;
+            raid.Gold += count;
+            item.Count = 0;
+            return count;
+        }
+
+        private RoguelikePotionDef FindPotion(RoguelikeItemState item)
+        {
+            return item?.ItemId != null && _definitions.Items.TryGetValue(item.ItemId, out RoguelikeItemDef definition) ? definition.Potion : null;
+        }
+
+        private static void AddEvent(RoguelikeTurnContext context, RoguelikeTurnEventKind kind, Vector2Int cell, string itemId, int count)
+        {
+            context.Events.Add(new RoguelikeTurnEvent(kind, 0, cell: cell, itemId: itemId, count: count));
+        }
+    }
+}

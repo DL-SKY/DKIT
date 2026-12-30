@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Modules.Cheats.Scripts.Editor.Core;
+using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Newtonsoft.Json;
 using UnityEditor;
@@ -56,6 +57,9 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
             string playerId = string.IsNullOrEmpty(profile.PlayerId) ? "—" : profile.PlayerId;
             EditorGUILayout.LabelField("PlayerId: " + playerId);
             EditorGUILayout.LabelField("Raid: " + GetRaidText(profile.Raid));
+            EditorGUILayout.HelpBox(RoguelikeStatisticsText.CreateSummary(profile.Reports), MessageType.None);
+            if (GUILayout.Button("Copy statistics", GUILayout.Height(24f)))
+                EditorGUIUtility.systemCopyBuffer = RoguelikeStatisticsText.CreateFull(profile);
         }
 
         private static string GetRaidText(RoguelikeRaidState raid)

@@ -1,0 +1,12 @@
+{
+  "Type": "Armor",
+  "Name": "Зачарованная мантия",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Body"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 3,
+  "Sprite": "Items/Roguelike/MageRobe",
+  "Price": 40
+}

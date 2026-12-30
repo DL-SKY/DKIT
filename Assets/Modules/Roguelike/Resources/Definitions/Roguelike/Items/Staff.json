@@ -1,0 +1,26 @@
+{
+  "Type": "Weapon",
+  "Name": "Посох",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Hand"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Weapon": {
+    "Damage": "d3",
+    "AttackStats": [
+      "Magic"
+    ],
+    "Range": 3,
+    "Kind": "Staff",
+    "Ammo": null,
+    "Shot": "Effects/Roguelike/MagicShot"
+  },
+  "Activation": {
+    "Kind": "Attack"
+  },
+  "Sprite": "Items/Roguelike/Staff",
+  "HandPrefab": "Items/Roguelike/Held/Staff",
+  "Price": 0
+}

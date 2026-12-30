@@ -35,5 +35,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Ids of allowed rooms. A treasure or a trader room may appear only when it is listed.</summary>
         [JsonProperty(Required = Required.Always)]
         public List<string> Rooms;
+
+        /// <summary>Enemies on the level. Fewer when the rooms have fewer places for them.</summary>
+        [JsonProperty(Required = Required.Always)]
+        public int EnemyCount;
+
+        [JsonProperty(Required = Required.Always)]
+        public List<RoguelikeLevelEnemyDef> Enemies;
+
+        [JsonProperty(Required = Required.Always)]
+        public RoguelikeLootDef Loot;
     }
 }

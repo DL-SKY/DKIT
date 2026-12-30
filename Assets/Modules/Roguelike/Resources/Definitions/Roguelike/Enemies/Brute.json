@@ -1,0 +1,21 @@
+{
+  "Name": "Громила",
+  "MaxHealth": 18,
+  "ArmorClass": 8,
+  "AttackBonus": 1,
+  "Damage": "1+d4",
+  "AttackRange": 1,
+  "Shot": null,
+  "KeepsDistance": false,
+  "StrongDamage": "2+2d4",
+  "StrongEvery": 3,
+  "ExtraActionEvery": 0,
+  "StartMood": "OnGuard",
+  "WakeChance": 0,
+  "SightRange": 4,
+  "SearchTurns": 4,
+  "Experience": 15,
+  "DropChance": 30,
+  "Gold": "2+2d6",
+  "Sprite": "Enemies/Roguelike/Brute"
+}

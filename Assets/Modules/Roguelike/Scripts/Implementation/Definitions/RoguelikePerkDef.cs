@@ -1,0 +1,41 @@
+using System.Collections.Generic;
+using Modules.Definitions.Scripts.Defs;
+using Newtonsoft.Json;
+
+namespace Modules.Roguelike.Scripts.Implementation.Definitions
+{
+    /// <summary>
+    /// Constant bonus of a character. Unused numbers are zero.
+    /// </summary>
+    [JsonObject(ItemRequired = Required.Always)]
+    public sealed class RoguelikePerkDef : AbstractDefinition
+    {
+        public string Name;
+        public string Description;
+
+        /// <summary>How often it is offered compared to the others.</summary>
+        public int Weight;
+
+        /// <summary>Not offered before this level of the character.</summary>
+        public int MinLevel;
+
+        /// <summary>Classes that may take it. Empty for all of them.</summary>
+        public List<string> Classes;
+
+        public RoguelikeStatsDef Stats;
+        public int MaxHealth;
+        public int ArmorClass;
+        public int BackpackSlots;
+
+        /// <summary>Turns taken from the cooldown of every skill. See <see cref="RoguelikeRulesDef.GetCooldown"/>.</summary>
+        public int CooldownCut;
+
+        /// <summary>Heals once in this number of turns. Zero for no healing.</summary>
+        public int HealEvery;
+
+        public int HealAmount;
+
+        /// <summary>The perk heals only up to this percent of the whole health.</summary>
+        public int HealLimit;
+    }
+}

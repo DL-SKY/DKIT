@@ -1,0 +1,20 @@
+namespace Modules.Roguelike.Scripts.Implementation.Definitions
+{
+    /// <summary>
+    /// What the button of a worn item does. It always spends a turn.
+    /// </summary>
+    public enum RoguelikeActivationKind
+    {
+        // Zero value means the JSON record does not set the kind.
+        None = 0,
+
+        /// <summary>Attacks with the numbers of the Weapon block.</summary>
+        Attack = 1,
+
+        /// <summary>Adds armor class while the enemies answer.</summary>
+        Guard = 2,
+
+        /// <summary>Drinks a potion with the numbers of the Potion block.</summary>
+        Drink = 3,
+    }
+}

@@ -1,0 +1,15 @@
+{
+  "Name": "Скачок",
+  "Description": "Прыжок вперёд, в том числе через врагов.",
+  "Sprite": "Skills/Roguelike/Leap",
+  "Cooldown": 15,
+  "Shape": "Leap",
+  "Range": 3,
+  "Shots": 1,
+  "Damage": null,
+  "AttackStats": [],
+  "IsSureHit": false,
+  "WeaponKinds": [],
+  "Status": null,
+  "Shot": null
+}

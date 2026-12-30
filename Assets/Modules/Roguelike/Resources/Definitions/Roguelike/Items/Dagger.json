@@ -1,0 +1,27 @@
+{
+  "Type": "Weapon",
+  "Name": "Кинжал",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Hand"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Weapon": {
+    "Damage": "d4",
+    "AttackStats": [
+      "Strength",
+      "Dexterity"
+    ],
+    "Range": 1,
+    "Kind": "Melee",
+    "Ammo": null,
+    "Shot": null
+  },
+  "Activation": {
+    "Kind": "Attack"
+  },
+  "Sprite": "Items/Roguelike/Dagger",
+  "HandPrefab": "Items/Roguelike/Held/Dagger",
+  "Price": 10
+}

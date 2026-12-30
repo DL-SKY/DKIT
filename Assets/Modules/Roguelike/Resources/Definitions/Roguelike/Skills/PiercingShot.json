@@ -1,0 +1,17 @@
+{
+  "Name": "Пробивающий выстрел",
+  "Description": "Стрела пробивает всех врагов на прямой линии.",
+  "Sprite": "Skills/Roguelike/PiercingShot",
+  "Cooldown": 6,
+  "Shape": "Line",
+  "Range": 5,
+  "Shots": 1,
+  "Damage": null,
+  "AttackStats": [],
+  "IsSureHit": false,
+  "WeaponKinds": [
+    "Bow"
+  ],
+  "Status": null,
+  "Shot": "Effects/Roguelike/ArrowShot"
+}

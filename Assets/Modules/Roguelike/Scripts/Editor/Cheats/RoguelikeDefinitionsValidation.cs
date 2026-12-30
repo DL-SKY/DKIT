@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.LevelScene;
-using Newtonsoft.Json;
 
 namespace Modules.Roguelike.Scripts.Editor.Cheats
 {
@@ -14,20 +13,18 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
         {
             RoguelikeDefinitionsManager definitions = new RoguelikeDefinitionsManager();
             List<string> issues = new List<string>();
-            try
-            {
-                definitions.Init();
-            }
-            catch (JsonException exception)
-            {
-                issues.Add("Catalog JSON is broken: " + exception.Message);
-                return issues;
-            }
-
+            definitions.Init();
             issues.AddRange(definitions.LoadIssues);
             CheckCamera(definitions, issues);
+            CheckRules(definitions.Rules, issues);
             RoguelikeRoomsValidation.CheckCatalog(definitions.Rooms.Values, issues);
             RoguelikeLevelsValidation.CheckCatalog(definitions, issues);
+            RoguelikeCharactersValidation.CheckCatalog(definitions, issues);
+            RoguelikeEnemiesValidation.CheckCatalog(definitions, issues);
+            RoguelikeSkillsValidation.CheckCatalog(definitions, issues);
+            RoguelikeProgressValidation.CheckCatalog(definitions, issues);
+            RoguelikeLootValidation.CheckCatalog(definitions, issues);
+            CheckRaids(definitions, issues);
             foreach (RoguelikeLevelStyleDef style in definitions.Styles.Values)
                 RoguelikeLevelStyleLoader.Load(style, issues);
 
@@ -40,14 +37,69 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             return issues;
         }
 
+        public static void CheckRaids(RoguelikeDefinitionsManager definitions, List<string> issues)
+        {
+            if (!definitions.Raids.ContainsKey(RoguelikeRaidDef.DEFAULT_ID))
+                issues.Add("Default raid '" + RoguelikeRaidDef.DEFAULT_ID + "' does not exist.");
+
+            foreach (RoguelikeRaidDef raid in definitions.Raids.Values)
+            {
+                if (raid.Levels.Count == 0)
+                    issues.Add("Raid '" + raid.Id + "': Levels is empty.");
+
+                foreach (string levelId in raid.Levels)
+                {
+                    if (levelId == null || !definitions.Levels.ContainsKey(levelId))
+                        issues.Add("Raid '" + raid.Id + "': level '" + levelId + "' does not exist.");
+                }
+            }
+        }
+
+        public static void CheckRules(RoguelikeRulesDef rules, List<string> issues)
+        {
+            // The reason is already in the load issues.
+            if (rules == null)
+                return;
+
+            if (rules.BackpackSlots <= 0)
+                issues.Add("Rules BackpackSlots must be greater than zero.");
+
+            if (rules.MinCritChance < 0 || rules.MaxCritChance > 100 || rules.MinCritChance > rules.MaxCritChance)
+                issues.Add("Rules MinCritChance and MaxCritChance must be from 0 to 100, the minimum first.");
+
+            if (rules.CritChancePerLuck < 0)
+                issues.Add("Rules CritChancePerLuck must not be negative.");
+
+            if (rules.MissesBeforeSureHit <= 0)
+                issues.Add("Rules MissesBeforeSureHit must be greater than zero.");
+
+            if (rules.SightRange <= 0)
+                issues.Add("Rules SightRange must be greater than zero.");
+
+            if (rules.AmmoLeftChance < 0 || rules.AmmoLeftChance > 100)
+                issues.Add("Rules AmmoLeftChance must be from 0 to 100.");
+
+            if (rules.RareChancePerLuck < 0)
+                issues.Add("Rules RareChancePerLuck must not be negative.");
+
+            if (rules.MinCooldown < 1)
+                issues.Add("Rules MinCooldown must be at least 1.");
+
+            if (rules.PerkChoiceCount < 1)
+                issues.Add("Rules PerkChoiceCount must be at least 1.");
+
+            if (rules.CharacterSlots < 1 || rules.CandidateCount < 1 || rules.StashSize < 1)
+                issues.Add("Rules CharacterSlots, CandidateCount and StashSize must be at least 1.");
+
+            RoguelikeCharactersValidation.CheckAttack(rules.Unarmed, "Rules Unarmed: ", issues);
+        }
+
         private static void CheckCamera(RoguelikeDefinitionsManager definitions, List<string> issues)
         {
             RoguelikeCameraSettingsDef camera = definitions.CameraSettings;
+            // The reason is already in the load issues.
             if (camera == null)
-            {
-                issues.Add("Camera settings did not load.");
                 return;
-            }
 
             if (camera.FieldOfView <= 0f || camera.FieldOfView >= 180f)
                 issues.Add("Camera settings FieldOfView must be between 0 and 180.");

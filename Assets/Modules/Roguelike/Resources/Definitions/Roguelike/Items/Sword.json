@@ -1,0 +1,26 @@
+{
+  "Type": "Weapon",
+  "Name": "Меч",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Hand"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Weapon": {
+    "Damage": "2+d3",
+    "AttackStats": [
+      "Strength"
+    ],
+    "Range": 1,
+    "Kind": "Melee",
+    "Ammo": null,
+    "Shot": null
+  },
+  "Activation": {
+    "Kind": "Attack"
+  },
+  "Sprite": "Items/Roguelike/Sword",
+  "HandPrefab": "Items/Roguelike/Held/Sword",
+  "Price": 0
+}

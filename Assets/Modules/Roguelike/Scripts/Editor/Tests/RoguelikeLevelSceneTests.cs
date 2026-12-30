@@ -85,9 +85,10 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         public void RaidIsReplacedOnlyOnRequest()
         {
             RoguelikeProfile profile = new RoguelikeProfile { Raid = new RoguelikeRaidState() };
+            profile.Characters.Add(new RoguelikeCharacterState { Id = "hero" });
 
-            Assert.IsFalse(new StartRoguelikeRaidStateAction(CreateState()).Validate(profile).IsValid);
-            Assert.IsTrue(new StartRoguelikeRaidStateAction(CreateState(), true).Validate(profile).IsValid);
+            Assert.IsFalse(new StartRoguelikeRaidStateAction(RoguelikeTestLevels.CreateRaid("hero", new List<RoguelikeEnemyState>())).Validate(profile).IsValid);
+            Assert.IsTrue(new StartRoguelikeRaidStateAction(RoguelikeTestLevels.CreateRaid("hero", new List<RoguelikeEnemyState>()), true).Validate(profile).IsValid);
         }
 
         [Test]

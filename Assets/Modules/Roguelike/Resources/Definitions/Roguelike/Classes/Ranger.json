@@ -1,0 +1,51 @@
+{
+  "Name": "Стрелок",
+  "Stats": {
+    "Strength": -1,
+    "Dexterity": 2,
+    "Magic": 0,
+    "Luck": 0
+  },
+  "MaxHealth": 20,
+  "HealthPerLevel": 3,
+  "BaseArmorClass": 6,
+  "StartingItems": [
+    {
+      "Id": "Bow",
+      "Count": 1
+    },
+    {
+      "Id": "LeatherArmor",
+      "Count": 1
+    },
+    {
+      "Id": "Arrow",
+      "Count": 20
+    }
+  ],
+  "Skills": [
+    "PiercingShot"
+  ],
+  "Levels": [
+    {
+      "Experience": 15,
+      "Reward": "PerkChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 40,
+      "Reward": "StatChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 75,
+      "Reward": "PerkChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 120,
+      "Reward": "Skill",
+      "RewardId": "Volley"
+    }
+  ]
+}

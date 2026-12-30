@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roguelike: ход работ</title>
+<style>
+:root { --bg:#f6f5f2; --card:#fff; --ink:#22242a; --soft:#666b76; --line:#dcdad4; --done:#2f7d4f; --now:#a8620c; }
+@media (prefers-color-scheme: dark) { :root { --bg:#17181c; --card:#212329; --ink:#e8e8ea; --soft:#a0a5b0; --line:#363942; --done:#6cc58f; --now:#e8a552; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 "Segoe UI",system-ui,sans-serif; }
+main { max-width:1080px; margin:0 auto; padding:32px 16px 64px; }
+h1 { margin:0 0 4px; font-size:28px; }
+h2 { margin:0 0 8px; font-size:21px; }
+h3 { margin:20px 0 6px; font-size:16px; }
+p { margin:6px 0; max-width:72ch; }
+.soft, figcaption { color:var(--soft); }
+section { margin-top:24px; padding:20px; background:var(--card); border:1px solid var(--line); border-radius:8px; }
+.status { font-size:14px; font-weight:600; }
+.done { color:var(--done); } .now { color:var(--now); }
+.scroll { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+td, th { padding:6px 12px 6px 0; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+.shots { display:flex; flex-wrap:wrap; gap:16px; margin-top:12px; align-items:flex-start; }
+figure { margin:0; width:270px; max-width:100%; } figure.wide { width:480px; }
+img { display:block; width:100%; height:auto; border-radius:4px; }
+figcaption { margin-top:6px; font-size:14px; }
+ul { margin:6px 0; padding-left:20px; } li { max-width:72ch; }
+</style>
+</head>
+<body>
+<main>
+<h1>Roguelike: ход работ</h1>
+<p class="soft">Обновлено 30 декабря 2026. Новые шаги сверху. Подробности и вопросы: <a href="../design/autonomous-log.md">журнал</a>.</p>
+
+<section>
+<h2>Где мы сейчас</h2>
+<div class="scroll"><table>
+<tr><th>Шаг</th><th>Что</th><th>Состояние</th></tr>
+<tr><td>1</td><td>Уровень в 3D, ходьба, двери</td><td class="done">Готов</td></tr>
+<tr><td>2</td><td>Воин, Человек, вещи, показ в руках</td><td class="done">Готов</td></tr>
+<tr><td>3</td><td>Бой Воина и Слизи</td><td class="done">Готов</td></tr>
+<tr><td>4</td><td>Обзор врагов, погоня, скрытые стены, спуск, карта</td><td class="done">Готов</td></tr>
+<tr><td>5</td><td>Остальные враги, классы, умения, статусы</td><td class="done">Готов</td></tr>
+<tr><td>6</td><td>Находки, рюкзак, опыт, перки</td><td class="done">Готов</td></tr>
+<tr><td>7</td><td>Меню: наёмники, общий инвентарь, выход, гибель</td><td class="done">Готов</td></tr>
+<tr><td>8</td><td>Статистика, проверка сохранения</td><td class="done">Готов</td></tr>
+<tr><td>—</td><td>Новый экран вылазки, выбор цели</td><td class="done">Готов</td></tr>
+</table></div>
+<p class="soft">На телефоне пока ничего не проверено. В git шаг 2 и дальше не записаны: ждут твоего разрешения.</p>
+</section>
+
+<!-- STEPS -->
+<section>
+<h2>Экран вылазки и выбор цели</h2>
+<p class="status done">Готов, два ревью пройдены</p>
+<p>Кнопки с иконками вместо надписей: умения, надетые предметы, движение. Бьёт кнопка оружия или умения, касание врага только выбирает цель.</p>
+<div class="shots">
+<figure><img src="shots/s9_target.png" alt="Лук, выбран Громила"><figcaption>Касание выбрало Громилу. Под отметкой — шанс попадания</figcaption></figure>
+<figure><img src="shots/s9_enemy.png" alt="Окно со сведениями о Громиле"><figcaption>Долгое касание врага открывает сведения о нём</figcaption></figure>
+<figure><img src="shots/s9_shield.png" alt="Воин закрылся щитом"><figcaption>Щит: +4 к защите на ответный ход врагов</figcaption></figure>
+<figure><img src="shots/s9_skills.png" alt="Ряд умений с прокруткой"><figcaption>Много умений — ряд прокручивается. Здесь они выданы для проверки</figcaption></figure>
+</div>
+<h3>Заметки</h3>
+<ul>
+<li>Короткое нажатие действует, долгое открывает сведения. Окно объясняет и то, почему кнопка недоступна.</li>
+<li>Цель отмечена всегда. Если оружие или умение до неё не достаёт, его кнопка тёмная.</li>
+<li>«Отдых» убран. «Ждать» — песочные часы рядом с номером хода.</li>
+<li>Зелья носятся на поясе, у Человека два слота.</li>
+<li>Недочёт: длинные статусы над врагом вплотную обрезаются по краям, видно на снимке с умениями.</li>
+</ul>
+</section>
+
+<section>
+<h2>Шаг 8. Статистика и сохранение</h2>
+<p class="status done">Готов, два ревью пройдены</p>
+<p>Игра записывает, как проходят вылазки, чтобы проверить её на людях. Сохранение проверено на целых вылазках.</p>
+<div class="shots">
+<figure><img src="shots/s8_stat.png" alt="Меню после нажатия кнопки статистики"><figcaption>Кнопка «Статистика» копирует числа, чтобы прислать их сообщением</figcaption></figure>
+</div>
+<h3>Заметки</h3>
+<ul>
+<li>Записывается: пошёл ли игрок снова после гибели и через сколько секунд, глубина, кто убил, здоровье и зелья при выборе «дальше или домой», ожидание, бои у входа, умения.</li>
+<li>В сеть ничего не отправляется.</li>
+<li>Бот прошёл шесть вылазок. Перед каждым ходом вторая копия игры запускалась заново из сохранения и не разошлась с первой.</li>
+</ul>
+</section>
+
+<section>
+<h2>Шаг 7. Меню, склад, выход и гибель</h2>
+<p class="status done">Готов, два ревью пройдены</p>
+<p>Цикл замкнулся: выбрал наёмника, сходил, вернулся с добычей или погиб, выбрал следующего.</p>
+<div class="shots">
+<figure><img src="shots/s7_candidate.png" alt="Меню с наёмниками и кандидатами"><figcaption>Свои наёмники и три бесплатных кандидата</figcaption></figure>
+<figure><img src="shots/s7_outfit.png" alt="Окно снаряжения и общий склад"><figcaption>Снаряжение и общий склад</figcaption></figure>
+<figure><img src="shots/s7_ask.png" alt="Кнопка выхода у точки появления"><figcaption>Выход домой у точки появления, вторым нажатием</figcaption></figure>
+<figure><img src="shots/s8_death.png" alt="Экран гибели"><figcaption>Гибель: вещи потеряны, ниже итог вылазки</figcaption></figure>
+</div>
+<h3>Заметки</h3>
+<ul>
+<li>Снимок выхода сделан до новой раскладки кнопок.</li>
+<li>Мест для наёмников 3, ячеек на складе 30. Числа лежат в <code>Rules.json</code>.</li>
+<li>Новые кандидаты приходят после каждой вылазки.</li>
+<li>Отпущенный наёмник оставляет вещи на складе.</li>
+<li>Вид меню черновой: внизу экрана много пустого места.</li>
+</ul>
+</section>
+
+<section>
+<h2>Шаг 6. Находки, рюкзак, опыт и перки</h2>
+<p class="status done">Готов, два ревью пройдены</p>
+<p>На полу лежат вещи и стоят сундуки. Наёмник растёт в уровне и выбирает награды.</p>
+<div class="shots">
+<figure><img src="shots/s6_near.png" alt="Сундук на полу"><figcaption>Сундук: плоская фигура с тенью</figcaption></figure>
+<figure><img src="shots/s8_chest.png" alt="Окно сундука"><figcaption>Сундук открывается сам, когда на него встал</figcaption></figure>
+<figure><img src="shots/s6_selected.png" alt="Рюкзак с выбранной вещью"><figcaption>Рюкзак</figcaption></figure>
+<figure><img src="shots/s6_potion.png" alt="Наёмник выпил зелье"><figcaption>Зелье лечения в бою</figcaption></figure>
+<figure><img src="shots/s6_reward.png" alt="Выбор награды за уровень"><figcaption>Награда за уровень</figcaption></figure>
+</div>
+<h3>Заметки</h3>
+<ul>
+<li>Снимки сделаны до новой раскладки кнопок.</li>
+<li>Вещь поднимается сама. Нет места — остаётся лежать.</li>
+<li>Есть зелья лечения и зелья перезарядки умений.</li>
+<li>Шесть перков и по новому умению каждому классу на 5-м уровне: «Круговой удар», «Залп», «Скачок». Выбрал их я, посмотри.</li>
+<li>Новые вещи: кинжал, длинный и двуручный мечи, длинный лук, боевой посох, железный щит, три брони.</li>
+</ul>
+</section>
+
+<section>
+<h2>Шаг 5. Враги, классы, умения и статусы</h2>
+<p class="status done">Готов, два ревью пройдены</p>
+<p>Появились Волк, Лучник и Громила, а к Воину добавились Стрелок и Маг. У каждого класса свои умения с перезарядкой.</p>
+<div class="shots">
+<figure><img src="shots/step5-ranger.png" alt="Стрелок против волка, лучника и слизи"><figcaption>Стрелок. ▼ — цель атаки, »» — волк следующим ходом сходит дважды</figcaption></figure>
+<figure><img src="shots/step5-hit.png" alt="Воин бьёт громилу"><figcaption>Воин бьёт Громилу «Оглушающим ударом»</figcaption></figure>
+<figure><img src="shots/step5-stun.png" alt="Громила после оглушения"><figcaption>Сильный удар Громилы сорван. Ещё 3 хода его не оглушить</figcaption></figure>
+<figure><img src="shots/step5-mage.png" alt="Маг бьёт огненной волной"><figcaption>«Огненная волна» Мага бьёт ряд из трёх клеток</figcaption></figure>
+</div>
+<h3>Заметки</h3>
+<ul>
+<li>Волк каждый третий ход погони действует дважды. Лучник стреляет только по прямой: шаг в сторону спасает.</li>
+<li>Громила показывает сильный удар за ход. Уйди с клетки или оглуши его.</li>
+<li>Касание врага выбирает его целью. Второе касание раньше атаковало, теперь бьют только кнопки.</li>
+<li>Руки не рисуем: у лука и посоха виден только сам предмет.</li>
+<li>Класс был случайным, выбор появился в шаге 7.</li>
+</ul>
+</section>
+
+<section>
+<h2>Вещи в руках</h2>
+<p class="status done">Сделано</p>
+<p>Меч, щит, лук и посох теперь — плоские фигуры в 3D перед камерой, повёрнутые под углом. Рисунки ровные, рук нет. Оружие делает взмах, при шаге вещи покачиваются.</p>
+<div class="shots">
+<figure><img src="shots/fix-floor-slime.png" alt="Старый вид: щит и меч с руками, нарисованные под углом"><figcaption>Было: наклон и руки нарисованы в самой картинке</figcaption></figure>
+<figure><img src="shots/hands-sword.png" alt="Меч справа, щит слева"><figcaption>Стало: меч и щит</figcaption></figure>
+<figure><img src="shots/hands-swing.png" alt="Середина взмаха мечом"><figcaption>Середина взмаха</figcaption></figure>
+<figure><img src="shots/hands-left.png" alt="Меч слева, щит справа"><figcaption>Меч в левой руке: фигура отражается целиком</figcaption></figure>
+<figure><img src="shots/hands-bow.png" alt="Лук в руке"><figcaption>Лук, вид сбоку</figcaption></figure>
+<figure><img src="shots/hands-staff.png" alt="Посох в руке"><figcaption>Посох</figcaption></figure>
+<figure><img src="shots/hands-staff-attack.png" alt="Посох в момент атаки"><figcaption>Посох в момент атаки</figcaption></figure>
+<figure class="wide"><img src="../design/references/gloomgrave/01-combat-corridor.jpg" alt="Скриншот Gloomgrave: меч у правого нижнего края"><figcaption>Gloomgrave: рукоять тоже уходит за край окна</figcaption></figure>
+</div>
+<h3>Заметки</h3>
+<ul>
+<li>У каждой вещи свой префаб: положение, поворот, размер, рисунок и поза удара. Отступов в дефе больше нет.</li>
+<li>Префабы лежат в <code>Resources/Items/Roguelike/Held</code>. Их можно менять в редакторе без кода.</li>
+<li>Стены и двери вещь не режут: она всегда рисуется поверх уровня.</li>
+<li>Какие именно движения делать, решил я. Это легко поменять в префабах.</li>
+<li>На телефоне и планшете вид пока не проверен.</li>
+</ul>
+</section>
+
+<section>
+<h2>Шаг 4. Погоня, тайники, карта и спуск</h2>
+<p class="status done">Готов, два ревью пройдены</p>
+<p>Враг, заметив тебя, идёт следом, теряет из виду и ищет. Скрытую стену выдаёт мерцающая трещина. Можно пройти все пять уровней и выйти наверх.</p>
+<div class="shots">
+<figure><img src="shots/step4-secret-hint.png" alt="Трещина на стене"><figcaption>Трещина выдаёт скрытую стену. Мини-карта слева вверху</figcaption></figure>
+<figure><img src="shots/step4-secret-open.png" alt="Открытый тайник"><figcaption>Касание стены открыло проход, это один ход</figcaption></figure>
+<figure><img src="shots/step4-chase.png" alt="Слизь рядом после погони"><figcaption>Слизь догнала наёмника</figcaption></figure>
+<figure><img src="shots/step4-map.png" alt="Карта во весь экран"><figcaption>Карта по касанию: только то, что уже видел</figcaption></figure>
+<figure><img src="shots/step4-descent.png" alt="Кнопка спуска"><figcaption>На клетке спуска появляется кнопка</figcaption></figure>
+<figure><img src="shots/step4-finish.png" alt="Конец вылазки"><figcaption>После пятого уровня — выход</figcaption></figure>
+</div>
+<h3>Заметки</h3>
+<ul>
+<li>Закрытая дверь прячет тебя от врага, а врага от тебя. Дверь открыта, пока в ней кто-то стоит.</li>
+<li>Преследователь вне кадра виден красной меткой у края окна: слева, справа или сзади.</li>
+<li>Враги не проходят друг сквозь друга. Короткий обход до четырёх лишних клеток они используют, иначе ждут в очереди.</li>
+<li>Удержание шага останавливается, когда появляется новый враг. Второй шаг, нажатый заранее, тоже отменяется.</li>
+<li>Выход через точку появления сделан в шаге 7.</li>
+</ul>
+</section>
+
+<section>
+<h2>Твои правки: пол и вещи в руках</h2>
+<p class="status done">Сделано</p>
+<p>Каждая клетка пола и потолка обведена тёмной окантовкой, внутри неё тонкие швы между плитами. У вещи для рук теперь два рисунка: обычный и «в руке».</p>
+<div class="shots">
+<figure><img src="shots/step3-slime.png" alt="Старый пол и щит лицом к нам"><figcaption>Было: сплошная кладка, щит лицом к нам</figcaption></figure>
+<figure><img src="shots/fix-floor-slime.png" alt="Новый пол и изнанка щита"><figcaption>Стало: видно, что до Слизи две клетки. У щита изнанка</figcaption></figure>
+<figure><img src="shots/fix-floor-shield.png" alt="Стартовая комната"><figcaption>То же в стартовой комнате</figcaption></figure>
+<figure class="wide"><img src="../design/references/gloomgrave/02-enemies-room.jpg" alt="Скриншот Gloomgrave: сетка клеток на полу"><figcaption>Gloomgrave: та же сетка клеток на полу и потолке</figcaption></figure>
+</div>
+<h3>Как устроены рисунки вещей</h3>
+<ul>
+<li><b>Обычный</b> есть у каждой вещи: для инвентаря и для пола. Пока он нигде не показан, понадобится в шаге 6.</li>
+<li><b>«В руке»</b> есть только у вещей для рук. Он может быть любого размера: пиксели у всех вещей одинаковые, поэтому большой щит — это просто больший рисунок.</li>
+<li>В дефе вещи задано, насколько рисунок отступает от края окна или уходит за него. Для левой руки он отражается сам.</li>
+</ul>
+</section>
+
+<section>
+<h2>Шаг 3. Бой Воина и Слизи</h2>
+<p class="status done">Готов, два ревью пройдены</p>
+<p>Слизь спит, пока ты не подойдёшь или не ударишь. Проснулась — отвечает. Видны здоровье, шанс попасть и что произошло за ход. Погиб — наёмник и его вещи потеряны, «Играть» создаёт нового.</p>
+<div class="shots">
+<figure><img src="shots/step3-slime.png" alt="Слизь перед Воином"><figcaption>Слизь спит. Попадание 80%</figcaption></figure>
+<figure><img src="shots/step3-hit.png" alt="Удар на 3"><figcaption>Удар на 3: здоровье врага 7 из 10</figcaption></figure>
+<figure><img src="shots/step3-death.png" alt="Экран гибели"><figcaption>Гибель и возврат в меню</figcaption></figure>
+</div>
+<h3>Было и стало</h3>
+<div class="shots">
+<figure><img src="shots/step2-sword-shield.png" alt="Экран до шага 3"><figcaption>Было: пустое подземелье, шесть кнопок</figcaption></figure>
+<figure><img src="shots/step3-slime.png" alt="Экран после шага 3"><figcaption>Стало: враг, здоровье, «Атака» и «Ждать»</figcaption></figure>
+<figure class="wide"><img src="../design/references/gloomgrave/02-enemies-room.jpg" alt="Скриншот Gloomgrave: враги в комнате"><figcaption>Gloomgrave для сравнения. Враги тоже плоские, с тенью под ногами</figcaption></figure>
+</div>
+<h3>Заметки</h3>
+<ul>
+<li>Воин снова в кольчуге: класс защиты 12, как в плане. Слизь попадает по нему в половине случаев.</li>
+<li>«Вперёд» во врага — тоже атака. Одно нажатие — один удар, удержание не бьёт подряд.</li>
+<li>Слизь пока не ходит: отойдёшь — она останется на месте. Погоня в шаге 4.</li>
+<li>Закрыть игру, чтобы переиграть бросок, нельзя: результат тот же.</li>
+</ul>
+</section>
+
+<section>
+<h2>Шаг 2. Персонаж и вещи в руках</h2>
+<p class="status done">Готов, два ревью пройдены</p>
+<p>«Играть» создаёт Воина с вещами и карту ещё до загрузки сцены. Всё хранится в профиле и переживает перезапуск.</p>
+<div class="shots">
+<figure><img src="shots/step2-sword-shield.png" alt="Щит слева, меч справа"><figcaption>Щит в левой руке, меч в правой</figcaption></figure>
+<figure><img src="shots/step2-sword-left.png" alt="Меч слева"><figcaption>Меч переложен в левую руку: рисунок отражён</figcaption></figure>
+</div>
+<h3>Сравнение с референсом</h3>
+<div class="shots">
+<figure class="wide"><img src="../design/references/gloomgrave/01-combat-corridor.jpg" alt="Скриншот Gloomgrave: бой в коридоре"><figcaption>Gloomgrave. Права у Netmancer, только для сравнения</figcaption></figure>
+</div>
+<ul>
+<li><b>Похоже:</b> крупные пиксели, кладка с чёрными швами, темнота вдали, оружие снизу.</li>
+<li><b>Отличается:</b> экран вертикальный, поэтому 3D-окно почти квадратное, а кнопки под ним.</li>
+<li><b>Ещё нет:</b> врагов, мини-карты, журнала и здоровья.</li>
+</ul>
+<h3>Заметки</h3>
+<ul>
+<li>После этих скриншотов вещи стали меньше: треть ширины окна вместо 40%. Щит закрывал слишком много.</li>
+<li>Базовый класс защиты перенесён в деф класса, как ты решил. К нему прибавляются Ловкость, броня и щит.</li>
+<li>Кнопки и рисунки временные.</li>
+</ul>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,34 @@
+using System.Collections.Generic;
+using Modules.Roguelike.Scripts.Implementation.State;
+
+namespace Modules.Roguelike.Scripts.Implementation.Characters
+{
+    /// <summary>
+    /// Changes worn items out of a raid. In a raid it takes a turn, see <see cref="Raid.RoguelikeHeroCommand.Equip"/>.
+    /// </summary>
+    public sealed class RoguelikeEquipmentLogic
+    {
+        private readonly RoguelikeEquipmentRules _rules;
+        private readonly RoguelikeStateManager _stateManager;
+
+        public RoguelikeEquipmentLogic(RoguelikeEquipmentRules rules, RoguelikeStateManager stateManager)
+        {
+            _rules = rules;
+            _stateManager = stateManager;
+        }
+
+        /// <summary>False when the slot does not fit the item. Items from the taken slots go to the backpack.</summary>
+        /// <param name="slotId">Null to choose the slot by itself.</param>
+        public bool TryEquip(string characterId, string itemUid, string slotId = null)
+        {
+            List<string> slotIds = _rules.FindSlots(_stateManager.State?.FindCharacter(characterId), itemUid, slotId);
+            return slotIds != null && _stateManager.EquipItem(characterId, itemUid, slotIds);
+        }
+
+        public bool TryTakeOff(string characterId, string itemUid)
+        {
+            return _rules.CanTakeOff(_stateManager.State?.FindCharacter(characterId), itemUid)
+                && _stateManager.TakeOffItem(characterId, itemUid);
+        }
+    }
+}

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using Modules.Definitions.Scripts.Defs;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
 using UnityEngine;
 
 namespace Modules.Roguelike.Scripts.Implementation.Definitions
@@ -12,10 +11,19 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         public const string ROOMS_PATH = "Definitions/Roguelike/Rooms";
         public const string LEVELS_PATH = "Definitions/Roguelike/Levels";
         public const string STYLES_PATH = "Definitions/Roguelike/Styles";
+        public const string CLASSES_PATH = "Definitions/Roguelike/Classes";
+        public const string RACES_PATH = "Definitions/Roguelike/Races";
+        public const string ITEMS_PATH = "Definitions/Roguelike/Items";
+        public const string ENEMIES_PATH = "Definitions/Roguelike/Enemies";
+        public const string RAIDS_PATH = "Definitions/Roguelike/Raids";
+        public const string SKILLS_PATH = "Definitions/Roguelike/Skills";
+        public const string STATUSES_PATH = "Definitions/Roguelike/Statuses";
+        public const string PERKS_PATH = "Definitions/Roguelike/Perks";
+        public const string RULES_PATH = "Definitions/Roguelike/Rules/Rules";
 
         private static readonly JsonSerializerSettings SETTINGS = new JsonSerializerSettings
         {
-            Converters = { new StringEnumConverter() }
+            Converters = { new RoguelikeEnumConverter() }
         };
 
         public static T Deserialize<T>(string json) where T : AbstractDefinition
@@ -58,19 +66,32 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
             return result;
         }
 
-        public static T LoadSingle<T>(string resourcesPath) where T : AbstractDefinition
+        /// <summary>
+        /// Loads a record that exists once. A lost or broken one is reported, the result is null.
+        /// </summary>
+        public static T LoadSingle<T>(string resourcesPath, List<string> issues) where T : AbstractDefinition
         {
             var asset = Resources.Load<TextAsset>(resourcesPath);
-            if (asset == null || string.IsNullOrWhiteSpace(asset.text))
+            if (asset == null)
             {
-                UnityEngine.Debug.LogWarning($"[Roguelike] Single definition '{resourcesPath}' was not found.");
+                AddIssue(issues, $"Single definition '{resourcesPath}' was not found.");
                 return null;
             }
 
-            var definition = Deserialize<T>(asset.text);
+            T definition = null;
+            var reason = "the file is empty";
+            try
+            {
+                definition = Deserialize<T>(asset.text);
+            }
+            catch (JsonException exception)
+            {
+                reason = exception.Message;
+            }
+
             if (definition == null)
             {
-                UnityEngine.Debug.LogWarning($"[Roguelike] Single definition '{resourcesPath}' did not deserialize.");
+                AddIssue(issues, $"Single definition '{resourcesPath}' did not load: {reason}");
                 return null;
             }
 

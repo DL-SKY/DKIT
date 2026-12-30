@@ -1,0 +1,10 @@
+{
+  "Type": "Gold",
+  "Name": "Золото",
+  "StackSize": 9999,
+  "SlotTypes": [],
+  "SlotCount": 0,
+  "ArmorClass": 0,
+  "Sprite": "Items/Roguelike/Gold",
+  "Price": 1
+}

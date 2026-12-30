@@ -1,0 +1,21 @@
+{
+  "Name": "Слизь",
+  "MaxHealth": 10,
+  "ArmorClass": 7,
+  "AttackBonus": 1,
+  "Damage": "d4",
+  "AttackRange": 1,
+  "Shot": null,
+  "KeepsDistance": false,
+  "StrongDamage": null,
+  "StrongEvery": 0,
+  "ExtraActionEvery": 0,
+  "StartMood": "Asleep",
+  "WakeChance": 10,
+  "SightRange": 3,
+  "SearchTurns": 3,
+  "Experience": 5,
+  "DropChance": 5,
+  "Gold": null,
+  "Sprite": "Enemies/Roguelike/Slime"
+}

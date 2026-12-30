@@ -1,0 +1,20 @@
+{
+  "Name": "Живучесть",
+  "Description": "1 здоровья каждые 10 ходов, до половины запаса",
+  "Weight": 1,
+  "MinLevel": 1,
+  "Classes": [],
+  "Stats": {
+    "Strength": 0,
+    "Dexterity": 0,
+    "Magic": 0,
+    "Luck": 0
+  },
+  "MaxHealth": 0,
+  "ArmorClass": 0,
+  "BackpackSlots": 0,
+  "CooldownCut": 0,
+  "HealEvery": 10,
+  "HealAmount": 1,
+  "HealLimit": 50
+}

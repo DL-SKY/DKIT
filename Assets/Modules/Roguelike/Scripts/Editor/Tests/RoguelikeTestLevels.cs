@@ -1,0 +1,91 @@
+using System.Collections.Generic;
+using Modules.Roguelike.Scripts.Implementation.Characters;
+using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Generation;
+using Modules.Roguelike.Scripts.Implementation.Raid;
+using Modules.Roguelike.Scripts.Implementation.State;
+
+namespace Modules.Roguelike.Scripts.Editor.Tests
+{
+    /// <summary>
+    /// Small maps drawn by hand.
+    /// </summary>
+    public static class RoguelikeTestLevels
+    {
+        private static readonly string[] ROOM =
+        {
+            "#######",
+            "#..S..#",
+            "#<..+.#",
+            "#######",
+        };
+
+        public static RoguelikeLevel Create(params string[] rows)
+        {
+            return new RoguelikeLevel(rows.Length == 0 ? ROOM : rows, new List<RoguelikeLevelRoom>(), new List<RoguelikeLevelConnection>());
+        }
+
+        /// <summary>A raid with the hero at the entrance.</summary>
+        public static RoguelikeRaidState CreateRaid(string characterId, List<RoguelikeEnemyState> enemies, params string[] rows)
+        {
+            RoguelikeCreatureState hero = RoguelikeHeroRules.CreateAtEntrance(Create(rows));
+            hero.Health = 32;
+            return new RoguelikeRaidState
+            {
+                CharacterId = characterId,
+                RaidId = RoguelikeRaidDef.DEFAULT_ID,
+                Depth = 1,
+                Level = CreateState(rows),
+                Hero = hero,
+                Enemies = enemies,
+                RandomState = 12345,
+            };
+        }
+
+        public static RoguelikeEnemyState CreateEnemy(int id, int x, int y, RoguelikeEnemyMood mood = RoguelikeEnemyMood.Asleep, string enemyId = "Slime")
+        {
+            return new RoguelikeEnemyState
+            {
+                Id = id,
+                EnemyId = enemyId,
+                Cell = new RoguelikeCellState { X = x, Y = y },
+                Health = 10,
+                Mood = mood,
+            };
+        }
+
+        public static RoguelikeHeroLogic CreateLogic(RoguelikeDefinitionsManager definitions, RoguelikeStateManager stateManager)
+        {
+            RoguelikeLevelMapCache maps = new RoguelikeLevelMapCache();
+            RoguelikeStatusLogic statusLogic = new RoguelikeStatusLogic(definitions);
+            RoguelikeCharacterCalculator calculator = new RoguelikeCharacterCalculator(definitions);
+            RoguelikeBackpackLogic backpackLogic = new RoguelikeBackpackLogic(definitions, calculator);
+            RoguelikeHeroItemLogic itemLogic = new RoguelikeHeroItemLogic(
+                definitions, calculator, backpackLogic, new RoguelikeFloorLogic(backpackLogic), new RoguelikeLootFactory(definitions), maps);
+            RoguelikeEquipmentRules equipmentRules = new RoguelikeEquipmentRules(definitions, calculator);
+            RoguelikeRewardLogic rewardLogic = new RoguelikeRewardLogic(definitions, calculator);
+            RoguelikeTurnLogic turnLogic = new RoguelikeTurnLogic(
+                definitions,
+                calculator,
+                new RoguelikeHeroAttackLogic(definitions, statusLogic, itemLogic),
+                new RoguelikeEnemyLogic(definitions, statusLogic, new RoguelikeEnemyFightLogic(statusLogic)),
+                statusLogic,
+                itemLogic,
+                equipmentRules,
+                rewardLogic,
+                maps);
+            return new RoguelikeHeroLogic(stateManager, turnLogic, maps, itemLogic, equipmentRules, rewardLogic);
+        }
+
+        public static RoguelikeRaidLevelFactory CreateLevelFactory(RoguelikeDefinitionsManager definitions)
+        {
+            return new RoguelikeRaidLevelFactory(
+                definitions, new RoguelikeLevelGenerator(definitions, new RoguelikeLevelChecker()), new RoguelikeEnemyFactory(definitions), new RoguelikeLootFactory(definitions));
+        }
+
+        public static RoguelikeLevelState CreateState(params string[] rows)
+        {
+            return RoguelikeLevelStateMapper.ToState(Create(rows), "Level_01", 1);
+        }
+    }
+}

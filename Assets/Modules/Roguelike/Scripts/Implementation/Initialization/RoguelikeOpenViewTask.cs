@@ -1,3 +1,4 @@
+using System;
 using Modules.Initializer.Scripts.Tasks;
 using Modules.Windows.Scripts.Base;
 using Modules.Windows.Scripts.Managers;
@@ -33,8 +34,26 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
                 return;
             }
 
-            _windowsManager.OpenView<TView, TViewModel>(_viewPath, _viewModelFactory.Create<TViewModel>());
-            Complete();
+            bool isOpen = false;
+            TViewModel model = default;
+            try
+            {
+                model = _viewModelFactory.Create<TViewModel>();
+                _windowsManager.OpenView<TView, TViewModel>(_viewPath, model);
+                isOpen = true;
+            }
+            catch (Exception exception)
+            {
+                // Without a result the task queue never ends and the loader stays on the screen.
+                UnityEngine.Debug.LogError($"[Roguelike] View '{_viewPath}' was not opened: {exception}");
+                model?.Dispose();
+            }
+
+            // Outside of the try block: the next tasks run inside Complete.
+            if (isOpen)
+                Complete();
+            else
+                Fail(RoguelikeInitErrorCodes.VIEW);
         }
     }
 }

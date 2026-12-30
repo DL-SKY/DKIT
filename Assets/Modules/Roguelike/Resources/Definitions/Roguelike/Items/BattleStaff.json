@@ -1,0 +1,26 @@
+{
+  "Type": "Weapon",
+  "Name": "Боевой посох",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Hand"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Weapon": {
+    "Damage": "1+d4",
+    "AttackStats": [
+      "Magic"
+    ],
+    "Range": 4,
+    "Kind": "Staff",
+    "Ammo": null,
+    "Shot": "Effects/Roguelike/MagicShot"
+  },
+  "Activation": {
+    "Kind": "Attack"
+  },
+  "Sprite": "Items/Roguelike/BattleStaff",
+  "HandPrefab": "Items/Roguelike/Held/BattleStaff",
+  "Price": 60
+}

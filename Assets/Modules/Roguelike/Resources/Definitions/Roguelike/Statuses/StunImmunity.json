@@ -1,0 +1,10 @@
+{
+  "Name": "не оглушить",
+  "Color": "#B8C4D8",
+  "Turns": 3,
+  "Damage": null,
+  "ArmorClass": 0,
+  "SkipsAction": false,
+  "NextStatus": null,
+  "BlockedBy": []
+}

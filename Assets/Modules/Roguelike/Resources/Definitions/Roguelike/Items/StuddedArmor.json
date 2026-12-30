@@ -1,0 +1,12 @@
+{
+  "Type": "Armor",
+  "Name": "Клёпаная броня",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Body"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 3,
+  "Sprite": "Items/Roguelike/StuddedArmor",
+  "Price": 40
+}

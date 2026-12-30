@@ -1,3 +1,4 @@
+using System.Linq;
 using Modules.Roguelike.Scripts.Editor.Definitions;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Newtonsoft.Json.Linq;
@@ -20,6 +21,13 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
                 [nameof(RoguelikeLevelDef.MaxRoomCopies)] = definition.MaxRoomCopies,
                 [nameof(RoguelikeLevelDef.CorridorRoomChance)] = definition.CorridorRoomChance,
                 [nameof(RoguelikeLevelDef.Rooms)] = new JArray(definition.Rooms.ToArray()),
+                [nameof(RoguelikeLevelDef.EnemyCount)] = definition.EnemyCount,
+                [nameof(RoguelikeLevelDef.Enemies)] = new JArray(definition.Enemies.Select(enemy => new JObject
+                {
+                    [nameof(RoguelikeLevelEnemyDef.Id)] = enemy.Id,
+                    [nameof(RoguelikeLevelEnemyDef.Weight)] = enemy.Weight,
+                })),
+                [nameof(RoguelikeLevelDef.Loot)] = JObject.FromObject(definition.Loot),
             });
         }
     }

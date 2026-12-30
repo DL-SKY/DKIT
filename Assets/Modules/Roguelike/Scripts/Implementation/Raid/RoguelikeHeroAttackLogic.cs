@@ -1,0 +1,162 @@
+using System.Collections.Generic;
+using Modules.Roguelike.Scripts.Implementation.Characters;
+using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.State;
+using UnityEngine;
+
+namespace Modules.Roguelike.Scripts.Implementation.Raid
+{
+    /// <summary>
+    /// Attacks of the hero: with the weapon and with skills.
+    /// </summary>
+    public sealed class RoguelikeHeroAttackLogic
+    {
+        private readonly RoguelikeDefinitionsManager _definitions;
+        private readonly RoguelikeStatusLogic _statusLogic;
+        private readonly RoguelikeHeroItemLogic _itemLogic;
+
+        public RoguelikeHeroAttackLogic(RoguelikeDefinitionsManager definitions, RoguelikeStatusLogic statusLogic, RoguelikeHeroItemLogic itemLogic)
+        {
+            _definitions = definitions;
+            _statusLogic = statusLogic;
+            _itemLogic = itemLogic;
+        }
+
+        public void Attack(RoguelikeTurnContext context, RoguelikeWeaponStats weapon, int targetId)
+        {
+            bool isSure = IsSureHit(context.Raid);
+            List<RoguelikeEnemyState> targets = RoguelikeTargeting.FindTargets(context.Raid, context.Map, weapon.Range);
+            targets = new List<RoguelikeEnemyState> { RoguelikeTargeting.Choose(targets, targetId) };
+            CountMiss(context.Raid, Shoot(context, targets, weapon.Ammo, weapon.AttackBonus, weapon.Damage, isSure, null, weapon.Shot));
+        }
+
+        public void UseSkill(RoguelikeTurnContext context, string skillId, int targetId)
+        {
+            RoguelikeSkillStats skill = context.Stats.FindSkill(skillId);
+            RoguelikeSkillDef definition = skill.Definition;
+            // The end of this turn takes one of them at once.
+            context.Raid.Cooldowns[skillId] = skill.Cooldown + 1;
+            // The hero is already in the new cell.
+            if (definition.Shape == RoguelikeSkillShape.Leap)
+                return;
+
+            bool isSure = definition.IsSureHit || IsSureHit(context.Raid);
+            bool isAnyHit = false;
+            int shots = definition.Shape == RoguelikeSkillShape.Target ? Mathf.Max(definition.Shots, 1) : 1;
+            for (int i = 0; i < shots; i++)
+            {
+                List<RoguelikeEnemyState> targets = RoguelikeTargeting.FindSkillTargets(context.Raid, context.Map, definition, targetId);
+                if (targets.Count == 0 || (skill.Ammo != null && FindAmmo(context, skill.Ammo) == null))
+                    break;
+
+                isAnyHit |= Shoot(context, targets, skill.Ammo, skill.AttackBonus, skill.Damage, isSure, definition.Status, definition.Shot);
+            }
+
+            CountMiss(context.Raid, isAnyHit);
+        }
+
+        private bool Shoot(
+            RoguelikeTurnContext context,
+            List<RoguelikeEnemyState> targets,
+            string ammoId,
+            int attackBonus,
+            RoguelikeDamage damage,
+            bool isSure,
+            string statusId,
+            string shot)
+        {
+            // One arrow flies through all of them, so it falls near the last one.
+            Vector2Int lastCell = targets[targets.Count - 1].Cell.ToVector();
+            if (ammoId != null)
+                RoguelikeHeroItemLogic.RemoveOne(context.Character, FindAmmo(context, ammoId));
+
+            bool isAnyHit = Hit(context, targets, attackBonus, damage, isSure, statusId, shot);
+            if (ammoId != null)
+                _itemLogic.LeaveAmmo(context, ammoId, lastCell);
+
+            return isAnyHit;
+        }
+
+        public int GetHitPercent(RoguelikeRaidState raid, RoguelikeEnemyState enemy, int attackBonus)
+        {
+            return IsSureHit(raid) ? 100 : RoguelikeAttack.GetHitPercent(attackBonus, GetArmorClass(enemy));
+        }
+
+        // The whole action counts as a miss only when nobody was hit.
+        private static void CountMiss(RoguelikeRaidState raid, bool isAnyHit)
+        {
+            raid.MissCount = isAnyHit ? 0 : raid.MissCount + 1;
+        }
+
+        private bool Hit(
+            RoguelikeTurnContext context,
+            List<RoguelikeEnemyState> targets,
+            int attackBonus,
+            RoguelikeDamage damage,
+            bool isSure,
+            string statusId,
+            string shot)
+        {
+            bool isAnyHit = false;
+            foreach (RoguelikeEnemyState enemy in targets)
+            {
+                if (shot != null)
+                    context.Events.Add(new RoguelikeTurnEvent(RoguelikeTurnEventKind.HeroShot, enemy.Id, shot: shot));
+
+                RoguelikeAttack attack = RoguelikeAttack.Roll(
+                    context.Random,
+                    attackBonus,
+                    GetArmorClass(enemy),
+                    damage,
+                    _definitions.Rules.GetCritChance(context.Stats.Stats.Luck),
+                    isSure);
+                if (!attack.IsHit)
+                {
+                    context.Events.Add(new RoguelikeTurnEvent(RoguelikeTurnEventKind.HeroMissed, enemy.Id));
+                    continue;
+                }
+
+                isAnyHit = true;
+                context.DamageEnemy(enemy, attack.Damage, attack.IsCritical);
+                if (enemy.Health == 0)
+                    continue;
+
+                if (statusId != null)
+                {
+                    RoguelikeTurnEventKind kind = _statusLogic.TryApply(enemy, statusId)
+                        ? RoguelikeTurnEventKind.StatusApplied
+                        : RoguelikeTurnEventKind.StatusBlocked;
+                    context.Events.Add(new RoguelikeTurnEvent(kind, enemy.Id, statusId: statusId));
+                }
+
+                if (enemy.Mood != RoguelikeEnemyMood.Chasing)
+                {
+                    context.Notice(enemy);
+                    continue;
+                }
+
+                // Even out of its sight the hit tells where the hero is.
+                enemy.LastSeen = context.Raid.Hero.Cell;
+                enemy.SearchCount = 0;
+                enemy.QueueCount = 0;
+            }
+
+            return isAnyHit;
+        }
+
+        private static RoguelikeItemState FindAmmo(RoguelikeTurnContext context, string itemId)
+        {
+            return context.Character.Items.Find(item => item.ItemId == itemId);
+        }
+
+        private int GetArmorClass(RoguelikeEnemyState enemy)
+        {
+            return _definitions.Enemies[enemy.EnemyId].ArmorClass + _statusLogic.GetArmorClass(enemy);
+        }
+
+        private bool IsSureHit(RoguelikeRaidState raid)
+        {
+            return raid.MissCount >= _definitions.Rules.MissesBeforeSureHit;
+        }
+    }
+}

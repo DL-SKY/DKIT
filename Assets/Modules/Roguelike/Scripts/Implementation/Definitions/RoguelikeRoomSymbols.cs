@@ -14,6 +14,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         public const char TRAP = '^';
         public const char ENEMY = 'e';
         public const char ITEM = 'i';
+        public const char CHEST = 'c';
         public const char NPC = 'n';
         public const char ENTRANCE = '<';
         public const char DESCENT = '>';
@@ -43,6 +44,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
                 case TRAP:
                 case ENEMY:
                 case ITEM:
+                case CHEST:
                 case NPC:
                 case ENTRANCE:
                 case DESCENT:

@@ -1,0 +1,10 @@
+{
+  "Type": "Ammo",
+  "Name": "Стрелы",
+  "StackSize": 20,
+  "SlotTypes": [],
+  "SlotCount": 0,
+  "ArmorClass": 0,
+  "Sprite": "Items/Roguelike/Arrow",
+  "Price": 0
+}

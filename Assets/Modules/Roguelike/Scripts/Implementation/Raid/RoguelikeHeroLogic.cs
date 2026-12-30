@@ -1,54 +1,351 @@
-using Modules.Roguelike.Scripts.Implementation.Generation;
+using System.Collections.Generic;
+using System.Linq;
+using Modules.Roguelike.Scripts.Implementation.Characters;
+using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.State;
+using UnityEngine;
 
 namespace Modules.Roguelike.Scripts.Implementation.Raid
 {
     /// <summary>
-    /// Carries out commands of the player: checks the rules, changes the profile and tells what has happened.
+    /// Carries out commands of the player: checks the rules, plays the turn and tells what has happened.
     /// It knows nothing about the scene.
     /// </summary>
     public sealed class RoguelikeHeroLogic
     {
         private readonly RoguelikeStateManager _stateManager;
+        private readonly RoguelikeTurnLogic _turnLogic;
+        private readonly RoguelikeLevelMapCache _maps;
+        private readonly RoguelikeHeroItemLogic _itemLogic;
+        private readonly RoguelikeEquipmentRules _equipmentRules;
+        private readonly RoguelikeRewardLogic _rewardLogic;
 
-        private RoguelikeLevelState _levelState;
-        private RoguelikeLevel _level;
-
-        public RoguelikeHeroLogic(RoguelikeStateManager stateManager)
+        public RoguelikeHeroLogic(
+            RoguelikeStateManager stateManager,
+            RoguelikeTurnLogic turnLogic,
+            RoguelikeLevelMapCache maps,
+            RoguelikeHeroItemLogic itemLogic,
+            RoguelikeEquipmentRules equipmentRules,
+            RoguelikeRewardLogic rewardLogic)
         {
+            _turnLogic = turnLogic;
             _stateManager = stateManager;
+            _maps = maps;
+            _itemLogic = itemLogic;
+            _equipmentRules = equipmentRules;
+            _rewardLogic = rewardLogic;
         }
 
         /// <summary>False when there is no raid to act in.</summary>
-        public bool TryExecute(RoguelikeHeroCommand command, out RoguelikeHeroMove move)
+        public bool TryExecute(RoguelikeHeroAction action, out RoguelikeTurn turn)
         {
-            move = default;
-            RoguelikeRaidState raid = _stateManager.State?.Raid;
-            if (raid?.Hero == null || raid.Level == null)
+            turn = null;
+            RoguelikeRaidState raid = FindRaid();
+            if (raid == null)
                 return false;
 
-            move = RoguelikeHeroRules.Resolve(GetLevel(raid.Level), raid.Hero, command);
-            switch (move.Kind)
+            RoguelikeHeroMove move = Resolve(raid, action);
+            // A stunned hero may only look around. Everything else becomes the skipped action.
+            if (move.SpendsTurn && _turnLogic.IsHeroStunned(raid))
+                move = Resolve(raid, RoguelikeHeroCommand.Wait);
+
+            if (move.Kind != RoguelikeHeroMoveKind.Blocked)
+                return _stateManager.PlayTurn(_turnLogic, move, out turn);
+
+            turn = new RoguelikeTurn(move);
+            return true;
+        }
+
+        /// <summary>True when the command moves the hero now, and does not hit an enemy or a wall.</summary>
+        public bool IsStep(RoguelikeHeroCommand command)
+        {
+            return Is(command, RoguelikeHeroMoveKind.Step);
+        }
+
+        /// <summary>The hero looks at a secret wall and can open it.</summary>
+        public bool CanOpenWall()
+        {
+            return Is(RoguelikeHeroCommand.OpenWall, RoguelikeHeroMoveKind.OpenWall);
+        }
+
+        /// <summary>
+        /// The action was asked for a certain enemy that is dead or out of reach now, so it would go to somebody else.
+        /// </summary>
+        public bool IsTargetLost(RoguelikeHeroAction action)
+        {
+            RoguelikeRaidState raid = FindRaid();
+            if (raid == null || action.TargetId == 0)
+                return false;
+
+            if (action.Command == RoguelikeHeroCommand.Attack)
+                return !FindTargets(action.ItemUid).Exists(enemy => enemy.Id == action.TargetId);
+
+            if (action.Command != RoguelikeHeroCommand.UseSkill)
+                return false;
+
+            RoguelikeSkillDef skill = _turnLogic.GetHeroStats(_stateManager.State)?.FindSkill(action.SkillId)?.Definition;
+            return skill != null
+                && skill.Shape == RoguelikeSkillShape.Target
+                && !RoguelikeTargeting.FindSkillTargets(raid, _maps.Get(raid.Level), skill, action.TargetId).Exists(enemy => enemy.Id == action.TargetId);
+        }
+
+        /// <summary>Whom the player can choose: reached by a weapon or by a skill, even when it is not ready. Empty without a raid.</summary>
+        public List<RoguelikeEnemyState> FindChoices()
+        {
+            return FindRaid() == null ? new List<RoguelikeEnemyState>() : _turnLogic.FindChoices(_stateManager.State);
+        }
+
+        /// <summary>Whom an attack with the weapon reaches, the nearest first. Empty without a raid.</summary>
+        /// <param name="weaponUid">Null for the first held weapon.</param>
+        public List<RoguelikeEnemyState> FindTargets(string weaponUid = null)
+        {
+            RoguelikeRaidState raid = FindRaid();
+            return raid == null ? new List<RoguelikeEnemyState>() : _turnLogic.FindTargets(_stateManager.State, weaponUid);
+        }
+
+        /// <summary>False when neither a weapon nor a skill reaches anybody.</summary>
+        /// <param name="targetId">Zero or an enemy out of reach means the nearest one.</param>
+        public bool TryGetTarget(out RoguelikeTarget target, int targetId = 0)
+        {
+            return _turnLogic.TryGetTarget(_stateManager.State, targetId, out target);
+        }
+
+        /// <summary>Skills of the hero in the raid. Empty without a raid.</summary>
+        /// <param name="targetId">The chosen enemy. Zero means the nearest one.</param>
+        public List<RoguelikeSkillInfo> GetSkills(int targetId = 0)
+        {
+            RoguelikeRaidState raid = FindRaid();
+            RoguelikeCharacterStats stats = raid == null ? null : _turnLogic.GetHeroStats(_stateManager.State);
+            if (stats == null)
+                return new List<RoguelikeSkillInfo>();
+
+            return stats.Skills
+                .Select(skill => new RoguelikeSkillInfo(
+                    skill.Definition.Id,
+                    skill.Definition.Name,
+                    raid.GetCooldown(skill.Definition.Id),
+                    FindReason(raid, skill, targetId)))
+                .ToList();
+        }
+
+        /// <summary>Numbers of a skill of the hero. Null when it is not known.</summary>
+        public RoguelikeSkillStats FindSkill(string skillId)
+        {
+            return FindRaid() == null ? null : _turnLogic.GetHeroStats(_stateManager.State)?.FindSkill(skillId);
+        }
+
+        /// <summary>Worn items with a button, in the order of the slots. Empty without a raid.</summary>
+        /// <param name="targetId">The chosen enemy. Zero means the nearest one.</param>
+        public List<RoguelikeActivationInfo> GetActivations(int targetId = 0)
+        {
+            List<RoguelikeActivationInfo> result = new List<RoguelikeActivationInfo>();
+            RoguelikeCharacterState character = FindCharacter();
+            RoguelikeCharacterStats stats = character == null ? null : _turnLogic.GetHeroStats(_stateManager.State);
+            if (stats == null)
+                return result;
+
+            foreach (RoguelikeItemState item in stats.Equipped)
             {
-                case RoguelikeHeroMoveKind.Step:
-                    return _stateManager.StepHero(move.Cell);
-                case RoguelikeHeroMoveKind.Turn:
-                    return _stateManager.TurnHero(move.Facing);
+                RoguelikeItemDef definition = _itemLogic.FindDefinition(item.ItemId);
+                if (definition?.Activation != null)
+                    result.Add(CreateActivation(character, stats, item, definition, targetId));
+            }
+
+            return result;
+        }
+
+        /// <summary>The command of the button of a worn item. False when there is no such button.</summary>
+        public bool TryCreateActivation(string itemUid, int targetId, out RoguelikeHeroAction action)
+        {
+            action = default;
+            foreach (RoguelikeActivationInfo info in GetActivations())
+            {
+                if (info.ItemUid != itemUid)
+                    continue;
+
+                RoguelikeHeroCommand command = info.Kind == RoguelikeActivationKind.Attack ? RoguelikeHeroCommand.Attack
+                    : info.Kind == RoguelikeActivationKind.Guard ? RoguelikeHeroCommand.Guard
+                    : RoguelikeHeroCommand.UseItem;
+                action = new RoguelikeHeroAction(command, command == RoguelikeHeroCommand.Attack ? targetId : 0, itemUid: itemUid);
+                return true;
+            }
+
+            return false;
+        }
+
+        private RoguelikeActivationInfo CreateActivation(
+            RoguelikeCharacterState character, RoguelikeCharacterStats stats, RoguelikeItemState item, RoguelikeItemDef definition, int targetId)
+        {
+            int? count = null;
+            RoguelikeBlockReason reason = RoguelikeBlockReason.None;
+            switch (definition.Activation.Kind)
+            {
+                case RoguelikeActivationKind.Attack:
+                    string ammo = definition.Weapon?.Ammo;
+                    if (ammo != null)
+                        count = character.Items.Where(stack => stack.ItemId == ammo).Sum(stack => stack.Count);
+
+                    if (stats.FindWeapon(item.Uid) == null)
+                        reason = RoguelikeBlockReason.NoAmmo;
+                    else
+                        reason = FindTargetReason(FindTargets(item.Uid), targetId);
+
+                    break;
+                case RoguelikeActivationKind.Drink:
+                    count = item.Count;
+                    if (!CanDrink(item.Uid))
+                        reason = RoguelikeBlockReason.Useless;
+
+                    break;
+            }
+
+            return new RoguelikeActivationInfo(item.Uid, item.ItemId, definition.Activation.Kind, count, reason);
+        }
+
+        /// <summary>It is a potion and it would do something now.</summary>
+        public bool CanDrink(string itemUid)
+        {
+            return FindRaid() != null && _itemLogic.CanDrink(_stateManager.State, itemUid);
+        }
+
+        /// <summary>The item is worn and the backpack has a place for what it replaces.</summary>
+        public bool CanEquip(string itemUid)
+        {
+            RoguelikeCharacterState character = FindCharacter();
+            return character != null && !character.IsEquipped(itemUid) && _equipmentRules.FindSlots(character, itemUid) != null;
+        }
+
+        public bool CanTakeOff(string itemUid)
+        {
+            RoguelikeCharacterState character = FindCharacter();
+            return character != null && _equipmentRules.CanTakeOff(character, itemUid);
+        }
+
+        /// <summary>Throws a stack from the backpack to the floor. It is free. False when it is worn or the level is full.</summary>
+        public bool TryThrow(string itemUid)
+        {
+            return FindRaid() != null && _stateManager.ThrowItem(_itemLogic, itemUid);
+        }
+
+        /// <summary>The oldest choice for a new level. Null when there is none.</summary>
+        public RoguelikeRewardState FindReward()
+        {
+            return FindCharacter()?.Rewards.FirstOrDefault();
+        }
+
+        /// <summary>A choice is ready and nobody hunts the hero in sight, so the player may think.</summary>
+        public bool CanChooseReward()
+        {
+            return FindReward() != null && FindVisibleEnemies().All(enemy => enemy.Mood != RoguelikeEnemyMood.Chasing);
+        }
+
+        public bool TryChooseReward(string option)
+        {
+            return FindRaid() != null && _stateManager.ChooseReward(_rewardLogic, option);
+        }
+
+        /// <summary>Experience of the next level. Null at the last one or without a raid.</summary>
+        public int? GetNextExperience()
+        {
+            RoguelikeCharacterState character = FindCharacter();
+            return character == null ? null : _rewardLogic.GetNextExperience(character);
+        }
+
+        /// <summary>Enemies the hero can see by turning around. Empty without a raid.</summary>
+        public List<RoguelikeEnemyState> FindVisibleEnemies()
+        {
+            RoguelikeRaidState raid = FindRaid();
+            return raid == null ? new List<RoguelikeEnemyState>() : _turnLogic.FindVisibleEnemies(raid);
+        }
+
+        private RoguelikeRaidState FindRaid()
+        {
+            RoguelikeRaidState raid = _stateManager.State?.Raid;
+            return raid?.Hero == null || raid.Level == null || raid.Enemies == null ? null : raid;
+        }
+
+        private RoguelikeHeroMove Resolve(RoguelikeRaidState raid, RoguelikeHeroAction action)
+        {
+            Vector2Int cell = raid.Hero.Cell.ToVector();
+            RoguelikeDirection facing = raid.Hero.Facing;
+            switch (action.Command)
+            {
+                case RoguelikeHeroCommand.Attack:
+                    return new RoguelikeHeroMove(
+                        FindTargetReason(FindTargets(action.ItemUid), action.TargetId) == RoguelikeBlockReason.None
+                            ? RoguelikeHeroMoveKind.Attack
+                            : RoguelikeHeroMoveKind.Blocked,
+                        cell, facing, facing, action.TargetId, itemUid: action.ItemUid);
+                case RoguelikeHeroCommand.UseSkill:
+                    RoguelikeSkillStats skill = _turnLogic.GetHeroStats(_stateManager.State)?.FindSkill(action.SkillId);
+                    bool canUse = skill != null && FindReason(raid, skill, action.TargetId) == RoguelikeBlockReason.None;
+                    Vector2Int? leapCell = canUse ? FindLeapCell(raid, skill) : null;
+                    return new RoguelikeHeroMove(
+                        canUse ? RoguelikeHeroMoveKind.UseSkill : RoguelikeHeroMoveKind.Blocked,
+                        leapCell ?? cell, facing, facing, action.TargetId, action.SkillId);
+                case RoguelikeHeroCommand.Guard:
+                    return ResolveItem(
+                        RoguelikeHeroMoveKind.Guard,
+                        GetActivations().Exists(info => info.ItemUid == action.ItemUid && info.Kind == RoguelikeActivationKind.Guard));
+                case RoguelikeHeroCommand.UseItem:
+                    return ResolveItem(RoguelikeHeroMoveKind.UseItem, CanDrink(action.ItemUid));
+                case RoguelikeHeroCommand.Equip:
+                    return ResolveItem(RoguelikeHeroMoveKind.Equip, CanEquip(action.ItemUid));
+                case RoguelikeHeroCommand.TakeOff:
+                    return ResolveItem(RoguelikeHeroMoveKind.TakeOff, CanTakeOff(action.ItemUid));
                 default:
-                    return true;
+                    return RoguelikeHeroRules.Resolve(_maps.Get(raid.Level).Level, raid, action.Command);
+            }
+
+            RoguelikeHeroMove ResolveItem(RoguelikeHeroMoveKind kind, bool isPossible)
+            {
+                return new RoguelikeHeroMove(isPossible ? kind : RoguelikeHeroMoveKind.Blocked, cell, facing, facing, itemUid: action.ItemUid);
             }
         }
 
-        // The map never changes during a raid, so it is converted once.
-        private RoguelikeLevel GetLevel(RoguelikeLevelState state)
+        // A living enemy that was chosen must not be replaced with another one.
+        private RoguelikeBlockReason FindTargetReason(List<RoguelikeEnemyState> targets, int targetId)
         {
-            if (_levelState != state)
-            {
-                _levelState = state;
-                _level = RoguelikeLevelStateMapper.ToLevel(state);
-            }
+            if (targets.Count == 0)
+                return RoguelikeBlockReason.NoTarget;
 
-            return _level;
+            bool isFar = !targets.Exists(enemy => enemy.Id == targetId) && FindRaid().Enemies.Exists(enemy => enemy.Id == targetId);
+            return isFar ? RoguelikeBlockReason.TargetFar : RoguelikeBlockReason.None;
+        }
+
+        private RoguelikeBlockReason FindReason(RoguelikeRaidState raid, RoguelikeSkillStats skill, int targetId)
+        {
+            if (raid.GetCooldown(skill.Definition.Id) > 0)
+                return RoguelikeBlockReason.Cooldown;
+
+            if (!skill.IsWeaponRight)
+                return RoguelikeBlockReason.WrongWeapon;
+
+            if (skill.Definition.Shape == RoguelikeSkillShape.Leap)
+                return FindLeapCell(raid, skill).HasValue ? RoguelikeBlockReason.None : RoguelikeBlockReason.NoWay;
+
+            // Only a skill with one target asks for the chosen enemy.
+            return skill.Definition.Shape == RoguelikeSkillShape.Target
+                ? FindTargetReason(RoguelikeTargeting.FindTargets(raid, _maps.Get(raid.Level), skill.Definition.Range), targetId)
+                : FindTargetReason(RoguelikeTargeting.FindSkillTargets(raid, _maps.Get(raid.Level), skill.Definition, 0), 0);
+        }
+
+        private Vector2Int? FindLeapCell(RoguelikeRaidState raid, RoguelikeSkillStats skill)
+        {
+            return skill.Definition.Shape == RoguelikeSkillShape.Leap
+                ? RoguelikeTargeting.FindLeapCell(raid, _maps.Get(raid.Level), skill.Definition.Range)
+                : null;
+        }
+
+        private RoguelikeCharacterState FindCharacter()
+        {
+            return _stateManager.State?.FindCharacter(FindRaid()?.CharacterId);
+        }
+
+        private bool Is(RoguelikeHeroCommand command, RoguelikeHeroMoveKind kind)
+        {
+            RoguelikeRaidState raid = FindRaid();
+            return raid != null && Resolve(raid, command).Kind == kind;
         }
     }
 }

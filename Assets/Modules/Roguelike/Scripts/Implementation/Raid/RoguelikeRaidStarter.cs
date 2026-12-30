@@ -1,91 +1,124 @@
-using System;
-using Modules.Roguelike.Scripts.Implementation.Definitions;
+using System.Collections.Generic;
+using System.Linq;
+using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Generation;
 using Modules.Roguelike.Scripts.Implementation.State;
 
 namespace Modules.Roguelike.Scripts.Implementation.Raid
 {
     /// <summary>
-    /// Makes sure the profile has a raid. The level is generated only for a new one.
+    /// Puts a raid into the profile before the gameplay scene is loaded.
     /// </summary>
     public sealed class RoguelikeRaidStarter
     {
-        // Temporary: the raid quest definition will choose a level for each depth.
-        private const string FIRST_LEVEL_ID = "Level_01";
+        private const long RANDOM_SALT = 0x5DEECE66D;
 
-        private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeStateManager _stateManager;
-        private readonly RoguelikeLevelGenerator _generator;
+        private readonly RoguelikeCharacterCalculator _calculator;
+        private readonly RoguelikeEnemyFactory _enemyFactory;
+        private readonly RoguelikeRaidLevelFactory _levelFactory;
 
         public RoguelikeRaidStarter(
-            RoguelikeDefinitionsManager definitions,
             RoguelikeStateManager stateManager,
-            RoguelikeLevelGenerator generator)
+            RoguelikeCharacterCalculator calculator,
+            RoguelikeEnemyFactory enemyFactory,
+            RoguelikeRaidLevelFactory levelFactory)
         {
-            _definitions = definitions;
             _stateManager = stateManager;
-            _generator = generator;
+            _calculator = calculator;
+            _enemyFactory = enemyFactory;
+            _levelFactory = levelFactory;
         }
 
-        public bool TryEnsureRaid()
+        /// <summary>
+        /// Sends a character with full health to a new raid. A raid in progress is lost only on request and only when the new one is ready.
+        /// </summary>
+        /// <param name="depth">Later levels are only for cheats.</param>
+        public bool TryStart(string characterId, string raidId, int seed, bool canReplace = false, int depth = 1)
+        {
+            RoguelikeCharacterStats stats = _calculator.Calculate(_stateManager.State?.FindCharacter(characterId));
+            if (stats == null)
+            {
+                UnityEngine.Debug.LogError($"[Roguelike] Character '{characterId}' was not found or its class or race is lost.");
+                return false;
+            }
+
+            RoguelikeRaidState raid = _levelFactory.Create(raidId, depth, seed, CreateRandom(seed), stats.Stats.Luck);
+            if (raid == null)
+                return false;
+
+            raid.CharacterId = characterId;
+            raid.Hero.Health = stats.MaxHealth;
+            return _stateManager.StartRaid(raid, canReplace);
+        }
+
+        /// <summary>
+        /// Checks the saved raid. A broken one is not replaced silently: it may hold the player's things.
+        /// </summary>
+        public bool TryContinue()
         {
             RoguelikeRaidState raid = _stateManager.State?.Raid;
-            if (raid == null)
-                return TryStart(FIRST_LEVEL_ID, Guid.NewGuid().GetHashCode());
+            if (!RoguelikeLevelStateMapper.IsUsable(raid?.Level))
+            {
+                UnityEngine.Debug.LogError("[Roguelike] The saved raid has no usable level.");
+                return false;
+            }
 
-            if (RoguelikeLevelStateMapper.IsUsable(raid.Level))
-                return TryEnsureHero(raid);
+            RoguelikeCharacterStats stats = _calculator.Calculate(_stateManager.State.FindCharacter(raid.CharacterId));
+            if (stats == null)
+            {
+                UnityEngine.Debug.LogError($"[Roguelike] Character '{raid.CharacterId}' of the saved raid was not found or its class or race is lost.");
+                return false;
+            }
 
-            // Not replaced silently: the raid may hold the player's things.
-            UnityEngine.Debug.LogError("[Roguelike] The saved raid has no usable level.");
-            return false;
-        }
-
-        private bool TryEnsureHero(RoguelikeRaidState raid)
-        {
             RoguelikeLevel level = RoguelikeLevelStateMapper.ToLevel(raid.Level);
-            return RoguelikeHeroRules.IsPlaced(level, raid.Hero)
-                || _stateManager.PlaceHero(RoguelikeHeroRules.CreateAtEntrance(level));
-        }
+            if (!TryRepairEnemies(raid, level))
+                return false;
 
-        /// <summary>Fails when a raid is already in progress.</summary>
-        public bool TryStart(string levelId, int seed)
-        {
-            return TryCreateLevel(levelId, seed, out RoguelikeLevelState level) && _stateManager.StartRaid(level);
-        }
+            // The map of a raid older than the exploration opens with the first placing.
+            if (RoguelikeHeroRules.IsPlaced(level, raid.Hero) && raid.Level.Explored != null)
+                return true;
 
-        /// <summary>The raid in progress is lost only when the new one is ready.</summary>
-        public bool TryReplace(string levelId, int seed)
-        {
-            return TryCreateLevel(levelId, seed, out RoguelikeLevelState level) && _stateManager.StartRaid(level, true);
-        }
-
-        private bool TryCreateLevel(string levelId, int seed, out RoguelikeLevelState state)
-        {
-            state = null;
-            if (!_definitions.Levels.TryGetValue(levelId, out RoguelikeLevelDef definition))
+            RoguelikeCreatureState hero = raid.Hero;
+            if (!RoguelikeHeroRules.IsPlaced(level, hero))
             {
-                UnityEngine.Debug.LogError($"[Roguelike] Level definition '{levelId}' was not found.");
+                hero = RoguelikeHeroRules.CreateAtEntrance(level);
+                hero.Health = raid.Hero?.Health ?? stats.MaxHealth;
+            }
+
+            return _stateManager.PlaceHero(hero, new RoguelikeLevelMap(level), _levelFactory.SightRange);
+        }
+
+        // A raid older than enemies gets them now. Enemies without a usable definition stop the start: a mistake in a file must not delete them.
+        private bool TryRepairEnemies(RoguelikeRaidState raid, RoguelikeLevel level)
+        {
+            if (raid.Enemies == null)
+            {
+                RoguelikeRandom random = CreateRandom(raid.Level.Seed);
+                return _stateManager.PlaceEnemies(_enemyFactory.Create(level, raid.Level.LevelId, random, raid.Hero?.Cell.ToVector()), random.State);
+            }
+
+            List<RoguelikeEnemyState> enemies = raid.Enemies
+                .Where(enemy => enemy != null && enemy.Health > 0 && level.IsWalkable(enemy.Cell.ToVector(), true))
+                .ToList();
+            RoguelikeEnemyState broken = enemies.Find(enemy => !_enemyFactory.IsUsable(enemy.EnemyId));
+            if (broken != null)
+            {
+                UnityEngine.Debug.LogError($"[Roguelike] Enemy definition '{broken.EnemyId}' of the saved raid is lost or wrong.");
                 return false;
             }
 
-            RoguelikeLevel level;
-            try
-            {
-                level = _generator.Generate(new RoguelikeLevelRequest(seed, definition)).Level;
-            }
-            catch (ArgumentOutOfRangeException exception)
-            {
-                UnityEngine.Debug.LogError($"[Roguelike] Level definition '{levelId}' has a wrong value: {exception.Message}");
-                return false;
-            }
+            if (enemies.Count == raid.Enemies.Count)
+                return true;
 
-            // The generator has already reported the failure.
-            if (level == null)
-                return false;
+            UnityEngine.Debug.LogError($"[Roguelike] {raid.Enemies.Count - enemies.Count} enemies of the saved raid are broken and removed.");
+            return _stateManager.PlaceEnemies(enemies, raid.RandomState);
+        }
 
-            state = RoguelikeLevelStateMapper.ToState(level, levelId, seed);
-            return true;
+        // Shifted from the seed of the generator, so the rolls do not repeat its choices.
+        private static RoguelikeRandom CreateRandom(int seed)
+        {
+            return RoguelikeRandom.FromState(((long)seed << 32) ^ RANDOM_SALT);
         }
     }
 }

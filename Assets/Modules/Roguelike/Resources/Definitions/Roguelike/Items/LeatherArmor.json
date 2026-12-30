@@ -1,0 +1,12 @@
+{
+  "Type": "Armor",
+  "Name": "Кожаная броня",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Body"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 1,
+  "Sprite": "Items/Roguelike/LeatherArmor",
+  "Price": 0
+}

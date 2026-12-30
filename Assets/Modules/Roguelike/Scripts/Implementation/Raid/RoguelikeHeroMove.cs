@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Modules.Roguelike.Scripts.Implementation.Raid
 {
     /// <summary>
-    /// Result of a command. The scene plays it after the state has changed.
+    /// What the hero does on a command. The scene plays it after the state has changed.
     /// </summary>
     public readonly struct RoguelikeHeroMove
     {
@@ -18,12 +18,33 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>Where the hero steps or tries to step. For a turn it is the new look direction.</summary>
         public readonly RoguelikeDirection Way;
 
-        public RoguelikeHeroMove(RoguelikeHeroMoveKind kind, Vector2Int cell, RoguelikeDirection facing, RoguelikeDirection way)
+        /// <summary>Chosen enemy for an attack or a skill. Zero means the nearest one.</summary>
+        public readonly int TargetId;
+
+        /// <summary>Only for <see cref="RoguelikeHeroMoveKind.UseSkill"/>.</summary>
+        public readonly string SkillId;
+
+        /// <summary>Only for actions with an item. Null for an attack with the first weapon.</summary>
+        public readonly string ItemUid;
+
+        public bool SpendsTurn => Kind != RoguelikeHeroMoveKind.Blocked && Kind != RoguelikeHeroMoveKind.Turn;
+
+        public RoguelikeHeroMove(
+            RoguelikeHeroMoveKind kind,
+            Vector2Int cell,
+            RoguelikeDirection facing,
+            RoguelikeDirection way,
+            int targetId = 0,
+            string skillId = null,
+            string itemUid = null)
         {
             Kind = kind;
             Cell = cell;
             Facing = facing;
             Way = way;
+            TargetId = targetId;
+            SkillId = skillId;
+            ItemUid = itemUid;
         }
     }
 }

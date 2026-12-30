@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Modules.Windows.Scripts.Base;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,25 +10,79 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
     {
         public static string Path = "Prefabs/Views/Roguelike/MainMenuView";
 
+        [SerializeField] private TMP_Text _goldText;
+        [SerializeField] private Button _statisticsButton;
+        [SerializeField] private TMP_Text _statisticsText;
+        [SerializeField] private TMP_Text _charactersTitle;
+
+        [Tooltip("Extra cards are hidden.")]
+        [SerializeField] private RoguelikeCharacterCardView[] _characters;
+        [SerializeField] private RoguelikeCharacterCardView[] _candidates;
+        [SerializeField] private TMP_Text _selectedText;
+        [SerializeField] private Button _outfitButton;
+        [SerializeField] private Button _staffButton;
+        [SerializeField] private TMP_Text _staffText;
         [SerializeField] private Button _playButton;
+        [SerializeField] private TMP_Text _playText;
 
         protected override void InitImplementation()
         {
+            UpdateAll();
         }
 
         protected override void Subscribe()
         {
-            _playButton.onClick.AddListener(OnPlayButtonClick);
+            _viewModel.OnChange += UpdateAll;
+            foreach (RoguelikeCharacterCardView card in _characters)
+                card.Clicked += _viewModel.Select;
+
+            foreach (RoguelikeCharacterCardView card in _candidates)
+                card.Clicked += _viewModel.Select;
+
+            _outfitButton.onClick.AddListener(_viewModel.OpenOutfit);
+            _staffButton.onClick.AddListener(_viewModel.ChangeStaff);
+            _playButton.onClick.AddListener(_viewModel.Play);
+            _statisticsButton.onClick.AddListener(_viewModel.CopyStatistics);
         }
 
         protected override void Unsubscribe()
         {
-            _playButton.onClick.RemoveListener(OnPlayButtonClick);
+            _viewModel.OnChange -= UpdateAll;
+            foreach (RoguelikeCharacterCardView card in _characters)
+                card.Clicked -= _viewModel.Select;
+
+            foreach (RoguelikeCharacterCardView card in _candidates)
+                card.Clicked -= _viewModel.Select;
+
+            _outfitButton.onClick.RemoveListener(_viewModel.OpenOutfit);
+            _staffButton.onClick.RemoveListener(_viewModel.ChangeStaff);
+            _playButton.onClick.RemoveListener(_viewModel.Play);
+            _statisticsButton.onClick.RemoveListener(_viewModel.CopyStatistics);
         }
 
-        private void OnPlayButtonClick()
+        private void UpdateAll()
         {
-            _viewModel.Play();
+            _goldText.text = _viewModel.GoldText;
+            _statisticsText.text = _viewModel.StatisticsTitle;
+            _charactersTitle.text = _viewModel.CharactersTitle;
+            Show(_characters, _viewModel.Characters);
+            Show(_candidates, _viewModel.Candidates);
+            _selectedText.text = _viewModel.SelectedText;
+            _outfitButton.interactable = _viewModel.CanOutfit;
+            _staffButton.interactable = _viewModel.CanChangeStaff;
+            _staffText.text = _viewModel.StaffTitle;
+            _playButton.interactable = _viewModel.CanPlay;
+            _playText.text = _viewModel.PlayTitle;
+        }
+
+        private void Show(RoguelikeCharacterCardView[] cards, IReadOnlyList<RoguelikeCharacterInfo> characters)
+        {
+            for (int i = 0; i < cards.Length; i++)
+            {
+                cards[i].gameObject.SetActive(i < characters.Count);
+                if (i < characters.Count)
+                    cards[i].Show(characters[i], characters[i].Id != null && characters[i].Id == _viewModel.SelectedId);
+            }
         }
     }
 }

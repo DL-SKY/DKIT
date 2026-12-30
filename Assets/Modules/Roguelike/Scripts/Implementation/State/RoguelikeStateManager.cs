@@ -1,7 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.IO;
+using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State.Actions;
+using Modules.Save.Scripts.Interfaces;
 using Modules.State.Scripts.Actions.Core;
 using Modules.State.Scripts.Actions.Interfaces;
 using Modules.State.Scripts.Core;
@@ -21,13 +25,24 @@ namespace Modules.Roguelike.Scripts.Implementation.State
         private const int SAVE_BATCH_SIZE = 10;
 
         private StateLogic<RoguelikeProfile> _logic;
+        private int _unsavedCount;
+
+        /// <summary>A character has put on or moved an item.</summary>
+        public event Action EquipmentChanged;
 
         public bool IsReady { get; private set; }
 
         public void Init()
         {
-            Init(new RoguelikeSaveManager(Path.Combine(Application.persistentDataPath, SAVE_FOLDER)));
-            _logic = new StateLogic<RoguelikeProfile>(this, Save, SAVE_BATCH_SIZE);
+            InitWith(new RoguelikeSaveManager(Path.Combine(Application.persistentDataPath, SAVE_FOLDER)));
+        }
+
+        public void InitWith(ISaveManager saveManager)
+        {
+            Init(saveManager);
+            // It does not save by itself: an error there would lose the result of an action that is already done.
+            _logic = new StateLogic<RoguelikeProfile>(this, null, SAVE_BATCH_SIZE);
+            _unsavedCount = 0;
             State = null;
             IsReady = false;
         }
@@ -41,45 +56,138 @@ namespace Modules.Roguelike.Scripts.Implementation.State
 
         public void Save()
         {
-            if (State != null)
-                SaveProfileState(PROFILE_ID);
+            if (State == null)
+                return;
+
+            SaveProfileState(PROFILE_ID);
+            _unsavedCount = 0;
         }
 
         /// <summary>
         /// Saved at once: the level must be the same after a restart. When the save fails, the profile keeps its previous raid.
         /// </summary>
-        public bool StartRaid(RoguelikeLevelState level, bool canReplace = false)
+        public bool StartRaid(RoguelikeRaidState raid, bool canReplace = false)
         {
             RoguelikeRaidState previous = State?.Raid;
+            double? secondsToNextRaid = State?.Reports.LastOrDefault()?.SecondsToNextRaid;
             try
             {
-                return Apply(new StartRoguelikeRaidStateAction(level, canReplace), true);
+                return Apply(new StartRoguelikeRaidStateAction(raid, canReplace), true);
             }
             catch (Exception exception)
             {
                 UnityEngine.Debug.LogError($"[Roguelike] The new raid was not saved: {exception.Message}");
-                if (State != null)
-                    State.Raid = previous;
-
+                // Saved too: the failed save could have left the new raid in a temporary file.
+                ApplyAndTrySave(new RestoreRoguelikeRaidStateAction(previous, secondsToNextRaid), true);
                 return false;
             }
         }
 
-        public bool PlaceHero(RoguelikeCreatureState hero)
+        public bool AddCharacter(RoguelikeCharacterState character)
         {
-            return ApplyAndTrySave(new PlaceRoguelikeHeroStateAction(hero), true);
+            return ApplyAndTrySave(new AddRoguelikeCharacterStateAction(character), true);
         }
 
-        /// <summary>Saved at once: a phone may close the game without a quit event.</summary>
-        public bool StepHero(Vector2Int cell)
+        public bool RemoveCharacter(string characterId)
         {
-            return ApplyAndTrySave(new StepRoguelikeHeroStateAction(RoguelikeCellState.From(cell)), true);
+            return ApplyAndTrySave(new RemoveRoguelikeCharacterStateAction(characterId), true);
         }
 
-        /// <summary>Saved with the next step: a lost look direction costs nothing.</summary>
-        public bool TurnHero(RoguelikeDirection facing)
+        /// <summary>Saved at once: a restart must not give other candidates.</summary>
+        public bool SetCandidates(List<RoguelikeCharacterState> candidates)
         {
-            return ApplyAndTrySave(new TurnRoguelikeHeroStateAction(facing), false);
+            return ApplyAndTrySave(new SetRoguelikeCandidatesStateAction(candidates), true);
+        }
+
+        public bool HireCandidate(string candidateId, int maxCharacters)
+        {
+            return ApplyAndTrySave(new HireRoguelikeCandidateStateAction(candidateId, maxCharacters), true);
+        }
+
+        public bool DismissCharacter(RoguelikeStashLogic logic, string characterId)
+        {
+            return ApplyAndTrySave(new DismissRoguelikeCharacterStateAction(logic, characterId), true);
+        }
+
+        public bool StoreItem(RoguelikeStashLogic logic, string characterId, string itemUid)
+        {
+            return ApplyAndTrySave(new StoreRoguelikeItemStateAction(logic, characterId, itemUid), true);
+        }
+
+        public bool TakeItem(RoguelikeStashLogic logic, string characterId, string itemUid)
+        {
+            return ApplyAndTrySave(new TakeRoguelikeItemStateAction(logic, characterId, itemUid), true);
+        }
+
+        public bool DeleteStashItem(string itemUid)
+        {
+            return ApplyAndTrySave(new DeleteRoguelikeStashItemStateAction(itemUid), true);
+        }
+
+        /// <summary>Whether the slots fit the item is checked by <see cref="Characters.RoguelikeEquipmentRules"/>.</summary>
+        public bool EquipItem(string characterId, string itemUid, IReadOnlyList<string> slotIds)
+        {
+            if (!ApplyAndTrySave(new EquipRoguelikeItemStateAction(characterId, itemUid, slotIds), true))
+                return false;
+
+            EquipmentChanged?.Invoke();
+            return true;
+        }
+
+        public bool TakeOffItem(string characterId, string itemUid)
+        {
+            if (!ApplyAndTrySave(new TakeOffRoguelikeItemStateAction(characterId, itemUid), true))
+                return false;
+
+            EquipmentChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>False when there is no free cell on the level.</summary>
+        public bool ThrowItem(RoguelikeHeroItemLogic logic, string itemUid)
+        {
+            ThrowRoguelikeItemStateAction action = new ThrowRoguelikeItemStateAction(logic, itemUid);
+            return ApplyAndTrySave(action, true) && action.IsThrown;
+        }
+
+        public bool ChooseReward(RoguelikeRewardLogic logic, string option)
+        {
+            return ApplyAndTrySave(new ChooseRoguelikeRewardStateAction(logic, option), true);
+        }
+
+        public bool PlaceHero(RoguelikeCreatureState hero, RoguelikeLevelMap map, int sightRange)
+        {
+            return ApplyAndTrySave(new PlaceRoguelikeHeroStateAction(hero, map, sightRange), true);
+        }
+
+        public bool PlaceEnemies(List<RoguelikeEnemyState> enemies, long randomState)
+        {
+            return ApplyAndTrySave(new PlaceRoguelikeEnemiesStateAction(enemies, randomState), true);
+        }
+
+        /// <summary>
+        /// Saved at once: a phone may close the game without a quit event. A new look direction waits for the next turn, losing it costs nothing.
+        /// </summary>
+        public bool PlayTurn(RoguelikeTurnLogic logic, RoguelikeHeroMove move, out RoguelikeTurn turn)
+        {
+            PlayRoguelikeTurnStateAction action = new PlayRoguelikeTurnStateAction(logic, move);
+            bool isDone = ApplyAndTrySave(action, move.SpendsTurn);
+            turn = action.Turn;
+            if (isDone && (move.Kind == RoguelikeHeroMoveKind.Equip || move.Kind == RoguelikeHeroMoveKind.TakeOff))
+                EquipmentChanged?.Invoke();
+
+            return isDone && turn != null;
+        }
+
+        /// <summary>Saved at once, as every turn.</summary>
+        public bool EnterLevel(RoguelikeRaidState next, RoguelikeRaidChoice choice)
+        {
+            return ApplyAndTrySave(new EnterRoguelikeLevelStateAction(next, choice), true);
+        }
+
+        public bool FinishRaid(RoguelikeRaidChoice choice)
+        {
+            return ApplyAndTrySave(new FinishRoguelikeRaidStateAction(choice), true);
         }
 
         public bool DropRaid()
@@ -100,28 +208,43 @@ namespace Modules.Roguelike.Scripts.Implementation.State
         // The action is already done when the save fails. The game goes on, and the next action saves again.
         private bool ApplyAndTrySave(IStateAction<RoguelikeProfile> action, bool forceSave)
         {
+            // An error in the rules is not hidden behind a failed save.
+            if (!Apply(action))
+                return false;
+
+            if (!forceSave && _unsavedCount < SAVE_BATCH_SIZE)
+                return true;
+
             try
             {
-                return Apply(action, forceSave);
+                Save();
             }
             catch (Exception exception)
             {
                 UnityEngine.Debug.LogError($"[Roguelike] The profile was not saved: {exception.Message}");
-                return true;
             }
+
+            return true;
         }
 
+        // Throws when the save fails.
         private bool Apply(IStateAction<RoguelikeProfile> action, bool forceSave = false)
         {
             if (_logic == null)
                 return false;
 
-            var result = _logic.ProcessAction(action, forceSave);
-            if (result.IsValid)
-                return true;
+            var result = _logic.ProcessAction(action);
+            if (!result.IsValid)
+            {
+                UnityEngine.Debug.LogWarning("[Roguelike] Profile action failed: " + result.ErrorMessage);
+                return false;
+            }
 
-            UnityEngine.Debug.LogWarning("[Roguelike] Profile action failed: " + result.ErrorMessage);
-            return false;
+            _unsavedCount++;
+            if (forceSave)
+                Save();
+
+            return true;
         }
     }
 }

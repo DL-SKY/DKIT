@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Newtonsoft.Json;
 using UnityEngine;
 
 namespace Modules.Roguelike.Scripts.Editor.Levels
@@ -16,6 +18,9 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
         public int MaxRoomCopies;
         public int CorridorRoomChance;
         public List<string> Rooms = new List<string>();
+        public int EnemyCount;
+        public List<RoguelikeLevelEnemyDef> Enemies = new List<RoguelikeLevelEnemyDef>();
+        public RoguelikeLootDef Loot = new RoguelikeLootDef();
 
         public void Load(RoguelikeLevelDef definition)
         {
@@ -25,6 +30,9 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
             MaxRoomCopies = definition.MaxRoomCopies;
             CorridorRoomChance = definition.CorridorRoomChance;
             Rooms = new List<string>(definition.Rooms);
+            EnemyCount = definition.EnemyCount;
+            Enemies = Copy(definition.Enemies);
+            Loot = Copy(definition.Loot);
         }
 
         public RoguelikeLevelDef ToDefinition(string id)
@@ -38,7 +46,29 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
                 MaxRoomCopies = MaxRoomCopies,
                 CorridorRoomChance = CorridorRoomChance,
                 Rooms = new List<string>(Rooms),
+                EnemyCount = EnemyCount,
+                Enemies = Copy(Enemies),
+                Loot = Copy(Loot),
             };
+        }
+
+        // Records are changed in the window, so the source must have its own ones.
+        private static List<RoguelikeLevelEnemyDef> Copy(List<RoguelikeLevelEnemyDef> enemies)
+        {
+            return enemies
+                .Where(enemy => enemy != null)
+                .Select(enemy => new RoguelikeLevelEnemyDef { Id = enemy.Id, Weight = enemy.Weight })
+                .ToList();
+        }
+
+        private static RoguelikeLootDef Copy(RoguelikeLootDef loot)
+        {
+            RoguelikeLootDef copy = JsonConvert.DeserializeObject<RoguelikeLootDef>(JsonConvert.SerializeObject(loot));
+            copy.Items.RemoveAll(item => item == null);
+            // Unity keeps null strings as empty ones.
+            copy.Gold = string.IsNullOrWhiteSpace(copy.Gold) ? null : copy.Gold;
+            copy.ChestGold = string.IsNullOrWhiteSpace(copy.ChestGold) ? null : copy.ChestGold;
+            return copy;
         }
 
         /// <summary>Removing deletes every copy of the id, so it also fixes duplicates.</summary>

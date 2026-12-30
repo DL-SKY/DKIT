@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
@@ -5,13 +6,16 @@ using Newtonsoft.Json.Converters;
 namespace Modules.Roguelike.Scripts.Implementation.State
 {
     /// <summary>
-    /// Someone who stands on the map. The hero now, enemies later.
+    /// Someone who stands on the map: the hero or an enemy.
     /// </summary>
-    public sealed class RoguelikeCreatureState
+    public class RoguelikeCreatureState
     {
         public RoguelikeCellState Cell;
+        public int Health;
 
         [JsonConverter(typeof(StringEnumConverter))]
         public RoguelikeDirection Facing;
+
+        public List<RoguelikeStatusState> Statuses = new List<RoguelikeStatusState>();
     }
 }

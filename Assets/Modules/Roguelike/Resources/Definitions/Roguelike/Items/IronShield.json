@@ -1,0 +1,17 @@
+{
+  "Type": "Shield",
+  "Name": "Железный щит",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Hand"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 3,
+  "Activation": {
+    "Kind": "Guard",
+    "ArmorClass": 4
+  },
+  "Sprite": "Items/Roguelike/IronShield",
+  "HandPrefab": "Items/Roguelike/Held/IronShield",
+  "Price": 40
+}

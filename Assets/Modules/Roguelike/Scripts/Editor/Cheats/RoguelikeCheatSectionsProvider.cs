@@ -10,6 +10,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
         private static readonly List<Type> REGISTERED_SECTION_TYPES = new List<Type>
         {
             typeof(RoguelikeProfileCheatSection),
+            typeof(RoguelikeCharactersCheatSection),
             typeof(RoguelikeDefinitionsCheatSection),
             typeof(RoguelikeRaidCheatSection),
         };

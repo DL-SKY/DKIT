@@ -35,7 +35,7 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             string tempPath = path + TEMP_EXTENSION;
             string backupPath = path + BACKUP_EXTENSION;
 
-            WriteToDisk(tempPath, JsonConvert.SerializeObject(data, Formatting.Indented));
+            WriteToDisk(tempPath, JsonConvert.SerializeObject(data, Formatting.None));
             if (File.Exists(path))
             {
                 File.Delete(backupPath);

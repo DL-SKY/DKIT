@@ -1,0 +1,12 @@
+{
+  "Type": "Armor",
+  "Name": "Латы",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Body"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 6,
+  "Sprite": "Items/Roguelike/PlateArmor",
+  "Price": 90
+}

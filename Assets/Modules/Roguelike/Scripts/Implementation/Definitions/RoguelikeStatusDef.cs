@@ -1,0 +1,38 @@
+using System.Collections.Generic;
+using Modules.Definitions.Scripts.Defs;
+using Newtonsoft.Json;
+
+namespace Modules.Roguelike.Scripts.Implementation.Definitions
+{
+    /// <summary>
+    /// Temporary state of a hero or an enemy. The rules are the same for both.
+    /// </summary>
+    [JsonObject(ItemRequired = Required.Always)]
+    public sealed class RoguelikeStatusDef : AbstractDefinition
+    {
+        /// <summary>Answers the question what is with the creature.</summary>
+        public string Name;
+
+        /// <summary>HTML color of the name.</summary>
+        public string Color;
+
+        /// <summary>For a status that skips actions it is the number of skipped actions.</summary>
+        public int Turns;
+
+        /// <summary>Damage every turn, dice like 2+d3. Null when it does not hurt.</summary>
+        [JsonProperty(Required = Required.AllowNull)]
+        public string Damage;
+
+        /// <summary>Added to the armor class while the status lasts.</summary>
+        public int ArmorClass;
+
+        public bool SkipsAction;
+
+        /// <summary>Status that comes after this one has run out. Null when there is none.</summary>
+        [JsonProperty(Required = Required.AllowNull)]
+        public string NextStatus;
+
+        /// <summary>The status is not put on a creature with any of these.</summary>
+        public List<string> BlockedBy;
+    }
+}

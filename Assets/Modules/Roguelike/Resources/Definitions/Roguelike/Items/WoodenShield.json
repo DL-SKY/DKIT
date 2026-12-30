@@ -1,0 +1,17 @@
+{
+  "Type": "Shield",
+  "Name": "Деревянный щит",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Hand"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 2,
+  "Activation": {
+    "Kind": "Guard",
+    "ArmorClass": 4
+  },
+  "Sprite": "Items/Roguelike/WoodenShield",
+  "HandPrefab": "Items/Roguelike/Held/WoodenShield",
+  "Price": 0
+}

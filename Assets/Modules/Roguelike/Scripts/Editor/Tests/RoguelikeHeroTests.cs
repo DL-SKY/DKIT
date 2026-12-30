@@ -1,9 +1,5 @@
-using System.Collections.Generic;
-using Modules.Roguelike.Scripts.Implementation.Generation;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
-using Modules.Roguelike.Scripts.Implementation.State.Actions;
-using Newtonsoft.Json;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -11,18 +7,10 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
 {
     public sealed class RoguelikeHeroTests
     {
-        private static readonly string[] ROWS =
-        {
-            "#######",
-            "#..S..#",
-            "#<..+.#",
-            "#######",
-        };
-
         [Test]
         public void HeroAppearsAtTheEntranceAndLooksAlongTheLongestLine()
         {
-            RoguelikeCreatureState hero = RoguelikeHeroRules.CreateAtEntrance(CreateLevel());
+            RoguelikeCreatureState hero = RoguelikeHeroRules.CreateAtEntrance(RoguelikeTestLevels.Create());
 
             Assert.AreEqual(new Vector2Int(1, 2), hero.Cell.ToVector());
             Assert.AreEqual(RoguelikeDirection.East, hero.Facing);
@@ -64,42 +52,21 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
-        public void OnlyStepsSpendTurnsAndTheHeroSurvivesJson()
-        {
-            RoguelikeProfile profile = new RoguelikeProfile();
-            new StartRoguelikeRaidStateAction(RoguelikeLevelStateMapper.ToState(CreateLevel(), "Level_01", 1)).Execute(profile);
-            new TurnRoguelikeHeroStateAction(RoguelikeDirection.West).Execute(profile);
-            Assert.AreEqual(0, profile.Raid.TurnCount);
-
-            new StepRoguelikeHeroStateAction(new RoguelikeCellState { X = 2, Y = 2 }).Execute(profile);
-            RoguelikeRaidState loaded = JsonConvert.DeserializeObject<RoguelikeProfile>(JsonConvert.SerializeObject(profile)).Raid;
-
-            Assert.AreEqual(1, loaded.TurnCount);
-            Assert.AreEqual(new Vector2Int(2, 2), loaded.Hero.Cell.ToVector());
-            Assert.AreEqual(RoguelikeDirection.West, loaded.Hero.Facing);
-        }
-
-        [Test]
         public void HeroInAWallOrMissingIsNotPlaced()
         {
-            Assert.IsFalse(RoguelikeHeroRules.IsPlaced(CreateLevel(), null));
-            Assert.IsFalse(RoguelikeHeroRules.IsPlaced(CreateLevel(), CreateHero(0, 0, RoguelikeDirection.North)));
-            Assert.IsTrue(RoguelikeHeroRules.IsPlaced(CreateLevel(), CreateHero(4, 2, RoguelikeDirection.North)));
+            Assert.IsFalse(RoguelikeHeroRules.IsPlaced(RoguelikeTestLevels.Create(), null));
+            Assert.IsFalse(RoguelikeHeroRules.IsPlaced(RoguelikeTestLevels.Create(), CreateHero(0, 0, RoguelikeDirection.North)));
+            Assert.IsTrue(RoguelikeHeroRules.IsPlaced(RoguelikeTestLevels.Create(), CreateHero(4, 2, RoguelikeDirection.North)));
         }
 
         private static RoguelikeHeroMove Resolve(int x, int y, RoguelikeDirection facing, RoguelikeHeroCommand command)
         {
-            return RoguelikeHeroRules.Resolve(CreateLevel(), CreateHero(x, y, facing), command);
+            return RoguelikeHeroRules.Resolve(RoguelikeTestLevels.Create(), new RoguelikeRaidState { Hero = CreateHero(x, y, facing) }, command);
         }
 
         private static RoguelikeCreatureState CreateHero(int x, int y, RoguelikeDirection facing)
         {
             return new RoguelikeCreatureState { Cell = new RoguelikeCellState { X = x, Y = y }, Facing = facing };
-        }
-
-        private static RoguelikeLevel CreateLevel()
-        {
-            return new RoguelikeLevel(ROWS, new List<RoguelikeLevelRoom>(), new List<RoguelikeLevelConnection>());
         }
     }
 }

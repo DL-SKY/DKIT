@@ -1,0 +1,21 @@
+{
+  "Name": "Лучник",
+  "MaxHealth": 7,
+  "ArmorClass": 8,
+  "AttackBonus": 1,
+  "Damage": "d4",
+  "AttackRange": 5,
+  "Shot": "Effects/Roguelike/ArrowShot",
+  "KeepsDistance": true,
+  "StrongDamage": null,
+  "StrongEvery": 0,
+  "ExtraActionEvery": 0,
+  "StartMood": "OnGuard",
+  "WakeChance": 0,
+  "SightRange": 6,
+  "SearchTurns": 6,
+  "Experience": 8,
+  "DropChance": 15,
+  "Gold": "d6",
+  "Sprite": "Enemies/Roguelike/Archer"
+}

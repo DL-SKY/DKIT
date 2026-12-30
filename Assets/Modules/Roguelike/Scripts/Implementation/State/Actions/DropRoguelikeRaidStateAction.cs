@@ -4,7 +4,7 @@ using Modules.State.Scripts.Actions.Models;
 namespace Modules.Roguelike.Scripts.Implementation.State.Actions
 {
     /// <summary>
-    /// Removes the raid without any result. Used by cheats: the game has no way out of a raid yet.
+    /// Removes the raid without any result. Used only by cheats.
     /// </summary>
     public sealed class DropRoguelikeRaidStateAction : StateActionBase<RoguelikeProfile>
     {

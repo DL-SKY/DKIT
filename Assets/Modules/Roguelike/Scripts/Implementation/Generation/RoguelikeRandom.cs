@@ -10,9 +10,22 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
     {
         private ulong _state;
 
+        /// <summary>Saved with a raid, so a restart does not change the next roll.</summary>
+        public long State => unchecked((long)_state);
+
         public RoguelikeRandom(int seed)
         {
             _state = unchecked((ulong)seed);
+        }
+
+        private RoguelikeRandom(long state)
+        {
+            _state = unchecked((ulong)state);
+        }
+
+        public static RoguelikeRandom FromState(long state)
+        {
+            return new RoguelikeRandom(state);
         }
 
         /// <summary>From zero to <paramref name="maxExclusive"/>, not including it.</summary>

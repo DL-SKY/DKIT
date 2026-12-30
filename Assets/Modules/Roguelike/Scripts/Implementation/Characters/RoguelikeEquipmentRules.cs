@@ -1,0 +1,122 @@
+using System.Collections.Generic;
+using System.Linq;
+using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.State;
+
+namespace Modules.Roguelike.Scripts.Implementation.Characters
+{
+    /// <summary>
+    /// Where an item may be worn. The checks only read the character, <see cref="Put"/> and <see cref="TakeOff"/> are for state-actions.
+    /// </summary>
+    public sealed class RoguelikeEquipmentRules
+    {
+        private readonly RoguelikeDefinitionsManager _definitions;
+        private readonly RoguelikeCharacterCalculator _calculator;
+
+        public RoguelikeEquipmentRules(RoguelikeDefinitionsManager definitions, RoguelikeCharacterCalculator calculator)
+        {
+            _definitions = definitions;
+            _calculator = calculator;
+        }
+
+        /// <summary>Slots for the item. Null when it is not worn or the backpack has no place for what it replaces.</summary>
+        /// <param name="slotId">Null to choose by itself: a second weapon or potion goes to a free slot, other things replace the same type, then free slots, then the first one.</param>
+        public List<string> FindSlots(RoguelikeCharacterState character, string itemUid, string slotId = null)
+        {
+            RoguelikeItemState item = character?.FindItem(itemUid);
+            if (item?.ItemId == null
+                || character.RaceId == null
+                || !_definitions.Races.TryGetValue(character.RaceId, out RoguelikeRaceDef race)
+                || !_definitions.Items.TryGetValue(item.ItemId, out RoguelikeItemDef definition)
+                || definition.SlotCount < 1)
+                return null;
+
+            List<string> slotIds = slotId == null ? ChooseSlots(character, race, definition) : SelectSlots(race, definition, slotId);
+            return slotIds != null && HasPlaceForReplaced(character, itemUid, slotIds) ? slotIds : null;
+        }
+
+        /// <summary>A free cell of the backpack is needed.</summary>
+        public bool CanTakeOff(RoguelikeCharacterState character, string itemUid)
+        {
+            RoguelikeCharacterStats stats = _calculator.Calculate(character);
+            return stats != null && character.IsEquipped(itemUid) && stats.BackpackUsed < stats.BackpackSize;
+        }
+
+        /// <summary>Items from the slots go to the backpack.</summary>
+        public static void Put(RoguelikeCharacterState character, string itemUid, IReadOnlyList<string> slotIds)
+        {
+            // An item is taken off as a whole, even when only one of its slots is needed.
+            HashSet<string> removed = FindReplaced(character, slotIds);
+            removed.Add(itemUid);
+            foreach (string uid in removed)
+                TakeOff(character, uid);
+
+            foreach (string slotId in slotIds)
+                character.Equipment[slotId] = itemUid;
+        }
+
+        public static void TakeOff(RoguelikeCharacterState character, string itemUid)
+        {
+            foreach (string slotId in character.Equipment.Keys.Where(slotId => character.Equipment[slotId] == itemUid).ToList())
+                character.Equipment.Remove(slotId);
+        }
+
+        /// <summary>
+        /// The chosen slot and, for an item that needs more of them, the next fitting ones. Null when it does not fit.
+        /// </summary>
+        public static List<string> SelectSlots(RoguelikeRaceDef race, RoguelikeItemDef item, string slotId)
+        {
+            List<string> fitting = FindFitting(race, item);
+            int first = fitting.IndexOf(slotId);
+            if (first < 0 || fitting.Count < item.SlotCount)
+                return null;
+
+            List<string> selected = new List<string>();
+            for (int i = 0; i < item.SlotCount; i++)
+                selected.Add(fitting[(first + i) % fitting.Count]);
+
+            return selected;
+        }
+
+        private List<string> ChooseSlots(RoguelikeCharacterState character, RoguelikeRaceDef race, RoguelikeItemDef item)
+        {
+            List<string> free = race.FindFreeSlots(item, character.Equipment.Keys);
+            // A second weapon or potion has its own button, so it takes a free slot. A second shield would only add up the armor.
+            string sameType = FindFitting(race, item).Find(slotId => FindWornType(character, slotId) == item.Type);
+            bool canHaveTwo = item.Type == RoguelikeItemType.Weapon || item.SlotTypes.Contains(RoguelikeSlotType.Belt);
+            if (sameType != null && (!canHaveTwo || free == null))
+                return SelectSlots(race, item, sameType);
+
+            return free ?? SelectSlots(race, item, FindFitting(race, item).FirstOrDefault());
+        }
+
+        private RoguelikeItemType FindWornType(RoguelikeCharacterState character, string slotId)
+        {
+            string itemId = character.FindEquipped(slotId)?.ItemId;
+            return itemId != null && _definitions.Items.TryGetValue(itemId, out RoguelikeItemDef definition) ? definition.Type : RoguelikeItemType.None;
+        }
+
+        private bool HasPlaceForReplaced(RoguelikeCharacterState character, string itemUid, List<string> slotIds)
+        {
+            RoguelikeCharacterStats stats = _calculator.Calculate(character);
+            if (stats == null)
+                return false;
+
+            HashSet<string> replaced = FindReplaced(character, slotIds);
+            replaced.Remove(itemUid);
+            int used = stats.BackpackUsed + replaced.Count - (character.IsEquipped(itemUid) ? 0 : 1);
+            // An overfull backpack still lets the player change things one for one.
+            return used <= stats.BackpackSize || used <= stats.BackpackUsed;
+        }
+
+        private static HashSet<string> FindReplaced(RoguelikeCharacterState character, IEnumerable<string> slotIds)
+        {
+            return new HashSet<string>(slotIds.Select(character.FindEquipped).Where(item => item != null).Select(item => item.Uid));
+        }
+
+        private static List<string> FindFitting(RoguelikeRaceDef race, RoguelikeItemDef item)
+        {
+            return race.Slots.Where(slot => slot != null && item.SlotTypes.Contains(slot.Type)).Select(slot => slot.Id).ToList();
+        }
+    }
+}

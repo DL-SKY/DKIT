@@ -1,0 +1,160 @@
+using System.Collections.Generic;
+using System.Linq;
+using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.State;
+
+namespace Modules.Roguelike.Scripts.Implementation.Characters
+{
+    /// <summary>
+    /// Turns a saved character and the definitions into the numbers used by the game.
+    /// </summary>
+    public sealed class RoguelikeCharacterCalculator
+    {
+        private readonly RoguelikeDefinitionsManager _definitions;
+
+        public RoguelikeCharacterCalculator(RoguelikeDefinitionsManager definitions)
+        {
+            _definitions = definitions;
+        }
+
+        /// <summary>
+        /// Null when the class or the race no longer exists. A lost item gives nothing and does not break the character.
+        /// </summary>
+        public RoguelikeCharacterStats Calculate(RoguelikeCharacterState character)
+        {
+            if (character == null
+                || !TryGet(_definitions.Classes, character.ClassId, out RoguelikeClassDef characterClass)
+                || !TryGet(_definitions.Races, character.RaceId, out RoguelikeRaceDef race))
+                return null;
+
+            // Only slots of the race count: an item in a slot that no longer exists is in the backpack.
+            // A two-handed item is in two slots but counts once.
+            List<RoguelikeItemState> equipped = race.Slots
+                .Where(slot => slot != null)
+                .Select(slot => character.FindEquipped(slot.Id))
+                .Where(item => item != null)
+                .Distinct()
+                .ToList();
+            List<RoguelikePerkDef> perks = character.Perks
+                .Select(perkId => TryGet(_definitions.Perks, perkId, out RoguelikePerkDef perk) ? perk : null)
+                .Where(perk => perk != null)
+                .ToList();
+            RoguelikeStatsDef stats = GetStats(character, characterClass, perks);
+            RoguelikeCharacterStats result = new RoguelikeCharacterStats
+            {
+                Stats = stats,
+                Perks = perks,
+                MaxHealth = characterClass.MaxHealth + characterClass.HealthPerLevel * (character.Level - 1) + perks.Sum(perk => perk.MaxHealth),
+                ArmorClass = characterClass.BaseArmorClass + stats.Dexterity + perks.Sum(perk => perk.ArmorClass),
+                BackpackSize = _definitions.Rules.GetBackpackSize(stats.Strength) + perks.Sum(perk => perk.BackpackSlots),
+                BackpackUsed = character.Items.Count - equipped.Count,
+                Equipped = equipped,
+                Weapons = new List<RoguelikeWeaponStats>(),
+            };
+
+            foreach (RoguelikeItemState item in equipped)
+            {
+                if (!TryGet(_definitions.Items, item.ItemId, out RoguelikeItemDef definition))
+                    continue;
+
+                result.ArmorClass += definition.ArmorClass;
+                if (definition.Weapon != null)
+                    AddWeapon(result, character, definition.Weapon, item.Uid, definition.Id);
+            }
+
+            if (result.Weapons.Count == 0)
+                AddWeapon(result, character, _definitions.Rules.Unarmed, null, null);
+
+            string ammo = result.Weapons[0].Ammo;
+            result.AmmoLeft = ammo == null ? (int?)null : CountItems(character, ammo);
+            result.Skills = characterClass.Skills.Union(character.Skills)
+                .Select(skillId => TryGet(_definitions.Skills, skillId, out RoguelikeSkillDef skill) ? CreateSkill(result, skill) : null)
+                .Where(skill => skill != null)
+                .ToList();
+            return result;
+        }
+
+        private static RoguelikeStatsDef GetStats(RoguelikeCharacterState character, RoguelikeClassDef characterClass, List<RoguelikePerkDef> perks)
+        {
+            RoguelikeStatsDef stats = new RoguelikeStatsDef();
+            stats.Add(characterClass.Stats);
+            foreach (RoguelikePerkDef perk in perks)
+                stats.Add(perk.Stats);
+
+            foreach (KeyValuePair<RoguelikeStat, int> bonus in character.StatBonuses)
+                stats.Add(bonus.Key, bonus.Value);
+
+            return stats;
+        }
+
+        // Null when the damage is wrong: the skill disappears, the character stays.
+        private RoguelikeSkillStats CreateSkill(RoguelikeCharacterStats result, RoguelikeSkillDef skill)
+        {
+            RoguelikeWeaponStats weapon = result.Weapons[0];
+            RoguelikeSkillStats stats = new RoguelikeSkillStats
+            {
+                Definition = skill,
+                Cooldown = _definitions.Rules.GetCooldown(skill.Cooldown, result.Perks.Sum(perk => perk.CooldownCut)),
+                AttackBonus = weapon.AttackBonus,
+                Damage = weapon.Damage,
+                Ammo = weapon.Ammo,
+                IsWeaponRight = skill.WeaponKinds.Count == 0 || skill.WeaponKinds.Contains(weapon.Kind),
+            };
+            if (skill.Damage == null)
+                return stats;
+
+            if (!RoguelikeDamage.TryParse(skill.Damage, out RoguelikeDamage damage, out string error))
+            {
+                UnityEngine.Debug.LogError($"[Roguelike] Damage of the skill '{skill.Id}' is wrong: {error}.");
+                return null;
+            }
+
+            stats.Damage = damage;
+            stats.AttackBonus = GetBestStat(result, skill.AttackStats);
+            stats.Ammo = null;
+            return stats;
+        }
+
+        private static int CountItems(RoguelikeCharacterState character, string itemId)
+        {
+            return character.Items.Where(item => item.ItemId == itemId).Sum(item => item.Count);
+        }
+
+        private static int GetBestStat(RoguelikeCharacterStats result, List<RoguelikeStat> stats)
+        {
+            return stats.Count == 0 ? 0 : stats.Max(stat => result.Stats.Get(stat));
+        }
+
+        private static void AddWeapon(
+            RoguelikeCharacterStats result, RoguelikeCharacterState character, RoguelikeWeaponDef weapon, string uid, string itemId)
+        {
+            if (!RoguelikeDamage.TryParse(weapon.Damage, out RoguelikeDamage damage, out string error))
+            {
+                UnityEngine.Debug.LogError($"[Roguelike] Damage of '{itemId}' is wrong: {error}.");
+                return;
+            }
+
+            if (weapon.Ammo != null && CountItems(character, weapon.Ammo) == 0)
+                return;
+
+            result.Weapons.Add(new RoguelikeWeaponStats
+            {
+                ItemUid = uid,
+                ItemId = itemId,
+                AttackBonus = GetBestStat(result, weapon.AttackStats),
+                Kind = weapon.Kind,
+                Ammo = weapon.Ammo,
+                Shot = weapon.Shot,
+                Range = weapon.Range,
+                Damage = damage,
+            });
+        }
+
+        // A dictionary throws on a null key, and a broken save may have one.
+        private static bool TryGet<T>(IReadOnlyDictionary<string, T> definitions, string id, out T definition)
+        {
+            definition = default;
+            return id != null && definitions.TryGetValue(id, out definition);
+        }
+    }
+}

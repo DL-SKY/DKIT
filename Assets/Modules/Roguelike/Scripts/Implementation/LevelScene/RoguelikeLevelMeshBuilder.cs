@@ -44,6 +44,26 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             return data;
         }
 
+        /// <summary>The body of a closed secret wall: only the sides that are seen from open cells.</summary>
+        public RoguelikeMeshData BuildSecretWall(Vector2Int cell)
+        {
+            RoguelikeMeshData data = new RoguelikeMeshData();
+            Vector3 floor = RoguelikeLevelGeometry.GetFloorCenter(cell);
+            Vector2 size = new Vector2(RoguelikeLevelGeometry.CELL_SIZE, RoguelikeLevelGeometry.WALL_HEIGHT);
+            for (int i = 0; i < RoguelikeGridPaths.DIRECTIONS.Count; i++)
+            {
+                Vector2Int direction = RoguelikeGridPaths.DIRECTIONS[i];
+                if (!IsOpen(cell + direction))
+                    continue;
+
+                Color color = Shade(direction.x != 0 ? SIDE_WALL_SHADE : 1f);
+                Vector3 side = RoguelikeLevelGeometry.GetDirection(direction);
+                AddWall(data, _style.WallTexture, floor + side * (size.x * 0.5f), -side, size, GetVariant(cell, 2 + i, _style.WallTexture), color, color);
+            }
+
+            return data;
+        }
+
         private bool IsOpen(Vector2Int cell)
         {
             // A closed secret wall must look like any other wall.

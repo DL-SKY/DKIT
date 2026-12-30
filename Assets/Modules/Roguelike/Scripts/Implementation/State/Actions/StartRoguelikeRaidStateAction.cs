@@ -5,20 +5,19 @@ using Modules.State.Scripts.Actions.Models;
 namespace Modules.Roguelike.Scripts.Implementation.State.Actions
 {
     /// <summary>
-    /// Puts a new raid with its first level into the profile. A raid in progress is replaced only on request.
+    /// Sends a character to a new raid with its first level. A raid in progress is replaced only on request.
     /// </summary>
     public sealed class StartRoguelikeRaidStateAction : StateActionBase<RoguelikeProfile>
     {
-        private const int FIRST_DEPTH = 1;
-
-        private readonly RoguelikeLevelState _level;
+        private readonly RoguelikeRaidState _raid;
         private readonly bool _canReplace;
 
         public override StateChangeSource Source => StateChangeSource.Profile;
 
-        public StartRoguelikeRaidStateAction(RoguelikeLevelState level, bool canReplace = false)
+        /// <param name="raid">Ready to play: with the character, the level, the enemies and the living hero.</param>
+        public StartRoguelikeRaidStateAction(RoguelikeRaidState raid, bool canReplace = false)
         {
-            _level = level;
+            _raid = raid;
             _canReplace = canReplace;
         }
 
@@ -27,20 +26,24 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
             if (state.Raid != null && !_canReplace)
                 return StateActionValidationResult.Fail("A raid is already in progress.");
 
-            if (!RoguelikeLevelStateMapper.IsUsable(_level))
-                return StateActionValidationResult.Fail("The level of the new raid is not usable.");
+            if (state.FindCharacter(_raid.CharacterId) == null)
+                return StateActionValidationResult.Fail($"Character '{_raid.CharacterId}' was not found.");
 
-            return StateActionValidationResult.Ok;
+            if (_raid.Hero == null || _raid.Hero.Health <= 0)
+                return StateActionValidationResult.Fail("The hero must be alive.");
+
+            if (_raid.Enemies == null)
+                return StateActionValidationResult.Fail("The new raid has no list of enemies.");
+
+            return RoguelikeLevelStateMapper.IsUsable(_raid.Level)
+                ? StateActionValidationResult.Ok
+                : StateActionValidationResult.Fail("The level of the new raid is not usable.");
         }
 
         public override void Execute(RoguelikeProfile state)
         {
-            state.Raid = new RoguelikeRaidState
-            {
-                Depth = FIRST_DEPTH,
-                Level = _level,
-                Hero = RoguelikeHeroRules.CreateAtEntrance(RoguelikeLevelStateMapper.ToLevel(_level)),
-            };
+            state.Raid = _raid;
+            RoguelikeStatisticsLogic.Start(state);
         }
     }
 }

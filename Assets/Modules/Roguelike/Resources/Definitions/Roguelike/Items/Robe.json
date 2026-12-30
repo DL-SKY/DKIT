@@ -1,0 +1,12 @@
+{
+  "Type": "Armor",
+  "Name": "Мантия",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Body"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 1,
+  "Sprite": "Items/Roguelike/Robe",
+  "Price": 0
+}

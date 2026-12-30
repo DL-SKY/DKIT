@@ -1,0 +1,17 @@
+{
+  "Name": "Огненная волна",
+  "Description": "Пламя бьёт трёх врагов перед тобой и поджигает их.",
+  "Sprite": "Skills/Roguelike/FireWave",
+  "Cooldown": 8,
+  "Shape": "FrontRow",
+  "Range": 1,
+  "Shots": 1,
+  "Damage": "2d4",
+  "AttackStats": [
+    "Magic"
+  ],
+  "IsSureHit": true,
+  "WeaponKinds": [],
+  "Status": null,
+  "Shot": "Effects/Roguelike/FireShot"
+}

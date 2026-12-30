@@ -1,3 +1,4 @@
+using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.Generation;
 using Modules.Roguelike.Scripts.Implementation.Initialization;
@@ -40,10 +41,34 @@ namespace Zenject.Scripts.Roguelike.Installers
             Container.Bind<RoguelikeStateManager>().AsSingle().NonLazy();
             Container.Bind<RoguelikeLevelChecker>().AsSingle();
             Container.Bind<RoguelikeLevelGenerator>().AsSingle();
+            Container.Bind<RoguelikeCharacterCalculator>().AsSingle();
+            Container.Bind<RoguelikeCharacterFactory>().AsSingle();
+            Container.Bind<RoguelikeEquipmentRules>().AsSingle();
+            Container.Bind<RoguelikeEquipmentLogic>().AsSingle();
+            Container.Bind<RoguelikeBackpackLogic>().AsSingle();
+            Container.Bind<RoguelikeStashLogic>().AsSingle();
+            Container.Bind<RoguelikeHiring>().AsSingle();
+            Container.Bind<RoguelikeItemDescriber>().AsSingle();
+            Container.Bind<RoguelikeFloorLogic>().AsSingle();
+            Container.Bind<RoguelikeLootFactory>().AsSingle();
+            Container.Bind<RoguelikeHeroItemLogic>().AsSingle();
+            Container.Bind<RoguelikeRewardLogic>().AsSingle();
+            Container.Bind<RoguelikeEnemyFactory>().AsSingle();
+            Container.Bind<RoguelikeLevelMapCache>().AsSingle();
+            Container.Bind<RoguelikeRaidLevelFactory>().AsSingle();
+            Container.Bind<RoguelikeStatusLogic>().AsSingle();
+            Container.Bind<RoguelikeEnemyFightLogic>().AsSingle();
+            Container.Bind<RoguelikeEnemyLogic>().AsSingle();
+            Container.Bind<RoguelikeEnemyDescriber>().AsSingle();
+            Container.Bind<RoguelikeHeroAttackLogic>().AsSingle();
+            Container.Bind<RoguelikeTurnLogic>().AsSingle();
+            Container.Bind<RoguelikeRaidTravel>().AsSingle();
             Container.Bind<RoguelikeRaidStarter>().AsSingle();
+            Container.Bind<RoguelikeRaidPreparation>().AsSingle();
             Container.Bind<RoguelikeHeroLogic>().AsSingle();
             Container.Bind<RoguelikeLevelPresenter>().AsSingle();
             Container.Bind<RoguelikeGameplayLauncher>().AsSingle();
+            Container.Bind<RoguelikeMainMenuLauncher>().AsSingle();
             //...
 
             //Core prefabs

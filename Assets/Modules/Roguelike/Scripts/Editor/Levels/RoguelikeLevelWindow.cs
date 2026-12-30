@@ -24,6 +24,8 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
         private const int NEW_LEVEL_FINAL_ROOM_COUNT = 1;
         private const int NEW_LEVEL_ROOM_COPIES = 2;
         private const int NEW_LEVEL_CORRIDOR_ROOM_CHANCE = 30;
+        private const int NEW_LEVEL_ENEMY_COUNT = 5;
+        private const int MAX_ENEMY_COUNT = 30;
         private const int BATCH_SIZE = 500;
         private const float PADDING = 24f;
         private const float MIN_CELL_SIZE = 6f;
@@ -46,10 +48,12 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
         [SerializeField] private string _nameInput = string.Empty;
         [SerializeField] private int _seed = 1;
         [SerializeField] private bool _isRoomListOpen = true;
+        [SerializeField] private bool _isLootOpen;
         [SerializeField] private bool _isLegendOpen = true;
 
         private readonly RoguelikeLevelFiles _files = new RoguelikeLevelFiles();
         private readonly RoguelikeLevelRoomsDrawer _roomsDrawer = new RoguelikeLevelRoomsDrawer();
+        private readonly RoguelikeLootDrawer _lootDrawer = new RoguelikeLootDrawer();
         private readonly RoguelikeCellsDrawer _cellsDrawer = new RoguelikeCellsDrawer();
         private readonly List<string> _issues = new List<string>();
         private List<string> _levelIds = new List<string>();
@@ -186,6 +190,8 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
                 _scroll = scope.scrollPosition;
                 DrawStyle();
                 DrawParameters();
+                DrawEnemies();
+                DrawLoot();
                 DrawRooms();
                 if (_issues.Count > 0)
                     EditorGUILayout.HelpBox(string.Join("\n", _issues), MessageType.Warning);
@@ -255,6 +261,49 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
             _document.RoomCount = Mathf.Max(roomCount, minRoomCount);
             _document.MaxRoomCopies = maxRoomCopies;
             _document.CorridorRoomChance = corridorRoomChance;
+            Generate();
+        }
+
+        // Enemies do not affect generation, so the map stays the same.
+        private void DrawEnemies()
+        {
+            EditorGUI.BeginChangeCheck();
+            int enemyCount = EditorGUILayout.IntSlider("Enemies", _document.EnemyCount, 0, MAX_ENEMY_COUNT);
+            Dictionary<string, int> weights = new Dictionary<string, int>();
+            EditorGUI.indentLevel++;
+            foreach (string enemyId in _definitions.Enemies.Keys.Union(_document.Enemies.Select(enemy => enemy.Id)).OrderBy(id => id, StringComparer.Ordinal))
+            {
+                int weight = _document.Enemies.Find(enemy => enemy.Id == enemyId)?.Weight ?? 0;
+                weights[enemyId] = Mathf.Max(EditorGUILayout.IntField(enemyId + ", weight", weight), 0);
+            }
+
+            EditorGUI.indentLevel--;
+            if (!EditorGUI.EndChangeCheck())
+                return;
+
+            Undo.RecordObject(_document, "Edit level enemies");
+            _document.EnemyCount = enemyCount;
+            _document.Enemies = weights
+                .Where(pair => pair.Value > 0)
+                .Select(pair => new RoguelikeLevelEnemyDef { Id = pair.Key, Weight = pair.Value })
+                .ToList();
+            Generate();
+        }
+
+        // Things do not affect generation either.
+        private void DrawLoot()
+        {
+            _isLootOpen = EditorGUILayout.Foldout(_isLootOpen, "Loot", true);
+            if (!_isLootOpen)
+                return;
+
+            // The drawer changes a copy, so Undo gets the state before the change.
+            RoguelikeLootDef loot = _document.ToDefinition(_levelId).Loot;
+            if (!_lootDrawer.Draw(loot, _definitions.Items.Keys))
+                return;
+
+            Undo.RecordObject(_document, "Edit level loot");
+            _document.Loot = loot;
             Generate();
         }
 
@@ -349,6 +398,8 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
                 RoguelikeLevelDef definition = _document.ToDefinition(_levelId);
                 hasUnsavedChanges = RoguelikeLevelFiles.ToJson(definition) != _savedJson;
                 RoguelikeLevelsValidation.CheckLevel(definition, _definitions, _issues);
+                RoguelikeEnemiesValidation.CheckLevel(definition, _definitions, _issues);
+                RoguelikeLootValidation.CheckLevel(definition, _definitions, _issues);
                 try
                 {
                     _result = CreateGenerator().Generate(new RoguelikeLevelRequest(_seed, definition));
@@ -503,6 +554,12 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
                     .Select(room => room.Id)
                     .OrderBy(id => id, StringComparer.Ordinal)
                     .ToList(),
+                EnemyCount = NEW_LEVEL_ENEMY_COUNT,
+                Enemies = _definitions.Enemies.Keys
+                    .OrderBy(id => id, StringComparer.Ordinal)
+                    .Select(id => new RoguelikeLevelEnemyDef { Id = id, Weight = 1 })
+                    .ToList(),
+                Loot = new RoguelikeLootDef { SureItems = new List<string>(), Items = new List<RoguelikeLootItemDef>() },
             };
         }
 

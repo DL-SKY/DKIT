@@ -1,0 +1,12 @@
+{
+  "Type": "Armor",
+  "Name": "Кольчуга",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Body"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 4,
+  "Sprite": "Items/Roguelike/ChainMail",
+  "Price": 0
+}

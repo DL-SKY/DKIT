@@ -1,0 +1,10 @@
+{
+  "Name": "горит",
+  "Color": "#FF8A3C",
+  "Turns": 3,
+  "Damage": "2",
+  "ArmorClass": -2,
+  "SkipsAction": false,
+  "NextStatus": null,
+  "BlockedBy": []
+}

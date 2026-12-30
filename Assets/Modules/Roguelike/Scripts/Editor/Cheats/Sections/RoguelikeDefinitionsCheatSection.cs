@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Modules.Cheats.Scripts.Editor.Core;
 using Modules.Roguelike.Scripts.Editor.Levels;
 using Modules.Roguelike.Scripts.Editor.Rooms;
@@ -41,6 +42,11 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
             DrawRooms(definitions.Rooms);
             DrawLevels(definitions.Levels);
             EditorGUILayout.LabelField("Styles: " + string.Join(", ", definitions.Styles.Keys));
+            DrawRules(definitions.Rules);
+            DrawClasses(definitions.Classes);
+            DrawRaces(definitions.Races);
+            DrawItems(definitions.Items);
+            DrawEnemies(definitions.Enemies);
         }
 
         private void DrawDefinitionTest()
@@ -96,6 +102,72 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
             foreach (RoguelikeLevelDef level in levels.Values)
                 EditorGUILayout.LabelField(level.Id + " (" + level.RoomCount + " rooms, " + level.Style + ")");
             EditorGUI.indentLevel--;
+        }
+
+        private static void DrawRules(RoguelikeRulesDef rules)
+        {
+            EditorGUILayout.LabelField("Rules: backpack slots " + rules.BackpackSlots + ", critical hit " + rules.MinCritChance + "-" + rules.MaxCritChance + "%");
+        }
+
+        private static void DrawClasses(IReadOnlyDictionary<string, RoguelikeClassDef> classes)
+        {
+            EditorGUILayout.LabelField("Classes: " + classes.Count);
+            EditorGUI.indentLevel++;
+            foreach (RoguelikeClassDef definition in classes.Values)
+            {
+                RoguelikeStatsDef stats = definition.Stats;
+                EditorGUILayout.LabelField(definition.Id + " (health " + definition.MaxHealth + ", +" + definition.HealthPerLevel + " per level, armor class " + definition.BaseArmorClass + ")");
+                EditorGUI.indentLevel++;
+                EditorGUILayout.LabelField("strength " + stats.Strength + ", dexterity " + stats.Dexterity + ", magic " + stats.Magic + ", luck " + stats.Luck);
+                EditorGUILayout.LabelField("items: " + string.Join(", ", definition.StartingItems.Select(item => item.Id + " x" + item.Count)));
+                EditorGUILayout.LabelField("skills: " + string.Join(", ", definition.Skills));
+                EditorGUI.indentLevel--;
+            }
+
+            EditorGUI.indentLevel--;
+        }
+
+        private static void DrawRaces(IReadOnlyDictionary<string, RoguelikeRaceDef> races)
+        {
+            EditorGUILayout.LabelField("Races: " + races.Count);
+            EditorGUI.indentLevel++;
+            foreach (RoguelikeRaceDef race in races.Values)
+                EditorGUILayout.LabelField(race.Id + " (" + string.Join(", ", race.Slots.Select(slot => slot?.Id)) + ")");
+            EditorGUI.indentLevel--;
+        }
+
+        private static void DrawItems(IReadOnlyDictionary<string, RoguelikeItemDef> items)
+        {
+            EditorGUILayout.LabelField("Items: " + items.Count);
+            EditorGUI.indentLevel++;
+            foreach (RoguelikeItemDef item in items.Values)
+            {
+                string text = item.Id + " (" + item.Type + ", " + string.Join("/", item.SlotTypes) + " x" + item.SlotCount
+                    + ", armor class " + item.ArmorClass;
+                if (item.Weapon != null)
+                    text += ", damage " + GetDamageText(item.Weapon.Damage);
+
+                EditorGUILayout.LabelField(text + ")");
+            }
+
+            EditorGUI.indentLevel--;
+        }
+
+        private static void DrawEnemies(IReadOnlyDictionary<string, RoguelikeEnemyDef> enemies)
+        {
+            EditorGUILayout.LabelField("Enemies: " + enemies.Count);
+            EditorGUI.indentLevel++;
+            foreach (RoguelikeEnemyDef enemy in enemies.Values)
+                EditorGUILayout.LabelField(enemy.Id + " (health " + enemy.MaxHealth + ", armor class " + enemy.ArmorClass
+                    + ", attack +" + enemy.AttackBonus + ", damage " + GetDamageText(enemy.Damage) + ")");
+            EditorGUI.indentLevel--;
+        }
+
+        private static string GetDamageText(string text)
+        {
+            return RoguelikeDamage.TryParse(text, out RoguelikeDamage damage, out string error)
+                ? text + " = " + damage.Min + "-" + damage.Max
+                : text + " (" + error + ")";
         }
     }
 }

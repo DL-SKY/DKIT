@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using UnityEngine;
+
 namespace Modules.Roguelike.Scripts.Implementation.State
 {
     /// <summary>
@@ -5,6 +8,12 @@ namespace Modules.Roguelike.Scripts.Implementation.State
     /// </summary>
     public sealed class RoguelikeRaidState
     {
+        /// <summary>Who went down. The character itself is in <see cref="RoguelikeProfile.Characters"/>.</summary>
+        public string CharacterId;
+
+        /// <summary>Id of the raid definition with the list of levels.</summary>
+        public string RaidId;
+
         /// <summary>Level number in the raid, starts from 1.</summary>
         public int Depth;
 
@@ -13,5 +22,54 @@ namespace Modules.Roguelike.Scripts.Implementation.State
 
         public RoguelikeLevelState Level;
         public RoguelikeCreatureState Hero;
+
+        /// <summary>Living enemies of the level, in the order of their actions. Null in a raid older than enemies.</summary>
+        public List<RoguelikeEnemyState> Enemies;
+
+        /// <summary>One thing or one stack in a cell.</summary>
+        public List<RoguelikeFloorItemState> FloorItems = new List<RoguelikeFloorItemState>();
+
+        public List<RoguelikeChestState> Chests = new List<RoguelikeChestState>();
+
+        /// <summary>Gold found in this raid. It becomes the player's own only at home.</summary>
+        public int Gold;
+
+        /// <summary>Skill id to the number of turns till it is ready. Ready skills are not here.</summary>
+        public Dictionary<string, int> Cooldowns = new Dictionary<string, int>();
+
+        /// <summary>Null in a raid older than the statistics.</summary>
+        public RoguelikeRaidStatistics Statistics;
+
+        /// <summary>Misses of the hero in a row.</summary>
+        public int MissCount;
+
+        /// <summary>See <see cref="Generation.RoguelikeRandom.State"/>.</summary>
+        public long RandomState;
+
+        public int GetCooldown(string skillId)
+        {
+            return Cooldowns.TryGetValue(skillId, out int turns) ? turns : 0;
+        }
+
+        public RoguelikeFloorItemState FindItemAt(Vector2Int cell)
+        {
+            return FloorItems.Find(item => item.Cell.ToVector() == cell);
+        }
+
+        public RoguelikeChestState FindChestAt(Vector2Int cell)
+        {
+            return Chests.Find(chest => chest.Cell.ToVector() == cell);
+        }
+
+        public RoguelikeEnemyState FindEnemyAt(Vector2Int cell)
+        {
+            return Enemies?.Find(enemy => enemy.Cell.ToVector() == cell);
+        }
+
+        /// <summary>Somebody stands in the cell, the hero or an enemy.</summary>
+        public bool IsTaken(Vector2Int cell)
+        {
+            return Hero.Cell.ToVector() == cell || FindEnemyAt(cell) != null;
+        }
     }
 }

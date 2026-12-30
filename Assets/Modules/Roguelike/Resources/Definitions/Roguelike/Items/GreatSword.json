@@ -1,0 +1,26 @@
+{
+  "Type": "Weapon",
+  "Name": "Двуручный меч",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Hand"
+  ],
+  "SlotCount": 2,
+  "ArmorClass": 0,
+  "Weapon": {
+    "Damage": "1+2d4",
+    "AttackStats": [
+      "Strength"
+    ],
+    "Range": 1,
+    "Kind": "Melee",
+    "Ammo": null,
+    "Shot": null
+  },
+  "Activation": {
+    "Kind": "Attack"
+  },
+  "Sprite": "Items/Roguelike/GreatSword",
+  "HandPrefab": "Items/Roguelike/Held/GreatSword",
+  "Price": 45
+}

@@ -1,0 +1,26 @@
+{
+  "Type": "Weapon",
+  "Name": "Длинный лук",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Hand"
+  ],
+  "SlotCount": 2,
+  "ArmorClass": 0,
+  "Weapon": {
+    "Damage": "1+d6",
+    "AttackStats": [
+      "Dexterity"
+    ],
+    "Range": 6,
+    "Kind": "Bow",
+    "Ammo": "Arrow",
+    "Shot": "Effects/Roguelike/ArrowShot"
+  },
+  "Activation": {
+    "Kind": "Attack"
+  },
+  "Sprite": "Items/Roguelike/LongBow",
+  "HandPrefab": "Items/Roguelike/Held/LongBow",
+  "Price": 60
+}

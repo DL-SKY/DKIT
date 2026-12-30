@@ -1,0 +1,17 @@
+{
+  "Name": "Залп",
+  "Description": "Несколько стрел подряд. Если цель погибла, следующая летит в другого врага.",
+  "Sprite": "Skills/Roguelike/Volley",
+  "Cooldown": 15,
+  "Shape": "Target",
+  "Range": 5,
+  "Shots": 3,
+  "Damage": null,
+  "AttackStats": [],
+  "IsSureHit": false,
+  "WeaponKinds": [
+    "Bow"
+  ],
+  "Status": null,
+  "Shot": "Effects/Roguelike/ArrowShot"
+}

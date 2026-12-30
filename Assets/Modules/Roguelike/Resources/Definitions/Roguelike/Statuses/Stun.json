@@ -1,0 +1,12 @@
+{
+  "Name": "оглушён",
+  "Color": "#FFE066",
+  "Turns": 1,
+  "Damage": null,
+  "ArmorClass": 0,
+  "SkipsAction": true,
+  "NextStatus": "StunImmunity",
+  "BlockedBy": [
+    "StunImmunity"
+  ]
+}

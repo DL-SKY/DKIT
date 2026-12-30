@@ -1,0 +1,42 @@
+using System.Collections.Generic;
+using Modules.Roguelike.Scripts.Implementation.Characters;
+using Modules.State.Scripts.Actions.Core;
+using Modules.State.Scripts.Actions.Models;
+
+namespace Modules.Roguelike.Scripts.Implementation.State.Actions
+{
+    /// <summary>
+    /// Moves an item of a character to the given slots. Items from these slots go to the backpack.
+    /// Whether the slots fit the item is checked by the rules before it.
+    /// </summary>
+    public sealed class EquipRoguelikeItemStateAction : StateActionBase<RoguelikeProfile>
+    {
+        private readonly string _characterId;
+        private readonly string _itemUid;
+        private readonly IReadOnlyList<string> _slotIds;
+
+        public override StateChangeSource Source => StateChangeSource.Profile;
+
+        public EquipRoguelikeItemStateAction(string characterId, string itemUid, IReadOnlyList<string> slotIds)
+        {
+            _characterId = characterId;
+            _itemUid = itemUid;
+            _slotIds = slotIds;
+        }
+
+        public override StateActionValidationResult Validate(RoguelikeProfile state)
+        {
+            if (state.FindCharacter(_characterId)?.FindItem(_itemUid) == null)
+                return StateActionValidationResult.Fail($"Character '{_characterId}' has no item '{_itemUid}'.");
+
+            return _slotIds == null || _slotIds.Count == 0
+                ? StateActionValidationResult.Fail("There are no slots for the item.")
+                : StateActionValidationResult.Ok;
+        }
+
+        public override void Execute(RoguelikeProfile state)
+        {
+            RoguelikeEquipmentRules.Put(state.FindCharacter(_characterId), _itemUid, _slotIds);
+        }
+    }
+}

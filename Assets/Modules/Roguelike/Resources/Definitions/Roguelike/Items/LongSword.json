@@ -1,0 +1,26 @@
+{
+  "Type": "Weapon",
+  "Name": "Длинный меч",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Hand"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Weapon": {
+    "Damage": "3+d4",
+    "AttackStats": [
+      "Strength"
+    ],
+    "Range": 1,
+    "Kind": "Melee",
+    "Ammo": null,
+    "Shot": null
+  },
+  "Activation": {
+    "Kind": "Attack"
+  },
+  "Sprite": "Items/Roguelike/LongSword",
+  "HandPrefab": "Items/Roguelike/Held/LongSword",
+  "Price": 60
+}

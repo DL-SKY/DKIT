@@ -24,5 +24,122 @@
     "Normal_09",
     "Start_01",
     "Start_02"
-  ]
+  ],
+  "EnemyCount": 8,
+  "Enemies": [
+    {
+      "Id": "Slime",
+      "Weight": 1
+    },
+    {
+      "Id": "Wolf",
+      "Weight": 2
+    },
+    {
+      "Id": "Archer",
+      "Weight": 3
+    },
+    {
+      "Id": "Brute",
+      "Weight": 3
+    }
+  ],
+  "Loot": {
+    "MinItems": 3,
+    "MaxItems": 5,
+    "SureItems": [
+      "HealingPotion"
+    ],
+    "Items": [
+      {
+        "Id": "HealingPotion",
+        "Weight": 12,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "CooldownPotion",
+        "Weight": 6,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "Arrow",
+        "Weight": 6,
+        "IsRare": false,
+        "MinCount": 5,
+        "MaxCount": 10
+      },
+      {
+        "Id": "StuddedArmor",
+        "Weight": 6,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "MageRobe",
+        "Weight": 6,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "GreatSword",
+        "Weight": 6,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "IronShield",
+        "Weight": 6,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "LongSword",
+        "Weight": 12,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "LongBow",
+        "Weight": 12,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "BattleStaff",
+        "Weight": 12,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "RareCooldownPotion",
+        "Weight": 6,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "PlateArmor",
+        "Weight": 6,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      }
+    ],
+    "ChestCount": 1,
+    "ChestItemCount": 2,
+    "ChestGold": "13+2d6",
+    "GoldCount": 1,
+    "Gold": "6+d6"
+  }
 }

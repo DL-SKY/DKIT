@@ -1,0 +1,19 @@
+{
+  "Type": "Potion",
+  "Name": "Зелье полной перезарядки",
+  "StackSize": 5,
+  "SlotTypes": [
+    "Belt"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Potion": {
+    "Heal": null,
+    "CooldownCut": 100
+  },
+  "Activation": {
+    "Kind": "Drink"
+  },
+  "Sprite": "Items/Roguelike/RareCooldownPotion",
+  "Price": 60
+}

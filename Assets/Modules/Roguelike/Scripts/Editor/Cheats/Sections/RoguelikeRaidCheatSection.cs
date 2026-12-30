@@ -1,4 +1,6 @@
+using System.Linq;
 using Modules.Cheats.Scripts.Editor.Core;
+using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.Generation;
 using Modules.Roguelike.Scripts.Implementation.LevelScene;
 using Modules.Roguelike.Scripts.Implementation.Raid;
@@ -10,11 +12,12 @@ using Zenject;
 namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
 {
     /// <summary>
-    /// Starts a raid on a chosen level and looks around it. Temporary replacement for the missing walking and way out.
+    /// Starts a raid from a chosen level and looks around it.
     /// </summary>
     public sealed class RoguelikeRaidCheatSection : CheatSectionBase
     {
-        private string _levelId = "Level_01";
+        private string _raidId = RoguelikeRaidDef.DEFAULT_ID;
+        private int _depth = 1;
         private int _seed = 1;
         private int _roomIndex;
         private int _directionIndex;
@@ -43,11 +46,12 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
         {
             RoguelikeRaidState raid = stateManager.State.Raid;
             EditorGUILayout.LabelField(raid?.Level == null ? "Raid: —" : $"Raid: {raid.Level.LevelId}, seed {raid.Level.Seed}");
-            _levelId = EditorGUILayout.TextField("Level", _levelId);
+            _raidId = EditorGUILayout.TextField("Raid", _raidId);
+            _depth = EditorGUILayout.IntField("Depth", _depth);
             _seed = EditorGUILayout.IntField("Seed", _seed);
 
             if (GUILayout.Button("Replace raid with this level", GUILayout.Height(24f)))
-                ReplaceRaid();
+                ReplaceRaid(stateManager);
 
             using (new EditorGUI.DisabledScope(raid == null))
             {
@@ -56,9 +60,18 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
             }
         }
 
-        private void ReplaceRaid()
+        private void ReplaceRaid(RoguelikeStateManager stateManager)
         {
-            if (!Resolve<RoguelikeRaidStarter>().TryReplace(_levelId, _seed))
+            RoguelikeProfile profile = stateManager.State;
+            string characterId = profile.Raid?.CharacterId
+                ?? profile.Characters.FirstOrDefault()?.Id;
+            if (characterId == null)
+            {
+                UnityEngine.Debug.LogError("[Roguelike] Hire somebody in the menu first.");
+                return;
+            }
+
+            if (!Resolve<RoguelikeRaidStarter>().TryStart(characterId, _raidId, _seed, true, _depth))
                 return;
 
             // In the menu the level appears after the Play button.

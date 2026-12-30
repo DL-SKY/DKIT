@@ -1,0 +1,51 @@
+{
+  "Name": "Воин",
+  "Stats": {
+    "Strength": 2,
+    "Dexterity": 0,
+    "Magic": -1,
+    "Luck": 0
+  },
+  "MaxHealth": 32,
+  "HealthPerLevel": 5,
+  "BaseArmorClass": 6,
+  "StartingItems": [
+    {
+      "Id": "Sword",
+      "Count": 1
+    },
+    {
+      "Id": "WoodenShield",
+      "Count": 1
+    },
+    {
+      "Id": "ChainMail",
+      "Count": 1
+    }
+  ],
+  "Skills": [
+    "StunningBlow"
+  ],
+  "Levels": [
+    {
+      "Experience": 15,
+      "Reward": "PerkChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 40,
+      "Reward": "StatChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 75,
+      "Reward": "PerkChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 120,
+      "Reward": "Skill",
+      "RewardId": "Whirlwind"
+    }
+  ]
+}

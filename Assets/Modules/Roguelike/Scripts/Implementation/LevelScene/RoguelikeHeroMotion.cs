@@ -15,6 +15,9 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private const float TURN_SECONDS = 0.2f;
         private const float BUMP_SECONDS = 0.15f;
         private const float BUMP_DISTANCE = 0.15f;
+        private const float ATTACK_SECONDS = 0.2f;
+        private const float ATTACK_DISTANCE = 0.35f;
+        private const float WAIT_SECONDS = 0.1f;
 
         // Longer than a step: an ordinary tap must not spend a second turn.
         private const float HOLD_SECONDS = 0.4f;
@@ -26,6 +29,8 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private RoguelikeLevelRoot _root;
         private Transform _camera;
         private RoguelikeHeroLook _look;
+        private RoguelikeEnemiesView _enemies;
+        private RoguelikeHandsView _hands;
 
         private Vector2Int _cell;
         private Vector3 _point;
@@ -39,25 +44,39 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private float _duration;
         private float _time;
         private bool _isMoving;
+        private bool _isWatching;
+        private RoguelikeTurn _turn;
+        private bool _stopsSteps;
+        private int _shownEventCount;
         private Vector2Int? _doorToClose;
-        private RoguelikeHeroCommand? _nextCommand;
+        private RoguelikeHeroAction? _nextAction;
+        private bool _isNextBlind;
         private RoguelikeHeroCommand? _heldStep;
         private float _holdTime;
 
-        /// <summary>The state has changed: a step or a turn has begun.</summary>
+        /// <summary>The state has changed: an action has begun.</summary>
         public event Action Acted;
+
+        /// <summary>Everything that has happened in the turn is shown.</summary>
+        public event Action<RoguelikeTurn> TurnShown;
+
+        public bool IsBusy => _isMoving || _isWatching;
 
         public void Init(
             RoguelikeHeroLogic logic,
             RoguelikeLevelRoot root,
             Transform cameraTransform,
             RoguelikeHeroLook look,
+            RoguelikeEnemiesView enemies,
+            RoguelikeHandsView hands,
             RoguelikeCreatureState hero)
         {
             _logic = logic;
             _root = root;
             _camera = cameraTransform;
             _look = look;
+            _enemies = enemies;
+            _hands = hands;
             _cell = hero.Cell.ToVector();
             _toPoint = RoguelikeLevelGeometry.GetFloorCenter(_cell);
             _toRotation = GetRotation(hero.Facing);
@@ -65,13 +84,18 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             Place(_toPoint, _toRotation);
         }
 
-        /// <summary>During a move the last command is remembered and carried out right after it.</summary>
-        public void Send(RoguelikeHeroCommand command)
+        /// <summary>During a turn the last command is remembered and carried out right after it.</summary>
+        public void Send(RoguelikeHeroAction action)
         {
-            if (_isMoving)
-                _nextCommand = command;
-            else
-                Execute(command);
+            if (!IsBusy)
+            {
+                Execute(action);
+                return;
+            }
+
+            _nextAction = action;
+            // The hero still moves, so the player has not seen the events of this turn.
+            _isNextBlind = _isMoving;
         }
 
         /// <summary>Makes a step and keeps walking until <see cref="Release"/> or a wall.</summary>
@@ -87,10 +111,31 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             _heldStep = null;
         }
 
-        private void Execute(RoguelikeHeroCommand command)
+        /// <summary>Forgets everything the player has asked for: a window is open now.</summary>
+        public void Pause()
         {
-            if (!_logic.TryExecute(command, out RoguelikeHeroMove move))
+            _heldStep = null;
+            _nextAction = null;
+        }
+
+        private static bool IsStop(RoguelikeTurnEventKind kind)
+        {
+            return kind != RoguelikeTurnEventKind.EnemyMoved
+                && kind != RoguelikeTurnEventKind.ItemTaken
+                && kind != RoguelikeTurnEventKind.HeroHealed;
+        }
+
+        private void Execute(RoguelikeHeroAction action)
+        {
+            if (!_logic.TryExecute(action, out RoguelikeTurn turn))
                 return;
+
+            _turn = turn;
+            _stopsSteps = turn.StopsWalking || turn.Events.Exists(turnEvent => IsStop(turnEvent.Kind));
+            RoguelikeHeroMove move = turn.Move;
+            // Walking stops when something happens: the player decides what to do next.
+            if (_stopsSteps)
+                _heldStep = null;
 
             _fromPoint = _toPoint;
             _fromRotation = _toRotation;
@@ -103,12 +148,37 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             {
                 case RoguelikeHeroMoveKind.Step:
                     _duration = STEP_SECONDS;
-                    _root.SetDoorOpen(move.Cell, true);
-                    _doorToClose = _cell;
-                    _cell = move.Cell;
+                    _hands.PlayStep();
+                    LeaveCell(move.Cell);
                     break;
                 case RoguelikeHeroMoveKind.Turn:
                     _duration = TURN_SECONDS;
+                    break;
+                case RoguelikeHeroMoveKind.Attack:
+                    _duration = ATTACK_SECONDS;
+                    _hands.PlayAttack(turn.WeaponUid);
+                    _heldStep = null;
+                    _bump = RoguelikeLevelGeometry.GetDirection(move.Way.ToOffset()) * ATTACK_DISTANCE;
+                    break;
+                case RoguelikeHeroMoveKind.UseSkill:
+                    // A leap is the only skill that moves the hero.
+                    if (move.Cell != _cell)
+                    {
+                        _duration = STEP_SECONDS;
+                        LeaveCell(move.Cell);
+                        break;
+                    }
+
+                    _duration = WAIT_SECONDS;
+                    _hands.PlayAttack(turn.WeaponUid);
+                    break;
+                case RoguelikeHeroMoveKind.Guard:
+                case RoguelikeHeroMoveKind.UseItem:
+                case RoguelikeHeroMoveKind.Equip:
+                case RoguelikeHeroMoveKind.TakeOff:
+                case RoguelikeHeroMoveKind.Wait:
+                case RoguelikeHeroMoveKind.OpenWall:
+                    _duration = WAIT_SECONDS;
                     break;
                 default:
                     _duration = BUMP_SECONDS;
@@ -118,8 +188,16 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                     break;
             }
 
+            _shownEventCount = _enemies.PlayFirstMoves(turn.Events);
             if (move.Kind != RoguelikeHeroMoveKind.Blocked)
                 Acted?.Invoke();
+        }
+
+        private void LeaveCell(Vector2Int cell)
+        {
+            _root.SetDoorOpen(cell, true);
+            _doorToClose = _cell;
+            _cell = cell;
         }
 
         private void Update()
@@ -127,8 +205,17 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             if (_heldStep.HasValue)
                 _holdTime += Time.deltaTime;
 
-            if (!_isMoving && _heldStep.HasValue && _holdTime >= HOLD_SECONDS)
-                Execute(_heldStep.Value);
+            if (_isWatching && !_enemies.IsPlaying)
+                FinishTurn();
+
+            if (!IsBusy && _heldStep.HasValue && _holdTime >= HOLD_SECONDS)
+            {
+                // Holding only walks: it must not start a fight with a sleeping enemy.
+                if (_logic.IsStep(_heldStep.Value))
+                    Execute(_heldStep.Value);
+                else
+                    _heldStep = null;
+            }
 
             _look.Tick(Time.deltaTime);
             if (_isMoving)
@@ -152,16 +239,43 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private void Finish()
         {
             _isMoving = false;
-            if (_doorToClose.HasValue)
+            // An enemy may already stand in the door behind the hero.
+            if (_doorToClose.HasValue && !_enemies.IsAt(_doorToClose.Value))
                 _root.SetDoorOpen(_doorToClose.Value, false);
 
             _doorToClose = null;
-            if (!_nextCommand.HasValue)
+            _enemies.Play(_turn.Events, _shownEventCount);
+            if (_enemies.IsPlaying)
+                _isWatching = true;
+            else
+                FinishTurn();
+        }
+
+        private void FinishTurn()
+        {
+            _isWatching = false;
+            // The window of the chest comes first, a remembered command would hide it.
+            if (_turn.ChestItems != null)
+                Pause();
+
+            TurnShown?.Invoke(_turn);
+            if (!_nextAction.HasValue)
                 return;
 
-            RoguelikeHeroCommand command = _nextCommand.Value;
-            _nextCommand = null;
-            Execute(command);
+            RoguelikeHeroAction action = _nextAction.Value;
+            _nextAction = null;
+            if (_stopsSteps && _isNextBlind && IsStep(action.Command))
+                _heldStep = null;
+            else if (!_logic.IsTargetLost(action))
+                Execute(action);
+        }
+
+        private static bool IsStep(RoguelikeHeroCommand command)
+        {
+            return command == RoguelikeHeroCommand.StepForward
+                || command == RoguelikeHeroCommand.StepRight
+                || command == RoguelikeHeroCommand.StepBack
+                || command == RoguelikeHeroCommand.StepLeft;
         }
 
         private void Place(Vector3 point, Quaternion rotation)

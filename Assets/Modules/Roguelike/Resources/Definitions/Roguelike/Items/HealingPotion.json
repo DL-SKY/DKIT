@@ -1,0 +1,19 @@
+{
+  "Type": "Potion",
+  "Name": "Зелье лечения",
+  "StackSize": 5,
+  "SlotTypes": [
+    "Belt"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Potion": {
+    "Heal": "4+2d4",
+    "CooldownCut": 0
+  },
+  "Activation": {
+    "Kind": "Drink"
+  },
+  "Sprite": "Items/Roguelike/HealingPotion",
+  "Price": 20
+}

@@ -11,6 +11,14 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private const float MOVE_SECONDS = 0.1f;
 
         private float _targetHeight;
+        private float _seconds = MOVE_SECONDS;
+
+        /// <summary>For something heavier than a door.</summary>
+        public void OpenSlowly(float seconds)
+        {
+            _seconds = seconds;
+            SetOpen(true);
+        }
 
         public void SetOpen(bool isOpen)
         {
@@ -21,7 +29,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private void Update()
         {
             Vector3 position = transform.localPosition;
-            position.y = Mathf.MoveTowards(position.y, _targetHeight, RoguelikeLevelGeometry.WALL_HEIGHT / MOVE_SECONDS * Time.deltaTime);
+            position.y = Mathf.MoveTowards(position.y, _targetHeight, RoguelikeLevelGeometry.WALL_HEIGHT / _seconds * Time.deltaTime);
             transform.localPosition = position;
 
             // A resting door needs no updates.

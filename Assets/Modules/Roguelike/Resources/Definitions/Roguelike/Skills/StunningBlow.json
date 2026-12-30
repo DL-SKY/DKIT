@@ -1,0 +1,17 @@
+{
+  "Name": "Оглушающий удар",
+  "Description": "Удар оглушает врага: он пропустит действие.",
+  "Sprite": "Skills/Roguelike/StunningBlow",
+  "Cooldown": 8,
+  "Shape": "Target",
+  "Range": 1,
+  "Shots": 1,
+  "Damage": null,
+  "AttackStats": [],
+  "IsSureHit": false,
+  "WeaponKinds": [
+    "Melee"
+  ],
+  "Status": "Stun",
+  "Shot": null
+}

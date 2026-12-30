@@ -17,7 +17,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
             _definitionsManager.Init();
             if (!_definitionsManager.IsReady)
             {
-                UnityEngine.Debug.LogError("[Roguelike] Definitions catalog has no usable camera settings.");
+                UnityEngine.Debug.LogError("[Roguelike] Definitions catalog has no usable camera settings or rules.");
                 Fail(RoguelikeInitErrorCodes.DEFINITIONS);
                 return;
             }

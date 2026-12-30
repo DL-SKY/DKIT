@@ -14,6 +14,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
     {
         private const string ROOT_NAME = "Level";
         private const float DOOR_THICKNESS = 0.2f;
+        private const float SECRET_WALL_SECONDS = 0.6f;
 
         // It is in Resources, so its shader gets into a build.
         private const string BASE_MATERIAL_PATH = "Styles/Roguelike/Level";
@@ -24,6 +25,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private readonly List<Mesh> _meshes = new List<Mesh>();
         private readonly Dictionary<Texture2D, Material> _materials = new Dictionary<Texture2D, Material>();
         private readonly Dictionary<Vector2Int, RoguelikeDoor> _doors = new Dictionary<Vector2Int, RoguelikeDoor>();
+        private readonly Dictionary<int, GameObject> _rooms = new Dictionary<int, GameObject>();
         private RoguelikeLevelStyle _style;
         private Material _baseMaterial;
 
@@ -41,13 +43,40 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 door.SetOpen(isOpen);
         }
 
+        /// <summary>The wall goes up into the ceiling and its room gets a new mesh.</summary>
+        /// <param name="level">Already has floor in place of the wall.</param>
+        public void OpenSecretWall(RoguelikeLevel level, Vector2Int cell)
+        {
+            RoguelikeLevelMeshBuilder builder = new RoguelikeLevelMeshBuilder(level, _style);
+            for (int i = 0; i < level.Rooms.Count; i++)
+            {
+                if (!level.Rooms[i].Bounds.Contains(cell))
+                    continue;
+
+                if (_rooms.TryGetValue(i, out GameObject room))
+                    Destroy(room);
+
+                AddRoom(level, i, builder);
+            }
+
+            GameObject wall = AddPart($"Secret wall {cell.x},{cell.y}", builder.BuildSecretWall(cell));
+            if (wall != null)
+                wall.AddComponent<RoguelikeDoor>().OpenSlowly(SECRET_WALL_SECONDS);
+        }
+
+        private void AddRoom(RoguelikeLevel level, int index, RoguelikeLevelMeshBuilder builder)
+        {
+            RoguelikeLevelRoom room = level.Rooms[index];
+            _rooms[index] = AddPart($"Room {index} {room.RoomId}", builder.Build(GetCells(room.Bounds)));
+        }
+
         private void Build(RoguelikeLevel level, RoguelikeLevelStyle style)
         {
             _style = style;
             _baseMaterial = Resources.Load<Material>(BASE_MATERIAL_PATH);
             RoguelikeLevelMeshBuilder builder = new RoguelikeLevelMeshBuilder(level, style);
             for (int i = 0; i < level.Rooms.Count; i++)
-                AddPart($"Room {i} {level.Rooms[i].RoomId}", builder.Build(GetCells(level.Rooms[i].Bounds)));
+                AddRoom(level, i, builder);
 
             foreach (RoguelikeLevelConnection connection in level.Connections)
             {
@@ -128,13 +157,14 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             return material;
         }
 
-        private void AddPart(string partName, RoguelikeMeshData data)
+        // Null when there is nothing to show.
+        private GameObject AddPart(string partName, RoguelikeMeshData data)
         {
             if (data.IsEmpty)
-                return;
+                return null;
 
             List<Texture2D> textures = new List<Texture2D>();
-            AddRenderer(partName, data.ToMesh(partName, textures), textures);
+            return AddRenderer(partName, data.ToMesh(partName, textures), textures).gameObject;
         }
 
         private Transform AddRenderer(string partName, Mesh mesh, List<Texture2D> textures)

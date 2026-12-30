@@ -1,0 +1,20 @@
+{
+  "Name": "Сноровка",
+  "Description": "Умения перезаряжаются на 1 ход быстрее",
+  "Weight": 1,
+  "MinLevel": 1,
+  "Classes": [],
+  "Stats": {
+    "Strength": 0,
+    "Dexterity": 0,
+    "Magic": 0,
+    "Luck": 0
+  },
+  "MaxHealth": 0,
+  "ArmorClass": 0,
+  "BackpackSlots": 0,
+  "CooldownCut": 1,
+  "HealEvery": 0,
+  "HealAmount": 0,
+  "HealLimit": 0
+}
