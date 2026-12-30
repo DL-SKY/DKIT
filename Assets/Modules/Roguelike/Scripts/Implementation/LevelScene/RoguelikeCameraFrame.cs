@@ -3,16 +3,25 @@ using UnityEngine;
 namespace Modules.Roguelike.Scripts.Implementation.LevelScene
 {
     /// <summary>
-    /// Keeps the 3D view in a nearly square window at the top of the safe area. The place below is for controls.
+    /// Keeps the 3D view between the top of the safe area and the panel of controls. The height of the panel is constant.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class RoguelikeCameraFrame : MonoBehaviour
     {
-        // On the whole portrait screen the side view is too narrow to see enemies on neighbour lines.
-        private const float ASPECT = 0.9f;
+        /// <summary>Height of the panel from the bottom of the safe area in canvas units, the same as in the prefab of GameplayView.</summary>
+        public const float CONTROLS_HEIGHT = 800f;
+
+        // Reference size of the canvas of windows. It is scaled to fit the whole screen.
+        private const float CANVAS_WIDTH = 1080f;
+        private const float CANVAS_HEIGHT = 2160f;
+
+        // The angle in the settings is for this window. A narrower one keeps the side view, otherwise enemies
+        // on neighbour lines go out of the frame. It shows more of the floor and the ceiling instead.
+        private const float DESIGN_ASPECT = 0.9f;
         private const float BACKDROP_DEPTH_OFFSET = -1f;
 
         private Camera _camera;
+        private float _fieldOfView;
         private Vector2Int _screenSize;
         private Rect _safeArea;
 
@@ -25,6 +34,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private void Awake()
         {
             _camera = GetComponent<Camera>();
+            _fieldOfView = _camera.fieldOfView;
             _camera.clearFlags = CameraClearFlags.SolidColor;
             _camera.backgroundColor = Color.black;
             CreateBackdrop();
@@ -41,18 +51,32 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         {
             _screenSize = new Vector2Int(Screen.width, Screen.height);
             _safeArea = Screen.safeArea;
-            _camera.rect = GetViewport(_screenSize, _safeArea);
+            Rect viewport = GetViewport(_screenSize, _safeArea);
+            _camera.rect = viewport;
+            _camera.fieldOfView = GetFieldOfView(_fieldOfView, viewport.width * _screenSize.x / (viewport.height * _screenSize.y));
         }
 
         /// <summary>Viewport of the camera in parts of the screen.</summary>
         public static Rect GetViewport(Vector2Int screenSize, Rect safeArea)
         {
-            float height = Mathf.Min(safeArea.width / ASPECT, safeArea.height);
+            float scale = Mathf.Min(screenSize.x / CANVAS_WIDTH, screenSize.y / CANVAS_HEIGHT);
+            // Whole pixels, under the edge of the panel: no gap between them.
+            float bottom = Mathf.Floor(safeArea.y + CONTROLS_HEIGHT * scale);
             return new Rect(
                 safeArea.x / screenSize.x,
-                (safeArea.yMax - height) / screenSize.y,
+                bottom / screenSize.y,
                 safeArea.width / screenSize.x,
-                height / screenSize.y);
+                (safeArea.yMax - bottom) / screenSize.y);
+        }
+
+        /// <summary>Vertical angle of the camera in a window with this aspect.</summary>
+        public static float GetFieldOfView(float designFieldOfView, float aspect)
+        {
+            if (aspect >= DESIGN_ASPECT)
+                return designFieldOfView;
+
+            float tangent = Mathf.Tan(designFieldOfView * 0.5f * Mathf.Deg2Rad) * DESIGN_ASPECT / aspect;
+            return 2f * Mathf.Atan(tangent) * Mathf.Rad2Deg;
         }
 
         // A camera clears only its own window, the rest of the screen would keep old frames.

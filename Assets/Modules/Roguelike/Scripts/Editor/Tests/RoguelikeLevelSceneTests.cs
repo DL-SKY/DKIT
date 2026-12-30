@@ -210,13 +210,50 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
-        public void CameraFrameStaysInsideTheSafeArea()
+        public void CameraFrameIsBetweenTheControlsAndTheTopOfTheSafeArea()
         {
             Rect frame = RoguelikeCameraFrame.GetViewport(new Vector2Int(1080, 2160), new Rect(0f, 60f, 1080f, 2000f));
 
             Assert.AreEqual(1f, frame.width, 0.001f);
             Assert.AreEqual(2060f / 2160f, frame.yMax, 0.001f);
-            Assert.AreEqual(1200f / 2160f, frame.height, 0.001f);
+            Assert.AreEqual((60f + RoguelikeCameraFrame.CONTROLS_HEIGHT) / 2160f, frame.yMin, 0.001f);
+        }
+
+        [TestCase(1080, 1920, 711f)]
+        [TestCase(1080, 2160, 800f)]
+        [TestCase(1080, 2400, 800f)]
+        [TestCase(1440, 3200, 1066f)]
+        public void ControlsKeepTheirHeightOnEveryScreen(int width, int height, float pixels)
+        {
+            Rect frame = RoguelikeCameraFrame.GetViewport(new Vector2Int(width, height), new Rect(0f, 0f, width, height));
+
+            Assert.AreEqual(pixels, frame.yMin * height, 0.01f);
+            Assert.AreEqual(1f, frame.yMax, 0.001f);
+        }
+
+        [Test]
+        public void NarrowCameraFrameKeepsTheSideView()
+        {
+            const float ASPECT = 0.675f;
+            float angle = RoguelikeCameraFrame.GetFieldOfView(60f, ASPECT);
+
+            Assert.AreEqual(Camera.VerticalToHorizontalFieldOfView(60f, 0.9f), Camera.VerticalToHorizontalFieldOfView(angle, ASPECT), 0.01f);
+            Assert.AreEqual(60f, RoguelikeCameraFrame.GetFieldOfView(60f, 1.2f));
+        }
+
+        [Test]
+        public void GameplayWindowEndsWhereTheCameraFrameEnds()
+        {
+            Transform area = Resources.Load<GameObject>("Prefabs/Views/Roguelike/GameplayView").transform.Find("SafeArea");
+
+            foreach (string part in new[] { "WindowFrame", "HitCover" })
+            {
+                RectTransform window = (RectTransform)area.Find(part);
+                Assert.AreEqual(Vector2.zero, window.anchorMin, part);
+                Assert.AreEqual(Vector2.one, window.anchorMax, part);
+                Assert.AreEqual(new Vector2(0f, RoguelikeCameraFrame.CONTROLS_HEIGHT), window.offsetMin, part);
+                Assert.AreEqual(Vector2.zero, window.offsetMax, part);
+            }
         }
 
         private static RoguelikeLevel Generate(int seed)
