@@ -474,7 +474,7 @@
 Работает общий модуль, см. [Localization.md](Localization.md). Все тексты окон и надписи над врагами берутся из таблиц.
 
 - Языки: русский и английский. Таблицы: `Assets/Modules/Roguelike/Resources/Langs/Roguelike/<rus|eng>/Localization.json`. Они отдельные от таблиц Приключений.
-- Настройки — `Definitions/Roguelike/LocalizationSettings`, тип `LocalizationSettingsDef`. Оба поля обязательны: `DefaultLanguage` и `LanguageFolders` (язык → папка внутри `Langs`). **Test definitions** проверяет, что язык по умолчанию есть в списке и таблицы существуют.
+- Настройки — `Definitions/Roguelike/LocalizationSettings`, тип `LocalizationSettingsDef`. Оба поля обязательны: `DefaultLanguage` и `LanguageFolders` (язык → папка внутри `Langs`). **Test definitions** проверяет, что язык по умолчанию есть в списке, а таблицы существуют и читаются тем же `LocalizationManager`, что и в игре. Причина, по которой таблица не читается, пишется в консоль.
 - `RoguelikeLocalization` связывает общий `LocalizationManager` с дефами и профилем. Порядок выбора: язык из профиля, язык устройства, `DefaultLanguage`. `Unknown` в профиле значит, что игрок язык не выбирал. Если не загрузился ни один язык, запуск останавливается с кодом `LOCALIZATION`.
 - Сменить язык и записать его в профиль — `TrySelect`. Экрана настроек пока нет, язык меняется в читах, секция `Localization`.
 - Постоянная надпись: `LocalizationText` в префабе, ключ задаёт View через `SetText`. Текст, собранный во ViewModel: `RoguelikeLocalization.Get(ключ, числа)`. Сам он не меняется: открытое окно должно подписаться на `RoguelikeLocalization.LanguageChanged` и собрать тексты заново, отписка — в `Dispose`. Так сделано в главном меню. Остальные окна берут новый язык при следующем открытии.

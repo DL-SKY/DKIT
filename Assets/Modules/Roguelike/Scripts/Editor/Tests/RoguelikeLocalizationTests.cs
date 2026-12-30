@@ -148,6 +148,19 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.AreEqual(2, issues.Count);
         }
 
+        [TestCase(BROKEN_FOLDER)]
+        [TestCase(NO_TEXTS_FOLDER)]
+        public void ValidationFindsATableThatCannotBeRead(string folder)
+        {
+            _definitions.LocalizationSettings.LanguageFolders[SystemLanguage.English] = folder;
+            List<string> issues = new List<string>();
+            RoguelikeDefinitionsValidation.CheckLocalization(_definitions.LocalizationSettings, issues);
+
+            Assert.AreEqual(1, issues.Count);
+            StringAssert.Contains(folder, issues[0]);
+            StringAssert.Contains("cannot be read", issues[0]);
+        }
+
         [Test]
         public void LabelIsSubscribedOnceAndOnlyWhileItIsShown()
         {

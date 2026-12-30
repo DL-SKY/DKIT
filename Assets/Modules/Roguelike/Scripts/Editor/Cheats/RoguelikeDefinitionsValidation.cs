@@ -71,11 +71,16 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (settings.LanguageFolders == null)
                 return;
 
+            // The same manager as in the game, so both agree on what can be read.
+            LocalizationManager manager = new LocalizationManager();
+            manager.SetSettings(settings);
             foreach (KeyValuePair<SystemLanguage, string> language in settings.LanguageFolders)
             {
                 string path = string.Format(LocalizationManager.LANGUAGE_RESOURCE_PATTERN, language.Value);
                 if (Resources.Load<TextAsset>(path) == null)
                     issues.Add("Localization settings: table '" + path + "' of language '" + language.Key + "' does not exist.");
+                else if (!manager.TrySetLanguage(language.Key))
+                    issues.Add("Localization settings: table '" + path + "' of language '" + language.Key + "' cannot be read, the reason is in the console.");
             }
         }
 
