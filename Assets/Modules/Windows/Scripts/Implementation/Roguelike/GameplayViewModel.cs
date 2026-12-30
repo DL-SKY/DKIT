@@ -53,6 +53,12 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         /// <summary>Chosen or nearest enemy in reach of the weapon or of a ready skill.</summary>
         public RoguelikeTarget? Target { get; private set; }
 
+        /// <summary>Where <see cref="Target"/> is on the screen now. Null when it is not seen.</summary>
+        public RoguelikeTargetMark? FindTargetMark()
+        {
+            return Target.HasValue ? _presenter.FindTargetMark() : null;
+        }
+
         /// <summary>Skills of the hero, the same number all the raid.</summary>
         public IReadOnlyList<RoguelikeActionInfo> Skills { get; private set; } = new List<RoguelikeActionInfo>();
 
@@ -397,7 +403,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (!_presenter.IsTurnPlaying)
             {
                 Health = raid?.Hero?.Health ?? Health;
-                Target = _heroLogic.TryGetTarget(out RoguelikeTarget target, _presenter.ChosenEnemyId) ? target : (RoguelikeTarget?)null;
+                // The one who has killed the hero stays marked.
+                if (raid?.Hero != null)
+                    Target = _heroLogic.TryGetTarget(out RoguelikeTarget target, _presenter.ChosenEnemyId) ? target : (RoguelikeTarget?)null;
+
                 _isLeaveAsked = false;
                 DescentTitle = _travel.CanLeave() ? "Выйти домой" : _travel.IsAtDescent() ? "Спуститься" : null;
                 Skills = _heroLogic.GetSkills(GetTargetId())
@@ -466,7 +475,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     if (Target?.Id == turnEvent.EnemyId)
                     {
                         RoguelikeTarget old = Target.Value;
-                        Target = new RoguelikeTarget(old.Id, old.Name, turnEvent.HealthLeft, old.MaxHealth, old.HitPercent, old.CanAttack);
+                        Target = new RoguelikeTarget(old.Id, turnEvent.HealthLeft, old.MaxHealth, old.HitPercent, old.CanAttack);
                     }
 
                     break;

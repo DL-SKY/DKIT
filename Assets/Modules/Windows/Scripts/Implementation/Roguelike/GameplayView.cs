@@ -41,10 +41,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private RoguelikeBarView _healthBar;
         [Tooltip("Statuses of the hero near the health.")]
         [SerializeField] private RoguelikeActionRowView _signs;
-        [Tooltip("Hidden without a target.")]
-        [SerializeField] private GameObject _targetPanel;
-        [SerializeField] private RoguelikeBarView _targetBar;
-        [SerializeField] private TMP_Text _hitPercentText;
+        [Tooltip("Over the head of the target.")]
+        [SerializeField] private RoguelikeTargetPlateView _targetPlate;
         [SerializeField] private TMP_Text _messageText;
         [SerializeField] private TMP_Text _depthText;
         [SerializeField] private Button _descentButton;
@@ -176,12 +174,20 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _levelCover.blocksRaycasts = _levelCoverTime > 0.5f;
         }
 
+        // After the camera and the enemies have moved.
+        private void LateUpdate()
+        {
+            _targetPlate.Place(_viewModel.FindTargetMark());
+        }
+
         private void UpdateAll()
         {
             _turnText.text = "Ход: " + _viewModel.TurnCount;
             _healthBar.Show(_viewModel.Health, _viewModel.MaxHealth, $"{_viewModel.Health}/{_viewModel.MaxHealth}");
             _signs.Show(_viewModel.Signs.Select(RoguelikeActionInfo.FromSign).ToList());
-            UpdateTarget();
+            if (_viewModel.Target.HasValue)
+                _targetPlate.Show(_viewModel.Target.Value);
+
             _messageText.text = _viewModel.Message;
             // The last level has nothing to collect for, its bar is full.
             _experienceBar.Show(_viewModel.Experience, _viewModel.NextExperience ?? _viewModel.Experience, _viewModel.Progress);
@@ -212,17 +218,6 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
             _shownHitCount = _viewModel.HitCount;
             _hitCover.alpha = 1f;
-        }
-
-        private void UpdateTarget()
-        {
-            _targetPanel.SetActive(_viewModel.Target.HasValue);
-            if (!_viewModel.Target.HasValue)
-                return;
-
-            RoguelikeTarget target = _viewModel.Target.Value;
-            _targetBar.Show(target.Health, target.MaxHealth, $"{target.Name} {target.Health}/{target.MaxHealth}");
-            _hitPercentText.text = target.HitPercent + "%";
         }
 
         private void UpdateMap()

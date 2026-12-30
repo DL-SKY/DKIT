@@ -251,7 +251,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 percent = skill.Definition.IsSureHit ? 100 : _attackLogic.GetHitPercent(raid, enemy, skill.AttackBonus);
             }
 
-            target = new RoguelikeTarget(enemy.Id, definition.Name, enemy.Health, definition.MaxHealth, percent, canAttack);
+            target = new RoguelikeTarget(enemy.Id, enemy.Health, definition.MaxHealth, percent, canAttack);
             return true;
         }
 

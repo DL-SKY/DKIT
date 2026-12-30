@@ -128,7 +128,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             return _enemies.Values.Any(enemy => enemy.Cell == cell);
         }
 
-        /// <summary>Signs above the heads: who is the target and icons of the states, the most urgent ones.</summary>
+        /// <summary>Icons of the states above the heads, the most urgent ones, and who is the target.</summary>
         public void ShowMarks(
             IReadOnlyList<RoguelikeEnemyState> enemies,
             IReadOnlyCollection<RoguelikeEnemyState> visible,
@@ -143,6 +143,19 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 view.IsSeen = visible.Contains(enemy);
                 view.ShowMarks(getSigns(enemy).Where(sign => sign.IsOverHead).Take(MAX_SIGNS).ToList(), enemy.Id == targetId);
             }
+        }
+
+        /// <summary>Where to show the health of the target. Null when there is no target or it is out of the frame.</summary>
+        /// <param name="canSee">Whether the hero sees the cell: an enemy may go behind a corner in the middle of a turn.</param>
+        public RoguelikeTargetMark? FindTargetMark(Func<Vector2Int, bool> canSee)
+        {
+            foreach (RoguelikeEnemyView enemy in _enemies.Values)
+            {
+                if (enemy.IsTarget)
+                    return canSee(enemy.Cell) ? enemy.FindMark(_view) : null;
+            }
+
+            return null;
         }
 
         /// <summary>

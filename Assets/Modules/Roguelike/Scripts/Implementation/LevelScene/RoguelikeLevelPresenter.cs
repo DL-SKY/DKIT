@@ -147,6 +147,18 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             _enemies.ShowMarks(raid.Enemies, _heroLogic.FindVisibleEnemies(), _markedEnemyId, _signDescriber.GetEnemySigns);
         }
 
+        /// <summary>Where the target is on the screen now. Null when it is not seen. Changes every frame.</summary>
+        public RoguelikeTargetMark? FindTargetMark()
+        {
+            if (_enemies == null)
+                return null;
+
+            // A dead hero has no raid, the last picture stays as it is.
+            RoguelikeRaidState raid = _stateManager.State?.Raid;
+            return _enemies.FindTargetMark(cell => raid?.Hero == null
+                || _maps.Get(raid.Level).CanSee(raid, raid.Hero.Cell.ToVector(), cell, _definitions.Rules.SightRange));
+        }
+
         private void OnTurnEventStarted(RoguelikeTurnEvent turnEvent)
         {
             // A dead hero has no raid: the wall stays closed on the last picture.

@@ -26,11 +26,6 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private const float TEXT_SIZE = 4.2f;
         private const float TEXT_ROOM = 0.6f;
         private const float TEXT_GAP = 0.05f;
-        private const float TARGET_SIZE = 2.6f;
-        private const float MARK_ROOM = 0.35f;
-
-        // The arrow is smaller than its room.
-        private const float SIGNS_RISE = 0.24f;
 
         // At this distance the signs have their own size. Nearer and farther they stay almost the same on the screen.
         private const float SIGN_DISTANCE = 5f;
@@ -51,12 +46,12 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private TextMeshPro _text;
         private SpriteRenderer _textIcon;
         private RoguelikeSignRowView _signs;
-        private TextMeshPro _target;
         private RoguelikeEnemyAnimation _animation;
         private IReadOnlyList<RoguelikeSign> _shownSigns = new List<RoguelikeSign>();
         private float _signHeight;
         private float _textHeight;
         private float _breathShift;
+        private RoguelikeHeadNote? _note;
         private Vector3 _fromPoint;
         private float _moveTime = MOVE_SECONDS;
 
@@ -64,6 +59,9 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
 
         /// <summary>The hero sees it. Signs of a hidden enemy must not come out of a wall.</summary>
         public bool IsSeen { get; set; }
+
+        /// <summary>Everything above the head of the target is shown by the window, see <see cref="FindMark"/>.</summary>
+        public bool IsTarget { get; private set; }
 
         public Vector2Int Cell { get; private set; }
 
@@ -148,29 +146,48 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         /// <param name="sprite">Icon before the text, or alone when the text is empty. A path in Resources, null when there is none.</param>
         public void ShowText(string text, Color color, string sprite = null)
         {
+            Sprite icon = sprite == null ? null : Resources.Load<Sprite>(sprite);
+            _note = new RoguelikeHeadNote(text, color, icon);
             _text.text = text;
             _text.color = color;
             float shift = text.Length > 0 ? _text.GetPreferredValues(text).x * 0.5f + RoguelikeSignRowView.ICON_SIZE * 0.5f + TEXT_GAP : 0f;
-            RoguelikeSignRowView.ShowIcon(_textIcon, sprite == null ? null : Resources.Load<Sprite>(sprite), -shift);
-            // All of them take the same place.
-            _signs.gameObject.SetActive(false);
-            _target.enabled = false;
+            RoguelikeSignRowView.ShowIcon(_textIcon, icon, -shift);
+            UpdateVisibility();
         }
 
         /// <summary>Signs that stay above the enemy between turns.</summary>
         public void ShowMarks(IReadOnlyList<RoguelikeSign> signs, bool isTarget)
         {
             _shownSigns = signs;
+            IsTarget = isTarget;
             _signs.Show(
                 signs.Select(sign => Resources.Load<Sprite>(sign.Sprite ?? string.Empty)).ToList(),
                 signs.Select(sign => sign.TurnsLeft).ToList());
-            _target.text = isTarget ? "▼" : string.Empty;
+            UpdateVisibility();
         }
 
         /// <summary>The state has ended in the middle of a turn. The rest of the signs change after it.</summary>
         public void HideSign(string id)
         {
-            ShowMarks(_shownSigns.Where(sign => sign.Id != id).ToList(), _target.text.Length > 0);
+            ShowMarks(_shownSigns.Where(sign => sign.Id != id).ToList(), IsTarget);
+        }
+
+        /// <summary>Null when the enemy is out of the frame.</summary>
+        public RoguelikeTargetMark? FindMark(Camera camera)
+        {
+            Vector3 middle = camera.WorldToViewportPoint(Middle);
+            if (middle.z <= 0f || middle.x < 0f || middle.x > 1f || middle.y < 0f || middle.y > 1f)
+                return null;
+
+            Vector3 point = transform.position + Vector3.up * _signHeight - transform.forward * SIGN_SHIFT;
+            return new RoguelikeTargetMark(camera.WorldToScreenPoint(point), _shownSigns, _note);
+        }
+
+        // The text and the signs take the same place.
+        private void UpdateVisibility()
+        {
+            _text.gameObject.SetActive(_note.HasValue && !IsTarget);
+            _signs.gameObject.SetActive(!_note.HasValue && !IsTarget);
         }
 
         /// <param name="minSize">The least size of the touch zone in pixels: a far enemy is smaller than a finger. Zero for the picture itself.</param>
@@ -192,8 +209,8 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             Animate(RoguelikeEnemyAnimation.None, 0f);
             _text.text = string.Empty;
             _textIcon.sprite = null;
-            _signs.gameObject.SetActive(true);
-            _target.enabled = true;
+            _note = null;
+            UpdateVisibility();
         }
 
         public void Face(Camera view)
@@ -206,8 +223,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             float frameTop = eye.y + depth * Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad) - transform.position.y;
             float textHeight = Mathf.Min(_textHeight, frameTop - TEXT_ROOM * scale - FRAME_GAP);
             PlaceSign(_text.transform, eye, textHeight, scale, TEXT_ROOM);
-            PlaceSign(_target.transform, eye, _signHeight, scale, MARK_ROOM);
-            PlaceSign(_signs.transform, eye, _signHeight + (_target.text.Length > 0 ? SIGNS_RISE * scale : 0f), scale, RoguelikeSignRowView.ICON_SIZE);
+            PlaceSign(_signs.transform, eye, _signHeight, scale, RoguelikeSignRowView.ICON_SIZE);
             if (_animation != RoguelikeEnemyAnimation.None)
                 return;
 
@@ -238,7 +254,6 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             _text = CreateText("Text", TEXT_SIZE);
             _textIcon = RoguelikeSignRowView.CreateIcon(_text.transform);
             _signs = RoguelikeSignRowView.Create(transform);
-            _target = CreateText("Target", TARGET_SIZE);
             ShowMarks(new List<RoguelikeSign>(), false);
             Stop();
         }
