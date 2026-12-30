@@ -131,11 +131,17 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
-        public void FireWaveHitsThreeCellsAndNeverMisses()
+        public void FireWaveBurnsThreeCellsAndNeverMisses()
         {
             Start("Mage", HALL, Sleeper(1, 2, 1), Sleeper(2, 2, 2), Sleeper(3, 2, 3), Sleeper(4, 3, 2));
             _definitions.Enemies["Slime"].ArmorClass = 1000;
-            CollectionAssert.AreEquivalent(new[] { 1, 2, 3 }, Ids(Skill("FireWave"), RoguelikeTurnEventKind.EnemyDamaged));
+            // A killed enemy does not burn, so nobody may die from the wave.
+            Raid.Enemies.ForEach(enemy => enemy.Health = 1000);
+            RoguelikeTurn turn = Skill("FireWave");
+            CollectionAssert.AreEquivalent(new[] { 1, 2, 3 }, turn.Events
+                .Where(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.StatusApplied && turnEvent.StatusId == "Burning")
+                .Select(turnEvent => turnEvent.EnemyId));
+            CollectionAssert.AreEquivalent(new[] { 1, 2, 3 }, Ids(turn, RoguelikeTurnEventKind.EnemyDamaged));
         }
 
         [Test]

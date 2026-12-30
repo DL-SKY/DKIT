@@ -12,6 +12,6 @@
   ],
   "IsSureHit": true,
   "WeaponKinds": [],
-  "Status": null,
+  "Status": "Burning",
   "Shot": "Effects/Roguelike/FireShot"
 }

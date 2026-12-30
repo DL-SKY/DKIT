@@ -206,7 +206,7 @@
     "perk.mastery.name": "Mastery",
     "perk.mastery.description": "Skills recharge 1 turn faster",
     "perk.regeneration.name": "Regeneration",
-    "perk.regeneration.description": "1 health every 10 turns, up to half of the maximum",
+    "perk.regeneration.description": "+1 health every 10 turns, up to half of the maximum",
     "perk.thick_skin.name": "Thick Skin",
     "perk.thick_skin.description": "+1 armor",
     "perk.toughness.name": "Toughness",
