@@ -35,7 +35,9 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             string tempPath = path + TEMP_EXTENSION;
             string backupPath = path + BACKUP_EXTENSION;
 
-            WriteToDisk(tempPath, JsonConvert.SerializeObject(data, Formatting.None));
+            // Readable in the editor. On a device the file is written every turn, so it stays compact.
+            Formatting formatting = UnityEngine.Application.isEditor ? Formatting.Indented : Formatting.None;
+            WriteToDisk(tempPath, JsonConvert.SerializeObject(data, formatting));
             if (File.Exists(path))
             {
                 File.Delete(backupPath);
