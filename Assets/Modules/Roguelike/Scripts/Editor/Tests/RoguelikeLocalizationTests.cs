@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using Modules.Definitions.Scripts.Implementation.Defs.Single;
 using Modules.Localization.Scripts.Components;
@@ -8,6 +9,7 @@ using Modules.Localization.Scripts.Implementation;
 using Modules.Roguelike.Scripts.Editor.Cheats;
 using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Initialization;
 using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
@@ -24,6 +26,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         private RoguelikeDefinitionsManager _definitions;
         private RoguelikeMemorySaveManager _saves;
         private RoguelikeStateManager _stateManager;
+        private LocalizationManager _manager;
         private RoguelikeLocalization _localization;
 
         [SetUp]
@@ -151,6 +154,53 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             }
         }
 
+        [Test]
+        public void OpenMenuFollowsTheLanguageUntilItIsClosed()
+        {
+            Assert.IsTrue(_localization.TrySelect(SystemLanguage.Russian));
+            int subscribers = CountSubscribers(_manager);
+            MainMenuViewModel menu = CreateMenu();
+            int changes = 0;
+            menu.OnChange += () => changes++;
+            List<string> russian = GetTexts(menu);
+
+            Assert.IsTrue(_localization.TrySelect(SystemLanguage.English));
+            Assert.AreEqual(1, changes);
+            Assert.AreEqual("Statistics", menu.StatisticsTitle);
+            foreach (string text in GetTexts(menu))
+                StringAssert.DoesNotMatch("[А-Яа-яЁё]", text);
+
+            Assert.IsTrue(_localization.TrySelect(SystemLanguage.Russian));
+            CollectionAssert.AreEqual(russian, GetTexts(menu));
+
+            menu.Dispose();
+            Assert.AreEqual(subscribers, CountSubscribers(_manager));
+        }
+
+        private MainMenuViewModel CreateMenu()
+        {
+            RoguelikeCharacterCalculator calculator = new RoguelikeCharacterCalculator(_definitions);
+            RoguelikeStashLogic stashLogic = new RoguelikeStashLogic(_definitions, new RoguelikeBackpackLogic(_definitions, calculator));
+            return new MainMenuViewModel(
+                new RoguelikeGameplayLauncher(),
+                _stateManager,
+                new RoguelikeHiring(_definitions, _stateManager, new RoguelikeCharacterFactory(_definitions), calculator, stashLogic),
+                new RoguelikeRaidPreparation(_stateManager, null),
+                calculator,
+                _definitions,
+                new RoguelikeItemDescriber(_definitions, _localization),
+                _localization,
+                null,
+                null);
+        }
+
+        private static List<string> GetTexts(MainMenuViewModel menu)
+        {
+            return new[] { menu.GoldText, menu.StatisticsTitle, menu.CharactersTitle, menu.SelectedText, menu.PlayTitle, menu.StaffTitle }
+                .Concat(menu.Characters.Concat(menu.Candidates).Select(character => character.Text))
+                .ToList();
+        }
+
         private LocalizationManager CreateManager()
         {
             LocalizationManager manager = new LocalizationManager();
@@ -191,7 +241,8 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             _stateManager = new RoguelikeStateManager();
             _stateManager.InitWith(_saves);
             _stateManager.Load();
-            _localization = new RoguelikeLocalization(new LocalizationManager(), _definitions, _stateManager);
+            _manager = new LocalizationManager();
+            _localization = new RoguelikeLocalization(_manager, _definitions, _stateManager);
             Assert.IsTrue(_localization.TryInit());
         }
     }

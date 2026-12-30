@@ -81,8 +81,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _localization = localization;
             _windowsManager = windowsManager;
             _viewModelFactory = viewModelFactory;
-            StatisticsTitle = _localization.Get(RoguelikeTextKeys.MENU_STATISTICS);
             _gameplayLauncher.Failed += OnLaunchFailed;
+            _localization.LanguageChanged += OnLanguageChanged;
             _hiring.TryPrepareCandidates();
             Update();
         }
@@ -169,6 +169,12 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         public override void Dispose()
         {
             _gameplayLauncher.Failed -= OnLaunchFailed;
+            _localization.LanguageChanged -= OnLanguageChanged;
+        }
+
+        private void OnLanguageChanged(SystemLanguage _)
+        {
+            Refresh();
         }
 
         private void OnLaunchFailed()
@@ -200,6 +206,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 SelectedId = Profile.Characters.Concat(candidates).FirstOrDefault(character => _calculator.Calculate(character) != null)?.Id;
 
             int size = _hiring.MaxCharacters;
+            StatisticsTitle = _localization.Get(RoguelikeTextKeys.MENU_STATISTICS);
             GoldText = _localization.Get(RoguelikeTextKeys.COMMON_GOLD, Profile.Gold);
             CharactersTitle = _localization.Get(RoguelikeTextKeys.MENU_CHARACTERS, Profile.Characters.Count, size);
             // An old profile may have more characters than places: the one in the raid must be seen.

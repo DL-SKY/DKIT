@@ -16,6 +16,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeStateManager _stateManager;
 
+        /// <summary>For open windows whose texts are made by Get.</summary>
+        public event Action<SystemLanguage> LanguageChanged
+        {
+            add => _manager.OnChangeLanguage += value;
+            remove => _manager.OnChangeLanguage -= value;
+        }
+
         public SystemLanguage Language => _manager.Language;
 
         public RoguelikeLocalization(LocalizationManager manager, RoguelikeDefinitionsManager definitions, RoguelikeStateManager stateManager)
