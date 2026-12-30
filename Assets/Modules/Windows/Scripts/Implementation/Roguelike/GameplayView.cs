@@ -33,14 +33,18 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private RoguelikeActionRowView _skills;
         [SerializeField] private RoguelikeActionRowView _items;
         [SerializeField] private PressButton _backpackButton;
-        [SerializeField] private TMP_Text _progressText;
+        [SerializeField] private RoguelikeBarView _experienceBar;
+        [SerializeField] private TMP_Text _goldText;
         [SerializeField] private Button _menuButton;
         [SerializeField] private DragArea _lookArea;
         [SerializeField] private TMP_Text _turnText;
-        [SerializeField] private TMP_Text _healthText;
+        [SerializeField] private RoguelikeBarView _healthBar;
         [Tooltip("Statuses of the hero near the health.")]
         [SerializeField] private RoguelikeActionRowView _signs;
-        [SerializeField] private TMP_Text _targetText;
+        [Tooltip("Hidden without a target.")]
+        [SerializeField] private GameObject _targetPanel;
+        [SerializeField] private RoguelikeBarView _targetBar;
+        [SerializeField] private TMP_Text _hitPercentText;
         [SerializeField] private TMP_Text _messageText;
         [SerializeField] private TMP_Text _depthText;
         [SerializeField] private Button _descentButton;
@@ -60,6 +64,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private GameObject _backMarker;
 
         [Header("End of a raid")]
+        [SerializeField] private RoguelikeDeathPanelView _deathPanel;
+        [Tooltip("The way home alive.")]
         [SerializeField] private GameObject _endPanel;
         [SerializeField] private TMP_Text _endText;
 
@@ -112,6 +118,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _signs.LongPressed += _viewModel.ShowSignInfo;
             _backpackButton.Tapped += _viewModel.OpenBackpack;
             _backpackButton.LongPressed += ShowBackpackInfo;
+            _deathPanel.MenuClicked += ReturnToMenu;
             _menuButton.onClick.AddListener(ReturnToMenu);
             _descentButton.onClick.AddListener(Descend);
             _miniMapButton.onClick.AddListener(OpenMap);
@@ -147,6 +154,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _signs.LongPressed -= _viewModel.ShowSignInfo;
             _backpackButton.Tapped -= _viewModel.OpenBackpack;
             _backpackButton.LongPressed -= ShowBackpackInfo;
+            _deathPanel.MenuClicked -= ReturnToMenu;
             _menuButton.onClick.RemoveListener(ReturnToMenu);
             _descentButton.onClick.RemoveListener(Descend);
             _miniMapButton.onClick.RemoveListener(OpenMap);
@@ -171,13 +179,13 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private void UpdateAll()
         {
             _turnText.text = "Ход: " + _viewModel.TurnCount;
-            _healthText.text = $"Здоровье: {_viewModel.Health}/{_viewModel.MaxHealth}";
+            _healthBar.Show(_viewModel.Health, _viewModel.MaxHealth, $"{_viewModel.Health}/{_viewModel.MaxHealth}");
             _signs.Show(_viewModel.Signs.Select(RoguelikeActionInfo.FromSign).ToList());
-            _targetText.text = _viewModel.Target.HasValue
-                ? $"{_viewModel.Target.Value.Name}: {_viewModel.Target.Value.Health}/{_viewModel.Target.Value.MaxHealth}, попадание {_viewModel.Target.Value.HitPercent}%"
-                : string.Empty;
+            UpdateTarget();
             _messageText.text = _viewModel.Message;
-            _progressText.text = _viewModel.Progress;
+            // The last level has nothing to collect for, its bar is full.
+            _experienceBar.Show(_viewModel.Experience, _viewModel.NextExperience ?? _viewModel.Experience, _viewModel.Progress);
+            _goldText.text = _viewModel.Gold.ToString();
             _skills.Show(_viewModel.Skills);
             _items.Show(_viewModel.Items);
             _depthText.text = "Уровень " + _viewModel.Depth;
@@ -186,7 +194,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _leftMarker.SetActive(_viewModel.Markers.IsLeft);
             _rightMarker.SetActive(_viewModel.Markers.IsRight);
             _backMarker.SetActive(_viewModel.Markers.IsBehind);
-            _endPanel.SetActive(_viewModel.IsRaidOver);
+            _deathPanel.Show(_viewModel.Death);
+            _endPanel.SetActive(_viewModel.IsRaidOver && _viewModel.Death == null);
             _endText.text = _viewModel.EndTitle;
             UpdateMap();
             if (_shownDepth != _viewModel.Depth)
@@ -203,6 +212,17 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
             _shownHitCount = _viewModel.HitCount;
             _hitCover.alpha = 1f;
+        }
+
+        private void UpdateTarget()
+        {
+            _targetPanel.SetActive(_viewModel.Target.HasValue);
+            if (!_viewModel.Target.HasValue)
+                return;
+
+            RoguelikeTarget target = _viewModel.Target.Value;
+            _targetBar.Show(target.Health, target.MaxHealth, $"{target.Name} {target.Health}/{target.MaxHealth}");
+            _hitPercentText.text = target.HitPercent + "%";
         }
 
         private void UpdateMap()

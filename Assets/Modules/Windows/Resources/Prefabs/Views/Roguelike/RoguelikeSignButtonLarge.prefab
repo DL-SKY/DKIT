@@ -94,11 +94,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2922098922844278762, guid: b6652d23b46a4af44b7f151f0316ae92, type: 3}
       propertyPath: m_SizeDelta.x
-      value: -12
+      value: 96
       objectReference: {fileID: 0}
     - target: {fileID: 2922098922844278762, guid: b6652d23b46a4af44b7f151f0316ae92, type: 3}
       propertyPath: m_SizeDelta.y
-      value: -12
+      value: 96
+      objectReference: {fileID: 0}
+    - target: {fileID: 2922098922844278762, guid: b6652d23b46a4af44b7f151f0316ae92, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6183984734284365617, guid: b6652d23b46a4af44b7f151f0316ae92, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 686cbb2a3d2249e47bb7bf8c4c9598eb, type: 3}
+    - target: {fileID: 6756931993165678930, guid: b6652d23b46a4af44b7f151f0316ae92, type: 3}
+      propertyPath: _pressedSprite
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 9090511166114044657, guid: b6652d23b46a4af44b7f151f0316ae92, type: 3}
       propertyPath: m_SizeDelta.x

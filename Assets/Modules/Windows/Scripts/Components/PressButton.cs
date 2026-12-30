@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Modules.Windows.Scripts.Components
 {
@@ -15,6 +16,10 @@ namespace Modules.Windows.Scripts.Components
         private const float DISABLED_ALPHA = 0.4f;
 
         [SerializeField] private CanvasGroup _group;
+
+        [Tooltip("Optional. With a pressed sprite the button changes the picture instead of fading.")]
+        [SerializeField] private Image _background;
+        [SerializeField] private Sprite _pressedSprite;
 
         private int? _pointerId;
 
@@ -116,7 +121,12 @@ namespace Modules.Windows.Scripts.Components
 
         private void UpdateView()
         {
-            _group.alpha = !_isInteractable ? DISABLED_ALPHA : _pointerId.HasValue ? PRESSED_ALPHA : 1f;
+            bool isPressed = _isInteractable && _pointerId.HasValue;
+            bool hasPressedSprite = _background != null && _pressedSprite != null;
+            if (hasPressedSprite)
+                _background.overrideSprite = isPressed ? _pressedSprite : null;
+
+            _group.alpha = !_isInteractable ? DISABLED_ALPHA : isPressed && !hasPressedSprite ? PRESSED_ALPHA : 1f;
         }
     }
 }

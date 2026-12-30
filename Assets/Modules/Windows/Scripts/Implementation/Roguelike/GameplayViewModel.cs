@@ -40,6 +40,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private Action _delayedInfo;
         private bool _isLeaveAsked;
 
+        // The last turn takes a dead hero out of the profile, but the screen still shows the name and the items.
+        private RoguelikeCharacterState _character;
+
         public int TurnCount { get; private set; }
 
         /// <summary>Goes down hit by hit while the turn is shown.</summary>
@@ -59,8 +62,16 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         /// <summary>Icons of the statuses of the hero.</summary>
         public IReadOnlyList<RoguelikeSign> Signs { get; private set; } = new List<RoguelikeSign>();
 
-        /// <summary>Level, experience and gold.</summary>
+        /// <summary>Level and experience of the hero.</summary>
         public string Progress { get; private set; } = string.Empty;
+
+        public int Experience { get; private set; }
+
+        /// <summary>Experience of the next level. Null at the last one.</summary>
+        public int? NextExperience { get; private set; }
+
+        /// <summary>Gold found in this raid.</summary>
+        public int Gold { get; private set; }
 
         /// <summary>What has happened in the last turn.</summary>
         public string Message { get; private set; } = string.Empty;
@@ -68,7 +79,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         /// <summary>The raid is over: only the way to the menu is left.</summary>
         public bool IsRaidOver { get; private set; }
 
-        /// <summary>How the raid has ended.</summary>
+        /// <summary>Null while the hero is alive.</summary>
+        public RoguelikeDeathInfo Death { get; private set; }
+
+        /// <summary>How the raid has ended for a living hero.</summary>
         public string EndTitle { get; private set; } = string.Empty;
 
         /// <summary>Number of the level, starts from 1.</summary>
@@ -372,7 +386,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (raid?.Hero != null)
             {
                 TurnCount = raid.TurnCount;
-                RoguelikeCharacterStats stats = _calculator.Calculate(_stateManager.State.FindCharacter(raid.CharacterId));
+                _character = _stateManager.State.FindCharacter(raid.CharacterId);
+                RoguelikeCharacterStats stats = _calculator.Calculate(_character);
                 MaxHealth = stats?.MaxHealth ?? 0;
                 Depth = raid.Depth;
                 IsRaidOver = false;
@@ -409,8 +424,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (character == null)
                 return;
 
-            int? next = _heroLogic.GetNextExperience();
-            Progress = $"Герой {character.Level} ур., опыт {character.Experience}{(next.HasValue ? "/" + next : string.Empty)}\nЗолото: {raid.Gold}";
+            Experience = character.Experience;
+            NextExperience = _heroLogic.GetNextExperience();
+            Gold = raid.Gold;
+            Progress = $"Герой {character.Level} ур., опыт {Experience}{(NextExperience.HasValue ? "/" + NextExperience : string.Empty)}";
         }
 
         private void ShowSurroundings(RoguelikeRaidState raid)
@@ -423,8 +440,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private string DescribeRaid()
         {
             RoguelikeRaidReport report = _stateManager.State.Reports.Last();
-            string gold = report.IsHome ? $", золото +{report.Gold}" : string.Empty;
-            return $"Уровень {report.Depth}, ходов {report.TurnCount}, убито врагов {report.Statistics.KillCount}{gold}";
+            return $"Уровень {report.Depth}, ходов {report.TurnCount}, убито врагов {report.Statistics.KillCount}, золото +{report.Gold}";
         }
 
         private void ShowEnd(string title)
@@ -476,7 +492,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 case RoguelikeTurnEventKind.HeroDied:
                     // The raid with the counter is already gone.
                     TurnCount++;
-                    ShowEnd($"Наёмник погиб\n<size=60%>Всё, что было при нём, потеряно\n{DescribeRaid()}</size>");
+                    Death = RoguelikeDeathDescriber.Create(_character, _stateManager.State.Reports.Last(), _definitions, _describer);
+                    ShowEnd(string.Empty);
                     break;
                 case RoguelikeTurnEventKind.EnemyNoticed:
                     AddMessage("Враг заметил тебя!");
