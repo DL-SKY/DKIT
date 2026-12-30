@@ -33,9 +33,9 @@
 
 - `LocalizationManager`:
   - получает single-def `LocalizationSettingsDef` из `DefinitionsManager` Приключений; проект без него передаёт настройки через `SetSettings(...)` до выбора языка (так делает Roguelike);
-  - поддерживает fallback: язык из state -> системный язык -> язык по умолчанию из настроек;
+  - `ResolveSystemLanguageOrDefault()` даёт системный язык, а если он не поддержан — язык по умолчанию из настроек. Язык из state и запасной язык выбирает вызывающий код;
   - загружает язык из `Resources/Langs/<folder>/Localization`;
-  - переносит данные словаря построчно с проверкой дубликатов ключей.
+  - файл, который не читается или не содержит `Locals`, считает незагруженным: пишет warning и возвращает `null`.
 
 - `LocalizationData`:
   - содержит `Version`, `Description`, `Dictionary<string, string> Locals`.
@@ -66,8 +66,9 @@
 3. `TrySetLanguage(...)`:
    - валидирует язык через `CheckAvailableLanguage(...)`;
    - загружает `LocalizationData` через `LoadLanguage(...)`;
-   - вызывает `OnChangeLanguage`.
-4. После успешного применения языка task сохраняет выбранный язык обратно в state через `SetLocalizationLanguageStateAction`.
+   - если язык не поддержан или не загрузился, возвращает `false`: прежний язык и тексты остаются, событие не вызывается;
+   - меняет язык и вызывает `OnChangeLanguage`.
+4. После успешного применения языка task сохраняет его в state через `SetLocalizationLanguageStateAction`. Если язык не применился, task включает `DefaultLanguage`, но в state его не пишет: выбор игрока вернётся, когда таблицу починят.
 5. `GetString(key)`:
    - возвращает строку из `_data.Locals`;
    - без загруженных данных пишет warning и возвращает `string.Empty`;

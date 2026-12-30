@@ -28,17 +28,25 @@ namespace Modules.Localization.Scripts.Core
 
         public bool TrySetLanguage(SystemLanguage newLanguage)
         {
-            if (CheckAvailableLanguage(newLanguage))
+            if (!CheckAvailableLanguage(newLanguage))
             {
-                _language = newLanguage;
-                _data = LoadLanguage(Language);
-
-                OnChangeLanguage?.Invoke(Language);
-                return true;
+                UnityEngine.Debug.LogWarning($"[LocalizationManager] TrySetLanguage({newLanguage}) -> not supported language: {newLanguage}!");
+                return false;
             }
 
-            UnityEngine.Debug.LogWarning($"[LocalizationManager] TrySetLanguage({newLanguage}) -> not supported language: {newLanguage}!");
-            return false;
+            // The current language and its texts stay when the new ones cannot be read.
+            var data = LoadLanguage(newLanguage);
+            if (data == null)
+            {
+                UnityEngine.Debug.LogWarning($"[LocalizationManager] TrySetLanguage({newLanguage}) -> language was not loaded.");
+                return false;
+            }
+
+            _language = newLanguage;
+            _data = data;
+
+            OnChangeLanguage?.Invoke(Language);
+            return true;
         }
 
         public string GetString(string key)
@@ -63,6 +71,7 @@ namespace Modules.Localization.Scripts.Core
 
         protected abstract bool CheckAvailableLanguage(SystemLanguage language);
 
+        /// <summary>Returns null when the language cannot be loaded.</summary>
         protected abstract LocalizationData LoadLanguage(SystemLanguage language);
     }
 }

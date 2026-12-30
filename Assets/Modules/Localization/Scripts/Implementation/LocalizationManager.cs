@@ -74,13 +74,13 @@ namespace Modules.Localization.Scripts.Implementation
             if (_settings.LanguageFolders == null || !_settings.LanguageFolders.TryGetValue(language, out var folder))
             {
                 UnityEngine.Debug.LogWarning($"[LocalizationManager] LoadLanguage({language}) -> folder mapping was not found.");
-                return _data;
+                return null;
             }
 
             if (string.IsNullOrWhiteSpace(folder))
             {
                 UnityEngine.Debug.LogWarning($"[LocalizationManager] LoadLanguage({language}) -> folder is empty.");
-                return _data;
+                return null;
             }
 
             var resourcePath = string.Format(LANGUAGE_RESOURCE_PATTERN, folder);
@@ -88,7 +88,7 @@ namespace Modules.Localization.Scripts.Implementation
             if (asset == null)
             {
                 UnityEngine.Debug.LogWarning($"[LocalizationManager] LoadLanguage({language}) -> TextAsset was not found by path '{resourcePath}'.");
-                return _data;
+                return null;
             }
 
             LocalizationData loadedData;
@@ -99,38 +99,22 @@ namespace Modules.Localization.Scripts.Implementation
             catch (Exception ex)
             {
                 UnityEngine.Debug.LogWarning($"[LocalizationManager] LoadLanguage({language}) -> deserialization failed: {ex.Message}");
-                return _data;
+                return null;
             }
 
             if (loadedData == null)
             {
                 UnityEngine.Debug.LogWarning($"[LocalizationManager] LoadLanguage({language}) -> deserialized data is null.");
-                return _data;
+                return null;
             }
-
-            if (_data == null)
-            {
-                _data = new LocalizationData();                
-            }
-
-            _data.Version = loadedData.Version;
-            _data.Description = loadedData.Description;
-            _data.Locals = new Dictionary<string, string>();
 
             if (loadedData.Locals == null)
             {
-                return _data;
+                UnityEngine.Debug.LogWarning($"[LocalizationManager] LoadLanguage({language}) -> table has no Locals.");
+                return null;
             }
 
-            foreach (var pair in loadedData.Locals)
-            {
-                if (!_data.Locals.TryAdd(pair.Key, pair.Value))
-                {
-                    UnityEngine.Debug.LogWarning($"[LocalizationManager] LoadLanguage({language}) -> duplicate key skipped: {pair.Key}");
-                }
-            }
-
-            return _data;
+            return loadedData;
         }
 
         private void EnsureSettingsLoaded()

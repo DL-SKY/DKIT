@@ -23,6 +23,10 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
 {
     public sealed class RoguelikeLocalizationTests
     {
+        // Tables of these tests, they are not in a build.
+        private const string BROKEN_FOLDER = "RoguelikeTests/broken";
+        private const string NO_TEXTS_FOLDER = "RoguelikeTests/no_texts";
+
         private RoguelikeDefinitionsManager _definitions;
         private RoguelikeMemorySaveManager _saves;
         private RoguelikeStateManager _stateManager;
@@ -79,6 +83,44 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Restart();
 
             Assert.AreNotEqual(SystemLanguage.Japanese, _localization.Language);
+        }
+
+        [TestCase(BROKEN_FOLDER)]
+        [TestCase(NO_TEXTS_FOLDER)]
+        public void BrokenTableLeavesTheOldLanguage(string folder)
+        {
+            Assert.IsTrue(_localization.TrySelect(SystemLanguage.Russian));
+            _definitions.LocalizationSettings.LanguageFolders[SystemLanguage.English] = folder;
+            int changes = 0;
+            _localization.LanguageChanged += _ => changes++;
+
+            Assert.IsFalse(_localization.TrySelect(SystemLanguage.English));
+            Assert.AreEqual(SystemLanguage.Russian, _localization.Language);
+            Assert.AreEqual(SystemLanguage.Russian, _stateManager.State.Settings.Language);
+            Assert.AreEqual("Сундук", _localization.Get(RoguelikeTextKeys.CHEST_TITLE));
+            Assert.AreEqual(0, changes);
+        }
+
+        [Test]
+        public void GameStartsInTheDefaultLanguageWhenOtherTablesAreBroken()
+        {
+            // The selected language and the language of the device are both broken.
+            SystemLanguage device = Application.systemLanguage;
+            SystemLanguage working = device == SystemLanguage.English ? SystemLanguage.Russian : SystemLanguage.English;
+            LocalizationSettingsDef settings = _definitions.LocalizationSettings;
+            settings.DefaultLanguage = working;
+            settings.LanguageFolders = new Dictionary<SystemLanguage, string>
+            {
+                { working, settings.LanguageFolders[working] },
+                { SystemLanguage.Japanese, BROKEN_FOLDER }
+            };
+            settings.LanguageFolders[device] = BROKEN_FOLDER;
+            Assert.IsTrue(_stateManager.SetLanguage(SystemLanguage.Japanese));
+            Restart();
+            Assert.AreEqual(working, _localization.Language);
+
+            settings.LanguageFolders[working] = BROKEN_FOLDER;
+            Assert.IsFalse(new RoguelikeLocalization(new LocalizationManager(), _definitions, _stateManager).TryInit());
         }
 
         [Test]

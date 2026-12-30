@@ -34,20 +34,16 @@ namespace Modules.Initializer.Scripts.Implementation.Tasks.Core
                 ? _localizationManager.ResolveSystemLanguageOrDefault()
                 : stateLanguage;
 
-            if (!_localizationManager.TrySetLanguage(initLanguage))
+            // The default language is not saved: the choice of the player must return when its table is repaired.
+            if (_localizationManager.TrySetLanguage(initLanguage))
             {
-                var fallbackLanguage = _localizationManager.GetDefaultLanguage();
-                if (!_localizationManager.TrySetLanguage(fallbackLanguage))
-                {
-                    UnityEngine.Debug.LogWarning("[LocalizationInitTask] Failed to initialize localization with init and default languages.");
-                    Complete();
-                    yield break;
-                }
-
-                initLanguage = fallbackLanguage;
+                SaveLanguageToState(initLanguage);
+            }
+            else if (!_localizationManager.TrySetLanguage(_localizationManager.GetDefaultLanguage()))
+            {
+                UnityEngine.Debug.LogWarning("[LocalizationInitTask] Failed to initialize localization with init and default languages.");
             }
 
-            SaveLanguageToState(initLanguage);
             yield return null;
 
             Complete();

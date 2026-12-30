@@ -58,7 +58,7 @@ Space получит свою стартовую сцену и свой спис
   Язык из Adventure state (`ILocalizationStateDataOwner` / `LocalizationStateData.Language`).  
   `Unknown` или отсутствие state → `LocalizationManager.ResolveSystemLanguageOrDefault()`.  
   `TrySetLanguage`; если не вышло — повтор с `GetDefaultLanguage()`. Если и default не ставится, пишется warning и задача всё равно `Complete()` (пайплайн не падает).  
-  Успешный язык пишется обратно через `SetLocalizationLanguageStateAction` и `AdventureStateLogic.ProcessAction(..., forceBatch: true)`.  
+  Успешный язык (кроме запасного `GetDefaultLanguage()`) пишется обратно через `SetLocalizationLanguageStateAction` и `AdventureStateLogic.ProcessAction(..., forceBatch: true)`.  
   `AdventureStateManager` и `AdventureStateLogic` — `[InjectOptional]`.
 
 - `AdventuresManagerInitTask`  

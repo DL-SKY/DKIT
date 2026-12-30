@@ -47,7 +47,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
             if (selected != SystemLanguage.Unknown && _manager.TrySetLanguage(selected))
                 return true;
 
-            return _manager.TrySetLanguage(_manager.ResolveSystemLanguageOrDefault());
+            return _manager.TrySetLanguage(_manager.ResolveSystemLanguageOrDefault())
+                || _manager.TrySetLanguage(_manager.GetDefaultLanguage());
         }
 
         /// <summary>Changes the language and remembers it in the profile.</summary>
