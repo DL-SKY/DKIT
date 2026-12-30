@@ -275,6 +275,21 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             return new RoguelikeLevel(rows, new List<RoguelikeLevelRoom>(), new List<RoguelikeLevelConnection>());
         }
 
+        [Test]
+        public void SecretShineMaterialHasAllSettings()
+        {
+            Material material = Resources.Load<Material>(RoguelikeSecretHintsView.MATERIAL_PATH);
+
+            Assert.IsNotNull(material);
+            Assert.IsTrue(material.shader.isSupported);
+            Assert.AreEqual("Roguelike/SecretShine", material.shader.name);
+            foreach (string setting in new[] { "_Power", "_Width", "_Slant", "_RunSeconds", "_PeriodSeconds" })
+                Assert.IsTrue(material.HasProperty(setting), setting);
+
+            Assert.Greater(material.GetFloat("_RunSeconds"), 0f);
+            Assert.Greater(material.GetFloat("_PeriodSeconds"), material.GetFloat("_RunSeconds"));
+        }
+
         private Texture2D CreateTexture(int tileCount)
         {
             Texture2D texture = new Texture2D(tileCount, 1);

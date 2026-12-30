@@ -110,7 +110,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             _floor = _root.gameObject.AddComponent<RoguelikeFloorView>();
             _floor.Init(raid, _definitions, camera.transform, _enemies);
             _secretHints = _root.gameObject.AddComponent<RoguelikeSecretHintsView>();
-            _secretHints.Init(level, camera, _enemies.Quad);
+            _secretHints.Init(level, camera, _enemies.Quad, style.WallTexture);
             _hands = RoguelikeHandsView.Attach(camera);
             _heroMotion = _root.gameObject.AddComponent<RoguelikeHeroMotion>();
             _heroLook = new RoguelikeHeroLook(_definitions.CameraSettings);

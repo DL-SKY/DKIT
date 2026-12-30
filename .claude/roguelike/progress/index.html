@@ -47,11 +47,47 @@ ul { margin:6px 0; padding-left:20px; } li { max-width:72ch; }
 <tr><td>8</td><td>Статистика, проверка сохранения</td><td class="done">Готов</td></tr>
 <tr><td>—</td><td>Новый экран вылазки, выбор цели</td><td class="done">Готов</td></tr>
 <tr><td>—</td><td>Здоровье и шанс над головой цели</td><td class="done">Готово</td></tr>
+<tr><td>—</td><td>Полоска света на скрытой стене</td><td class="done">Готово</td></tr>
 </table></div>
 <p class="soft">На телефоне пока ничего не проверено. Шаги 1–8 и полоса над целью записаны в git.</p>
 </section>
 
 <!-- STEPS -->
+<section>
+<h2>Полоска света на скрытой стене</h2>
+<p class="status done">Готово, ты выбрал яркость 35%</p>
+<p>Трещины больше нет. Раз в 4 секунды по стене слева направо пробегает наклонная полоска и осветляет её рисунок. На снимках она посередине пути. В движении полоска заметнее, чем на снимке.</p>
+<h3>Вплотную</h3>
+<div class="shots">
+<figure><img src="shots/secret_near_0.png" alt="Скрытая стена, Без полоски"><figcaption>Без полоски</figcaption></figure>
+<figure><img src="shots/secret_near_10.png" alt="Скрытая стена, 10%"><figcaption>10%</figcaption></figure>
+<figure><img src="shots/secret_near_20.png" alt="Скрытая стена, 20%"><figcaption>20%</figcaption></figure>
+<figure><img src="shots/secret_near_35.png" alt="Скрытая стена, 35%, выбрано"><figcaption>35%, выбрано</figcaption></figure>
+</div>
+<h3>С трёх клеток, в темноте</h3>
+<div class="shots">
+<figure><img src="shots/secret_far_0.png" alt="Скрытая стена, Без полоски"><figcaption>Без полоски</figcaption></figure>
+<figure><img src="shots/secret_far_10.png" alt="Скрытая стена, 10%"><figcaption>10%</figcaption></figure>
+<figure><img src="shots/secret_far_20.png" alt="Скрытая стена, 20%"><figcaption>20%</figcaption></figure>
+<figure><img src="shots/secret_far_35.png" alt="Скрытая стена, 35%, выбрано"><figcaption>35%, выбрано</figcaption></figure>
+</div>
+<h3>Как поменять</h3>
+<ul>
+<li>В Unity выдели материал <code>Assets/Modules/Roguelike/Resources/Styles/Roguelike/SecretShine</code> и двигай ползунки прямо в Play.</li>
+<li><code>Power</code> — яркость, <code>Band width</code> — ширина, <code>Slant</code> — наклон, <code>Run time</code> — время пробега, <code>Period</code> — раз в сколько секунд.</li>
+<li>Изменения видны сразу и сохраняются после остановки Play.</li>
+</ul>
+<h3>Проверка</h3>
+<ul>
+<li>В игре на 1080×2160: пробег 0,8 секунды, от начала до начала 4 секунды.</li>
+<li>Кадры с полоской и без неё сравнены по пикселям: отличается только сама полоска, темнее не стало нигде.</li>
+<li>Стена открывается, полоска после этого пропадает.</li>
+<li>Два ревью ошибок не нашли.</li>
+<li>Тесты Roguelike: 297 из 297.</li>
+<li>Телефон не проверен.</li>
+</ul>
+</section>
+
 <section>
 <h2>Здоровье и шанс над головой цели</h2>
 <p class="status done">Готово, два ревью пройдены, проверено в игре</p>
@@ -226,9 +262,9 @@ ul { margin:6px 0; padding-left:20px; } li { max-width:72ch; }
 <section>
 <h2>Шаг 4. Погоня, тайники, карта и спуск</h2>
 <p class="status done">Готов, два ревью пройдены</p>
-<p>Враг, заметив тебя, идёт следом, теряет из виду и ищет. Скрытую стену выдаёт мерцающая трещина. Можно пройти все пять уровней и выйти наверх.</p>
+<p>Враг, заметив тебя, идёт следом, теряет из виду и ищет. Скрытую стену выдаёт полоска света (сначала была трещина, она на снимке). Можно пройти все пять уровней и выйти наверх.</p>
 <div class="shots">
-<figure><img src="shots/step4-secret-hint.png" alt="Трещина на стене"><figcaption>Трещина выдаёт скрытую стену. Мини-карта слева вверху</figcaption></figure>
+<figure><img src="shots/step4-secret-hint.png" alt="Трещина на стене"><figcaption>Прежний вид: трещина на скрытой стене. Мини-карта слева вверху</figcaption></figure>
 <figure><img src="shots/step4-secret-open.png" alt="Открытый тайник"><figcaption>Касание стены открыло проход, это один ход</figcaption></figure>
 <figure><img src="shots/step4-chase.png" alt="Слизь рядом после погони"><figcaption>Слизь догнала наёмника</figcaption></figure>
 <figure><img src="shots/step4-map.png" alt="Карта во весь экран"><figcaption>Карта по касанию: только то, что уже видел</figcaption></figure>
