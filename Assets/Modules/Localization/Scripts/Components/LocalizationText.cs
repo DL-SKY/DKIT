@@ -14,9 +14,6 @@ namespace Modules.Localization.Scripts.Components
 
             _manager = _localizationManager;
             _isInit = _manager != null;
-
-            Unsubscribe();
-            Subscribe();
         }
     }
 }

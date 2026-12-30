@@ -1,5 +1,9 @@
+using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Modules.Definitions.Scripts.Implementation.Defs.Single;
+using Modules.Localization.Scripts.Components;
+using Modules.Localization.Scripts.Core;
 using Modules.Localization.Scripts.Implementation;
 using Modules.Roguelike.Scripts.Editor.Cheats;
 using Modules.Roguelike.Scripts.Implementation.Characters;
@@ -9,7 +13,9 @@ using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Modules.Windows.Scripts.Implementation.Roguelike;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
+using Zenject;
 
 namespace Modules.Roguelike.Scripts.Editor.Tests
 {
@@ -95,6 +101,80 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 LanguageFolders = new Dictionary<SystemLanguage, string> { { SystemLanguage.Russian, "Roguelike/none" } }
             }, issues);
             Assert.AreEqual(2, issues.Count);
+        }
+
+        [Test]
+        public void LabelIsSubscribedOnceAndOnlyWhileItIsShown()
+        {
+            LocalizationManager manager = CreateManager();
+            LocalizationText label = CreateLabel(manager);
+            try
+            {
+                Assert.AreEqual(1, CountSubscribers(manager));
+
+                label.gameObject.SetActive(false);
+                Assert.AreEqual(0, CountSubscribers(manager));
+
+                label.gameObject.SetActive(true);
+                Assert.AreEqual(1, CountSubscribers(manager));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(label.gameObject);
+            }
+
+            Assert.AreEqual(0, CountSubscribers(manager));
+        }
+
+        [Test]
+        public void LabelFollowsTheLanguageAlsoAfterItWasHidden()
+        {
+            LocalizationManager manager = CreateManager();
+            LocalizationText label = CreateLabel(manager);
+            try
+            {
+                TMP_Text text = label.GetComponent<TMP_Text>();
+                label.SetText(RoguelikeTextKeys.CHEST_TITLE);
+                Assert.AreEqual("Сундук", text.text);
+
+                Assert.IsTrue(manager.TrySetLanguage(SystemLanguage.English));
+                Assert.AreEqual("Chest", text.text);
+
+                label.gameObject.SetActive(false);
+                Assert.IsTrue(manager.TrySetLanguage(SystemLanguage.Russian));
+                label.gameObject.SetActive(true);
+                Assert.AreEqual("Сундук", text.text);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(label.gameObject);
+            }
+        }
+
+        private LocalizationManager CreateManager()
+        {
+            LocalizationManager manager = new LocalizationManager();
+            manager.SetSettings(_definitions.LocalizationSettings);
+            Assert.IsTrue(manager.TrySetLanguage(SystemLanguage.Russian));
+            return manager;
+        }
+
+        private static LocalizationText CreateLabel(LocalizationManager manager)
+        {
+            DiContainer container = new DiContainer();
+            container.Bind<LocalizationManager>().FromInstance(manager);
+            LocalizationText label = new GameObject("Label", typeof(TextMeshProUGUI)).AddComponent<LocalizationText>();
+            container.Inject(label);
+            // Awake, OnEnable and OnDisable are called as in the game.
+            label.runInEditMode = true;
+            return label;
+        }
+
+        private static int CountSubscribers(LocalizationManager manager)
+        {
+            FieldInfo field = typeof(LocalizationManagerBase).GetField(
+                nameof(LocalizationManagerBase.OnChangeLanguage), BindingFlags.Instance | BindingFlags.NonPublic);
+            return ((Delegate)field.GetValue(manager))?.GetInvocationList().Length ?? 0;
         }
 
         private string GetChestText(SystemLanguage language, out string text)

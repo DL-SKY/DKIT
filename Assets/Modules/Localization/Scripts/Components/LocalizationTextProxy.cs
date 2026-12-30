@@ -19,12 +19,13 @@ namespace Modules.Localization.Scripts.Components
             _textComponent = GetComponent<TextMeshProUGUI>();
 
             Init();
-            TryApply();
         }
 
         private void OnEnable()
         {
             Subscribe();
+            // The language may have changed while the label was hidden.
+            TryApply();
         }
 
         private void OnDisable()
@@ -80,9 +81,10 @@ namespace Modules.Localization.Scripts.Components
             return true;
         }
 
+        /// <summary>Sets _manager and _isInit. The subscription is made in OnEnable.</summary>
         protected abstract void Init(); //_localization = ProjectContext.Instance.Container.Resolve<Localization>();
 
-        protected void Subscribe()
+        private void Subscribe()
         {
             if (!_isInit)
                 return;
@@ -90,7 +92,7 @@ namespace Modules.Localization.Scripts.Components
             _manager.OnChangeLanguage += OnChangeLanguageHandler;
         }
 
-        protected void Unsubscribe()
+        private void Unsubscribe()
         {
             if (!_isInit)
                 return;

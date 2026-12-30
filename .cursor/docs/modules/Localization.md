@@ -72,7 +72,8 @@
    - возвращает строку из `_data.Locals`;
    - без загруженных данных пишет warning и возвращает `string.Empty`;
    - без ключа в таблице пишет warning и возвращает сам ключ.
-6. `LocalizationTextProxy` применяет строку к `TextMeshProUGUI`:
+6. `LocalizationTextProxy` подписан на `OnChangeLanguage`, только пока включён: подписка в `OnEnable`, отписка в `OnDisable`. Наследник в `Init` не подписывается. При каждом включении текст применяется заново, потому что язык мог смениться, пока надпись была скрыта.
+7. `LocalizationTextProxy` применяет строку к `TextMeshProUGUI`:
    - без аргументов — напрямую;
    - с аргументами — через `string.Format(...)`;
    - при `FormatException` — warning + fallback на исходную локализованную строку.
