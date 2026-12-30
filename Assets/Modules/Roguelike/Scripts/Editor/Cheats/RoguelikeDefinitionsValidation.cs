@@ -52,11 +52,17 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (camera.FieldOfView <= 0f || camera.FieldOfView >= 180f)
                 issues.Add("Camera settings FieldOfView must be between 0 and 180.");
 
-            if (camera.NearClipPlane <= 0f)
-                issues.Add("Camera settings NearClipPlane must be greater than zero.");
+            if (camera.LookYawLimit < 0f || camera.LookYawLimit > RoguelikeCameraSettingsDef.MAX_LOOK_YAW)
+                issues.Add($"Camera settings LookYawLimit must be from 0 to {RoguelikeCameraSettingsDef.MAX_LOOK_YAW}.");
 
-            if (camera.NearClipPlane >= camera.FarClipPlane)
-                issues.Add("Camera settings NearClipPlane must be less than FarClipPlane.");
+            if (camera.LookPitchLimit < 0f || camera.LookPitchLimit > RoguelikeCameraSettingsDef.MAX_LOOK_PITCH)
+                issues.Add($"Camera settings LookPitchLimit must be from 0 to {RoguelikeCameraSettingsDef.MAX_LOOK_PITCH}.");
+
+            if (camera.LookDegreesPerScreenWidth <= 0f)
+                issues.Add("Camera settings LookDegreesPerScreenWidth must be greater than zero.");
+
+            if (camera.LookReturnSeconds < 0f)
+                issues.Add("Camera settings LookReturnSeconds must not be negative.");
         }
     }
 }

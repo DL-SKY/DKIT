@@ -19,6 +19,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
 
         private RoguelikeLevelRoot _root;
         private RoguelikeHeroMotion _heroMotion;
+        private RoguelikeHeroLook _heroLook;
 
         /// <summary>The hero has acted or another level is shown.</summary>
         public event Action Changed;
@@ -70,7 +71,8 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             RoguelikeLevelLighting.Apply(level, style.Light);
             RoguelikeCameraFrame.Attach(camera);
             _heroMotion = _root.gameObject.AddComponent<RoguelikeHeroMotion>();
-            _heroMotion.Init(_heroLogic, _root, camera.transform, raid.Hero);
+            _heroLook = new RoguelikeHeroLook(_definitions.CameraSettings);
+            _heroMotion.Init(_heroLogic, _root, camera.transform, _heroLook, raid.Hero);
             _heroMotion.Acted += () => Changed?.Invoke();
             Changed?.Invoke();
             return true;
@@ -128,7 +130,18 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 _heroMotion.Release();
         }
 
-        /// <summary>For cheats: the camera returns to the hero with the next command.</summary>
+        /// <param name="screenPixels">Movement of the pointer since the last call.</param>
+        public void DragLook(Vector2 screenPixels)
+        {
+            _heroLook?.Drag(screenPixels / Screen.width);
+        }
+
+        public void ReleaseLook()
+        {
+            _heroLook?.Release();
+        }
+
+        /// <summary>For cheats: the camera returns to the hero with the next command or a look around.</summary>
         public void PlaceCamera(Vector2Int cell, Vector2Int facing)
         {
             Pose pose = RoguelikeLevelGeometry.GetEyePose(cell, facing);

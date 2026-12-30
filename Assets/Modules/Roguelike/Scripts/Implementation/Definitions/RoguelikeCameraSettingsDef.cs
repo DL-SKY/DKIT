@@ -3,20 +3,38 @@ using Modules.Definitions.Scripts.Defs;
 namespace Modules.Roguelike.Scripts.Implementation.Definitions
 {
     /// <summary>
-    /// Single record with the lens of the main camera. The pose is not here until the camera type is chosen.
+    /// Single record with the view angle and limits of looking around. Position and facing come from the hero.
     /// </summary>
     public sealed class RoguelikeCameraSettingsDef : AbstractDefinition
     {
+        // The camera stands close to the wall behind it: with wider angles it would see through the wall.
+        public const float MAX_LOOK_YAW = 60f;
+        public const float MAX_LOOK_PITCH = 60f;
+
         public float FieldOfView;
-        public float NearClipPlane;
-        public float FarClipPlane;
+
+        /// <summary>Degrees to each side. Zero turns looking to the sides off.</summary>
+        public float LookYawLimit;
+
+        /// <summary>Degrees up and down. Zero turns looking up and down off.</summary>
+        public float LookPitchLimit;
+
+        /// <summary>Look angle for a drag across the whole width of the screen.</summary>
+        public float LookDegreesPerScreenWidth;
+
+        /// <summary>Time of returning to the look direction of the hero after the drag.</summary>
+        public float LookReturnSeconds;
 
         public bool IsUsable()
         {
             return FieldOfView > 0f
                 && FieldOfView < 180f
-                && NearClipPlane > 0f
-                && NearClipPlane < FarClipPlane;
+                && LookYawLimit >= 0f
+                && LookYawLimit <= MAX_LOOK_YAW
+                && LookPitchLimit >= 0f
+                && LookPitchLimit <= MAX_LOOK_PITCH
+                && LookDegreesPerScreenWidth >= 0f
+                && LookReturnSeconds >= 0f;
         }
     }
 }

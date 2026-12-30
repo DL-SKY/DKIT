@@ -25,8 +25,12 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private RoguelikeHeroLogic _logic;
         private RoguelikeLevelRoot _root;
         private Transform _camera;
+        private RoguelikeHeroLook _look;
 
         private Vector2Int _cell;
+        private Vector3 _point;
+        private Quaternion _rotation;
+        private Quaternion _shownLook = Quaternion.identity;
         private Vector3 _fromPoint;
         private Vector3 _toPoint;
         private Quaternion _fromRotation;
@@ -43,11 +47,17 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         /// <summary>The state has changed: a step or a turn has begun.</summary>
         public event Action Acted;
 
-        public void Init(RoguelikeHeroLogic logic, RoguelikeLevelRoot root, Transform cameraTransform, RoguelikeCreatureState hero)
+        public void Init(
+            RoguelikeHeroLogic logic,
+            RoguelikeLevelRoot root,
+            Transform cameraTransform,
+            RoguelikeHeroLook look,
+            RoguelikeCreatureState hero)
         {
             _logic = logic;
             _root = root;
             _camera = cameraTransform;
+            _look = look;
             _cell = hero.Cell.ToVector();
             _toPoint = RoguelikeLevelGeometry.GetFloorCenter(_cell);
             _toRotation = GetRotation(hero.Facing);
@@ -120,9 +130,15 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             if (!_isMoving && _heldStep.HasValue && _holdTime >= HOLD_SECONDS)
                 Execute(_heldStep.Value);
 
-            if (!_isMoving)
-                return;
+            _look.Tick(Time.deltaTime);
+            if (_isMoving)
+                Animate();
+            else if (_shownLook != _look.Rotation)
+                PlaceCamera();
+        }
 
+        private void Animate()
+        {
             _time += Time.deltaTime;
             float part = Mathf.Clamp01(_time / _duration);
             float smooth = Mathf.SmoothStep(0f, 1f, part);
@@ -150,7 +166,16 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
 
         private void Place(Vector3 point, Quaternion rotation)
         {
-            _camera.SetPositionAndRotation(RoguelikeLevelGeometry.GetEyePosition(point, rotation), rotation);
+            _point = point;
+            _rotation = rotation;
+            PlaceCamera();
+        }
+
+        // Looking around turns the head only: the eye stays in place and does not get into walls.
+        private void PlaceCamera()
+        {
+            _shownLook = _look.Rotation;
+            _camera.SetPositionAndRotation(RoguelikeLevelGeometry.GetEyePosition(_point, _rotation), _rotation * _shownLook);
         }
 
         private static Quaternion GetRotation(RoguelikeDirection facing)

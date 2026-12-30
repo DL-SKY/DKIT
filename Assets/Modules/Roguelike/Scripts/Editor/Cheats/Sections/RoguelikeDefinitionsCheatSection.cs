@@ -75,7 +75,8 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
             EditorGUILayout.LabelField("Camera:");
             EditorGUI.indentLevel++;
             EditorGUILayout.LabelField("field of view " + settings.FieldOfView);
-            EditorGUILayout.LabelField("clip planes " + settings.NearClipPlane + ".." + settings.FarClipPlane);
+            EditorGUILayout.LabelField("look to the sides " + settings.LookYawLimit + ", up and down " + settings.LookPitchLimit);
+            EditorGUILayout.LabelField("look per screen width " + settings.LookDegreesPerScreenWidth + ", return seconds " + settings.LookReturnSeconds);
             EditorGUI.indentLevel--;
         }
 

@@ -3,6 +3,7 @@ using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Modules.Windows.Scripts.Base;
 using Modules.Windows.Scripts.Settings;
+using UnityEngine;
 
 namespace Modules.Windows.Scripts.Implementation.Roguelike
 {
@@ -33,6 +34,16 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         public void ReleaseStep()
         {
             _presenter.ReleaseStep();
+        }
+
+        public void DragLook(Vector2 screenPixels)
+        {
+            _presenter.DragLook(screenPixels);
+        }
+
+        public void ReleaseLook()
+        {
+            _presenter.ReleaseLook();
         }
 
         protected override Options CreateOptions()

@@ -20,6 +20,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private HoldButton _stepLeftButton;
         [SerializeField] private Button _turnRightButton;
         [SerializeField] private Button _turnLeftButton;
+        [SerializeField] private DragArea _lookArea;
         [SerializeField] private TMP_Text _turnText;
 
         protected override void InitImplementation()
@@ -30,6 +31,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         protected override void Subscribe()
         {
             _viewModel.OnChange += UpdateTurn;
+            _lookArea.Dragged += DragLook;
+            _lookArea.Released += ReleaseLook;
             _stepForwardButton.Pressed += StepForward;
             _stepForwardButton.Released += ReleaseStep;
             _stepRightButton.Pressed += StepRight;
@@ -45,6 +48,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         protected override void Unsubscribe()
         {
             _viewModel.OnChange -= UpdateTurn;
+            _lookArea.Dragged -= DragLook;
+            _lookArea.Released -= ReleaseLook;
             _stepForwardButton.Pressed -= StepForward;
             _stepForwardButton.Released -= ReleaseStep;
             _stepRightButton.Pressed -= StepRight;
@@ -80,6 +85,16 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private void StepLeft()
         {
             _viewModel.HoldStep(RoguelikeHeroCommand.StepLeft);
+        }
+
+        private void DragLook(Vector2 screenPixels)
+        {
+            _viewModel.DragLook(screenPixels);
+        }
+
+        private void ReleaseLook()
+        {
+            _viewModel.ReleaseLook();
         }
 
         private void ReleaseStep()

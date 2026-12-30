@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Modules.Roguelike.Scripts.Implementation.Initialization
 {
     /// <summary>
-    /// Copies the camera definition to the main camera of the scene.
+    /// Copies the view angle to the main camera of the scene.
     /// </summary>
     public sealed class RoguelikeCameraInitTask : TaskBase
     {
@@ -26,10 +26,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
                 return;
             }
 
-            var settings = _definitionsManager.CameraSettings;
-            camera.fieldOfView = settings.FieldOfView;
-            camera.nearClipPlane = settings.NearClipPlane;
-            camera.farClipPlane = settings.FarClipPlane;
+            camera.fieldOfView = _definitionsManager.CameraSettings.FieldOfView;
             Complete();
         }
     }

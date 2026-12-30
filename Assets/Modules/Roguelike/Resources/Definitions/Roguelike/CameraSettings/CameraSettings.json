@@ -1,5 +1,7 @@
 {
   "FieldOfView": 60,
-  "NearClipPlane": 0.3,
-  "FarClipPlane": 1000
+  "LookYawLimit": 40,
+  "LookPitchLimit": 25,
+  "LookDegreesPerScreenWidth": 90,
+  "LookReturnSeconds": 0.25
 }
