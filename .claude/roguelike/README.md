@@ -8,6 +8,7 @@
 ## Документы
 
 - [design/first-build.md](design/first-build.md) — первая играбельная сборка: состав, дефы, стартовые числа, порядок работ.
+- [design/raid-preparation.md](design/raid-preparation.md) — следующий шаг прототипа: дефы класса, расы и предметов, персонаж в профиле, подготовка вылазки, вещи в руках.
 - [design/concept.md](design/concept.md) — синопсис и идеи: наёмники, вылазки, правила выхода, гибели и возврата предметов.
 - [design/references.md](design/references.md) — основной референс со скриншотами и что в нём придётся адаптировать.
 - [design/movement.md](design/movement.md) — движение по клеткам с поворотом на 90°.
