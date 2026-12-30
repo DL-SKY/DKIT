@@ -1,9 +1,12 @@
 using System.Collections.Generic;
+using Modules.Localization.Scripts.Implementation;
 using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.Generation;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
+using UnityEngine;
 
 namespace Modules.Roguelike.Scripts.Editor.Tests
 {
@@ -52,6 +55,18 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 Health = 10,
                 Mood = mood,
             };
+        }
+
+        /// <summary>Russian texts from the real tables.</summary>
+        public static RoguelikeLocalization CreateLocalization(RoguelikeDefinitionsManager definitions)
+        {
+            RoguelikeStateManager stateManager = new RoguelikeStateManager();
+            stateManager.InitWith(new RoguelikeMemorySaveManager());
+            stateManager.Load();
+            RoguelikeLocalization localization = new RoguelikeLocalization(new LocalizationManager(), definitions, stateManager);
+            localization.TryInit();
+            localization.TrySelect(SystemLanguage.Russian);
+            return localization;
         }
 
         public static RoguelikeHeroLogic CreateLogic(RoguelikeDefinitionsManager definitions, RoguelikeStateManager stateManager)

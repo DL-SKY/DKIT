@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.State;
 
 namespace Modules.Roguelike.Scripts.Implementation.Raid
@@ -10,10 +11,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
     public sealed class RoguelikeEnemyDescriber
     {
         private readonly RoguelikeDefinitionsManager _definitions;
+        private readonly RoguelikeLocalization _localization;
 
-        public RoguelikeEnemyDescriber(RoguelikeDefinitionsManager definitions)
+        public RoguelikeEnemyDescriber(RoguelikeDefinitionsManager definitions, RoguelikeLocalization localization)
         {
             _definitions = definitions;
+            _localization = localization;
         }
 
         /// <param name="hitPercent">Null when no weapon and no skill with one target reaches the enemy.</param>
@@ -22,29 +25,33 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             RoguelikeEnemyDef definition = _definitions.Enemies[enemy.EnemyId];
             List<string> lines = new List<string>
             {
-                $"Здоровье {enemy.Health}/{definition.MaxHealth}. Защита {definition.ArmorClass}. {GetMood(enemy.Mood)}",
-                definition.AttackRange > 1 ? $"Урон {definition.Damage}, дальность {definition.AttackRange}." : $"Урон {definition.Damage}.",
+                _localization.Get(RoguelikeTextKeys.ENEMY_HEALTH, enemy.Health, definition.MaxHealth, definition.ArmorClass) + " " + GetMood(enemy.Mood),
+                definition.AttackRange > 1
+                    ? _localization.Get(RoguelikeTextKeys.ENEMY_DAMAGE_RANGE, definition.Damage, definition.AttackRange)
+                    : _localization.Get(RoguelikeTextKeys.ENEMY_DAMAGE, definition.Damage),
             };
             if (definition.StrongDamage != null)
-                lines.Add($"Сильный удар после замаха: {definition.StrongDamage}. Отойди с отмеченной клетки.");
+                lines.Add(_localization.Get(RoguelikeTextKeys.ENEMY_STRONG_DAMAGE, definition.StrongDamage));
 
             if (definition.ExtraActionEvery > 0)
-                lines.Add("В погоне иногда действует дважды за ход.");
+                lines.Add(_localization.Get(RoguelikeTextKeys.ENEMY_DOUBLE_ACTION));
 
-            lines.Add(hitPercent.HasValue ? $"\nШанс попасть: {hitPercent}%." : "\nПрицельно сейчас не достать.");
+            lines.Add("\n" + (hitPercent.HasValue
+                ? _localization.Get(RoguelikeTextKeys.ENEMY_HIT_CHANCE, hitPercent)
+                : _localization.Get(RoguelikeTextKeys.ENEMY_OUT_OF_REACH)));
             return string.Join("\n", lines);
         }
 
-        private static string GetMood(RoguelikeEnemyMood mood)
+        private string GetMood(RoguelikeEnemyMood mood)
         {
             switch (mood)
             {
                 case RoguelikeEnemyMood.Asleep:
-                    return "Спит.";
+                    return _localization.Get(RoguelikeTextKeys.ENEMY_ASLEEP);
                 case RoguelikeEnemyMood.OnGuard:
-                    return "Тебя не заметил.";
+                    return _localization.Get(RoguelikeTextKeys.ENEMY_ON_GUARD);
                 default:
-                    return "Охотится на тебя.";
+                    return _localization.Get(RoguelikeTextKeys.ENEMY_CHASING);
             }
         }
     }

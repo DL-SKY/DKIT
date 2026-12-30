@@ -1,8 +1,10 @@
+using Modules.Localization.Scripts.Implementation;
 using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.Generation;
 using Modules.Roguelike.Scripts.Implementation.Initialization;
 using Modules.Roguelike.Scripts.Implementation.LevelScene;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Modules.Utils.Scripts.Components;
@@ -39,6 +41,8 @@ namespace Zenject.Scripts.Roguelike.Installers
             //Core classes
             Container.Bind<RoguelikeDefinitionsManager>().AsSingle().NonLazy();
             Container.Bind<RoguelikeStateManager>().AsSingle().NonLazy();
+            Container.Bind<LocalizationManager>().AsSingle();
+            Container.Bind<RoguelikeLocalization>().AsSingle();
             Container.Bind<RoguelikeLevelChecker>().AsSingle();
             Container.Bind<RoguelikeLevelGenerator>().AsSingle();
             Container.Bind<RoguelikeCharacterCalculator>().AsSingle();

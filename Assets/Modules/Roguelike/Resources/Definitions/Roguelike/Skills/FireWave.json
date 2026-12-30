@@ -1,6 +1,6 @@
 {
-  "Name": "Огненная волна",
-  "Description": "Пламя бьёт трёх врагов перед тобой и поджигает их.",
+  "Name": "skill.fire_wave.name",
+  "Description": "skill.fire_wave.description",
   "Sprite": "Skills/Roguelike/FireWave",
   "Cooldown": 8,
   "Shape": "FrontRow",

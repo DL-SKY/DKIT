@@ -1,6 +1,6 @@
 {
   "Type": "Ammo",
-  "Name": "Стрелы",
+  "Name": "item.arrow.name",
   "StackSize": 20,
   "SlotTypes": [],
   "SlotCount": 0,

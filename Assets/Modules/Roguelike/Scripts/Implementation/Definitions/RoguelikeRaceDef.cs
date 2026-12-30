@@ -13,7 +13,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         [JsonProperty(Required = Required.Always)]
         public List<RoguelikeSlotDef> Slots;
 
-        /// <summary>A new character gets one of them.</summary>
+        /// <summary>Localization keys. A new character gets one of them.</summary>
         [JsonProperty(Required = Required.Always)]
         public List<string> Names;
 

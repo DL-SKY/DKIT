@@ -1,6 +1,6 @@
 {
   "Type": "Gold",
-  "Name": "Золото",
+  "Name": "item.gold.name",
   "StackSize": 9999,
   "SlotTypes": [],
   "SlotCount": 0,

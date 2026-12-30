@@ -1,6 +1,6 @@
 {
-  "Name": "Огненная стрела",
-  "Description": "Огонь летит в одного врага и поджигает его.",
+  "Name": "skill.fire_bolt.name",
+  "Description": "skill.fire_bolt.description",
   "Sprite": "Skills/Roguelike/FireBolt",
   "Cooldown": 3,
   "Shape": "Target",

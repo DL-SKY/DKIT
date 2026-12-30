@@ -30,11 +30,12 @@
 
 1. `RoguelikeDefinitionsInitTask` — загрузка каталога дефов.
 2. `RoguelikeStateInitTask` — загрузка или создание профиля.
-3. `RoguelikeLoadSceneTask` — `MainMenuScene` заменяет стартовую сцену под загрузчиком.
-4. `RoguelikeCameraInitTask` — перенос `CameraSettings` на `Camera.main` сцены меню.
-5. `PauseTask` — 0,25 с с полной полосой.
-6. `RoguelikeOpenViewTask` — `MainMenuView` под загрузчиком. Подробнее в разделе «Главное меню».
-7. `CloseViewTask` — закрытие загрузчика. Он закрывается, только когда загружены и сцена, и окно.
+3. `RoguelikeLocalizationInitTask` — выбор языка и загрузка таблицы, см. «Локализация».
+4. `RoguelikeLoadSceneTask` — `MainMenuScene` заменяет стартовую сцену под загрузчиком.
+5. `RoguelikeCameraInitTask` — перенос `CameraSettings` на `Camera.main` сцены меню.
+6. `PauseTask` — 0,25 с с полной полосой.
+7. `RoguelikeOpenViewTask` — `MainMenuView` под загрузчиком. Подробнее в разделе «Главное меню».
+8. `CloseViewTask` — закрытие загрузчика. Он закрывается, только когда загружены и сцена, и окно.
 
 Смена сцены уничтожает `RoguelikeInitializer` посреди очереди. Очередь продолжается: корутину держит `CoroutineHolder` из `ProjectContext`. Поэтому `Dispose` у `InitializeTasker` нельзя вызывать в `OnDestroy`.
 
@@ -365,12 +366,12 @@
 | `Stats` | `Strength`, `Dexterity`, `Magic`, `Luck` на 1-м уровне. Могут быть отрицательными |
 | `MaxHealth`, `HealthPerLevel` | Здоровье на 1-м уровне и прибавка за уровень |
 | `BaseArmorClass` | Класс защиты до Ловкости и вещей, у каждого класса свой |
-| `Name` | Имя на экране |
+| `Name` | Ключ имени |
 | `Skills` | Id умений |
 | `Levels` | Уровни после первого по порядку: `Experience` — опыт всего, `Reward` — `PerkChoice`, `StatChoice` или `Skill`, `RewardId` — id умения |
 | `StartingItems` | Предметы: `Id` и `Count`. Порядок важен: каждый занимает первые свободные подходящие слоты |
 
-`RoguelikeRaceDef` — список `Slots`, порядок тоже важен, и `Names`, имена для кандидатов. Свободные слоты для предмета ищет `FindFreeSlots`.
+`RoguelikeRaceDef` — список `Slots`, порядок тоже важен, и `Names`, ключи имён для кандидатов. Свободные слоты для предмета ищет `FindFreeSlots`.
 
 | Поле слота | Что это |
 |---|---|
@@ -382,7 +383,7 @@
 
 | Поле | Что это |
 |---|---|
-| `Name`, `StackSize` | Имя на экране и сколько штук помещается в ячейку |
+| `Name`, `StackSize` | Ключ имени и сколько штук помещается в ячейку |
 | `Type` | `Weapon`, `Shield`, `Armor`, `Ammo`, `Potion`, `Gold` |
 | `Potion` | Только у зелья: `Heal` — лечение, `CooldownCut` — на сколько процентов сократить перезарядку |
 | `SlotTypes` | Типы слотов, куда надевается |
@@ -411,8 +412,8 @@
 
 | Поле | Что это |
 |---|---|
-| `Name`, `Cooldown` | Имя и перезарядка в ходах |
-| `Description`, `Sprite` | Текст для окна сведений и иконка кнопки. Обязательны |
+| `Name`, `Cooldown` | Ключ имени и перезарядка в ходах |
+| `Description`, `Sprite` | Ключ текста для окна сведений и иконка кнопки. Обязательны |
 | `Shape`, `Range` | `Target`, `Line`, `FrontRow`, `Around` (все соседи) или `Leap` (скачок сквозь врагов) и дальность в клетках |
 | `Shots` | Сколько выстрелов |
 | `Damage`, `AttackStats` | Урон и характеристики попадания. Без `Damage` берётся урон оружия |
@@ -420,11 +421,11 @@
 | `WeaponKinds` | С каким оружием работает |
 | `Status`, `Shot` | Накладываемый статус и рисунок выстрела, необязательны |
 
-`RoguelikeStatusDef`, папка `Statuses`: `Name`, `Description` — что делает, без чисел, `Sprite` — иконка от папки `Resources`, `Turns`, `Damage` за ход, `ArmorClass` — прибавка к классу защиты, `SkipsAction`, `NextStatus` — что наложить по окончании, `BlockedBy` — статусы, при которых этот не накладывается.
+`RoguelikeStatusDef`, папка `Statuses`: `Name`, `Description` — ключи имени и описания (что делает, без чисел), `Sprite` — иконка от папки `Resources`, `Turns`, `Damage` за ход, `ArmorClass` — прибавка к классу защиты, `SkipsAction`, `NextStatus` — что наложить по окончании, `BlockedBy` — статусы, при которых этот не накладывается.
 
 Проверки — `RoguelikeSkillsValidation`.
 
-`RoguelikePerkDef`, папка `Perks`: `Name`, `Description` и прибавки: здоровье, защита, Удача, ячейки, перезарядка, лечение раз в несколько ходов до предела. Проверки перков и уровней классов — `RoguelikeProgressValidation`.
+`RoguelikePerkDef`, папка `Perks`: ключи `Name`, `Description` и прибавки: здоровье, защита, Удача, ячейки, перезарядка, лечение раз в несколько ходов до предела. Проверки перков и уровней классов — `RoguelikeProgressValidation`.
 
 ### Враги
 
@@ -434,7 +435,7 @@
 |---|---|
 | `MaxHealth`, `ArmorClass`, `AttackBonus` | Здоровье, класс защиты, прибавка к броску атаки |
 | `Damage` | Урон, запись как у оружия |
-| `Name` | Имя на экране |
+| `Name` | Ключ имени |
 | `AttackRange`, `Shot` | Дальность атаки и рисунок выстрела. Рисунок необязателен |
 | `KeepsDistance` | Отходит от наёмника и ищет клетку для выстрела |
 | `StrongDamage`, `StrongEvery` | Урон сильного удара и какое по счёту действие вплотную — замах. Необязательны |
@@ -455,11 +456,29 @@
 
 ## Профиль
 
-`RoguelikeStateManager` наследует общий `StateManager<RoguelikeProfile>`. Файл: `persistentDataPath/Roguelike/profile.json`. Поля: `PlayerId`, `Characters`, `Candidates`, `Stash`, `Gold`, `Reports` и `Raid` (текущая вылазка, `null` — её нет): id персонажа, id вылазки, глубина, номер хода, уровень, герой, враги, промахи подряд, состояние случайности. Файл сразу пишут старт, сброс и шаг вылазки, добавление и удаление персонажа, надевание вещи.
+`RoguelikeStateManager` наследует общий `StateManager<RoguelikeProfile>`. Файл: `persistentDataPath/Roguelike/profile.json`. Поля: `PlayerId`, `Settings`, `Characters`, `Candidates`, `Stash`, `Gold`, `Reports` и `Raid` (текущая вылазка, `null` — её нет): id персонажа, id вылазки, глубина, номер хода, уровень, герой, враги, промахи подряд, состояние случайности. Файл сразу пишут старт, сброс и шаг вылазки, добавление и удаление персонажа, надевание вещи.
 
 Пишет `RoguelikeSaveManager`: сначала `.tmp`, затем прежний файл становится `.bak`, а `.tmp` — основным. Если основной файл не читается, берётся `.tmp` (и сразу становится основным), потом `.bak`; испорченный остаётся рядом как `.corrupt`. Шифрования нет. В редакторе JSON пишется с отступами, в сборке — одной строкой.
 
 `PlayerId` выдаёт `EnsureRoguelikePlayerIdStateAction`, а не `CreateNewState`: базовая загрузка создаёт новый стейт дважды, и случайный id в памяти разошёлся бы с записанным. Прогресс игрока меняют только стейт-экшены. Файл пишется после каждых 10 успешных экшенов и при выходе, экшен может потребовать запись сразу.
+
+Общие настройки игрока лежат в `Settings` (`RoguelikeSettingsState`), сейчас там только `Language`. Новую настройку добавлять полем туда же и менять своим стейт-экшеном.
+
+## Локализация
+
+Работает общий модуль, см. [Localization.md](Localization.md). Все тексты окон и надписи над врагами берутся из таблиц.
+
+- Языки: русский и английский. Таблицы: `Assets/Modules/Roguelike/Resources/Langs/Roguelike/<rus|eng>/Localization.json`. Они отдельные от таблиц Приключений.
+- Настройки — `Definitions/Roguelike/LocalizationSettings`, тип `LocalizationSettingsDef`. Оба поля обязательны: `DefaultLanguage` и `LanguageFolders` (язык → папка внутри `Langs`). **Test definitions** проверяет, что язык по умолчанию есть в списке и таблицы существуют.
+- `RoguelikeLocalization` связывает общий `LocalizationManager` с дефами и профилем. Порядок выбора: язык из профиля, язык устройства, `DefaultLanguage`. `Unknown` в профиле значит, что игрок язык не выбирал. Если не загрузился ни один язык, запуск останавливается с кодом `LOCALIZATION`.
+- Сменить язык и записать его в профиль — `TrySelect`. Экрана настроек пока нет, язык меняется в читах, секция `Localization`.
+- Постоянная надпись: `LocalizationText` в префабе, ключ задаёт View через `SetText`. Текст, собранный во ViewModel: `RoguelikeLocalization.Get(ключ, числа)`. Он сам не меняется, пока окно открыто.
+- Фразы хранить в таблице целиком, а не собирать из кусков. Пример — `RoguelikeChestViewModel`. Числа писать в виде «ходов: 3», чтобы не склонять слова.
+- В дефах `Name`, `Description` и `Names` — ключи: `item.long_sword.name`, `skill.leap.description`, `character_name.olaf`. Ключи, которые нужны коду, — константы `RoguelikeTextKeys`.
+- Имя статуса в таблице начинается с маленькой буквы, если язык это позволяет: оно продолжает фразу «Враг горит». Для заголовка первую букву меняет `RoguelikeSignDescriber`.
+- В профиле у персонажа лежит ключ имени. У нанятых раньше там само имя, его показывают как есть. Имя для экрана даёт `RoguelikeItemDescriber.GetCharacterName`.
+- Надписи в префабах пустые, текст ставит код. `RoguelikeTextsTests` проверяет, что в префабах, коде и таблицах нет лишнего: таблицы содержат ровно используемые ключи, места подстановки в переводах совпадают.
+- Не переводятся: отчёт `RoguelikeStatisticsText` (его тестер копирует для разработчиков) и временное название на экране загрузки.
 
 ## Окно читов
 
@@ -468,6 +487,7 @@
 - `Profile` — путь к файлу, кнопка папки, `PlayerId`. В Play читает `RoguelikeStateManager`, вне Play — файл.
 - `Characters` — только в Play: персонажи, их числа и вещи, кнопки слотов надевают вещь. Пересоздать первого персонажа можно, когда нет вылазки.
 - `Raid` — только в Play: начать другую вылазку с заданными id, глубиной и сидом, сбросить её, осмотреть уровень по комнатам. Осмотр двигает только камеру: следующая команда или осмотр вернёт её к наёмнику.
+- `Localization` — только в Play: текущий язык и кнопки смены.
 - `Definitions` — кнопки **Open room editor** и **Open level editor**, кнопка **Test definitions** (работает без Play) и, в Play, загруженные дефы.
 
 Новая секция: наследник `CheatSectionBase` плюс строка в `RoguelikeCheatSectionsProvider`. Проверки дефов лежат в `RoguelikeDefinitionsValidation`. Это отчёт, запуск он не блокирует.
@@ -508,4 +528,4 @@
 
 ## Чего пока нет
 
-Локализации, хинтов, ловушек и торговцев на уровне, особенностей предметов, продажи и крафта. ECS не планируется: `.claude/roguelike/tech/raid-architecture.md`.
+Экрана настроек, хинтов, ловушек и торговцев на уровне, особенностей предметов, продажи и крафта. ECS не планируется: `.claude/roguelike/tech/raid-architecture.md`.

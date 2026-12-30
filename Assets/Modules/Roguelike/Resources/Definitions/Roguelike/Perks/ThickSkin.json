@@ -1,6 +1,6 @@
 {
-  "Name": "Толстая кожа",
-  "Description": "+1 к защите",
+  "Name": "perk.thick_skin.name",
+  "Description": "perk.thick_skin.description",
   "Weight": 1,
   "MinLevel": 1,
   "Classes": [],

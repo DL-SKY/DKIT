@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Modules.Roguelike.Scripts.Editor.Cheats;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using NUnit.Framework;
@@ -15,6 +16,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
     public sealed class RoguelikeSignTests
     {
         private RoguelikeDefinitionsManager _definitions;
+        private RoguelikeLocalization _localization;
         private RoguelikeSignDescriber _describer;
 
         [SetUp]
@@ -23,8 +25,9 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             _definitions = new RoguelikeDefinitionsManager();
             _definitions.Init();
             RoguelikeStatusLogic statusLogic = new RoguelikeStatusLogic(_definitions);
+            _localization = RoguelikeTestLevels.CreateLocalization(_definitions);
             _describer = new RoguelikeSignDescriber(
-                _definitions, new RoguelikeEnemyLogic(_definitions, statusLogic, new RoguelikeEnemyFightLogic(statusLogic)));
+                _definitions, new RoguelikeEnemyLogic(_definitions, statusLogic, new RoguelikeEnemyFightLogic(statusLogic)), _localization);
         }
 
         [Test]
@@ -40,7 +43,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeSign sign = _describer.GetStatusSigns(slime).Single();
             Assert.AreEqual(2, sign.TurnsLeft);
             Assert.AreEqual("Горит", sign.Name);
-            foreach (string part in new[] { burning.Description, "7.", "-4.", "ходов: 2." })
+            foreach (string part in new[] { _localization.Get(burning.Description), "7.", "-4.", "ходов: 2." })
                 StringAssert.Contains(part, sign.Text);
         }
 
@@ -68,7 +71,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             string text = _describer.GetStatusSigns(slime).Single().Text;
             StringAssert.Contains("действий: 1.", text);
             StringAssert.Contains("не оглушить, ходов: 3.", text);
-            StringAssert.Contains("+4", RoguelikeSignDescriber.GetGuardSign(4).Text);
+            StringAssert.Contains("+4", _describer.GetGuardSign(4).Text);
         }
 
         [TestCase(RoguelikeEnemyMood.Asleep, "Asleep", true)]

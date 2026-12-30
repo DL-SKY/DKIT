@@ -1,6 +1,6 @@
 {
-  "Name": "Круговой удар",
-  "Description": "Удар по всем врагам вокруг.",
+  "Name": "skill.whirlwind.name",
+  "Description": "skill.whirlwind.description",
   "Sprite": "Skills/Roguelike/Whirlwind",
   "Cooldown": 15,
   "Shape": "Around",

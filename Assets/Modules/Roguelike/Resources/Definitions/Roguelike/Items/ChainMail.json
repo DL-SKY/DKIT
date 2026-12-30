@@ -1,6 +1,6 @@
 {
   "Type": "Armor",
-  "Name": "Кольчуга",
+  "Name": "item.chain_mail.name",
   "StackSize": 1,
   "SlotTypes": [
     "Body"

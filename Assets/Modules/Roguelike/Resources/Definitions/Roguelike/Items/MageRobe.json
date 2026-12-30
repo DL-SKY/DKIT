@@ -1,6 +1,6 @@
 {
   "Type": "Armor",
-  "Name": "Зачарованная мантия",
+  "Name": "item.mage_robe.name",
   "StackSize": 1,
   "SlotTypes": [
     "Body"

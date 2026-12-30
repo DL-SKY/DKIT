@@ -3,6 +3,7 @@ using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.Initialization;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Modules.Windows.Scripts.Base;
@@ -25,6 +26,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private readonly RoguelikeCharacterCalculator _calculator;
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeItemDescriber _describer;
+        private readonly RoguelikeLocalization _localization;
         private readonly WindowsManager _windowsManager;
         private readonly ViewModelFactory _viewModelFactory;
 
@@ -33,7 +35,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private bool _isLaunchFailed;
 
         public string GoldText { get; private set; }
-        public string StatisticsTitle { get; private set; } = "Статистика";
+        public string StatisticsTitle { get; private set; }
         public string CharactersTitle { get; private set; }
 
         /// <summary>With empty places up to the limit.</summary>
@@ -65,6 +67,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeCharacterCalculator calculator,
             RoguelikeDefinitionsManager definitions,
             RoguelikeItemDescriber describer,
+            RoguelikeLocalization localization,
             WindowsManager windowsManager,
             ViewModelFactory viewModelFactory)
         {
@@ -75,8 +78,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _calculator = calculator;
             _definitions = definitions;
             _describer = describer;
+            _localization = localization;
             _windowsManager = windowsManager;
             _viewModelFactory = viewModelFactory;
+            StatisticsTitle = _localization.Get(RoguelikeTextKeys.MENU_STATISTICS);
             _gameplayLauncher.Failed += OnLaunchFailed;
             _hiring.TryPrepareCandidates();
             Update();
@@ -108,7 +113,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         public void CopyStatistics()
         {
             GUIUtility.systemCopyBuffer = RoguelikeStatisticsText.CreateFull(Profile);
-            StatisticsTitle = "Скопировано";
+            StatisticsTitle = _localization.Get(RoguelikeTextKeys.MENU_STATISTICS_COPIED);
             SendOnChange();
         }
 
@@ -137,7 +142,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             {
                 // Neither the character nor the raid can be returned, so it takes two taps.
                 _isDismissAsked = true;
-                StaffTitle = "Точно?";
+                StaffTitle = _localization.Get(RoguelikeTextKeys.COMMON_SURE);
                 SendOnChange();
                 return;
             }
@@ -195,15 +200,15 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 SelectedId = Profile.Characters.Concat(candidates).FirstOrDefault(character => _calculator.Calculate(character) != null)?.Id;
 
             int size = _hiring.MaxCharacters;
-            GoldText = $"Золото: {Profile.Gold}";
-            CharactersTitle = $"Твои наёмники {Profile.Characters.Count}/{size}";
+            GoldText = _localization.Get(RoguelikeTextKeys.COMMON_GOLD, Profile.Gold);
+            CharactersTitle = _localization.Get(RoguelikeTextKeys.MENU_CHARACTERS, Profile.Characters.Count, size);
             // An old profile may have more characters than places: the one in the raid must be seen.
             List<RoguelikeCharacterInfo> characters = Profile.Characters
                 .OrderBy(character => isRaid && character.Id == SelectedId ? 0 : 1)
                 .Select(CreateInfo)
                 .ToList();
             while (characters.Count < size)
-                characters.Add(new RoguelikeCharacterInfo(null, "Свободно", null));
+                characters.Add(new RoguelikeCharacterInfo(null, _localization.Get(RoguelikeTextKeys.MENU_FREE_PLACE), null));
 
             Characters = characters;
             Candidates = candidates.Select(CreateInfo).ToList();
@@ -211,25 +216,27 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeCharacterState selected = Find(SelectedId);
             bool isUsable = _calculator.Calculate(selected) != null;
             bool isCandidate = IsCandidateSelected;
-            SelectedText = selected == null ? "Нанимать некого." : Describe(selected);
-            PlayTitle = isRaid ? "Продолжить вылазку" : isCandidate ? "Нанять и в подземелье" : "В подземелье";
+            SelectedText = selected == null ? _localization.Get(RoguelikeTextKeys.MENU_NOBODY) : Describe(selected);
+            PlayTitle = _localization.Get(isRaid ? RoguelikeTextKeys.MENU_CONTINUE_RAID
+                : isCandidate ? RoguelikeTextKeys.MENU_HIRE_AND_GO
+                : RoguelikeTextKeys.MENU_GO);
             // A broken raid also has the button: the error is written when it is pressed.
             CanPlay = isRaid || (isUsable && (!isCandidate || _hiring.CanHire()));
             CanOutfit = !isRaid && isUsable && !isCandidate;
-            StaffTitle = isCandidate ? "Нанять" : "Отпустить";
+            StaffTitle = _localization.Get(isCandidate ? RoguelikeTextKeys.MENU_HIRE : RoguelikeTextKeys.MENU_DISMISS);
             CanChangeStaff = !isRaid && selected != null && (isCandidate ? _hiring.CanHire() : _hiring.CanDismiss(SelectedId));
             if (isRaid && _isLaunchFailed)
             {
-                StaffTitle = "Вернуть домой";
+                StaffTitle = _localization.Get(RoguelikeTextKeys.MENU_RETURN_HOME);
                 CanChangeStaff = true;
-                SelectedText += "\nВылазка не открылась. Наёмника можно вернуть домой с вещами, но сама вылазка закончится.";
+                SelectedText += "\n" + _localization.Get(RoguelikeTextKeys.MENU_RAID_BROKEN);
                 return;
             }
 
             if (isRaid || selected == null || CanChangeStaff)
                 return;
 
-            SelectedText += isCandidate ? "\nВсе места заняты: сначала отпусти кого-нибудь." : "\nЕго вещи не поместятся на склад.";
+            SelectedText += "\n" + _localization.Get(isCandidate ? RoguelikeTextKeys.MENU_NO_PLACES : RoguelikeTextKeys.MENU_STASH_SMALL);
         }
 
         private RoguelikeCharacterState Find(string id)
@@ -240,37 +247,35 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private RoguelikeCharacterInfo CreateInfo(RoguelikeCharacterState character)
         {
             RoguelikeCharacterStats stats = _calculator.Calculate(character);
-            string health = stats == null ? "Сломан" : $"Здоровье {stats.MaxHealth}";
+            string health = stats == null ? _localization.Get(RoguelikeTextKeys.MENU_BROKEN) : _localization.Get(RoguelikeTextKeys.MENU_HEALTH, stats.MaxHealth);
             RoguelikeItemState item = _definitions.Races.TryGetValue(character.RaceId ?? string.Empty, out RoguelikeRaceDef race)
                 ? race.Slots.Select(slot => character.FindEquipped(slot.Id)).FirstOrDefault(worn => worn != null)
                 : null;
-            string className = GetClassName(character);
-            string title = character.Name == null ? className : $"{character.Name}\n<size=80%>{className}</size>";
+            string name = _describer.GetCharacterName(character);
+            string className = _describer.GetClassName(character.ClassId);
+            string title = name == null ? className : $"{name}\n<size=80%>{className}</size>";
+            string level = _localization.Get(RoguelikeTextKeys.COMMON_LEVEL, character.Level);
             return new RoguelikeCharacterInfo(
-                character.Id, $"{title}\n<size=80%>Уровень {character.Level}\n{health}</size>", _describer.Find(item?.ItemId)?.Sprite);
+                character.Id, $"{title}\n<size=80%>{level}\n{health}</size>", _describer.Find(item?.ItemId)?.Sprite);
         }
 
         private string Describe(RoguelikeCharacterState character)
         {
             RoguelikeCharacterStats stats = _calculator.Calculate(character);
-            string title = character.Name == null ? GetClassName(character) : $"{character.Name}, {GetClassName(character)}";
+            string name = _describer.GetCharacterName(character);
+            string className = _describer.GetClassName(character.ClassId);
+            string title = name == null ? className : $"{name}, {className}";
             if (stats == null)
-                return $"{title}\nЕго класс или раса потеряны.";
+                return title + "\n" + _localization.Get(RoguelikeTextKeys.MENU_BROKEN_TEXT);
 
-            string text = $"{title}\n<size=80%>Здоровье {stats.MaxHealth}   Защита {stats.ArmorClass}   Опыт {character.Experience}\n"
-                + $"Сила {stats.Stats.Strength}   Ловкость {stats.Stats.Dexterity}   Магия {stats.Stats.Magic}   Удача {stats.Stats.Luck}\n"
-                + $"Умения: {string.Join(", ", stats.Skills.Select(skill => skill.Definition.Name))}";
+            string text = $"{title}\n<size=80%>"
+                + _localization.Get(RoguelikeTextKeys.MENU_HERO, stats.MaxHealth, stats.ArmorClass, character.Experience) + "\n"
+                + _describer.DescribeStats(stats.Stats) + "\n"
+                + _localization.Get(RoguelikeTextKeys.MENU_SKILLS, string.Join(", ", stats.Skills.Select(skill => _localization.Get(skill.Definition.Name))));
             if (stats.Perks.Count > 0)
-                text += $"\nСпособности: {string.Join(", ", stats.Perks.Select(perk => perk.Name))}";
+                text += "\n" + _localization.Get(RoguelikeTextKeys.MENU_PERKS, string.Join(", ", stats.Perks.Select(perk => _localization.Get(perk.Name))));
 
             return text + "</size>";
-        }
-
-        private string GetClassName(RoguelikeCharacterState character)
-        {
-            return _definitions.Classes.TryGetValue(character.ClassId ?? string.Empty, out RoguelikeClassDef definition)
-                ? definition.Name
-                : character.ClassId;
         }
     }
 }

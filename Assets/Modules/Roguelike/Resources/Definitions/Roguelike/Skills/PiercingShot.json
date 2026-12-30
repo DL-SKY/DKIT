@@ -1,6 +1,6 @@
 {
-  "Name": "Пробивающий выстрел",
-  "Description": "Стрела пробивает всех врагов на прямой линии.",
+  "Name": "skill.piercing_shot.name",
+  "Description": "skill.piercing_shot.description",
   "Sprite": "Skills/Roguelike/PiercingShot",
   "Cooldown": 6,
   "Shape": "Line",

@@ -1,3 +1,5 @@
+using Modules.Localization.Scripts.Components;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Windows.Scripts.Base;
 using TMPro;
 using UnityEngine;
@@ -20,9 +22,13 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private Button _drinkButton;
         [SerializeField] private Button _throwButton;
         [SerializeField] private Button _closeButton;
+        [SerializeField] private LocalizationText _drinkText;
+        [SerializeField] private LocalizationText _throwText;
 
         protected override void InitImplementation()
         {
+            _drinkText.SetText(RoguelikeTextKeys.BACKPACK_DRINK);
+            _throwText.SetText(RoguelikeTextKeys.BACKPACK_THROW);
             UpdateAll();
         }
 

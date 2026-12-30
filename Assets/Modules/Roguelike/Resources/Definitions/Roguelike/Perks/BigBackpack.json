@@ -1,6 +1,6 @@
 {
-  "Name": "Большой рюкзак",
-  "Description": "+3 ячейки рюкзака",
+  "Name": "perk.big_backpack.name",
+  "Description": "perk.big_backpack.description",
   "Weight": 1,
   "MinLevel": 1,
   "Classes": [],

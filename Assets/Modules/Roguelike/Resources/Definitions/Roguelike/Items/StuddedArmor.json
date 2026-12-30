@@ -1,6 +1,6 @@
 {
   "Type": "Armor",
-  "Name": "Клёпаная броня",
+  "Name": "item.studded_armor.name",
   "StackSize": 1,
   "SlotTypes": [
     "Body"

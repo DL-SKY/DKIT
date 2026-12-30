@@ -1,6 +1,6 @@
 {
   "Type": "Weapon",
-  "Name": "Длинный лук",
+  "Name": "item.long_bow.name",
   "StackSize": 1,
   "SlotTypes": [
     "Hand"

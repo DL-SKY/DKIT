@@ -1,6 +1,7 @@
 using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.State;
 
 namespace Modules.Windows.Scripts.Implementation.Roguelike
@@ -14,17 +15,16 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeCharacterState character,
             RoguelikeRaidReport report,
             RoguelikeDefinitionsManager definitions,
-            RoguelikeItemDescriber describer)
+            RoguelikeItemDescriber describer,
+            RoguelikeLocalization localization)
         {
-            string className = definitions.Classes.TryGetValue(report.ClassId ?? string.Empty, out RoguelikeClassDef heroClass)
-                ? heroClass.Name
-                : report.ClassId;
-            string hero = $"{className} {report.CharacterLevel} уровня";
+            string hero = localization.Get(RoguelikeTextKeys.DEATH_HERO, describer.GetClassName(report.ClassId), report.CharacterLevel);
+            string name = character == null ? null : describer.GetCharacterName(character);
             RoguelikeDeathInfo info = new RoguelikeDeathInfo
             {
-                Hero = string.IsNullOrEmpty(character?.Name) ? hero : $"{character.Name}, {hero}",
-                KillerCaption = "Убийца",
-                KillerName = "Неизвестен",
+                Hero = string.IsNullOrEmpty(name) ? hero : $"{name}, {hero}",
+                KillerCaption = localization.Get(RoguelikeTextKeys.DEATH_KILLER),
+                KillerName = localization.Get(RoguelikeTextKeys.DEATH_KILLER_UNKNOWN),
                 Items = character == null
                     ? new RoguelikeItemInfo[0]
                     : character.Items
@@ -40,13 +40,13 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             string killer = report.KilledBy ?? string.Empty;
             if (definitions.Enemies.TryGetValue(killer, out RoguelikeEnemyDef enemy))
             {
-                info.KillerName = enemy.Name;
+                info.KillerName = localization.Get(enemy.Name);
                 info.KillerSprite = enemy.Sprite;
             }
             else if (definitions.Statuses.TryGetValue(killer, out RoguelikeStatusDef status))
             {
-                info.KillerCaption = "Погиб от состояния";
-                info.KillerName = status.Name;
+                info.KillerCaption = localization.Get(RoguelikeTextKeys.DEATH_KILLER_STATUS);
+                info.KillerName = localization.Get(status.Name);
                 info.KillerSprite = status.Sprite;
             }
 

@@ -1,5 +1,5 @@
 {
-  "Name": "Волк",
+  "Name": "enemy.wolf.name",
   "MaxHealth": 7,
   "ArmorClass": 8,
   "AttackBonus": 1,

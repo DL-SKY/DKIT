@@ -16,21 +16,21 @@
     }
   ],
   "Names": [
-    "Бран",
-    "Вера",
-    "Гарт",
-    "Дана",
-    "Ирма",
-    "Кай",
-    "Лада",
-    "Марк",
-    "Нора",
-    "Олаф",
-    "Рада",
-    "Рик",
-    "Сига",
-    "Тора",
-    "Ульф",
-    "Яра"
+    "character_name.bran",
+    "character_name.vera",
+    "character_name.garth",
+    "character_name.dana",
+    "character_name.irma",
+    "character_name.kai",
+    "character_name.lada",
+    "character_name.mark",
+    "character_name.nora",
+    "character_name.olaf",
+    "character_name.rada",
+    "character_name.rick",
+    "character_name.siga",
+    "character_name.tora",
+    "character_name.ulf",
+    "character_name.yara"
   ]
 }

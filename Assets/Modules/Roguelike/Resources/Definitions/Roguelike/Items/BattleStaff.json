@@ -1,6 +1,6 @@
 {
   "Type": "Weapon",
-  "Name": "Боевой посох",
+  "Name": "item.battle_staff.name",
   "StackSize": 1,
   "SlotTypes": [
     "Hand"

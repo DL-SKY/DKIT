@@ -1,6 +1,6 @@
 {
   "Type": "Weapon",
-  "Name": "Кинжал",
+  "Name": "item.dagger.name",
   "StackSize": 1,
   "SlotTypes": [
     "Hand"

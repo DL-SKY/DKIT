@@ -9,5 +9,6 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
         public const int SCENE = 5;
         public const int RAID = 6;
         public const int LEVEL = 7;
+        public const int LOCALIZATION = 8;
     }
 }

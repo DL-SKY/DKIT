@@ -1,6 +1,6 @@
 {
-  "Name": "не оглушить",
-  "Description": "Оглушить снова пока нельзя.",
+  "Name": "status.stun_immunity.name",
+  "Description": "status.stun_immunity.description",
   "Sprite": "Statuses/Roguelike/StunImmunity",
   "Turns": 3,
   "Damage": null,

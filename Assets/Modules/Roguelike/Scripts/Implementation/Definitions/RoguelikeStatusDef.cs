@@ -10,7 +10,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
     [JsonObject(ItemRequired = Required.Always)]
     public sealed class RoguelikeStatusDef : AbstractDefinition
     {
-        /// <summary>Answers the question what is with the creature.</summary>
+        /// <summary>Localization key. The text answers the question what is with the creature and begins with a small letter.</summary>
         public string Name;
 
         /// <summary>What it does, without numbers: the window takes them from the other fields.</summary>

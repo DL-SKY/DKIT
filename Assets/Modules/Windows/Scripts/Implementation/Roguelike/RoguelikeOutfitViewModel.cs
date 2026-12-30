@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Modules.Windows.Scripts.Managers;
 
@@ -20,6 +21,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private readonly RoguelikeCharacterCalculator _calculator;
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeItemDescriber _describer;
+        private readonly RoguelikeLocalization _localization;
 
         private string _characterId;
         private Action _action;
@@ -56,7 +58,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeStashLogic stashLogic,
             RoguelikeCharacterCalculator calculator,
             RoguelikeDefinitionsManager definitions,
-            RoguelikeItemDescriber describer) : base(windowsManager)
+            RoguelikeItemDescriber describer,
+            RoguelikeLocalization localization) : base(windowsManager)
         {
             _stateManager = stateManager;
             _equipmentLogic = equipmentLogic;
@@ -65,6 +68,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _calculator = calculator;
             _definitions = definitions;
             _describer = describer;
+            _localization = localization;
         }
 
         /// <param name="characterId">Usable and not in a raid.</param>
@@ -115,17 +119,21 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeCharacterStats stats = _calculator.Calculate(character);
             List<RoguelikeItemInfo> worn = new List<RoguelikeItemInfo>();
             foreach (RoguelikeSlotDef slot in _definitions.Races[character.RaceId].Slots)
-                worn.Add(CreateInfo(character.FindEquipped(slot.Id), RoguelikeItemDescriber.GetSlotName(slot)));
+                worn.Add(CreateInfo(character.FindEquipped(slot.Id), _describer.GetSlotName(slot)));
 
             Worn = worn;
             // Also what is in a slot the race has lost: it must not disappear.
             Items = character.Items.Where(item => !worn.Exists(info => info.Uid == item.Uid)).Select(item => CreateInfo(item)).ToList();
             Stash = profile.Stash.Items.Select(item => CreateInfo(item)).ToList();
             Size = stats.BackpackSize;
-            Title = $"{character.Name ?? "Наёмник"}: рюкзак {stats.BackpackUsed}/{stats.BackpackSize}";
-            StashTitle = $"Общий склад {profile.Stash.Items.Count}/{StashSize}";
-            HeroText = $"Здоровье {stats.MaxHealth}   Защита {stats.ArmorClass}\n"
-                + $"Сила {stats.Stats.Strength}   Ловкость {stats.Stats.Dexterity}   Магия {stats.Stats.Magic}   Удача {stats.Stats.Luck}";
+            Title = _localization.Get(
+                RoguelikeTextKeys.OUTFIT_TITLE,
+                _describer.GetCharacterName(character) ?? _localization.Get(RoguelikeTextKeys.OUTFIT_NO_NAME),
+                stats.BackpackUsed,
+                stats.BackpackSize);
+            StashTitle = _localization.Get(RoguelikeTextKeys.OUTFIT_STASH, profile.Stash.Items.Count, StashSize);
+            HeroText = _localization.Get(RoguelikeTextKeys.OUTFIT_HERO, stats.MaxHealth, stats.ArmorClass)
+                + "\n" + _describer.DescribeStats(stats.Stats);
             UpdateSelected(profile, character);
         }
 
@@ -142,7 +150,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             {
                 SelectedUid = null;
                 SelectedTitle = string.Empty;
-                SelectedText = "Нажми на предмет. Со склада в вылазку ничего не берётся: переложи нужное в рюкзак.";
+                SelectedText = _localization.Get(RoguelikeTextKeys.OUTFIT_HINT);
                 return;
             }
 
@@ -151,23 +159,23 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             SelectedText = _describer.Describe(item.ItemId);
             if (own == null)
             {
-                SetAction("В рюкзак", _stashLogic.CanTake(character, item.ItemId), () => _stateManager.TakeItem(_stashLogic, _characterId, uid));
-                MoveTitle = "Выкинуть";
+                SetAction(_localization.Get(RoguelikeTextKeys.OUTFIT_TAKE), _stashLogic.CanTake(character, item.ItemId), () => _stateManager.TakeItem(_stashLogic, _characterId, uid));
+                MoveTitle = _localization.Get(RoguelikeTextKeys.OUTFIT_DELETE);
                 CanMove = true;
                 _move = () => Delete(uid);
                 return;
             }
 
             if (character.IsEquipped(uid))
-                SetAction("Снять", _equipmentRules.CanTakeOff(character, uid), () => _equipmentLogic.TryTakeOff(_characterId, uid));
+                SetAction(_localization.Get(RoguelikeTextKeys.COMMON_TAKE_OFF), _equipmentRules.CanTakeOff(character, uid), () => _equipmentLogic.TryTakeOff(_characterId, uid));
             else if (_describer.Find(item.ItemId)?.SlotCount > 0)
-                SetAction("Надеть", _equipmentRules.FindSlots(character, uid) != null, () => _equipmentLogic.TryEquip(_characterId, uid));
+                SetAction(_localization.Get(RoguelikeTextKeys.COMMON_EQUIP), _equipmentRules.FindSlots(character, uid) != null, () => _equipmentLogic.TryEquip(_characterId, uid));
 
-            MoveTitle = "На склад";
+            MoveTitle = _localization.Get(RoguelikeTextKeys.OUTFIT_STORE);
             CanMove = _stashLogic.CanStore(profile, item.ItemId);
             _move = () => _stateManager.StoreItem(_stashLogic, _characterId, uid);
             if (!CanMove)
-                SelectedText += " На складе нет места.";
+                SelectedText += " " + _localization.Get(RoguelikeTextKeys.OUTFIT_STASH_FULL);
         }
 
         private void SetAction(string title, bool canAct, Action action)
@@ -176,7 +184,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             CanAct = canAct;
             _action = action;
             if (!canAct)
-                SelectedText += " В рюкзаке нет места.";
+                SelectedText += " " + _localization.Get(RoguelikeTextKeys.COMMON_BACKPACK_FULL);
         }
 
         // It is lost forever, so it takes two taps.
@@ -190,7 +198,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             }
 
             _isDeleteAsked = true;
-            MoveTitle = "Точно?";
+            MoveTitle = _localization.Get(RoguelikeTextKeys.COMMON_SURE);
         }
 
         private RoguelikeItemInfo CreateInfo(RoguelikeItemState item, string caption = null)

@@ -1,6 +1,6 @@
 {
   "Type": "Potion",
-  "Name": "Зелье полной перезарядки",
+  "Name": "item.rare_cooldown_potion.name",
   "StackSize": 5,
   "SlotTypes": [],
   "SlotCount": 0,

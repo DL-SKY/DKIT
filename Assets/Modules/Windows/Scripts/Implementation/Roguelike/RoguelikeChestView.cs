@@ -1,3 +1,5 @@
+using Modules.Localization.Scripts.Components;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Windows.Scripts.Base;
 using TMPro;
 using UnityEngine;
@@ -12,9 +14,13 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private RoguelikeItemGridView _items;
         [SerializeField] private TMP_Text _text;
         [SerializeField] private Button _closeButton;
+        [SerializeField] private LocalizationText _titleText;
+        [SerializeField] private LocalizationText _closeText;
 
         protected override void InitImplementation()
         {
+            _titleText.SetText(RoguelikeTextKeys.CHEST_TITLE);
+            _closeText.SetText(RoguelikeTextKeys.COMMON_CONTINUE);
             _items.Show(_viewModel.Items, _viewModel.Items.Count, null);
             _text.text = _viewModel.Text;
         }

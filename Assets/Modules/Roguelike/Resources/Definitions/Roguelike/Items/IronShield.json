@@ -1,6 +1,6 @@
 {
   "Type": "Shield",
-  "Name": "Железный щит",
+  "Name": "item.iron_shield.name",
   "StackSize": 1,
   "SlotTypes": [
     "Hand"

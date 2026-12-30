@@ -1,6 +1,6 @@
 {
   "Type": "Armor",
-  "Name": "Кожаная броня",
+  "Name": "item.leather_armor.name",
   "StackSize": 1,
   "SlotTypes": [
     "Body"

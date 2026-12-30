@@ -1,6 +1,6 @@
 {
-  "Name": "горит",
-  "Description": "Огонь жжёт в конце каждого хода и мешает защищаться.",
+  "Name": "status.burning.name",
+  "Description": "status.burning.description",
   "Sprite": "Statuses/Roguelike/Burning",
   "Turns": 3,
   "Damage": "2",

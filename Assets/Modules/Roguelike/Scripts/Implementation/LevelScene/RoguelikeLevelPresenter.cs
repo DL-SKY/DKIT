@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.Generation;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using UnityEngine;
@@ -19,6 +20,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private readonly RoguelikeHeroLogic _heroLogic;
         private readonly RoguelikeLevelMapCache _maps;
         private readonly RoguelikeSignDescriber _signDescriber;
+        private readonly RoguelikeLocalization _localization;
 
         private RoguelikeLevelRoot _root;
         private RoguelikeHeroMotion _heroMotion;
@@ -55,13 +57,15 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             RoguelikeDefinitionsManager definitions,
             RoguelikeHeroLogic heroLogic,
             RoguelikeLevelMapCache maps,
-            RoguelikeSignDescriber signDescriber)
+            RoguelikeSignDescriber signDescriber,
+            RoguelikeLocalization localization)
         {
             _stateManager = stateManager;
             _definitions = definitions;
             _heroLogic = heroLogic;
             _maps = maps;
             _signDescriber = signDescriber;
+            _localization = localization;
             _stateManager.EquipmentChanged += ShowHands;
         }
 
@@ -101,7 +105,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             RoguelikeLevelLighting.Apply(level, style.Light);
             RoguelikeCameraFrame.Attach(camera);
             _enemies = _root.gameObject.AddComponent<RoguelikeEnemiesView>();
-            _enemies.Init(raid.Enemies, _definitions, camera, _root);
+            _enemies.Init(raid.Enemies, _definitions, _localization, camera, _root);
             _enemies.EventStarted += OnTurnEventStarted;
             _floor = _root.gameObject.AddComponent<RoguelikeFloorView>();
             _floor.Init(raid, _definitions, camera.transform, _enemies);

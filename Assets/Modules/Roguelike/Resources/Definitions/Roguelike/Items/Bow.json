@@ -1,6 +1,6 @@
 {
   "Type": "Weapon",
-  "Name": "Лук",
+  "Name": "item.bow.name",
   "StackSize": 1,
   "SlotTypes": [
     "Hand"

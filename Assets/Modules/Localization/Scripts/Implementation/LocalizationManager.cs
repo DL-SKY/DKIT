@@ -10,11 +10,19 @@ namespace Modules.Localization.Scripts.Implementation
 {
     public class LocalizationManager : LocalizationManagerBase
     {
-        private const string LANGUAGE_RESOURCE_PATTERN = "Langs/{0}/Localization";
+        public const string LANGUAGE_RESOURCE_PATTERN = "Langs/{0}/Localization";
 
         [InjectOptional] private readonly Modules.Definitions.Scripts.Implementation.Adventures.DefinitionsManager _adventureDefinitionsManager;
 
         private LocalizationSettingsDef _settings;
+
+        /// <summary>
+        /// For projects without Adventure definitions. Call it before the first language is set.
+        /// </summary>
+        public void SetSettings(LocalizationSettingsDef settings)
+        {
+            _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+        }
 
         public SystemLanguage ResolveSystemLanguageOrDefault()
         {

@@ -3,6 +3,7 @@ using Modules.Initializer.Scripts.Core;
 using Modules.Initializer.Scripts.Tasks;
 using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Modules.Utils.Scripts.Components;
 using Modules.Windows.Scripts.Implementation.Roguelike;
@@ -40,6 +41,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
             {
                 new RoguelikeDefinitionsInitTask(TASK_WEIGHT, definitions),
                 new RoguelikeStateInitTask(TASK_WEIGHT, state, container.Resolve<RoguelikeEquipmentRules>()),
+                new RoguelikeLocalizationInitTask(TASK_WEIGHT, container.Resolve<RoguelikeLocalization>()),
                 new RoguelikeLoadSceneTask(TASK_WEIGHT, RoguelikeSceneNames.MAIN_MENU, coroutineHolder),
                 new RoguelikeCameraInitTask(TASK_WEIGHT, definitions),
                 new PauseTask(updater, FULL_BAR_PAUSE_SECONDS, 0),

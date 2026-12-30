@@ -7,6 +7,8 @@ namespace Modules.Roguelike.Scripts.Implementation.State
     {
         public string PlayerId;
 
+        public RoguelikeSettingsState Settings = new RoguelikeSettingsState();
+
         public List<RoguelikeCharacterState> Characters = new List<RoguelikeCharacterState>();
 
         /// <summary>Who may be hired now. Null after a raid: the main menu makes new ones.</summary>

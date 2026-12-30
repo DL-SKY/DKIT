@@ -1,0 +1,7 @@
+{
+  "DefaultLanguage": "English",
+  "LanguageFolders": {
+    "English": "Roguelike/eng",
+    "Russian": "Roguelike/rus"
+  }
+}

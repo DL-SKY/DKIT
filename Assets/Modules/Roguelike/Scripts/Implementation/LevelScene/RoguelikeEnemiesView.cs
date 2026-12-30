@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using UnityEngine;
@@ -45,6 +46,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private Mesh _mesh;
         private Material _material;
         private RoguelikeDefinitionsManager _definitions;
+        private RoguelikeLocalization _localization;
         private RoguelikeShotView _shot;
         private Camera _view;
         private Transform _camera;
@@ -68,11 +70,13 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         public void Init(
             IReadOnlyList<RoguelikeEnemyState> enemies,
             RoguelikeDefinitionsManager definitions,
+            RoguelikeLocalization localization,
             Camera eye,
             RoguelikeLevelRoot root)
         {
             _root = root;
             _definitions = definitions;
+            _localization = localization;
             _view = eye;
             _camera = eye.transform;
             _mesh = CreateQuad();
@@ -254,7 +258,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 switch (turnEvent.Kind)
                 {
                     case RoguelikeTurnEventKind.HeroMissed:
-                        enemy.ShowText("мимо", Color.white);
+                        enemy.ShowText(_localization.Get(RoguelikeTextKeys.ENEMY_MISSED_NOTE), Color.white);
                         break;
                     case RoguelikeTurnEventKind.EnemyDamaged:
                         enemy.ShowText(

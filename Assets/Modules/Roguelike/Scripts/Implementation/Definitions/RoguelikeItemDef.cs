@@ -12,7 +12,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         [JsonProperty(Required = Required.Always)]
         public RoguelikeItemType Type;
 
-        /// <summary>What the player calls it.</summary>
+        /// <summary>Localization key of what the player calls it.</summary>
         [JsonProperty(Required = Required.Always)]
         public string Name;
 

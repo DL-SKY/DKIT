@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.State;
 
 namespace Modules.Roguelike.Scripts.Implementation.Raid
@@ -22,11 +23,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeEnemyLogic _enemyLogic;
+        private readonly RoguelikeLocalization _localization;
 
-        public RoguelikeSignDescriber(RoguelikeDefinitionsManager definitions, RoguelikeEnemyLogic enemyLogic)
+        public RoguelikeSignDescriber(RoguelikeDefinitionsManager definitions, RoguelikeEnemyLogic enemyLogic, RoguelikeLocalization localization)
         {
             _definitions = definitions;
             _enemyLogic = enemyLogic;
+            _localization = localization;
         }
 
         /// <summary>The most urgent signs go first: there is little room over the head.</summary>
@@ -36,23 +39,44 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             List<RoguelikeSign> signs = new List<RoguelikeSign>();
             if (enemy.StrikeCell.HasValue)
                 signs.Add(new RoguelikeSign(
-                    STRIKE_ID, "Замах", $"Следующим ходом ударит по отмеченной клетке. Урон {definition.StrongDamage}. Уйди с неё. Оглушение срывает замах.", STRIKE_SPRITE));
+                    STRIKE_ID,
+                    _localization.Get(RoguelikeTextKeys.SIGN_STRIKE),
+                    _localization.Get(RoguelikeTextKeys.SIGN_STRIKE_TEXT, definition.StrongDamage),
+                    STRIKE_SPRITE));
 
             // A strike is the whole turn.
             if (!enemy.StrikeCell.HasValue && _enemyLogic.IsExtraActionNext(enemy))
-                signs.Add(new RoguelikeSign("DoubleAction", "Двойное действие", "В следующий ход действует дважды.", DOUBLE_ACTION_SPRITE));
+                signs.Add(new RoguelikeSign(
+                    "DoubleAction",
+                    _localization.Get(RoguelikeTextKeys.SIGN_DOUBLE_ACTION),
+                    _localization.Get(RoguelikeTextKeys.SIGN_DOUBLE_ACTION_TEXT),
+                    DOUBLE_ACTION_SPRITE));
 
             signs.AddRange(GetStatusSigns(enemy));
             switch (enemy.Mood)
             {
                 case RoguelikeEnemyMood.Asleep:
-                    signs.Add(new RoguelikeSign(ASLEEP_ID, "Спит", "Не двигается и не бьёт. Может проснуться, если ты рядом, и просыпается от удара.", ASLEEP_SPRITE));
+                    signs.Add(new RoguelikeSign(
+                        ASLEEP_ID,
+                        _localization.Get(RoguelikeTextKeys.SIGN_ASLEEP),
+                        _localization.Get(RoguelikeTextKeys.SIGN_ASLEEP_TEXT),
+                        ASLEEP_SPRITE));
                     break;
                 case RoguelikeEnemyMood.OnGuard:
-                    signs.Add(new RoguelikeSign("OnGuard", "Не заметил", "Не спит, но сейчас тебя не видит.", ON_GUARD_SPRITE, isOverHead: false));
+                    signs.Add(new RoguelikeSign(
+                        "OnGuard",
+                        _localization.Get(RoguelikeTextKeys.SIGN_ON_GUARD),
+                        _localization.Get(RoguelikeTextKeys.SIGN_ON_GUARD_TEXT),
+                        ON_GUARD_SPRITE,
+                        isOverHead: false));
                     break;
                 case RoguelikeEnemyMood.Chasing:
-                    signs.Add(new RoguelikeSign("Chasing", "Заметил", "Нападает. Если потерял тебя из виду — ищет.", CHASING_SPRITE, isOverHead: false));
+                    signs.Add(new RoguelikeSign(
+                        "Chasing",
+                        _localization.Get(RoguelikeTextKeys.SIGN_CHASING),
+                        _localization.Get(RoguelikeTextKeys.SIGN_CHASING_TEXT),
+                        CHASING_SPRITE,
+                        isOverHead: false));
                     break;
             }
 
@@ -72,30 +96,32 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         }
 
         /// <summary>The shield is up till the end of the turn, the state does not keep it.</summary>
-        public static RoguelikeSign GetGuardSign(int armorClass)
+        public RoguelikeSign GetGuardSign(int armorClass)
         {
-            return new RoguelikeSign(GUARD_ID, "Защита щитом", $"Защита +{armorClass} на ответный ход врагов.", GUARD_SPRITE);
+            return new RoguelikeSign(GUARD_ID, _localization.Get(RoguelikeTextKeys.SIGN_GUARD), _localization.Get(RoguelikeTextKeys.SIGN_GUARD_TEXT, armorClass), GUARD_SPRITE);
         }
 
         private string Describe(RoguelikeStatusDef definition, int turnsLeft)
         {
-            List<string> parts = new List<string> { definition.Description };
+            List<string> parts = new List<string> { _localization.Get(definition.Description) };
             if (definition.Damage != null)
-                parts.Add($"Урон за ход: {definition.Damage}.");
+                parts.Add(_localization.Get(RoguelikeTextKeys.STATUS_DAMAGE, definition.Damage));
 
             if (definition.ArmorClass != 0)
-                parts.Add($"Защита {definition.ArmorClass:+0;-0}.");
+                parts.Add(_localization.Get(RoguelikeTextKeys.STATUS_ARMOR, definition.ArmorClass.ToString("+0;-0")));
 
             if (definition.NextStatus != null && _definitions.Statuses.TryGetValue(definition.NextStatus, out RoguelikeStatusDef next))
-                parts.Add($"Потом: {next.Name}, ходов: {next.Turns}.");
+                parts.Add(_localization.Get(RoguelikeTextKeys.STATUS_NEXT, _localization.Get(next.Name), next.Turns));
 
-            return $"{string.Join(" ", parts)}\n\n{(definition.SkipsAction ? "Осталось пропустить действий" : "Осталось ходов")}: {turnsLeft}.";
+            string left = _localization.Get(definition.SkipsAction ? RoguelikeTextKeys.STATUS_ACTIONS_LEFT : RoguelikeTextKeys.STATUS_TURNS_LEFT, turnsLeft);
+            return $"{string.Join(" ", parts)}\n\n{left}";
         }
 
-        // In the definition the name continues a phrase, so it begins with a small letter.
-        private static string GetTitle(RoguelikeStatusDef definition)
+        // The name continues a phrase in messages, so in the tables it begins with a small letter.
+        private string GetTitle(RoguelikeStatusDef definition)
         {
-            return char.ToUpper(definition.Name[0]) + definition.Name.Substring(1);
+            string name = _localization.Get(definition.Name);
+            return name.Length == 0 ? name : char.ToUpper(name[0]) + name.Substring(1);
         }
     }
 }

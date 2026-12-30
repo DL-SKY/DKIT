@@ -1,6 +1,6 @@
 {
-  "Name": "Везение",
-  "Description": "+1 к Удаче: чаще криты и редкие находки",
+  "Name": "perk.fortune.name",
+  "Description": "perk.fortune.description",
   "Weight": 1,
   "MinLevel": 1,
   "Classes": [],

@@ -1,6 +1,6 @@
 {
   "Type": "Weapon",
-  "Name": "Меч",
+  "Name": "item.sword.name",
   "StackSize": 1,
   "SlotTypes": [
     "Hand"

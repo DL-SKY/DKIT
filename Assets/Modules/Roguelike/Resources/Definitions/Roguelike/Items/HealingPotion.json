@@ -1,6 +1,6 @@
 {
   "Type": "Potion",
-  "Name": "Зелье лечения",
+  "Name": "item.healing_potion.name",
   "StackSize": 5,
   "SlotTypes": [],
   "SlotCount": 0,

@@ -1,6 +1,6 @@
 {
-  "Name": "Крепкое здоровье",
-  "Description": "+5 к здоровью",
+  "Name": "perk.toughness.name",
+  "Description": "perk.toughness.description",
   "Weight": 1,
   "MinLevel": 1,
   "Classes": [],

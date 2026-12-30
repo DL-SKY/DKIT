@@ -1,5 +1,5 @@
 {
-  "Name": "Слизь",
+  "Name": "enemy.slime.name",
   "MaxHealth": 10,
   "ArmorClass": 7,
   "AttackBonus": 1,

@@ -1,6 +1,6 @@
 {
-  "Name": "Сноровка",
-  "Description": "Умения перезаряжаются на 1 ход быстрее",
+  "Name": "perk.mastery.name",
+  "Description": "perk.mastery.description",
   "Weight": 1,
   "MinLevel": 1,
   "Classes": [],

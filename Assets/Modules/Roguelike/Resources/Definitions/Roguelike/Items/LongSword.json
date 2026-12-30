@@ -1,6 +1,6 @@
 {
   "Type": "Weapon",
-  "Name": "Длинный меч",
+  "Name": "item.long_sword.name",
   "StackSize": 1,
   "SlotTypes": [
     "Hand"

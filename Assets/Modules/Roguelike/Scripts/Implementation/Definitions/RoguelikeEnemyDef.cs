@@ -9,7 +9,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
     [JsonObject(ItemRequired = Required.Always)]
     public sealed class RoguelikeEnemyDef : AbstractDefinition
     {
-        /// <summary>What the player calls it.</summary>
+        /// <summary>Localization key of what the player calls it.</summary>
         public string Name;
 
         public int MaxHealth;

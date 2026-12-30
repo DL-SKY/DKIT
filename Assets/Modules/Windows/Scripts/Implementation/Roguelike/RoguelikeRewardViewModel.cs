@@ -4,6 +4,7 @@ using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.LevelScene;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Modules.Windows.Scripts.Managers;
@@ -18,6 +19,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private readonly RoguelikeLevelPresenter _presenter;
         private readonly RoguelikeHeroLogic _heroLogic;
         private readonly RoguelikeDefinitionsManager _definitions;
+        private readonly RoguelikeItemDescriber _describer;
+        private readonly RoguelikeLocalization _localization;
 
         private IReadOnlyList<string> _options = new List<string>();
 
@@ -30,11 +33,15 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             WindowsManager windowsManager,
             RoguelikeLevelPresenter presenter,
             RoguelikeHeroLogic heroLogic,
-            RoguelikeDefinitionsManager definitions) : base(windowsManager)
+            RoguelikeDefinitionsManager definitions,
+            RoguelikeItemDescriber describer,
+            RoguelikeLocalization localization) : base(windowsManager)
         {
             _presenter = presenter;
             _heroLogic = heroLogic;
             _definitions = definitions;
+            _describer = describer;
+            _localization = localization;
             Update();
         }
 
@@ -59,19 +66,20 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeRewardState reward = _heroLogic.FindReward();
             _options = reward.Options.ToList();
             bool isPerk = reward.Kind == RoguelikeRewardKind.PerkChoice;
-            Title = $"Уровень {reward.Level}\n<size=70%>{(isPerk ? "Выбери способность" : "Выбери характеристику")}</size>";
+            string hint = _localization.Get(isPerk ? RoguelikeTextKeys.REWARD_PERK : RoguelikeTextKeys.REWARD_STAT);
+            Title = $"{_localization.Get(RoguelikeTextKeys.COMMON_LEVEL, reward.Level)}\n<size=70%>{hint}</size>";
             Choices = _options.Select(option => isPerk ? DescribePerk(option) : DescribeStat(option)).ToList();
         }
 
         private string DescribePerk(string id)
         {
-            return _definitions.Perks.TryGetValue(id, out RoguelikePerkDef perk) ? Format(perk.Name, perk.Description) : id;
+            return _definitions.Perks.TryGetValue(id, out RoguelikePerkDef perk) ? Format(_localization.Get(perk.Name), _localization.Get(perk.Description)) : id;
         }
 
-        private static string DescribeStat(string name)
+        private string DescribeStat(string name)
         {
             return Enum.TryParse(name, out RoguelikeStat stat)
-                ? Format(RoguelikeItemDescriber.GetStatName(stat), RoguelikeItemDescriber.GetStatDescription(stat))
+                ? Format(_describer.GetStatName(stat), _describer.GetStatDescription(stat))
                 : name;
         }
 

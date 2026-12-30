@@ -1,6 +1,6 @@
 {
-  "Name": "Живучесть",
-  "Description": "1 здоровья каждые 10 ходов, до половины запаса",
+  "Name": "perk.regeneration.name",
+  "Description": "perk.regeneration.description",
   "Weight": 1,
   "MinLevel": 1,
   "Classes": [],

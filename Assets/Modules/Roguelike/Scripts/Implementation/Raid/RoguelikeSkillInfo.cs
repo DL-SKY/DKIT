@@ -6,6 +6,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
     public readonly struct RoguelikeSkillInfo
     {
         public readonly string Id;
+
+        /// <summary>Localization key.</summary>
         public readonly string Name;
 
         /// <summary>Turns till the skill is ready.</summary>

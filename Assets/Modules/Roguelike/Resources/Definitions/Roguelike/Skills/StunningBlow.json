@@ -1,6 +1,6 @@
 {
-  "Name": "Оглушающий удар",
-  "Description": "Удар оглушает врага: он пропустит действие.",
+  "Name": "skill.stunning_blow.name",
+  "Description": "skill.stunning_blow.description",
   "Sprite": "Skills/Roguelike/StunningBlow",
   "Cooldown": 8,
   "Shape": "Target",

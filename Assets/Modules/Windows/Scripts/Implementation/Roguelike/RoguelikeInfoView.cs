@@ -1,4 +1,6 @@
 using System.Linq;
+using Modules.Localization.Scripts.Components;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Windows.Scripts.Base;
 using TMPro;
 using UnityEngine;
@@ -21,6 +23,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private TMP_Text _titleText;
         [SerializeField] private TMP_Text _text;
         [SerializeField] private Button _closeButton;
+        [SerializeField] private LocalizationText _closeText;
         [SerializeField] private RectTransform _panel;
 
         [Tooltip("Icons of an enemy between its picture and the text. Without them the window is shorter.")]
@@ -35,6 +38,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (texture != null)
                 _icon.rectTransform.sizeDelta = new Vector2(texture.width, texture.height) * (ICON_SIZE / Mathf.Max(texture.width, texture.height));
 
+            _closeText.SetText(RoguelikeTextKeys.COMMON_CONTINUE);
             _titleText.text = _viewModel.Title;
             _text.text = _viewModel.Text;
 

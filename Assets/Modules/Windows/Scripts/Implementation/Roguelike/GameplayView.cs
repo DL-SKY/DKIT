@@ -1,5 +1,7 @@
 using System.Linq;
+using Modules.Localization.Scripts.Components;
 using Modules.Roguelike.Scripts.Implementation.LevelScene;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Windows.Scripts.Base;
 using Modules.Windows.Scripts.Components;
@@ -43,6 +45,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private RoguelikeActionRowView _signs;
         [Tooltip("Over the head of the target.")]
         [SerializeField] private RoguelikeTargetPlateView _targetPlate;
+        [Tooltip("Back of the message, over the lower edge of the 3D window.")]
+        [SerializeField] private GameObject _messagePanel;
         [SerializeField] private TMP_Text _messageText;
         [SerializeField] private TMP_Text _depthText;
         [SerializeField] private Button _descentButton;
@@ -55,6 +59,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private Button _mapPanelButton;
         [SerializeField] private RawImage _fullMap;
         [SerializeField] private AspectRatioFitter _fullMapFitter;
+        [SerializeField] private LocalizationText _mapHintText;
 
         [Header("Enemies out of the frame")]
         [SerializeField] private GameObject _leftMarker;
@@ -66,6 +71,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [Tooltip("The way home alive.")]
         [SerializeField] private GameObject _endPanel;
         [SerializeField] private TMP_Text _endText;
+        [SerializeField] private LocalizationText _endMenuText;
 
         [Tooltip("Black cover with the number of the level, shown for a moment on a new level.")]
         [SerializeField] private CanvasGroup _levelCover;
@@ -80,6 +86,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         protected override void InitImplementation()
         {
+            _mapHintText.SetText(RoguelikeTextKeys.RAID_MAP_HINT);
+            _endMenuText.SetText(RoguelikeTextKeys.COMMON_TO_MENU);
             _hitCover.alpha = 0f;
             _levelCover.alpha = 0f;
             _shownDepth = _viewModel.Depth;
@@ -182,19 +190,20 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         private void UpdateAll()
         {
-            _turnText.text = "Ход: " + _viewModel.TurnCount;
+            _turnText.text = _viewModel.TurnText;
             _healthBar.Show(_viewModel.Health, _viewModel.MaxHealth, $"{_viewModel.Health}/{_viewModel.MaxHealth}");
             _signs.Show(_viewModel.Signs.Select(RoguelikeActionInfo.FromSign).ToList());
             if (_viewModel.Target.HasValue)
                 _targetPlate.Show(_viewModel.Target.Value);
 
+            _messagePanel.SetActive(_viewModel.Message.Length > 0);
             _messageText.text = _viewModel.Message;
             // The last level has nothing to collect for, its bar is full.
             _experienceBar.Show(_viewModel.Experience, _viewModel.NextExperience ?? _viewModel.Experience, _viewModel.Progress);
             _goldText.text = _viewModel.Gold.ToString();
             _skills.Show(_viewModel.Skills);
             _items.Show(_viewModel.Items);
-            _depthText.text = "Уровень " + _viewModel.Depth;
+            _depthText.text = _viewModel.DepthText;
             _descentButton.gameObject.SetActive(_viewModel.DescentTitle != null);
             _descentText.text = _viewModel.DescentTitle;
             _leftMarker.SetActive(_viewModel.Markers.IsLeft);
@@ -207,7 +216,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (_shownDepth != _viewModel.Depth)
             {
                 _shownDepth = _viewModel.Depth;
-                _levelCoverText.text = "Уровень " + _shownDepth;
+                _levelCoverText.text = _viewModel.DepthText;
                 _levelCoverTime = LEVEL_COVER_POWER;
                 _levelCover.alpha = 1f;
                 _levelCover.blocksRaycasts = true;
@@ -264,22 +273,22 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         private void ShowStepInfo()
         {
-            _viewModel.ShowInfo("Шаг", "Наёмник переходит на соседнюю клетку и смотрит в ту же сторону. Тратит ход. «Вперёд» во врага — удар.");
+            _viewModel.ShowHelp(RoguelikeTextKeys.HELP_STEP, RoguelikeTextKeys.HELP_STEP_TEXT);
         }
 
         private void ShowTurnInfo()
         {
-            _viewModel.ShowInfo("Поворот", "Наёмник поворачивается на месте. Ход не тратится.");
+            _viewModel.ShowHelp(RoguelikeTextKeys.HELP_TURN, RoguelikeTextKeys.HELP_TURN_TEXT);
         }
 
         private void ShowWaitInfo()
         {
-            _viewModel.ShowInfo("Ждать", "Пропустить один ход. Умения перезаряжаются, враги действуют.");
+            _viewModel.ShowHelp(RoguelikeTextKeys.HELP_WAIT, RoguelikeTextKeys.HELP_WAIT_TEXT);
         }
 
         private void ShowBackpackInfo()
         {
-            _viewModel.ShowInfo("Инвентарь", "Надеть, снять, выпить или выбросить вещь. Открыть его можно без траты хода.");
+            _viewModel.ShowHelp(RoguelikeTextKeys.HELP_BACKPACK, RoguelikeTextKeys.HELP_BACKPACK_TEXT);
         }
 
         private void Wait()

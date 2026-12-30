@@ -1,6 +1,6 @@
 # Модуль Localization
 
-**Последнее обновление:** 2026-06-29 11:50:00 (+03:00)
+**Последнее обновление:** 2026-12-30
 
 ## Назначение
 
@@ -32,7 +32,7 @@
   - получает `LocalizationManager` через DI и сразу готов к использованию в UI.
 
 - `LocalizationManager`:
-  - получает single-def `LocalizationSettingsDef` из `DefinitionsManager`;
+  - получает single-def `LocalizationSettingsDef` из `DefinitionsManager` Приключений; проект без него передаёт настройки через `SetSettings(...)` до выбора языка (так делает Roguelike);
   - поддерживает fallback: язык из state -> системный язык -> язык по умолчанию из настроек;
   - загружает язык из `Resources/Langs/<folder>/Localization`;
   - переносит данные словаря построчно с проверкой дубликатов ключей.
@@ -70,7 +70,8 @@
 4. После успешного применения языка task сохраняет выбранный язык обратно в state через `SetLocalizationLanguageStateAction`.
 5. `GetString(key)`:
    - возвращает строку из `_data.Locals`;
-   - при отсутствии данных/ключа пишет warning и возвращает `string.Empty`.
+   - без загруженных данных пишет warning и возвращает `string.Empty`;
+   - без ключа в таблице пишет warning и возвращает сам ключ.
 6. `LocalizationTextProxy` применяет строку к `TextMeshProUGUI`:
    - без аргументов — напрямую;
    - с аргументами — через `string.Format(...)`;
@@ -106,5 +107,7 @@
 - Также зарегистрирована привязка `LocalizationManagerBase -> LocalizationManager`.
 - `LocalizationInitTask` выполняет фактическую инициализацию локализации на старте.
 
-Важно: `LocalizationManager` получает `LocalizationSettingsDef` из `Modules.Definitions.Scripts.Implementation.Adventures.DefinitionsManager`.
+Важно: без вызова `SetSettings(...)` `LocalizationManager` берёт `LocalizationSettingsDef` из `Modules.Definitions.Scripts.Implementation.Adventures.DefinitionsManager`.
+
+Roguelike регистрирует `LocalizationManager` в своём `ProjectInstaller`, язык хранит в своём профиле, таблицы — в своём модуле: [Roguelike.md](Roguelike.md), раздел «Локализация».
 

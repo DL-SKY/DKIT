@@ -1,6 +1,6 @@
 {
   "Type": "Armor",
-  "Name": "Латы",
+  "Name": "item.plate_armor.name",
   "StackSize": 1,
   "SlotTypes": [
     "Body"

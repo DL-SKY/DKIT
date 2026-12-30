@@ -10,6 +10,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
     [JsonObject(ItemRequired = Required.Always)]
     public sealed class RoguelikeSkillDef : AbstractDefinition
     {
+        /// <summary>Localization key, the same as the description.</summary>
         public string Name;
 
         /// <summary>What it does, without numbers: the window adds them.</summary>

@@ -1,6 +1,6 @@
 {
   "Type": "Armor",
-  "Name": "Мантия",
+  "Name": "item.robe.name",
   "StackSize": 1,
   "SlotTypes": [
     "Body"

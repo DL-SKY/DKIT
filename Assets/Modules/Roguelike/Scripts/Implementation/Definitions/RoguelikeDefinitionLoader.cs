@@ -8,6 +8,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
     public static class RoguelikeDefinitionLoader
     {
         public const string CAMERA_SETTINGS_PATH = "Definitions/Roguelike/CameraSettings/CameraSettings";
+        public const string LOCALIZATION_SETTINGS_PATH = "Definitions/Roguelike/LocalizationSettings/LocalizationSettings";
         public const string ROOMS_PATH = "Definitions/Roguelike/Rooms";
         public const string LEVELS_PATH = "Definitions/Roguelike/Levels";
         public const string STYLES_PATH = "Definitions/Roguelike/Styles";

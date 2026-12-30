@@ -5,6 +5,7 @@ using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.Initialization;
 using Modules.Roguelike.Scripts.Implementation.LevelScene;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Modules.Windows.Scripts.Base;
@@ -28,6 +29,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private readonly RoguelikeItemDescriber _describer;
         private readonly RoguelikeEnemyDescriber _enemyDescriber;
         private readonly RoguelikeSignDescriber _signDescriber;
+        private readonly RoguelikeLocalization _localization;
         private readonly WindowsManager _windowsManager;
         private readonly ViewModelFactory _viewModelFactory;
 
@@ -44,6 +46,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private RoguelikeCharacterState _character;
 
         public int TurnCount { get; private set; }
+
+        public string TurnText => _localization.Get(RoguelikeTextKeys.RAID_TURN, TurnCount);
 
         /// <summary>Goes down hit by hit while the turn is shown.</summary>
         public int Health { get; private set; }
@@ -94,6 +98,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         /// <summary>Number of the level, starts from 1.</summary>
         public int Depth { get; private set; }
 
+        public string DepthText => _localization.Get(RoguelikeTextKeys.COMMON_LEVEL, Depth);
+
         /// <summary>What the button of the way down or home says. Null when the hero is not there.</summary>
         public string DescentTitle { get; private set; }
 
@@ -117,6 +123,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeItemDescriber describer,
             RoguelikeEnemyDescriber enemyDescriber,
             RoguelikeSignDescriber signDescriber,
+            RoguelikeLocalization localization,
             WindowsManager windowsManager,
             ViewModelFactory viewModelFactory)
         {
@@ -131,6 +138,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _describer = describer;
             _enemyDescriber = enemyDescriber;
             _signDescriber = signDescriber;
+            _localization = localization;
             _windowsManager = windowsManager;
             _viewModelFactory = viewModelFactory;
             _presenter.Changed += UpdateFromState;
@@ -176,9 +184,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
             RoguelikeSkillInfo info = _heroLogic.GetSkills(GetTargetId()).Find(item => item.Id == id);
             string reason = info.Reason == RoguelikeBlockReason.Cooldown
-                ? $"Ходов до готовности: {info.TurnsLeft}."
-                : RoguelikeItemDescriber.GetReason(info.Reason);
-            ShowInfo(info.Name, $"{_describer.DescribeSkill(skill)}\n\n{reason}", skill.Definition.Sprite);
+                ? _localization.Get(RoguelikeTextKeys.SKILL_TURNS_LEFT, info.TurnsLeft)
+                : _describer.GetReason(info.Reason);
+            ShowInfo(_localization.Get(info.Name), $"{_describer.DescribeSkill(skill)}\n\n{reason}", skill.Definition.Sprite);
         }
 
         public void ShowItemInfo(string uid)
@@ -190,7 +198,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (info.ItemUid != null)
                 ShowInfo(
                     _describer.GetName(info.ItemId),
-                    $"{_describer.Describe(info.ItemId)}\n\n{RoguelikeItemDescriber.GetReason(info.Reason)}",
+                    $"{_describer.Describe(info.ItemId)}\n\n{_describer.GetReason(info.Reason)}",
                     _describer.Find(info.ItemId).Sprite);
         }
 
@@ -226,11 +234,21 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
             int? percent = _heroLogic.TryGetTarget(out RoguelikeTarget target, enemyId) && target.Id == enemyId ? target.HitPercent : (int?)null;
             RoguelikeEnemyDef definition = _definitions.Enemies[enemy.EnemyId];
-            ShowInfo(definition.Name, _enemyDescriber.Describe(enemy, percent), definition.Sprite, _signDescriber.GetEnemySigns(enemy));
+            ShowInfo(
+                _localization.Get(definition.Name),
+                _enemyDescriber.Describe(enemy, percent),
+                definition.Sprite,
+                _signDescriber.GetEnemySigns(enemy));
         }
 
-        /// <summary>It is free: the hero only waits while the player reads.</summary>
-        public void ShowInfo(string title, string text, string sprite = null, IReadOnlyList<RoguelikeSign> signs = null)
+        /// <summary>What a button of the controls does.</summary>
+        public void ShowHelp(string titleKey, string textKey)
+        {
+            ShowInfo(_localization.Get(titleKey), _localization.Get(textKey));
+        }
+
+        // It is free: the hero only waits while the player reads.
+        private void ShowInfo(string title, string text, string sprite = null, IReadOnlyList<RoguelikeSign> signs = null)
         {
             if (IsInfoDelayed(() => ShowInfo(title, text, sprite, signs)) || !CanOpenWindow())
                 return;
@@ -343,7 +361,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             }
             else if (_travel.IsAtDescent())
             {
-                Message = "Проход завален.";
+                Message = _localization.Get(RoguelikeTextKeys.RAID_WAY_BLOCKED);
                 SendOnChange();
             }
         }
@@ -354,14 +372,17 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (!_isLeaveAsked)
             {
                 _isLeaveAsked = true;
-                DescentTitle = "Точно домой?";
+                DescentTitle = _localization.Get(RoguelikeTextKeys.RAID_LEAVE_SURE);
                 SendOnChange();
                 return;
             }
 
             bool isLastLevel = _travel.IsLastLevel() && _travel.IsAtDescent();
             if (_travel.TryLeave())
-                ShowEnd($"{(isLastLevel ? "Подземелье пройдено" : "Наёмник вернулся домой")}\n<size=60%>Вещи остались у него\n{DescribeRaid()}</size>");
+            {
+                string title = _localization.Get(isLastLevel ? RoguelikeTextKeys.END_LAST_LEVEL : RoguelikeTextKeys.END_HOME);
+                ShowEnd($"{title}\n<size=60%>{_localization.Get(RoguelikeTextKeys.END_ITEMS_KEPT)}\n{DescribeRaid()}</size>");
+            }
         }
 
         public void ReturnToMenu()
@@ -408,7 +429,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     Target = _heroLogic.TryGetTarget(out RoguelikeTarget target, _presenter.ChosenEnemyId) ? target : (RoguelikeTarget?)null;
 
                 _isLeaveAsked = false;
-                DescentTitle = _travel.CanLeave() ? "Выйти домой" : _travel.IsAtDescent() ? "Спуститься" : null;
+                DescentTitle = _travel.CanLeave() ? _localization.Get(RoguelikeTextKeys.RAID_LEAVE)
+                    : _travel.IsAtDescent() ? _localization.Get(RoguelikeTextKeys.RAID_DESCEND)
+                    : null;
                 Skills = _heroLogic.GetSkills(GetTargetId())
                     .Select(skill => new RoguelikeActionInfo(
                         skill.Id, _definitions.Skills[skill.Id].Sprite, null, skill.TurnsLeft, skill.CanUse))
@@ -436,7 +459,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             Experience = character.Experience;
             NextExperience = _heroLogic.GetNextExperience();
             Gold = raid.Gold;
-            Progress = $"Герой {character.Level} ур., опыт {Experience}{(NextExperience.HasValue ? "/" + NextExperience : string.Empty)}";
+            Progress = NextExperience.HasValue
+                ? _localization.Get(RoguelikeTextKeys.RAID_PROGRESS, character.Level, Experience, NextExperience)
+                : _localization.Get(RoguelikeTextKeys.RAID_PROGRESS_LAST, character.Level, Experience);
         }
 
         private void ShowSurroundings(RoguelikeRaidState raid)
@@ -449,7 +474,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private string DescribeRaid()
         {
             RoguelikeRaidReport report = _stateManager.State.Reports.Last();
-            return $"Уровень {report.Depth}, ходов {report.TurnCount}, убито врагов {report.Statistics.KillCount}, золото +{report.Gold}";
+            return _localization.Get(
+                RoguelikeTextKeys.END_SUMMARY, report.Depth, report.TurnCount, report.Statistics.KillCount, report.Gold);
         }
 
         private void ShowEnd(string title)
@@ -466,12 +492,12 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             switch (turnEvent.Kind)
             {
                 case RoguelikeTurnEventKind.HeroMissed:
-                    AddMessage("Ты промахнулся.");
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_HERO_MISSED));
                     break;
                 case RoguelikeTurnEventKind.EnemyDamaged:
                     AddMessage(turnEvent.StatusId != null
-                        ? $"Враг {GetStatusName(turnEvent.StatusId)}: {turnEvent.Damage}."
-                        : turnEvent.IsCritical ? $"Критический удар: {turnEvent.Damage}." : $"Ты ударил: {turnEvent.Damage}.");
+                        ? _localization.Get(RoguelikeTextKeys.MESSAGE_ENEMY_STATUS_DAMAGE, GetStatusName(turnEvent.StatusId), turnEvent.Damage)
+                        : _localization.Get(turnEvent.IsCritical ? RoguelikeTextKeys.MESSAGE_HERO_CRITICAL : RoguelikeTextKeys.MESSAGE_HERO_HIT, turnEvent.Damage));
                     if (Target?.Id == turnEvent.EnemyId)
                     {
                         RoguelikeTarget old = Target.Value;
@@ -480,72 +506,72 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
                     break;
                 case RoguelikeTurnEventKind.EnemyDied:
-                    AddMessage($"Враг убит, опыт +{turnEvent.Damage}.");
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_ENEMY_DIED, turnEvent.Damage));
                     if (Target?.Id == turnEvent.EnemyId)
                         Target = null;
 
                     break;
                 case RoguelikeTurnEventKind.EnemyWokeUp:
-                    AddMessage("Враг проснулся!");
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_ENEMY_WOKE_UP));
                     break;
                 case RoguelikeTurnEventKind.EnemyMissed:
-                    AddMessage("Враг промахнулся.");
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_ENEMY_MISSED));
                     break;
                 case RoguelikeTurnEventKind.HeroDamaged:
                     AddMessage(turnEvent.StatusId != null
-                        ? $"Урон ({GetStatusName(turnEvent.StatusId)}): {turnEvent.Damage}."
-                        : turnEvent.IsCritical ? $"Сильный удар: {turnEvent.Damage}!" : $"Враг ударил: {turnEvent.Damage}.");
+                        ? _localization.Get(RoguelikeTextKeys.MESSAGE_HERO_STATUS_DAMAGE, GetStatusName(turnEvent.StatusId), turnEvent.Damage)
+                        : _localization.Get(turnEvent.IsCritical ? RoguelikeTextKeys.MESSAGE_ENEMY_STRONG_HIT : RoguelikeTextKeys.MESSAGE_ENEMY_HIT, turnEvent.Damage));
                     Health = turnEvent.HealthLeft;
                     HitCount++;
                     break;
                 case RoguelikeTurnEventKind.HeroDied:
                     // The raid with the counter is already gone.
                     TurnCount++;
-                    Death = RoguelikeDeathDescriber.Create(_character, _stateManager.State.Reports.Last(), _definitions, _describer);
+                    Death = RoguelikeDeathDescriber.Create(_character, _stateManager.State.Reports.Last(), _definitions, _describer, _localization);
                     ShowEnd(string.Empty);
                     break;
                 case RoguelikeTurnEventKind.EnemyNoticed:
-                    AddMessage("Враг заметил тебя!");
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_ENEMY_NOTICED));
                     break;
                 case RoguelikeTurnEventKind.StrikePrepared:
-                    AddMessage("Враг замахивается: уйди с клетки!");
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_STRIKE_PREPARED));
                     break;
                 case RoguelikeTurnEventKind.StrikeMissed:
-                    AddMessage("Сильный удар прошёл мимо.");
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_STRIKE_MISSED));
                     break;
                 case RoguelikeTurnEventKind.StrikeCancelled:
-                    AddMessage("Удар сорван.");
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_STRIKE_CANCELLED));
                     break;
                 case RoguelikeTurnEventKind.StatusApplied:
-                    AddMessage($"Враг {GetStatusName(turnEvent.StatusId)}.");
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_STATUS_APPLIED, GetStatusName(turnEvent.StatusId)));
                     break;
                 case RoguelikeTurnEventKind.StatusBlocked:
-                    AddMessage("Враг неуязвим.");
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_STATUS_BLOCKED));
                     break;
                 case RoguelikeTurnEventKind.HeroGuarded:
-                    AddMessage($"Закрылся щитом: защита +{turnEvent.Damage}.");
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_HERO_GUARDED, turnEvent.Damage));
                     // Till the end of the turn, then the state is shown again.
-                    Signs = Signs.Append(RoguelikeSignDescriber.GetGuardSign(turnEvent.Damage)).ToList();
+                    Signs = Signs.Append(_signDescriber.GetGuardSign(turnEvent.Damage)).ToList();
                     break;
                 case RoguelikeTurnEventKind.HeroHealed:
-                    AddMessage($"Здоровье +{turnEvent.Damage}.");
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_HERO_HEALED, turnEvent.Damage));
                     Health = turnEvent.HealthLeft;
                     break;
                 case RoguelikeTurnEventKind.CooldownsCut:
-                    AddMessage("Умения перезарядились быстрее.");
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_COOLDOWNS_CUT));
                     break;
                 case RoguelikeTurnEventKind.ItemTaken:
-                    AddMessage($"Подобрано: {_describer.GetName(turnEvent.ItemId, turnEvent.Count)}.");
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_ITEM_TAKEN, _describer.GetName(turnEvent.ItemId, turnEvent.Count)));
                     break;
                 case RoguelikeTurnEventKind.ItemLeft:
-                    AddMessage($"Нет места: {_describer.GetName(turnEvent.ItemId, turnEvent.Count)}.");
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_ITEM_LEFT, _describer.GetName(turnEvent.ItemId, turnEvent.Count)));
                     break;
                 case RoguelikeTurnEventKind.LevelUp:
-                    AddMessage($"Новый уровень: {turnEvent.Damage}!");
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_LEVEL_UP, turnEvent.Damage));
                     Health = turnEvent.HealthLeft;
                     break;
                 case RoguelikeTurnEventKind.WallOpened:
-                    AddMessage("Тайник открыт.");
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_WALL_OPENED));
                     break;
             }
 
@@ -554,7 +580,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         private string GetStatusName(string statusId)
         {
-            return _definitions.Statuses.TryGetValue(statusId, out RoguelikeStatusDef status) ? status.Name : statusId;
+            return _definitions.Statuses.TryGetValue(statusId, out RoguelikeStatusDef status) ? _localization.Get(status.Name) : statusId;
         }
 
         private void AddMessage(string text)

@@ -1,6 +1,9 @@
 using System.Collections.Generic;
+using Modules.Definitions.Scripts.Implementation.Defs.Single;
+using Modules.Localization.Scripts.Implementation;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.LevelScene;
+using UnityEngine;
 
 namespace Modules.Roguelike.Scripts.Editor.Cheats
 {
@@ -17,6 +20,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             issues.AddRange(definitions.LoadIssues);
             CheckCamera(definitions, issues);
             CheckRules(definitions.Rules, issues);
+            CheckLocalization(definitions.LocalizationSettings, issues);
             RoguelikeRoomsValidation.CheckCatalog(definitions.Rooms.Values, issues);
             RoguelikeLevelsValidation.CheckCatalog(definitions, issues);
             RoguelikeCharactersValidation.CheckCatalog(definitions, issues);
@@ -52,6 +56,26 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                     if (levelId == null || !definitions.Levels.ContainsKey(levelId))
                         issues.Add("Raid '" + raid.Id + "': level '" + levelId + "' does not exist.");
                 }
+            }
+        }
+
+        public static void CheckLocalization(LocalizationSettingsDef settings, List<string> issues)
+        {
+            // The reason is already in the load issues.
+            if (settings == null)
+                return;
+
+            if (settings.LanguageFolders == null || !settings.LanguageFolders.ContainsKey(settings.DefaultLanguage))
+                issues.Add("Localization settings: default language '" + settings.DefaultLanguage + "' is not in LanguageFolders.");
+
+            if (settings.LanguageFolders == null)
+                return;
+
+            foreach (KeyValuePair<SystemLanguage, string> language in settings.LanguageFolders)
+            {
+                string path = string.Format(LocalizationManager.LANGUAGE_RESOURCE_PATTERN, language.Value);
+                if (Resources.Load<TextAsset>(path) == null)
+                    issues.Add("Localization settings: table '" + path + "' of language '" + language.Key + "' does not exist.");
             }
         }
 

@@ -1,6 +1,6 @@
 {
-  "Name": "Залп",
-  "Description": "Несколько стрел подряд. Если цель погибла, следующая летит в другого врага.",
+  "Name": "skill.volley.name",
+  "Description": "skill.volley.description",
   "Sprite": "Skills/Roguelike/Volley",
   "Cooldown": 15,
   "Shape": "Target",

@@ -1,4 +1,6 @@
 using System;
+using Modules.Localization.Scripts.Components;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -32,6 +34,14 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private TMP_Text _killText;
         [SerializeField] private Button _menuButton;
 
+        [Header("Constant texts")]
+        [SerializeField] private LocalizationText _titleText;
+        [SerializeField] private LocalizationText _lostText;
+        [SerializeField] private LocalizationText _depthCaptionText;
+        [SerializeField] private LocalizationText _turnCaptionText;
+        [SerializeField] private LocalizationText _killCaptionText;
+        [SerializeField] private LocalizationText _menuText;
+
         private RoguelikeDeathInfo _info;
         private float _time;
 
@@ -47,6 +57,12 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _info = info;
             _time = 0f;
             _group.alpha = 0f;
+            _titleText.SetText(RoguelikeTextKeys.DEATH_TITLE);
+            _lostText.SetText(RoguelikeTextKeys.DEATH_LOST);
+            _depthCaptionText.SetText(RoguelikeTextKeys.DEATH_DEPTH);
+            _turnCaptionText.SetText(RoguelikeTextKeys.DEATH_TURNS);
+            _killCaptionText.SetText(RoguelikeTextKeys.DEATH_KILLS);
+            _menuText.SetText(RoguelikeTextKeys.COMMON_TO_MENU);
             _heroText.text = info.Hero;
             _killerCaptionText.text = info.KillerCaption;
             _killerNameText.text = info.KillerName;

@@ -83,6 +83,11 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             }
         }
 
+        public bool SetLanguage(SystemLanguage language)
+        {
+            return ApplyAndTrySave(new SetRoguelikeLanguageStateAction(language), true);
+        }
+
         public bool AddCharacter(RoguelikeCharacterState character)
         {
             return ApplyAndTrySave(new AddRoguelikeCharacterStateAction(character), true);

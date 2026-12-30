@@ -1,5 +1,5 @@
 {
-  "Name": "Громила",
+  "Name": "enemy.brute.name",
   "MaxHealth": 18,
   "ArmorClass": 8,
   "AttackBonus": 1,

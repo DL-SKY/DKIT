@@ -10,7 +10,7 @@ namespace Modules.Roguelike.Scripts.Implementation.State
     {
         public string Id;
 
-        /// <summary>Null for a character older than names.</summary>
+        /// <summary>Localization key. Null for a character older than names, the name itself for one older than the localization.</summary>
         public string Name;
         public string ClassId;
         public string RaceId;

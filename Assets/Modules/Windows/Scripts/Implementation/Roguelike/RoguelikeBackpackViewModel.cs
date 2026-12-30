@@ -3,6 +3,7 @@ using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.LevelScene;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Modules.Windows.Scripts.Managers;
@@ -20,6 +21,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private readonly RoguelikeCharacterCalculator _calculator;
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeItemDescriber _describer;
+        private readonly RoguelikeLocalization _localization;
 
         private RoguelikeHeroCommand _command;
 
@@ -50,7 +52,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeHeroLogic heroLogic,
             RoguelikeCharacterCalculator calculator,
             RoguelikeDefinitionsManager definitions,
-            RoguelikeItemDescriber describer) : base(windowsManager)
+            RoguelikeItemDescriber describer,
+            RoguelikeLocalization localization) : base(windowsManager)
         {
             _stateManager = stateManager;
             _presenter = presenter;
@@ -58,6 +61,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _calculator = calculator;
             _definitions = definitions;
             _describer = describer;
+            _localization = localization;
             Update();
         }
 
@@ -96,7 +100,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             bool isThrown = _presenter.TryThrow(SelectedUid);
             Update();
             if (!isThrown)
-                SelectedText = "На полу нет места.";
+                SelectedText = _localization.Get(RoguelikeTextKeys.BACKPACK_FLOOR_FULL);
 
             SendOnChange();
         }
@@ -108,17 +112,17 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeCharacterStats stats = _calculator.Calculate(character);
             List<RoguelikeItemInfo> worn = new List<RoguelikeItemInfo>();
             foreach (RoguelikeSlotDef slot in _definitions.Races[character.RaceId].Slots)
-                worn.Add(CreateInfo(character.FindEquipped(slot.Id), RoguelikeItemDescriber.GetSlotName(slot)));
+                worn.Add(CreateInfo(character.FindEquipped(slot.Id), _describer.GetSlotName(slot)));
 
             Worn = worn;
             // Also what is in a slot the race has lost: it must not disappear.
             Items = character.Items.Where(item => !worn.Exists(info => info.Uid == item.Uid)).Select(item => CreateInfo(item, null)).ToList();
             Size = stats.BackpackSize;
-            Title = $"Рюкзак {stats.BackpackUsed}/{stats.BackpackSize}";
-            HeroText = $"Здоровье {raid.Hero.Health}/{stats.MaxHealth}   Защита {stats.ArmorClass}   Золото {raid.Gold}\n"
-                + $"Сила {stats.Stats.Strength}   Ловкость {stats.Stats.Dexterity}   Магия {stats.Stats.Magic}   Удача {stats.Stats.Luck}";
+            Title = _localization.Get(RoguelikeTextKeys.BACKPACK_TITLE, stats.BackpackUsed, stats.BackpackSize);
+            HeroText = _localization.Get(RoguelikeTextKeys.BACKPACK_HERO, raid.Hero.Health, stats.MaxHealth, stats.ArmorClass, raid.Gold)
+                + "\n" + _describer.DescribeStats(stats.Stats);
             if (stats.Perks.Count > 0)
-                HeroText += "\n" + string.Join(", ", stats.Perks.Select(perk => perk.Name));
+                HeroText += "\n" + string.Join(", ", stats.Perks.Select(perk => _localization.Get(perk.Name)));
 
             UpdateSelected(character);
         }
@@ -135,7 +139,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             {
                 SelectedUid = null;
                 SelectedTitle = string.Empty;
-                SelectedText = "Нажми на предмет. Надеть, снять и выпить: один ход. Выбросить: без хода.";
+                SelectedText = _localization.Get(RoguelikeTextKeys.BACKPACK_HINT);
                 return;
             }
 
@@ -146,12 +150,12 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             IsPotion = definition?.Potion != null;
             CanDrink = _heroLogic.CanDrink(item.Uid);
             if (IsPotion && !CanDrink)
-                SelectedText += " Сейчас не поможет.";
+                SelectedText += " " + _localization.Get(RoguelikeTextKeys.BACKPACK_DRINK_USELESS);
 
             if (character.IsEquipped(item.Uid))
-                SetAction(RoguelikeHeroCommand.TakeOff, "Снять", _heroLogic.CanTakeOff(item.Uid));
+                SetAction(RoguelikeHeroCommand.TakeOff, _localization.Get(RoguelikeTextKeys.COMMON_TAKE_OFF), _heroLogic.CanTakeOff(item.Uid));
             else if (definition != null && definition.SlotCount > 0)
-                SetAction(RoguelikeHeroCommand.Equip, "Надеть", _heroLogic.CanEquip(item.Uid));
+                SetAction(RoguelikeHeroCommand.Equip, _localization.Get(RoguelikeTextKeys.COMMON_EQUIP), _heroLogic.CanEquip(item.Uid));
         }
 
         private void SetAction(RoguelikeHeroCommand command, string title, bool canAct)
@@ -160,7 +164,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             ActionTitle = title;
             CanAct = canAct;
             if (!canAct)
-                SelectedText += " В рюкзаке нет места.";
+                SelectedText += " " + _localization.Get(RoguelikeTextKeys.COMMON_BACKPACK_FULL);
         }
 
         private RoguelikeItemInfo CreateInfo(RoguelikeItemState item, string caption)

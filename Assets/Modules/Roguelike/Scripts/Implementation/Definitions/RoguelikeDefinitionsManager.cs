@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Modules.Definitions.Scripts.Implementation.Defs.Single;
 
 namespace Modules.Roguelike.Scripts.Implementation.Definitions
 {
@@ -12,6 +13,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         public bool IsReady { get; private set; }
         public RoguelikeCameraSettingsDef CameraSettings { get; private set; }
         public RoguelikeRulesDef Rules { get; private set; }
+
+        /// <summary>Null when the record is broken. Checked by the localization startup task, not by <see cref="IsReady"/>.</summary>
+        public LocalizationSettingsDef LocalizationSettings { get; private set; }
+
         public IReadOnlyDictionary<string, RoguelikeRoomDef> Rooms { get; private set; } = new Dictionary<string, RoguelikeRoomDef>();
         public IReadOnlyDictionary<string, RoguelikeLevelDef> Levels { get; private set; } = new Dictionary<string, RoguelikeLevelDef>();
         public IReadOnlyDictionary<string, RoguelikeLevelStyleDef> Styles { get; private set; } = new Dictionary<string, RoguelikeLevelStyleDef>();
@@ -33,6 +38,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
             _loadIssues.Clear();
             CameraSettings = RoguelikeDefinitionLoader.LoadSingle<RoguelikeCameraSettingsDef>(RoguelikeDefinitionLoader.CAMERA_SETTINGS_PATH, _loadIssues);
             Rules = RoguelikeDefinitionLoader.LoadSingle<RoguelikeRulesDef>(RoguelikeDefinitionLoader.RULES_PATH, _loadIssues);
+            LocalizationSettings = RoguelikeDefinitionLoader.LoadSingle<LocalizationSettingsDef>(RoguelikeDefinitionLoader.LOCALIZATION_SETTINGS_PATH, _loadIssues);
             Rooms = RoguelikeDefinitionLoader.Load<RoguelikeRoomDef>(RoguelikeDefinitionLoader.ROOMS_PATH, _loadIssues);
             Levels = RoguelikeDefinitionLoader.Load<RoguelikeLevelDef>(RoguelikeDefinitionLoader.LEVELS_PATH, _loadIssues);
             Styles = RoguelikeDefinitionLoader.Load<RoguelikeLevelStyleDef>(RoguelikeDefinitionLoader.STYLES_PATH, _loadIssues);

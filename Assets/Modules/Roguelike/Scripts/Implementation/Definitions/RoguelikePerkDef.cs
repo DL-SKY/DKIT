@@ -10,6 +10,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
     [JsonObject(ItemRequired = Required.Always)]
     public sealed class RoguelikePerkDef : AbstractDefinition
     {
+        /// <summary>Localization key, the same as the description.</summary>
         public string Name;
         public string Description;
 

@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Modules.Localization.Scripts.Components;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Windows.Scripts.Base;
 using TMPro;
 using UnityEngine;
@@ -24,9 +26,13 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private TMP_Text _staffText;
         [SerializeField] private Button _playButton;
         [SerializeField] private TMP_Text _playText;
+        [SerializeField] private LocalizationText _candidatesTitle;
+        [SerializeField] private LocalizationText _outfitText;
 
         protected override void InitImplementation()
         {
+            _candidatesTitle.SetText(RoguelikeTextKeys.MENU_CANDIDATES);
+            _outfitText.SetText(RoguelikeTextKeys.MENU_OUTFIT);
             UpdateAll();
         }
 

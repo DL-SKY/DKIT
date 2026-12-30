@@ -1,5 +1,5 @@
 {
-  "Name": "Лучник",
+  "Name": "enemy.archer.name",
   "MaxHealth": 7,
   "ArmorClass": 8,
   "AttackBonus": 1,

@@ -1,6 +1,6 @@
 {
-  "Name": "Скачок",
-  "Description": "Прыжок вперёд, в том числе через врагов.",
+  "Name": "skill.leap.name",
+  "Description": "skill.leap.description",
   "Sprite": "Skills/Roguelike/Leap",
   "Cooldown": 15,
   "Shape": "Leap",

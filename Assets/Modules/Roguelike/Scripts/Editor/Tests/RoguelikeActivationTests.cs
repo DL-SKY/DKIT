@@ -181,7 +181,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [Test]
         public void EnemyIsDescribedWithTheChanceOnlyInReach()
         {
-            RoguelikeEnemyDescriber describer = new RoguelikeEnemyDescriber(_definitions);
+            RoguelikeEnemyDescriber describer = new RoguelikeEnemyDescriber(_definitions, RoguelikeTestLevels.CreateLocalization(_definitions));
             RoguelikeEnemyState brute = RoguelikeTestLevels.CreateEnemy(1, 2, 2, RoguelikeEnemyMood.Asleep, "Brute");
             string near = describer.Describe(brute, 80);
             foreach (string part in new[] { "10/18", "Спит", "1+d4", "2+2d4", "80%" })

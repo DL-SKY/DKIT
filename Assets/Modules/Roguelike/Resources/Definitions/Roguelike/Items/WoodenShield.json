@@ -1,6 +1,6 @@
 {
   "Type": "Shield",
-  "Name": "Деревянный щит",
+  "Name": "item.wooden_shield.name",
   "StackSize": 1,
   "SlotTypes": [
     "Hand"

@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
+using Modules.Roguelike.Scripts.Implementation.State;
 
 namespace Modules.Roguelike.Scripts.Implementation.Characters
 {
@@ -11,10 +13,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
     public sealed class RoguelikeItemDescriber
     {
         private readonly RoguelikeDefinitionsManager _definitions;
+        private readonly RoguelikeLocalization _localization;
 
-        public RoguelikeItemDescriber(RoguelikeDefinitionsManager definitions)
+        public RoguelikeItemDescriber(RoguelikeDefinitionsManager definitions, RoguelikeLocalization localization)
         {
             _definitions = definitions;
+            _localization = localization;
         }
 
         /// <summary>Null for an item without a definition.</summary>
@@ -26,23 +30,48 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         /// <summary>With the number of pieces when there are several.</summary>
         public string GetName(string itemId, int count = 1)
         {
-            string name = Find(itemId)?.Name ?? itemId;
+            RoguelikeItemDef item = Find(itemId);
+            string name = item == null ? itemId : _localization.Get(item.Name);
             return count > 1 ? $"{name} ×{count}" : name;
+        }
+
+        public string GetClassName(string classId)
+        {
+            return classId != null && _definitions.Classes.TryGetValue(classId, out RoguelikeClassDef definition)
+                ? _localization.Get(definition.Name)
+                : classId;
+        }
+
+        /// <summary>Null for a character older than names.</summary>
+        public string GetCharacterName(RoguelikeCharacterState character)
+        {
+            // Characters hired before the localization keep the name itself and not its key.
+            bool isKey = _definitions.Races.TryGetValue(character.RaceId ?? string.Empty, out RoguelikeRaceDef race)
+                && race.Names.Contains(character.Name);
+            return isKey ? _localization.Get(character.Name) : character.Name;
+        }
+
+        /// <summary>The four stats in one line.</summary>
+        public string DescribeStats(RoguelikeStatsDef stats)
+        {
+            return _localization.Get(RoguelikeTextKeys.COMMON_STATS, stats.Strength, stats.Dexterity, stats.Magic, stats.Luck);
         }
 
         public string DescribeSkill(RoguelikeSkillStats skill)
         {
             RoguelikeSkillDef definition = skill.Definition;
-            List<string> parts = new List<string> { definition.Description };
+            List<string> parts = new List<string> { _localization.Get(definition.Description) };
             if (definition.Shape == RoguelikeSkillShape.Leap)
-                parts.Add($"До {definition.Range} клеток.");
+                parts.Add(_localization.Get(RoguelikeTextKeys.SKILL_LEAP_RANGE, definition.Range));
             else
-                parts.Add($"Урон {definition.Damage ?? "как у оружия"}.");
+                parts.Add(definition.Damage == null
+                    ? _localization.Get(RoguelikeTextKeys.SKILL_WEAPON_DAMAGE)
+                    : _localization.Get(RoguelikeTextKeys.SKILL_DAMAGE, definition.Damage));
 
             if (definition.Shape == RoguelikeSkillShape.Target || definition.Shape == RoguelikeSkillShape.Line)
-                parts.Add($"Дальность {definition.Range}.");
+                parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_RANGE, definition.Range));
 
-            parts.Add($"Перезарядка, ходов: {skill.Cooldown}.");
+            parts.Add(_localization.Get(RoguelikeTextKeys.SKILL_COOLDOWN, skill.Cooldown));
             return string.Join(" ", parts);
         }
 
@@ -50,104 +79,110 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         {
             RoguelikeItemDef item = Find(itemId);
             if (item == null)
-                return "Предмет из другой версии игры.";
+                return _localization.Get(RoguelikeTextKeys.ITEM_UNKNOWN);
 
             List<string> parts = new List<string>();
             RoguelikeWeaponDef weapon = item.Weapon;
             if (weapon != null)
             {
-                parts.Add($"Урон {weapon.Damage}, бонус от: {string.Join(" или ", weapon.AttackStats.Select(GetStatName))}.");
+                string stats = weapon.AttackStats
+                    .Select(GetStatName)
+                    .DefaultIfEmpty(string.Empty)
+                    .Aggregate((first, next) => _localization.Get(RoguelikeTextKeys.COMMON_OR, first, next));
+                parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_WEAPON_DAMAGE, weapon.Damage, stats));
                 if (weapon.Range > 1)
-                    parts.Add($"Дальность {weapon.Range}.");
+                    parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_RANGE, weapon.Range));
 
                 if (weapon.Ammo != null)
-                    parts.Add($"Тратит: {GetName(weapon.Ammo)}.");
+                    parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_AMMO, GetName(weapon.Ammo)));
             }
 
             if (item.ArmorClass != 0)
-                parts.Add($"Защита +{item.ArmorClass}.");
+                parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_ARMOR, item.ArmorClass));
 
             if (item.Activation?.Kind == RoguelikeActivationKind.Guard)
-                parts.Add($"Закрыться: ещё +{item.Activation.ArmorClass} к защите на ответный ход врагов.");
+                parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_GUARD, item.Activation.ArmorClass));
 
             if (item.SlotCount > 1)
-                parts.Add("Занимает обе руки.");
+                parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_TWO_HANDS));
 
             RoguelikePotionDef potion = item.Potion;
             if (potion?.Heal != null)
-                parts.Add($"Лечит {potion.Heal}.");
+                parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_HEAL, potion.Heal));
 
             if (potion != null && potion.CooldownCut > 0)
-                parts.Add(potion.CooldownCut >= 100 ? "Все умения сразу готовы." : $"Перезарядка умений короче на {potion.CooldownCut}%.");
+                parts.Add(potion.CooldownCut >= 100
+                    ? _localization.Get(RoguelikeTextKeys.ITEM_COOLDOWN_FULL)
+                    : _localization.Get(RoguelikeTextKeys.ITEM_COOLDOWN_CUT, potion.CooldownCut));
 
             if (item.Type == RoguelikeItemType.Ammo)
-                parts.Add($"До {item.StackSize} в одной ячейке.");
+                parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_STACK, item.StackSize));
 
             return string.Join(" ", parts);
         }
 
         /// <summary>Empty when the thing can be used.</summary>
-        public static string GetReason(RoguelikeBlockReason reason)
+        public string GetReason(RoguelikeBlockReason reason)
         {
             switch (reason)
             {
                 case RoguelikeBlockReason.Cooldown:
-                    return "Ещё перезаряжается.";
+                    return _localization.Get(RoguelikeTextKeys.BLOCK_COOLDOWN);
                 case RoguelikeBlockReason.WrongWeapon:
-                    return "Не подходит оружие в руках.";
+                    return _localization.Get(RoguelikeTextKeys.BLOCK_WRONG_WEAPON);
                 case RoguelikeBlockReason.NoAmmo:
-                    return "Кончились стрелы.";
+                    return _localization.Get(RoguelikeTextKeys.BLOCK_NO_AMMO);
                 case RoguelikeBlockReason.NoTarget:
-                    return "Сейчас ни до кого не достать.";
+                    return _localization.Get(RoguelikeTextKeys.BLOCK_NO_TARGET);
                 case RoguelikeBlockReason.TargetFar:
-                    return "До выбранной цели не достать.";
+                    return _localization.Get(RoguelikeTextKeys.BLOCK_TARGET_FAR);
                 case RoguelikeBlockReason.NoWay:
-                    return "Впереди нет свободного места.";
+                    return _localization.Get(RoguelikeTextKeys.BLOCK_NO_WAY);
                 default:
                     return string.Empty;
             }
         }
 
-        public static string GetStatName(RoguelikeStat stat)
+        public string GetStatName(RoguelikeStat stat)
         {
             switch (stat)
             {
                 case RoguelikeStat.Strength:
-                    return "Сила";
+                    return _localization.Get(RoguelikeTextKeys.STAT_STRENGTH);
                 case RoguelikeStat.Dexterity:
-                    return "Ловкость";
+                    return _localization.Get(RoguelikeTextKeys.STAT_DEXTERITY);
                 case RoguelikeStat.Magic:
-                    return "Магия";
+                    return _localization.Get(RoguelikeTextKeys.STAT_MAGIC);
                 case RoguelikeStat.Luck:
-                    return "Удача";
+                    return _localization.Get(RoguelikeTextKeys.STAT_LUCK);
                 default:
                     return stat.ToString();
             }
         }
 
-        public static string GetStatDescription(RoguelikeStat stat)
+        public string GetStatDescription(RoguelikeStat stat)
         {
             switch (stat)
             {
                 case RoguelikeStat.Strength:
-                    return "+1: чаще попадаешь мечом, +1 ячейка рюкзака";
+                    return _localization.Get(RoguelikeTextKeys.STAT_STRENGTH_TEXT);
                 case RoguelikeStat.Dexterity:
-                    return "+1: чаще попадаешь из лука, +1 к защите";
+                    return _localization.Get(RoguelikeTextKeys.STAT_DEXTERITY_TEXT);
                 case RoguelikeStat.Magic:
-                    return "+1: чаще попадаешь посохом и заклинаниями";
+                    return _localization.Get(RoguelikeTextKeys.STAT_MAGIC_TEXT);
                 case RoguelikeStat.Luck:
-                    return "+1: чаще критические удары и редкие находки";
+                    return _localization.Get(RoguelikeTextKeys.STAT_LUCK_TEXT);
                 default:
                     return string.Empty;
             }
         }
 
-        public static string GetSlotName(RoguelikeSlotDef slot)
+        public string GetSlotName(RoguelikeSlotDef slot)
         {
             if (slot.Type == RoguelikeSlotType.Body)
-                return "Тело";
+                return _localization.Get(RoguelikeTextKeys.SLOT_BODY);
 
-            return slot.Side == RoguelikeSlotSide.Left ? "Левая рука" : "Правая рука";
+            return _localization.Get(slot.Side == RoguelikeSlotSide.Left ? RoguelikeTextKeys.SLOT_LEFT_HAND : RoguelikeTextKeys.SLOT_RIGHT_HAND);
         }
     }
 }

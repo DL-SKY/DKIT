@@ -1,6 +1,6 @@
 {
   "Type": "Weapon",
-  "Name": "Двуручный меч",
+  "Name": "item.great_sword.name",
   "StackSize": 1,
   "SlotTypes": [
     "Hand"
