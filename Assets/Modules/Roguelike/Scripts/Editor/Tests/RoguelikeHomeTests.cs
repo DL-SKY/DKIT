@@ -3,8 +3,10 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
+using Modules.Windows.Scripts.Implementation.Roguelike;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -108,6 +110,50 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
+        public void QuickTapsStoreAThingAndDoNotDeleteIt()
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            string sword = warrior.Equipment["RightHand"];
+            RoguelikeOutfitViewModel outfit = OpenOutfit(warrior);
+            outfit.Select(sword);
+            for (int i = 0; i < 3; i++)
+                outfit.Move();
+
+            Assert.AreEqual(sword, Profile.Stash.Items.Single().Uid);
+            Assert.IsNull(outfit.SelectedUid);
+            Assert.IsFalse(outfit.CanMove);
+        }
+
+        [Test]
+        public void ThingOfTheStashIsDeletedByTheSecondTap()
+        {
+            RoguelikeOutfitViewModel outfit = OpenOutfit(AddWarrior());
+            FillStash(1);
+            outfit.Select(Profile.Stash.Items[0].Uid);
+            outfit.Move();
+            Assert.AreEqual(1, Profile.Stash.Items.Count);
+
+            outfit.Move();
+            Assert.IsEmpty(Profile.Stash.Items);
+        }
+
+        [Test]
+        public void RestOfAStackStaysSelected()
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            FillStash(29);
+            Profile.Stash.Items.Add(Create("HealingPotion", 4));
+            RoguelikeItemState potions = Create("HealingPotion", 3);
+            warrior.Items.Add(potions);
+            RoguelikeOutfitViewModel outfit = OpenOutfit(warrior);
+            outfit.Select(potions.Uid);
+            outfit.Move();
+
+            Assert.AreEqual(potions.Uid, outfit.SelectedUid);
+            Assert.IsFalse(outfit.CanMove);
+        }
+
+        [Test]
         public void StacksJoinAndTheRestStaysWhereItWas()
         {
             RoguelikeCharacterState warrior = AddWarrior();
@@ -206,6 +252,25 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.IsNull(Profile.Candidates);
             Hire();
             Assert.AreEqual(1, Profile.Characters.Count);
+        }
+
+        private RoguelikeOutfitViewModel OpenOutfit(RoguelikeCharacterState character)
+        {
+            RoguelikeCharacterCalculator calculator = new RoguelikeCharacterCalculator(_definitions);
+            RoguelikeEquipmentRules rules = new RoguelikeEquipmentRules(_definitions, calculator);
+            RoguelikeLocalization localization = RoguelikeTestLevels.CreateLocalization(_definitions);
+            RoguelikeOutfitViewModel outfit = new RoguelikeOutfitViewModel(
+                null,
+                _stateManager,
+                new RoguelikeEquipmentLogic(rules, _stateManager),
+                rules,
+                _stashLogic,
+                calculator,
+                _definitions,
+                new RoguelikeItemDescriber(_definitions, localization),
+                localization);
+            outfit.Init(character.Id);
+            return outfit;
         }
 
         private void Hire()

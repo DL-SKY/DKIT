@@ -173,7 +173,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
             MoveTitle = _localization.Get(RoguelikeTextKeys.OUTFIT_STORE);
             CanMove = _stashLogic.CanStore(profile, item.ItemId);
-            _move = () => _stateManager.StoreItem(_stashLogic, _characterId, uid);
+            _move = () => Store(uid);
             if (!CanMove)
                 SelectedText += " " + _localization.Get(RoguelikeTextKeys.OUTFIT_STASH_FULL);
         }
@@ -185,6 +185,15 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _action = action;
             if (!canAct)
                 SelectedText += " " + _localization.Get(RoguelikeTextKeys.COMMON_BACKPACK_FULL);
+        }
+
+        // The stored thing is not selected any more: the same button deletes things of the common inventory,
+        // and quick taps would destroy it.
+        private void Store(string uid)
+        {
+            _stateManager.StoreItem(_stashLogic, _characterId, uid);
+            if (_stateManager.State.FindCharacter(_characterId).FindItem(uid) == null)
+                SelectedUid = null;
         }
 
         // It is lost forever, so it takes two taps.
