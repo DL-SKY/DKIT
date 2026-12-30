@@ -23,6 +23,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         // Runtime meshes and materials are not freed together with their objects.
         private readonly List<Mesh> _meshes = new List<Mesh>();
         private readonly Dictionary<Texture2D, Material> _materials = new Dictionary<Texture2D, Material>();
+        private readonly Dictionary<Vector2Int, RoguelikeDoor> _doors = new Dictionary<Vector2Int, RoguelikeDoor>();
         private RoguelikeLevelStyle _style;
         private Material _baseMaterial;
 
@@ -31,6 +32,13 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             RoguelikeLevelRoot root = new GameObject(ROOT_NAME).AddComponent<RoguelikeLevelRoot>();
             root.Build(level, style);
             return root;
+        }
+
+        /// <summary>Does nothing for a cell without a door.</summary>
+        public void SetDoorOpen(Vector2Int cell, bool isOpen)
+        {
+            if (_doors.TryGetValue(cell, out RoguelikeDoor door))
+                door.SetOpen(isOpen);
         }
 
         private void Build(RoguelikeLevel level, RoguelikeLevelStyle style)
@@ -76,6 +84,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 part.SetPositionAndRotation(
                     RoguelikeLevelGeometry.GetFloorCenter(door.Cell),
                     Quaternion.LookRotation(RoguelikeLevelGeometry.GetDirection(door.Way)));
+                _doors.Add(door.Cell, part.gameObject.AddComponent<RoguelikeDoor>());
             }
         }
 

@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.Generation;
+using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using UnityEngine;
 
@@ -13,21 +15,31 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
     {
         private readonly RoguelikeStateManager _stateManager;
         private readonly RoguelikeDefinitionsManager _definitions;
+        private readonly RoguelikeHeroLogic _heroLogic;
 
         private RoguelikeLevelRoot _root;
+        private RoguelikeHeroMotion _heroMotion;
+
+        /// <summary>The hero has acted or another level is shown.</summary>
+        public event Action Changed;
 
         /// <summary>Level on the scene. Null until the first successful <see cref="TryShow"/>.</summary>
         public RoguelikeLevel Level { get; private set; }
 
-        public RoguelikeLevelPresenter(RoguelikeStateManager stateManager, RoguelikeDefinitionsManager definitions)
+        public RoguelikeLevelPresenter(
+            RoguelikeStateManager stateManager,
+            RoguelikeDefinitionsManager definitions,
+            RoguelikeHeroLogic heroLogic)
         {
             _stateManager = stateManager;
             _definitions = definitions;
+            _heroLogic = heroLogic;
         }
 
         public bool TryShow()
         {
-            RoguelikeLevelState state = _stateManager.State?.Raid?.Level;
+            RoguelikeRaidState raid = _stateManager.State?.Raid;
+            RoguelikeLevelState state = raid?.Level;
             if (!RoguelikeLevelStateMapper.IsUsable(state))
             {
                 UnityEngine.Debug.LogError("[Roguelike] There is no saved level to show.");
@@ -39,23 +51,36 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 return false;
 
             RoguelikeLevel level = RoguelikeLevelStateMapper.ToLevel(state);
-            List<Vector2Int> entrances = level.FindCells(RoguelikeRoomSymbols.ENTRANCE);
             Camera camera = Camera.main;
-            if (entrances.Count == 0 || camera == null)
+            if (!RoguelikeHeroRules.IsPlaced(level, raid.Hero) || camera == null)
             {
-                UnityEngine.Debug.LogError("[Roguelike] The level has no entrance or the scene has no main camera.");
+                UnityEngine.Debug.LogError("[Roguelike] The hero is not on the level or the scene has no main camera.");
                 return false;
             }
 
             if (_root != null)
-                Object.Destroy(_root.gameObject);
+            {
+                // Destroyed at the end of the frame, but it must stop moving the camera now.
+                _root.gameObject.SetActive(false);
+                UnityEngine.Object.Destroy(_root.gameObject);
+            }
 
             Level = level;
             _root = RoguelikeLevelRoot.Create(level, style);
             RoguelikeLevelLighting.Apply(level, style.Light);
             RoguelikeCameraFrame.Attach(camera);
-            PlaceCamera(entrances[0], GetOpenDirection(entrances[0]));
+            _heroMotion = _root.gameObject.AddComponent<RoguelikeHeroMotion>();
+            _heroMotion.Init(_heroLogic, _root, camera.transform, raid.Hero);
+            _heroMotion.Acted += () => Changed?.Invoke();
+            Changed?.Invoke();
             return true;
+        }
+
+        /// <summary>Ignored while no level is shown.</summary>
+        public void SendCommand(RoguelikeHeroCommand command)
+        {
+            if (_heroMotion != null)
+                _heroMotion.Send(command);
         }
 
         // The map comes from the save and only the look comes from the definitions.
@@ -90,31 +115,24 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             return style;
         }
 
+        /// <summary>Makes a step and keeps walking until <see cref="ReleaseStep"/> or a wall.</summary>
+        public void HoldStep(RoguelikeHeroCommand step)
+        {
+            if (_heroMotion != null)
+                _heroMotion.Hold(step);
+        }
+
+        public void ReleaseStep()
+        {
+            if (_heroMotion != null)
+                _heroMotion.Release();
+        }
+
+        /// <summary>For cheats: the camera returns to the hero with the next command.</summary>
         public void PlaceCamera(Vector2Int cell, Vector2Int facing)
         {
             Pose pose = RoguelikeLevelGeometry.GetEyePose(cell, facing);
             Camera.main.transform.SetPositionAndRotation(pose.position, pose.rotation);
-        }
-
-        /// <summary>Direction with the longest free line, so the first look is not into a wall.</summary>
-        public Vector2Int GetOpenDirection(Vector2Int cell)
-        {
-            Vector2Int best = RoguelikeGridPaths.DIRECTIONS[0];
-            int bestLength = -1;
-            foreach (Vector2Int direction in RoguelikeGridPaths.DIRECTIONS)
-            {
-                int length = 0;
-                while (Level.IsWalkable(cell + direction * (length + 1), false))
-                    length++;
-
-                if (length <= bestLength)
-                    continue;
-
-                bestLength = length;
-                best = direction;
-            }
-
-            return best;
         }
     }
 }

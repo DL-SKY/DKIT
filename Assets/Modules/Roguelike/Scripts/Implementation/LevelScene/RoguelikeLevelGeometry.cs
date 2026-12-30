@@ -29,9 +29,14 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
 
         public static Pose GetEyePose(Vector2Int cell, Vector2Int facing)
         {
-            Vector3 forward = GetDirection(facing);
-            Vector3 position = GetFloorCenter(cell) + Vector3.up * EYE_HEIGHT - forward * EYE_BACK_OFFSET;
-            return new Pose(position, Quaternion.LookRotation(forward));
+            Quaternion rotation = Quaternion.LookRotation(GetDirection(facing));
+            return new Pose(GetEyePosition(GetFloorCenter(cell), rotation), rotation);
+        }
+
+        /// <param name="floorPoint">Where the hero stands. Between two cells during a step.</param>
+        public static Vector3 GetEyePosition(Vector3 floorPoint, Quaternion rotation)
+        {
+            return floorPoint + Vector3.up * EYE_HEIGHT - rotation * Vector3.forward * EYE_BACK_OFFSET;
         }
     }
 }

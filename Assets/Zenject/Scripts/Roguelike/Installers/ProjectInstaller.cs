@@ -41,6 +41,7 @@ namespace Zenject.Scripts.Roguelike.Installers
             Container.Bind<RoguelikeLevelChecker>().AsSingle();
             Container.Bind<RoguelikeLevelGenerator>().AsSingle();
             Container.Bind<RoguelikeRaidStarter>().AsSingle();
+            Container.Bind<RoguelikeHeroLogic>().AsSingle();
             Container.Bind<RoguelikeLevelPresenter>().AsSingle();
             Container.Bind<RoguelikeGameplayLauncher>().AsSingle();
             //...

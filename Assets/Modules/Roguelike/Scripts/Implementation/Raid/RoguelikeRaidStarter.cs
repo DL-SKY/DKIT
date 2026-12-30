@@ -34,11 +34,18 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 return TryStart(FIRST_LEVEL_ID, Guid.NewGuid().GetHashCode());
 
             if (RoguelikeLevelStateMapper.IsUsable(raid.Level))
-                return true;
+                return TryEnsureHero(raid);
 
             // Not replaced silently: the raid may hold the player's things.
             UnityEngine.Debug.LogError("[Roguelike] The saved raid has no usable level.");
             return false;
+        }
+
+        private bool TryEnsureHero(RoguelikeRaidState raid)
+        {
+            RoguelikeLevel level = RoguelikeLevelStateMapper.ToLevel(raid.Level);
+            return RoguelikeHeroRules.IsPlaced(level, raid.Hero)
+                || _stateManager.PlaceHero(RoguelikeHeroRules.CreateAtEntrance(level));
         }
 
         /// <summary>Fails when a raid is already in progress.</summary>

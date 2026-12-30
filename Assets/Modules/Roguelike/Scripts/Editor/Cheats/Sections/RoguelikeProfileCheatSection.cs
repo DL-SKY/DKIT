@@ -60,7 +60,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
 
         private static string GetRaidText(RoguelikeRaidState raid)
         {
-            return raid?.Level == null ? "—" : $"depth {raid.Depth}, {raid.Level.LevelId}, seed {raid.Level.Seed}";
+            return raid?.Level == null ? "—" : $"depth {raid.Depth}, {raid.Level.LevelId}, seed {raid.Level.Seed}, turn {raid.TurnCount}";
         }
 
         private static RoguelikeProfile TryGetLive()

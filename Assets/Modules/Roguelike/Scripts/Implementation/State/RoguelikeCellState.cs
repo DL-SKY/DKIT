@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace Modules.Roguelike.Scripts.Implementation.State
 {
     /// <summary>
@@ -7,5 +9,15 @@ namespace Modules.Roguelike.Scripts.Implementation.State
     {
         public int X;
         public int Y;
+
+        public static RoguelikeCellState From(Vector2Int cell)
+        {
+            return new RoguelikeCellState { X = cell.x, Y = cell.y };
+        }
+
+        public Vector2Int ToVector()
+        {
+            return new Vector2Int(X, Y);
+        }
     }
 }

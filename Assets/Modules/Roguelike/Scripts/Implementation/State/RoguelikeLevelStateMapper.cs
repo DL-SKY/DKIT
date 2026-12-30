@@ -39,7 +39,7 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             {
                 List<RoguelikeCellState> corridor = new List<RoguelikeCellState>();
                 foreach (Vector2Int cell in connection.Corridor)
-                    corridor.Add(new RoguelikeCellState { X = cell.x, Y = cell.y });
+                    corridor.Add(RoguelikeCellState.From(cell));
 
                 state.Connections.Add(new RoguelikeLevelConnectionState
                 {
@@ -66,7 +66,7 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             {
                 List<Vector2Int> corridor = new List<Vector2Int>();
                 foreach (RoguelikeCellState cell in connection.Corridor)
-                    corridor.Add(new Vector2Int(cell.X, cell.Y));
+                    corridor.Add(cell.ToVector());
 
                 connections.Add(new RoguelikeLevelConnection(connection.FirstRoom, connection.SecondRoom, corridor));
             }

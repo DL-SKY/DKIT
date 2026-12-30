@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State.Actions;
 using Modules.State.Scripts.Actions.Core;
 using Modules.State.Scripts.Actions.Interfaces;
@@ -64,6 +65,23 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             }
         }
 
+        public bool PlaceHero(RoguelikeCreatureState hero)
+        {
+            return ApplyAndTrySave(new PlaceRoguelikeHeroStateAction(hero), true);
+        }
+
+        /// <summary>Saved at once: a phone may close the game without a quit event.</summary>
+        public bool StepHero(Vector2Int cell)
+        {
+            return ApplyAndTrySave(new StepRoguelikeHeroStateAction(RoguelikeCellState.From(cell)), true);
+        }
+
+        /// <summary>Saved with the next step: a lost look direction costs nothing.</summary>
+        public bool TurnHero(RoguelikeDirection facing)
+        {
+            return ApplyAndTrySave(new TurnRoguelikeHeroStateAction(facing), false);
+        }
+
         public bool DropRaid()
         {
             return Apply(new DropRoguelikeRaidStateAction(), true);
@@ -77,6 +95,20 @@ namespace Modules.Roguelike.Scripts.Implementation.State
         protected override RoguelikeProfile CreateNewState(string profileId)
         {
             return new RoguelikeProfile();
+        }
+
+        // The action is already done when the save fails. The game goes on, and the next action saves again.
+        private bool ApplyAndTrySave(IStateAction<RoguelikeProfile> action, bool forceSave)
+        {
+            try
+            {
+                return Apply(action, forceSave);
+            }
+            catch (Exception exception)
+            {
+                UnityEngine.Debug.LogError($"[Roguelike] The profile was not saved: {exception.Message}");
+                return true;
+            }
         }
 
         private bool Apply(IStateAction<RoguelikeProfile> action, bool forceSave = false)

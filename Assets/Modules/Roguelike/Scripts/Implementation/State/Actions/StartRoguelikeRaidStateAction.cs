@@ -1,3 +1,4 @@
+using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.State.Scripts.Actions.Core;
 using Modules.State.Scripts.Actions.Models;
 
@@ -34,7 +35,12 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
 
         public override void Execute(RoguelikeProfile state)
         {
-            state.Raid = new RoguelikeRaidState { Depth = FIRST_DEPTH, Level = _level };
+            state.Raid = new RoguelikeRaidState
+            {
+                Depth = FIRST_DEPTH,
+                Level = _level,
+                Hero = RoguelikeHeroRules.CreateAtEntrance(RoguelikeLevelStateMapper.ToLevel(_level)),
+            };
         }
     }
 }
