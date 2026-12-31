@@ -17,5 +17,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
         /// <summary>There is no free cell to leap to.</summary>
         NoWay,
+
+        /// <summary>The health is already as high as the skill can raise it.</summary>
+        Healthy,
     }
 }

@@ -15,6 +15,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string COMMON_TAKE_OFF = "common.take_off";
         public const string COMMON_BACKPACK_FULL = "common.backpack_full";
         public const string COMMON_NO_SLOT = "common.no_slot";
+        public const string COMMON_NOT_FOR_YOU = "common.not_for_you";
         public const string COMMON_STATS = "common.stats";
 
         public const string LOAD_FAILED = "load.failed";
@@ -35,7 +36,11 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string SKILL_LEAP_RANGE = "skill.info.leap_range";
         public const string SKILL_DAMAGE = "skill.info.damage";
         public const string SKILL_WEAPON_DAMAGE = "skill.info.weapon_damage";
+        public const string SKILL_AMMO = "skill.info.ammo";
         public const string SKILL_COOLDOWN = "skill.info.cooldown";
+        public const string SKILL_HEAL = "skill.info.heal";
+        public const string SKILL_HEAL_FULL = "skill.info.heal_full";
+        public const string SKILL_SELF_STATUS = "skill.info.self_status";
         public const string SKILL_TURNS_LEFT = "skill.info.turns_left";
 
         public const string ITEM_UNKNOWN = "item.info.unknown";
@@ -50,12 +55,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string ITEM_COOLDOWN_FULL = "item.info.cooldown_full";
         public const string ITEM_COOLDOWN_CUT = "item.info.cooldown_cut";
         public const string ITEM_STACK = "item.info.stack";
+        public const string ITEM_CLASSES = "item.info.classes";
+        public const string ITEM_RACES = "item.info.races";
 
         public const string BLOCK_WRONG_WEAPON = "block.wrong_weapon";
         public const string BLOCK_NO_AMMO = "block.no_ammo";
         public const string BLOCK_NO_TARGET = "block.no_target";
         public const string BLOCK_TARGET_FAR = "block.target_far";
         public const string BLOCK_NO_WAY = "block.no_way";
+        public const string BLOCK_HEALTHY = "block.healthy";
 
         public const string ENEMY_HEALTH = "enemy.info.health";
         public const string ENEMY_DAMAGE = "enemy.info.damage";
@@ -84,6 +92,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
 
         public const string STATUS_DAMAGE = "status.info.damage";
         public const string STATUS_ARMOR = "status.info.armor";
+        public const string STATUS_ATTACK = "status.info.attack";
         public const string STATUS_NEXT = "status.info.next";
         public const string STATUS_TURNS_LEFT = "status.info.turns_left";
         public const string STATUS_ACTIONS_LEFT = "status.info.actions_left";
@@ -135,6 +144,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string MESSAGE_STATUS_APPLIED = "message.status_applied";
         public const string MESSAGE_STATUS_BLOCKED = "message.status_blocked";
         public const string MESSAGE_HERO_GUARDED = "message.hero_guarded";
+        public const string MESSAGE_HERO_STATUS = "message.hero_status";
         public const string MESSAGE_HERO_HEALED = "message.hero_healed";
         public const string MESSAGE_COOLDOWNS_CUT = "message.cooldowns_cut";
         public const string MESSAGE_ITEM_TAKEN = "message.item_taken";

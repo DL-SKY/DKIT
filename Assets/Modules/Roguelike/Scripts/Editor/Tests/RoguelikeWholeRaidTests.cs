@@ -29,6 +29,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         private Game _game;
         private Game _restarted;
         private int _throwCount;
+        private bool _wasWithoutAmmo;
         private int _outfitCount;
         private int _itemSkillCount;
 
@@ -50,10 +51,13 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
 
         [TestCase("Warrior", 11, true)]
         [TestCase("Ranger", 12, true)]
-        [TestCase("Mage", 13, true)]
+        [TestCase("Pyromancer", 13, true)]
+        [TestCase("Bard", 14, true)]
+        [TestCase("Cleric", 26, true)]
+        [TestCase("Alchemist", 18, true)]
         [TestCase("Warrior", 21, false)]
         [TestCase("Ranger", 22, false)]
-        [TestCase("Mage", 23, false)]
+        [TestCase("Pyromancer", 23, false)]
         public void RestartBeforeEveryTurnChangesNothing(string classId, int seed, bool isStrong)
         {
             DateTime now = RoguelikeTestClock.START;
@@ -101,6 +105,55 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 Assert.Greater(_itemSkillCount, 0);
                 Assert.Greater(report.Statistics.KillCount, 0);
             }
+        }
+
+        /// <summary>
+        /// For the balance: how often a careful player brings a new mercenary home.
+        /// It is long and is not a test, so it is called by hand after a change of numbers.
+        /// </summary>
+        public static string MeasureBalance(string classId, string raceId, int raidCount)
+        {
+            RoguelikeWholeRaidTests player = new RoguelikeWholeRaidTests();
+            player.SetUp();
+            int homeCount = 0;
+            int depthSum = 0;
+            int emptyCount = 0;
+            for (int seed = 0; seed < raidCount; seed++)
+            {
+                RoguelikeProfile state = player.PlayRaid(classId, raceId, seed, out int depth);
+                depthSum += depth;
+                if (player._wasWithoutAmmo)
+                    emptyCount++;
+
+                if (state.Reports.Exists(report => report.IsHome))
+                    homeCount++;
+            }
+
+            return $"{classId} {raceId}: home {homeCount * 100 / raidCount}%, floor {(float)depthSum / raidCount:0.0}, without ammo {emptyCount * 100 / raidCount}%";
+        }
+
+        private RoguelikeProfile PlayRaid(string classId, string raceId, int seed, out int depth)
+        {
+            _throwCount = 0;
+            _wasWithoutAmmo = false;
+            _game = new Game(_definitions, new RoguelikeMemorySaveManager());
+            _game.Start(classId, 1000 + seed, 0, raceId: raceId);
+            HashSet<Vector2Int> visited = new HashSet<Vector2Int>();
+            System.Random random = new System.Random(seed);
+            depth = 1;
+            for (int turn = 0; turn < MAX_TURNS && _game.Raid != null; turn++)
+            {
+                if (_game.Raid.Depth != depth)
+                {
+                    depth = _game.Raid.Depth;
+                    visited.Clear();
+                }
+
+                _wasWithoutAmmo |= _game.Calculator.Calculate(_game.State.Characters[0]).EmptyWeaponKinds.Count > 0;
+                ChooseCarefully(visited, random)(_game);
+            }
+
+            return _game.State;
         }
 
         [Test]
@@ -188,12 +241,12 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 return game => game.Logic.TryChooseReward(option);
             }
 
-            RoguelikeSkillInfo skill = _game.Logic.GetSkills().Find(info => info.CanUse && info.Id != "Leap");
+            RoguelikeSkillInfo skill = _game.Logic.GetSkills().Find(info => info.CanUse && IsSkillUseful(info.Id));
             if (skill.Id != null)
                 return game => game.Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.UseSkill, 0, skill.Id));
 
             string wornUid = _game.Logic.GetActivations()
-                .Find(info => info.CanUse && info.Kind == RoguelikeActivationKind.Skill && info.SkillId != "Leap").ItemUid;
+                .Find(info => info.CanUse && info.Kind == RoguelikeActivationKind.Skill && IsSkillUseful(info.SkillId)).ItemUid;
             if (wornUid != null)
             {
                 _itemSkillCount++;
@@ -257,6 +310,79 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             }
 
             return game => game.Execute(RoguelikeHeroCommand.Wait);
+        }
+
+        // Saves potions, wears the best things and does not wander. The rest is the same as for the simple player.
+        private Func<Game, bool> ChooseCarefully(HashSet<Vector2Int> visited, System.Random random)
+        {
+            RoguelikeCharacterState hero = _game.State.Characters[0];
+            RoguelikeCharacterStats stats = _game.Calculator.Calculate(hero);
+            bool isFight = _game.Logic.TryGetTarget(out _);
+            if (!_game.Logic.CanChooseReward())
+            {
+                bool isWeak = _game.Raid.Hero.Health * 2 < stats.MaxHealth;
+                RoguelikeItemState useful = hero.Items.Find(item => _game.Logic.CanDrink(item.Uid)
+                    && (_definitions.Items[item.ItemId].Potion.Heal != null ? isWeak : isFight));
+                if (useful != null)
+                    return game => game.Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.UseItem, itemUid: useful.Uid));
+
+                RoguelikeItemState better = isFight ? null : hero.Items.Find(item => _game.Logic.CanEquip(item.Uid) && IsBetter(hero, stats, item));
+                if (better != null)
+                    return game => game.Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.Equip, itemUid: better.Uid));
+
+                bool isNear = _game.Raid.Enemies.Exists(enemy => (enemy.Cell.ToVector() - _game.Raid.Hero.Cell.ToVector()).sqrMagnitude == 1);
+                if (!isFight && !isNear)
+                {
+                    // Only the way is left, without random steps and changes.
+                    _throwCount = MAX_THROWS;
+                    if (_game.Travel.IsAtDescent())
+                        return game => game.Travel.IsLastLevel() ? game.Travel.TryLeave() : game.Travel.TryDescend();
+
+                    Vector2Int cell = _game.Raid.Hero.Cell.ToVector();
+                    visited.Add(cell);
+                    Vector2Int? next = FindStep(cell, visited);
+                    foreach (RoguelikeHeroCommand command in new[]
+                        { RoguelikeHeroCommand.StepForward, RoguelikeHeroCommand.StepRight, RoguelikeHeroCommand.StepBack, RoguelikeHeroCommand.StepLeft })
+                    {
+                        int turns = Array.IndexOf(
+                            new[] { RoguelikeHeroCommand.StepForward, RoguelikeHeroCommand.StepRight, RoguelikeHeroCommand.StepBack, RoguelikeHeroCommand.StepLeft }, command);
+                        if (next.HasValue && _game.Raid.Hero.Facing.Turn(turns).ToOffset() == next.Value - cell && IsStep(command))
+                        {
+                            // The player looks where it goes.
+                            return command == RoguelikeHeroCommand.StepForward
+                                ? game => game.Execute(command)
+                                : game => game.Execute(turns == 3 ? RoguelikeHeroCommand.TurnLeft : RoguelikeHeroCommand.TurnRight);
+                        }
+                    }
+                }
+            }
+
+            return Choose(visited, random);
+        }
+
+        private bool IsBetter(RoguelikeCharacterState hero, RoguelikeCharacterStats stats, RoguelikeItemState item)
+        {
+            RoguelikeItemDef definition = _definitions.Items[item.ItemId];
+            if (definition.Weapon == null)
+            {
+                RoguelikeItemState worn = hero.FindEquipped("Body");
+                return definition.SlotTypes.Contains(RoguelikeSlotType.Body)
+                    && definition.ArmorClass > (worn == null ? 0 : _definitions.Items[worn.ItemId].ArmorClass);
+            }
+
+            RoguelikeWeaponStats held = stats.Weapons[0];
+            return definition.SlotCount == 1
+                && definition.Weapon.Kind == held.Kind
+                && definition.Weapon.AttackStats.Max(stat => stats.Stats.Get(stat)) >= held.AttackBonus
+                && RoguelikeDamage.TryParse(definition.Weapon.Damage, out RoguelikeDamage damage, out _)
+                && damage.Max > held.Damage.Max;
+        }
+
+        // A bonus is spent only in a fight.
+        private bool IsSkillUseful(string skillId)
+        {
+            RoguelikeSkillDef skill = _definitions.Skills[skillId];
+            return skill.Shape != RoguelikeSkillShape.Leap && (skill.SelfStatus == null || _game.Logic.TryGetTarget(out _));
         }
 
         private bool IsStep(RoguelikeHeroCommand command)
@@ -380,9 +506,9 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             }
 
             /// <param name="bodyItemId">Worn instead of the first thing on the body. Null keeps it.</param>
-            public void Start(string classId, int seed, int health, string bodyItemId = null)
+            public void Start(string classId, int seed, int health, string bodyItemId = null, string raceId = "Human")
             {
-                RoguelikeCharacterState character = new RoguelikeCharacterFactory(_definitions).Create(classId, "Human");
+                RoguelikeCharacterState character = new RoguelikeCharacterFactory(_definitions).Create(classId, raceId);
                 if (bodyItemId != null)
                     character.FindEquipped("Body").ItemId = bodyItemId;
 

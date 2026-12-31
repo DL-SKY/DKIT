@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Modules.Roguelike.Scripts.Implementation.Characters;
@@ -156,6 +157,27 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
 
             Assert.AreEqual(1, stats.BackpackUsed);
             Assert.AreEqual(8, stats.ArmorClass);
+        }
+
+        [Test]
+        public void ItemThatIsForOthersNowIsTakenOffOnLoad()
+        {
+            RoguelikeCharacterFactory factory = new RoguelikeCharacterFactory(_definitions);
+            RoguelikeCharacterState warrior = factory.Create("Warrior", "Human");
+            string shield = warrior.Equipment["LeftHand"];
+            string sword = warrior.Equipment["RightHand"];
+            RoguelikeEquipmentRules rules = new RoguelikeEquipmentRules(_definitions, new RoguelikeCharacterCalculator(_definitions));
+            CollectionAssert.IsEmpty(rules.FindLost(warrior));
+
+            _definitions.Items["WoodenShield"].Classes = new List<string> { "Pyromancer" };
+            Profile.Characters.Add(warrior);
+            _stateManager.TakeOffLostItems(rules);
+            Assert.IsFalse(warrior.IsEquipped(shield));
+            Assert.IsNotNull(warrior.FindItem(shield));
+            Assert.IsTrue(warrior.IsEquipped(sword));
+
+            // A new one gets it into the backpack.
+            Assert.IsFalse(factory.Create("Warrior", "Human").Equipment.ContainsKey("LeftHand"));
         }
 
         [Test]

@@ -103,7 +103,8 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         {
             return kind != RoguelikeTurnEventKind.EnemyMoved
                 && kind != RoguelikeTurnEventKind.ItemTaken
-                && kind != RoguelikeTurnEventKind.HeroHealed;
+                && kind != RoguelikeTurnEventKind.HeroHealed
+                && kind != RoguelikeTurnEventKind.HeroStatusApplied;
         }
 
         private void Execute(RoguelikeHeroAction action)

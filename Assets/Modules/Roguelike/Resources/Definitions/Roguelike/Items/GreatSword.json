@@ -6,6 +6,9 @@
     "Hand"
   ],
   "SlotCount": 2,
+  "Classes": [
+    "Warrior"
+  ],
   "ArmorClass": 0,
   "Weapon": {
     "Damage": "1+2d4",

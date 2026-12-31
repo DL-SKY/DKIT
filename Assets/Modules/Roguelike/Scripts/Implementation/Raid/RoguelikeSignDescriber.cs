@@ -110,6 +110,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             if (definition.ArmorClass != 0)
                 parts.Add(_localization.Get(RoguelikeTextKeys.STATUS_ARMOR, definition.ArmorClass.ToString("+0;-0")));
 
+            if (definition.AttackBonus != 0)
+                parts.Add(_localization.Get(RoguelikeTextKeys.STATUS_ATTACK, definition.AttackBonus.ToString("+0;-0")));
+
             if (definition.NextStatus != null && _definitions.Statuses.TryGetValue(definition.NextStatus, out RoguelikeStatusDef next))
                 parts.Add(_localization.Get(RoguelikeTextKeys.STATUS_NEXT, _localization.Get(next.Name), next.Turns));
 

@@ -1,0 +1,17 @@
+{
+  "Name": "skill.heal.name",
+  "Description": "skill.heal.description",
+  "Sprite": "Skills/Roguelike/Heal",
+  "Cooldown": 12,
+  "Shape": "Self",
+  "Range": 1,
+  "Shots": 1,
+  "Damage": null,
+  "AttackStats": [],
+  "IsSureHit": false,
+  "WeaponKinds": [],
+  "Status": null,
+  "Heal": "3+2d4",
+  "HealLimit": 60,
+  "Shot": null
+}

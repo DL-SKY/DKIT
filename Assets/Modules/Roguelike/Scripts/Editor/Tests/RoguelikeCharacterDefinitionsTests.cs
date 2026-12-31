@@ -103,10 +103,11 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         public void RecordWithoutRequiredFieldDoesNotLoad()
         {
             AssertFieldIsRequired<RoguelikeRulesDef>("{}", "BackpackSlots");
-            AssertFieldIsRequired<RoguelikeRaceDef>("{ }", "Slots");
-            AssertFieldIsRequired<RoguelikeRaceDef>("{ \"Slots\": [ { \"Id\": \"Body\" } ] }", "Type");
-            AssertFieldIsRequired<RoguelikeRaceDef>("{ \"Slots\": [], \"Male\": { \"Names\": [] } }", "Portraits");
-            AssertFieldIsRequired<RoguelikeRaceDef>("{ \"Slots\": [], \"Male\": { \"Names\": [], \"Portraits\": [] } }", "Female");
+            AssertFieldIsRequired<RoguelikeRaceDef>("{ }", "Name");
+            AssertFieldIsRequired<RoguelikeRaceDef>("{ \"Name\": \"race\" }", "Slots");
+            AssertFieldIsRequired<RoguelikeRaceDef>("{ \"Name\": \"race\", \"Slots\": [ { \"Id\": \"Body\" } ] }", "Type");
+            AssertFieldIsRequired<RoguelikeRaceDef>("{ \"Name\": \"race\", \"Slots\": [], \"Male\": { \"Names\": [] } }", "Portraits");
+            AssertFieldIsRequired<RoguelikeRaceDef>("{ \"Name\": \"race\", \"Slots\": [], \"Male\": { \"Names\": [], \"Portraits\": [] } }", "Female");
             AssertFieldIsRequired<RoguelikeClassDef>("{ \"Stats\": { \"Strength\": 1, \"Dexterity\": 1, \"Magic\": 1 } }", "Luck");
             AssertFieldIsRequired<RoguelikeItemDef>("{ \"Type\": \"Weapon\", \"Weapon\": { \"Damage\": \"d4\", \"Range\": 1 } }", "AttackStats");
         }
@@ -187,12 +188,18 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         public void StartingItemsMustFitTheBackpack()
         {
             RoguelikeClassDef warrior = _definitions.Classes["Warrior"];
-            // The hands and the body are taken, 12 + 2 more items fill the backpack.
+            // The hands and the body are taken, 12 + 2 more items fill the backpack. Only races that do not change its size are left.
+            foreach (string raceId in new[] { "Gnome", "Tengu" })
+                _definitions.Races[raceId].Perks.Clear();
+
             for (int i = 0; i < 14; i++)
                 warrior.StartingItems.Add(new RoguelikeStartingItemDef { Id = "Sword", Count = 1 });
 
             AssertCatalogIssues(() => { });
-            AssertCatalogIssues(() => warrior.StartingItems.Add(new RoguelikeStartingItemDef { Id = "Sword", Count = 1 }), "15 starting items");
+            // Every race has the same slots.
+            AssertCatalogIssues(
+                () => warrior.StartingItems.Add(new RoguelikeStartingItemDef { Id = "Sword", Count = 1 }),
+                _definitions.Races.Select(race => "15 starting items").ToArray());
         }
 
         [Test]
@@ -212,6 +219,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         public void BrokenLooksAreReported()
         {
             RoguelikeRaceDef human = _definitions.Races["Human"];
+            AssertCatalogIssues(() => human.Name = " ", "Name is empty");
             AssertCatalogIssues(() => human.Male.Names.Clear(), "Male Names is empty");
             AssertCatalogIssues(() => human.Female.Portraits.Clear(), "Female Portraits is empty");
             AssertCatalogIssues(() => human.Female.Names[0] = " ", "Female Names has an empty value");
@@ -227,7 +235,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeItemDef sword = _definitions.Items["Sword"];
             RoguelikeItemDef armor = _definitions.Items["LeatherArmor"];
             AssertCatalogIssues(() => sword.SlotCount = 0, "SlotCount");
-            AssertCatalogIssues(() => sword.SlotCount = 3, "no race has 3");
+            AssertCatalogIssues(() => sword.SlotCount = 3, "no race that may wear it has 3");
             AssertCatalogIssues(() => armor.SlotTypes.Clear(), "SlotTypes is empty");
             AssertCatalogIssues(() => armor.SlotTypes[0] = (RoguelikeSlotType)99, "unknown type '99'");
             AssertCatalogIssues(() => armor.Type = RoguelikeItemType.None, "Type is missing or unknown");
@@ -241,6 +249,12 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             AssertCatalogIssues(() => sword.HandPrefab = "Items/Nope", "HandPrefab 'Items/Nope' was not found");
             AssertCatalogIssues(() => armor.HandPrefab = "Items/Roguelike/Held/Sword", "only an item for a hand");
             AssertCatalogIssues(() => armor.Price = -1, "Price");
+            AssertCatalogIssues(() => armor.Races = new List<string> { "Nobody" }, "no race that may wear it", "Races: 'Nobody' does not exist");
+            AssertCatalogIssues(
+                () => _definitions.Items["ChainMail"].Classes = new List<string> { "Cleric", "Runeblade", "Nobody", null },
+                "Classes: 'Nobody' does not exist",
+                "Classes: '' does not exist",
+                "starting item 'ChainMail' is not for this class");
         }
 
         /// <summary>

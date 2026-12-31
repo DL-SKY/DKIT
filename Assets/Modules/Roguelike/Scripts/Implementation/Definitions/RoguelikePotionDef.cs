@@ -14,5 +14,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         /// <summary>Percent taken from the rest of every cooldown. What is left is rounded down. Zero when the potion does not touch them.</summary>
         public int CooldownCut;
+
+        /// <summary>Id of the status that the hero gets. Null when there is none.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public string Status;
     }
 }

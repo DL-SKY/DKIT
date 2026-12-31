@@ -1,0 +1,12 @@
+{
+  "Name": "status.cursed.name",
+  "Description": "status.cursed.description",
+  "Sprite": "Statuses/Roguelike/Cursed",
+  "Turns": 5,
+  "Damage": null,
+  "ArmorClass": -3,
+  "AttackBonus": -2,
+  "SkipsAction": false,
+  "NextStatus": null,
+  "BlockedBy": []
+}

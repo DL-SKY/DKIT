@@ -1,0 +1,28 @@
+{
+  "Type": "Weapon",
+  "Name": "item.holy_mace.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Hand"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Weapon": {
+    "Damage": "3+d3",
+    "AttackStats": [
+      "Strength",
+      "Magic"
+    ],
+    "Range": 1,
+    "Kind": "Melee",
+    "Ammo": null,
+    "AmmoPerShot": 0,
+    "Shot": null
+  },
+  "Activation": {
+    "Kind": "Attack"
+  },
+  "Sprite": "Items/Roguelike/HolyMace",
+  "HandPrefab": "Items/Roguelike/Held/HolyMace",
+  "Price": 60
+}

@@ -1,0 +1,11 @@
+{
+  "Name": "status.barkskin.name",
+  "Description": "status.barkskin.description",
+  "Sprite": "Statuses/Roguelike/Barkskin",
+  "Turns": 6,
+  "Damage": null,
+  "ArmorClass": 3,
+  "SkipsAction": false,
+  "NextStatus": null,
+  "BlockedBy": []
+}

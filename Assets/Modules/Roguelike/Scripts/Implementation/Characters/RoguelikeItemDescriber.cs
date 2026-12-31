@@ -47,6 +47,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 : classId;
         }
 
+        public string GetRaceName(string raceId)
+        {
+            return raceId != null && _definitions.Races.TryGetValue(raceId, out RoguelikeRaceDef definition)
+                ? _localization.Get(definition.Name)
+                : raceId;
+        }
+
         /// <summary>The four stats in one line.</summary>
         public string DescribeStats(RoguelikeStatsDef stats)
         {
@@ -59,13 +66,24 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             List<string> parts = new List<string> { _localization.Get(definition.Description) };
             if (definition.Shape == RoguelikeSkillShape.Leap)
                 parts.Add(_localization.Get(RoguelikeTextKeys.SKILL_LEAP_RANGE, definition.Range));
-            else
+            else if (definition.Shape != RoguelikeSkillShape.Self)
                 parts.Add(definition.Damage == null
                     ? _localization.Get(RoguelikeTextKeys.SKILL_WEAPON_DAMAGE)
                     : _localization.Get(RoguelikeTextKeys.SKILL_DAMAGE, definition.Damage));
 
-            if (definition.Shape == RoguelikeSkillShape.Target || definition.Shape == RoguelikeSkillShape.Line)
+            if (RoguelikeTargeting.HasChosenTarget(definition) || definition.Shape == RoguelikeSkillShape.Line)
                 parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_RANGE, definition.Range));
+
+            if (definition.AmmoPerShot > 0)
+                parts.Add(_localization.Get(RoguelikeTextKeys.SKILL_AMMO, definition.AmmoPerShot));
+
+            if (definition.Heal != null)
+                parts.Add(definition.HealLimit == 100
+                    ? _localization.Get(RoguelikeTextKeys.SKILL_HEAL_FULL, definition.Heal)
+                    : _localization.Get(RoguelikeTextKeys.SKILL_HEAL, definition.Heal, definition.HealLimit));
+
+            if (definition.SelfStatus != null)
+                parts.Add(DescribeStatus(definition.SelfStatus));
 
             parts.Add(_localization.Get(RoguelikeTextKeys.SKILL_COOLDOWN, cooldown));
             return string.Join(" ", parts);
@@ -118,10 +136,44 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                     ? _localization.Get(RoguelikeTextKeys.ITEM_COOLDOWN_FULL)
                     : _localization.Get(RoguelikeTextKeys.ITEM_COOLDOWN_CUT, potion.CooldownCut));
 
+            if (potion?.Status != null)
+                parts.Add(DescribeStatus(potion.Status));
+
             if (item.Type == RoguelikeItemType.Ammo)
                 parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_STACK, item.StackSize));
 
+            if (item.Classes?.Count > 0)
+                parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_CLASSES, string.Join(", ", item.Classes.Select(GetClassName))));
+
+            if (item.Races?.Count > 0)
+                parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_RACES, string.Join(", ", item.Races.Select(GetRaceName))));
+
             return string.Join(" ", parts);
+        }
+
+        // What the hero gets from a skill or a potion. Empty for a status without a definition.
+        private string DescribeStatus(string statusId)
+        {
+            if (!_definitions.Statuses.TryGetValue(statusId, out RoguelikeStatusDef status))
+                return string.Empty;
+
+            List<string> parts = new List<string> { _localization.Get(RoguelikeTextKeys.SKILL_SELF_STATUS, _localization.Get(status.Name), status.Turns) };
+            if (status.AttackBonus != 0)
+                parts.Add(_localization.Get(RoguelikeTextKeys.STATUS_ATTACK, status.AttackBonus.ToString("+0;-0")));
+
+            if (status.ArmorClass != 0)
+                parts.Add(_localization.Get(RoguelikeTextKeys.STATUS_ARMOR, status.ArmorClass.ToString("+0;-0")));
+
+            return string.Join(" ", parts);
+        }
+
+        /// <summary>Key of the text why a thing cannot be put on.</summary>
+        public static string GetRefusalKey(bool isFor, bool hasSlots)
+        {
+            if (!isFor)
+                return RoguelikeTextKeys.COMMON_NOT_FOR_YOU;
+
+            return hasSlots ? RoguelikeTextKeys.COMMON_BACKPACK_FULL : RoguelikeTextKeys.COMMON_NO_SLOT;
         }
 
         /// <summary>Empty when the thing can be used.</summary>
@@ -142,6 +194,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                     return _localization.Get(RoguelikeTextKeys.BLOCK_TARGET_FAR);
                 case RoguelikeBlockReason.NoWay:
                     return _localization.Get(RoguelikeTextKeys.BLOCK_NO_WAY);
+                case RoguelikeBlockReason.Healthy:
+                    return _localization.Get(RoguelikeTextKeys.BLOCK_HEALTHY);
                 default:
                     return string.Empty;
             }

@@ -1,0 +1,22 @@
+{
+  "Name": "perk.orc_blood.name",
+  "Description": "perk.orc_blood.description",
+  "Sprite": "Perks/Roguelike/OrcBlood",
+  "Weight": 0,
+  "MinLevel": 1,
+  "Classes": [],
+  "Stats": {
+    "Strength": 0,
+    "Dexterity": 0,
+    "Magic": -1,
+    "Luck": 0
+  },
+  "MaxHealth": 6,
+  "ArmorClass": 0,
+  "BackpackSlots": 0,
+  "CooldownCut": 0,
+  "AmmoLeftChance": 0,
+  "HealEvery": 0,
+  "HealAmount": 0,
+  "HealLimit": 0
+}

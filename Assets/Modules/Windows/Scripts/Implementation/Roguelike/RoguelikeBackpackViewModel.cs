@@ -18,6 +18,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private readonly RoguelikeStateManager _stateManager;
         private readonly RoguelikeLevelPresenter _presenter;
         private readonly RoguelikeHeroLogic _heroLogic;
+        private readonly RoguelikeStatusLogic _statusLogic;
         private readonly RoguelikeCharacterCalculator _calculator;
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeItemDescriber _describer;
@@ -50,6 +51,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeStateManager stateManager,
             RoguelikeLevelPresenter presenter,
             RoguelikeHeroLogic heroLogic,
+            RoguelikeStatusLogic statusLogic,
             RoguelikeCharacterCalculator calculator,
             RoguelikeDefinitionsManager definitions,
             RoguelikeItemDescriber describer,
@@ -58,6 +60,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _stateManager = stateManager;
             _presenter = presenter;
             _heroLogic = heroLogic;
+            _statusLogic = statusLogic;
             _calculator = calculator;
             _definitions = definitions;
             _describer = describer;
@@ -119,7 +122,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             Items = character.Items.Where(item => !worn.Exists(info => info.Uid == item.Uid)).Select(item => CreateInfo(item, null)).ToList();
             Size = stats.BackpackSize;
             Title = _localization.Get(RoguelikeTextKeys.BACKPACK_TITLE, stats.BackpackUsed, stats.BackpackSize);
-            HeroText = _localization.Get(RoguelikeTextKeys.BACKPACK_HERO, raid.Hero.Health, stats.MaxHealth, stats.ArmorClass, raid.Gold)
+            int armorClass = stats.ArmorClass + _statusLogic.GetArmorClass(raid.Hero);
+            HeroText = _localization.Get(RoguelikeTextKeys.BACKPACK_HERO, raid.Hero.Health, stats.MaxHealth, armorClass, raid.Gold)
                 + "\n" + _describer.DescribeStats(stats.Stats);
             if (stats.Perks.Count > 0)
                 HeroText += "\n" + string.Join(", ", stats.Perks.Select(perk => _localization.Get(perk.Name)));
@@ -150,13 +154,14 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             IsPotion = definition?.Potion != null;
             CanDrink = _heroLogic.CanDrink(item.Uid);
             if (IsPotion && !CanDrink)
-                SelectedText += " " + _localization.Get(RoguelikeTextKeys.BACKPACK_DRINK_USELESS);
+                SelectedText += " " + _localization.Get(
+                    _heroLogic.IsFor(item.ItemId) ? RoguelikeTextKeys.BACKPACK_DRINK_USELESS : RoguelikeTextKeys.COMMON_NOT_FOR_YOU);
 
             if (character.IsEquipped(item.Uid))
                 SetAction(RoguelikeHeroCommand.TakeOff, _localization.Get(RoguelikeTextKeys.COMMON_TAKE_OFF), _heroLogic.CanTakeOff(item.Uid));
             else if (definition != null && definition.SlotCount > 0)
                 SetAction(RoguelikeHeroCommand.Equip, _localization.Get(RoguelikeTextKeys.COMMON_EQUIP), _heroLogic.CanEquip(item.Uid),
-                    _heroLogic.HasSlotsFor(item.ItemId) ? RoguelikeTextKeys.COMMON_BACKPACK_FULL : RoguelikeTextKeys.COMMON_NO_SLOT);
+                    RoguelikeItemDescriber.GetRefusalKey(_heroLogic.IsFor(item.ItemId), _heroLogic.HasSlotsFor(item.ItemId)));
         }
 
         private void SetAction(RoguelikeHeroCommand command, string title, bool canAct, string refusalKey = RoguelikeTextKeys.COMMON_BACKPACK_FULL)

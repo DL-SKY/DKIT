@@ -76,7 +76,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeCharacterCalculator calculator = new RoguelikeCharacterCalculator(definitions);
             RoguelikeBackpackLogic backpackLogic = new RoguelikeBackpackLogic(definitions, calculator);
             RoguelikeHeroItemLogic itemLogic = new RoguelikeHeroItemLogic(
-                definitions, calculator, backpackLogic, new RoguelikeFloorLogic(backpackLogic), new RoguelikeLootFactory(definitions), maps);
+                definitions, calculator, backpackLogic, new RoguelikeFloorLogic(backpackLogic), new RoguelikeLootFactory(definitions), maps, statusLogic);
             RoguelikeEquipmentRules equipmentRules = new RoguelikeEquipmentRules(definitions, calculator);
             RoguelikeRewardLogic rewardLogic = new RoguelikeRewardLogic(definitions, calculator);
             RoguelikeTurnLogic turnLogic = new RoguelikeTurnLogic(

@@ -1,0 +1,17 @@
+{
+  "Type": "Armor",
+  "Name": "item.bark_mantle.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Body"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 2,
+  "Activation": {
+    "Kind": "Skill",
+    "Skill": "Barkskin",
+    "Cooldown": 15
+  },
+  "Sprite": "Items/Roguelike/BarkMantle",
+  "Price": 80
+}

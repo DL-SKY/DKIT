@@ -38,13 +38,16 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (perk.AmmoLeftChance < 0 || perk.AmmoLeftChance > 100)
                 issues.Add(prefix + "AmmoLeftChance must be from 0 to 100.");
 
+            if (perk.CritChance < 0 || perk.CritChance > 100)
+                issues.Add(prefix + "CritChance must be from 0 to 100.");
+
             if (perk.HealEvery < 0 || (perk.HealEvery > 0 && (perk.HealAmount < 1 || perk.HealLimit < 1 || perk.HealLimit > 100)))
                 issues.Add(prefix + "a healing perk needs HealEvery and HealAmount of at least 1 and HealLimit from 1 to 100.");
 
             RoguelikeStatsDef stats = perk.Stats;
             bool isUseful = stats.Strength != 0 || stats.Dexterity != 0 || stats.Magic != 0 || stats.Luck != 0
                 || perk.MaxHealth != 0 || perk.ArmorClass != 0 || perk.BackpackSlots != 0 || perk.CooldownCut != 0
-                || perk.AmmoLeftChance != 0 || perk.HealEvery != 0;
+                || perk.AmmoLeftChance != 0 || perk.CritChance != 0 || perk.HealEvery != 0;
             if (!isUseful)
                 issues.Add(prefix + "the perk does nothing.");
         }

@@ -67,7 +67,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             // The text was checked when the raid was started or continued.
             RoguelikeDamage.TryParse(definition.Damage, out RoguelikeDamage damage, out _);
             int armorClass = context.Stats.ArmorClass + _statusLogic.GetArmorClass(context.Raid.Hero) + context.GuardArmorClass;
-            RoguelikeAttack attack = RoguelikeAttack.Roll(context.Random, definition.AttackBonus, armorClass, damage, 0, false);
+            int attackBonus = definition.AttackBonus + _statusLogic.GetAttackBonus(enemy);
+            RoguelikeAttack attack = RoguelikeAttack.Roll(context.Random, attackBonus, armorClass, damage, 0, false);
             if (attack.IsHit)
                 context.DamageHero(enemy.Id, attack.Damage);
             else

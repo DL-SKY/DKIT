@@ -1,0 +1,56 @@
+{
+  "Name": "class.alchemist.name",
+  "Stats": {
+    "Strength": -1,
+    "Dexterity": 2,
+    "Magic": 0,
+    "Luck": 0
+  },
+  "MaxHealth": 20,
+  "HealthPerLevel": 3,
+  "BaseArmorClass": 6,
+  "StartingItems": [
+    {
+      "Id": "Bombs",
+      "Count": 1
+    },
+    {
+      "Id": "LeatherArmor",
+      "Count": 1
+    },
+    {
+      "Id": "HealingPotion",
+      "Count": 1
+    },
+    {
+      "Id": "Gunpowder",
+      "Count": 70
+    }
+  ],
+  "Skills": [
+    "FireBomb",
+    "Mutagen"
+  ],
+  "Levels": [
+    {
+      "Experience": 15,
+      "Reward": "PerkChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 40,
+      "Reward": "StatChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 75,
+      "Reward": "PerkChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 120,
+      "Reward": "Skill",
+      "RewardId": "AcidBomb"
+    }
+  ]
+}

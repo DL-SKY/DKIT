@@ -1,0 +1,16 @@
+{
+  "Name": "skill.inspire.name",
+  "Description": "skill.inspire.description",
+  "Sprite": "Skills/Roguelike/Inspire",
+  "Cooldown": 10,
+  "Shape": "Self",
+  "Range": 1,
+  "Shots": 1,
+  "Damage": null,
+  "AttackStats": [],
+  "IsSureHit": false,
+  "WeaponKinds": [],
+  "Status": null,
+  "SelfStatus": "Inspired",
+  "Shot": null
+}

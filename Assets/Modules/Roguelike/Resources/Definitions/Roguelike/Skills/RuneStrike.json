@@ -1,0 +1,20 @@
+{
+  "Name": "skill.rune_strike.name",
+  "Description": "skill.rune_strike.description",
+  "Sprite": "Skills/Roguelike/RuneStrike",
+  "Cooldown": 4,
+  "Shape": "Target",
+  "Range": 1,
+  "Shots": 1,
+  "Damage": "2+2d4",
+  "AttackStats": [
+    "Strength",
+    "Magic"
+  ],
+  "IsSureHit": false,
+  "WeaponKinds": [
+    "Melee"
+  ],
+  "Status": null,
+  "Shot": null
+}

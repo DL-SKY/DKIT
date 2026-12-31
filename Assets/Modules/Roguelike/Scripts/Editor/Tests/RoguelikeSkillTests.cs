@@ -114,7 +114,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [Test]
         public void CooldownIsCountedInTurnsAndSurvivesARestart()
         {
-            Start("Mage", HALL, Sleeper(1, 3, 2));
+            Start("Pyromancer", HALL, Sleeper(1, 3, 2));
             Enemy.Health = 1000;
             Skill("FireBolt");
             Assert.AreEqual(3, Raid.GetCooldown("FireBolt"));
@@ -134,7 +134,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [Test]
         public void FireWaveBurnsThreeCellsAndNeverMisses()
         {
-            Start("Mage", HALL, Sleeper(1, 2, 1), Sleeper(2, 2, 2), Sleeper(3, 2, 3), Sleeper(4, 3, 2));
+            Start("Pyromancer", HALL, Sleeper(1, 2, 1), Sleeper(2, 2, 2), Sleeper(3, 2, 3), Sleeper(4, 3, 2));
             _definitions.Enemies["Slime"].ArmorClass = 1000;
             // A killed enemy does not burn, so nobody may die from the wave.
             Raid.Enemies.ForEach(enemy => enemy.Health = 1000);
@@ -148,7 +148,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [Test]
         public void BurningHurtsThreeTimesFromTheNextTurnAndWeakensTheArmor()
         {
-            Start("Mage", HALL, Sleeper(1, 4, 2));
+            Start("Pyromancer", HALL, Sleeper(1, 4, 2));
             Enemy.Health = 1000;
             _definitions.Skills["FireBolt"].IsSureHit = true;
             _logic.TryGetTarget(out RoguelikeTarget before);
@@ -170,7 +170,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [Test]
         public void SureHitOfASkillDoesNotTakeAwayTheOneAfterMisses()
         {
-            Start("Mage", HALL, Sleeper(1, 4, 2));
+            Start("Pyromancer", HALL, Sleeper(1, 4, 2));
             Enemy.Health = 1000;
             _definitions.Skills["FireBolt"].IsSureHit = true;
             Raid.MissCount = 2;
@@ -186,7 +186,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [Test]
         public void EnemiesDoNotBurnAfterTheHeroHasBurntDown()
         {
-            Start("Mage", HALL, Sleeper(1, 6, 2));
+            Start("Pyromancer", HALL, Sleeper(1, 6, 2));
             Enemy.Statuses.Add(new RoguelikeStatusState { StatusId = "Burning", TurnsLeft = 3 });
             Raid.Hero.Statuses.Add(new RoguelikeStatusState { StatusId = "Burning", TurnsLeft = 3 });
             Raid.Hero.Health = 1;
@@ -198,7 +198,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [Test]
         public void FireCanKill()
         {
-            Start("Mage", HALL, Sleeper(1, 6, 2));
+            Start("Pyromancer", HALL, Sleeper(1, 6, 2));
             Enemy.Health = 2;
             Enemy.Statuses.Add(new RoguelikeStatusState { StatusId = "Burning", TurnsLeft = 3 });
             CollectionAssert.AreEqual(
@@ -358,7 +358,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [Test]
         public void SkillWithALongerReachShowsItsTarget()
         {
-            Start("Mage", HALL, Sleeper(1, 5, 2));
+            Start("Pyromancer", HALL, Sleeper(1, 5, 2));
             Assert.IsTrue(_logic.TryGetTarget(out RoguelikeTarget target));
             Assert.IsFalse(target.CanAttack);
             // The target stays while the skill gets ready.
@@ -380,14 +380,14 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [Test]
         public void FireWaveDoesNotGoThroughACorner()
         {
-            Start("Mage", new[] { "#####", "##..#", "#<#.#", "#...#", "#####" }, Sleeper(1, 2, 1), Sleeper(2, 2, 3));
+            Start("Pyromancer", new[] { "#####", "##..#", "#<#.#", "#...#", "#####" }, Sleeper(1, 2, 1), Sleeper(2, 2, 3));
             CollectionAssert.AreEqual(new[] { 2 }, Ids(Skill("FireWave"), RoguelikeTurnEventKind.EnemyDamaged));
         }
 
         [Test]
         public void TurnsGoOnWhileTheDiskIsFull()
         {
-            Start("Mage", HALL);
+            Start("Pyromancer", HALL);
             _saves.IsBroken = true;
             LogAssert.ignoreFailingMessages = true;
             for (int i = 1; i <= 25; i++)
@@ -405,7 +405,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [Test]
         public void RestOnTheDescentIsNotInterrupted()
         {
-            Start("Mage", new[] { "#####", "#<>.#", "#####" });
+            Start("Pyromancer", new[] { "#####", "#<>.#", "#####" });
             Assert.IsTrue(Execute(RoguelikeHeroCommand.StepForward).StopsWalking);
             Assert.IsFalse(Execute(RoguelikeHeroCommand.Wait).StopsWalking);
         }
@@ -413,7 +413,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [Test]
         public void DescentIsATurnForCooldowns()
         {
-            Start("Mage", HALL);
+            Start("Pyromancer", HALL);
             Raid.Cooldowns["FireBolt"] = 3;
             Descend();
             Assert.AreEqual(2, Raid.GetCooldown("FireBolt"));
@@ -453,7 +453,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
 
         [TestCase("Warrior", 12, 32)]
         [TestCase("Ranger", 9, 20)]
-        [TestCase("Mage", 7, 16)]
+        [TestCase("Pyromancer", 7, 16)]
         public void ClassesStartWithTheNumbersOfTheDesign(string classId, int armorClass, int health)
         {
             RoguelikeCharacterStats stats = new RoguelikeCharacterCalculator(_definitions)

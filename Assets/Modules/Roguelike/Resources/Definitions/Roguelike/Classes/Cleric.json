@@ -1,27 +1,27 @@
 {
-  "Name": "class.mage.name",
+  "Name": "class.cleric.name",
   "Stats": {
-    "Strength": -1,
+    "Strength": 1,
     "Dexterity": 0,
-    "Magic": 2,
-    "Luck": 0
+    "Magic": 1,
+    "Luck": -1
   },
-  "MaxHealth": 16,
-  "HealthPerLevel": 3,
+  "MaxHealth": 32,
+  "HealthPerLevel": 4,
   "BaseArmorClass": 6,
   "StartingItems": [
     {
-      "Id": "Staff",
+      "Id": "Mace",
       "Count": 1
     },
     {
-      "Id": "Robe",
+      "Id": "ChainMail",
       "Count": 1
     }
   ],
   "Skills": [
-    "FireBolt",
-    "FireWave"
+    "HolyLight",
+    "Heal"
   ],
   "Levels": [
     {
@@ -42,7 +42,7 @@
     {
       "Experience": 120,
       "Reward": "Skill",
-      "RewardId": "Leap"
+      "RewardId": "Judgement"
     }
   ]
 }

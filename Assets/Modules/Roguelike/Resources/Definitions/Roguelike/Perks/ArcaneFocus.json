@@ -1,0 +1,24 @@
+{
+  "Name": "perk.arcane_focus.name",
+  "Description": "perk.arcane_focus.description",
+  "Sprite": "Perks/Roguelike/ArcaneFocus",
+  "Weight": 1,
+  "MinLevel": 1,
+  "Classes": [
+    "Pyromancer"
+  ],
+  "Stats": {
+    "Strength": 0,
+    "Dexterity": 0,
+    "Magic": 1,
+    "Luck": 0
+  },
+  "MaxHealth": 0,
+  "ArmorClass": 0,
+  "BackpackSlots": 0,
+  "CooldownCut": 0,
+  "AmmoLeftChance": 0,
+  "HealEvery": 0,
+  "HealAmount": 0,
+  "HealLimit": 0
+}

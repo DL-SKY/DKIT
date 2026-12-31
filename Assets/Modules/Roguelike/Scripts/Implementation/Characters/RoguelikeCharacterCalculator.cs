@@ -35,7 +35,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 .Where(item => item != null)
                 .Distinct()
                 .ToList();
-            List<RoguelikePerkDef> perks = character.Perks
+            List<RoguelikePerkDef> perks = race.Perks.Union(character.Perks)
                 .Select(perkId => TryGet(_definitions.Perks, perkId, out RoguelikePerkDef perk) ? perk : null)
                 .Where(perk => perk != null)
                 .ToList();
@@ -48,9 +48,11 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 ArmorClass = characterClass.BaseArmorClass + stats.Dexterity + perks.Sum(perk => perk.ArmorClass),
                 BackpackSize = _definitions.Rules.GetBackpackSize(stats.Strength) + perks.Sum(perk => perk.BackpackSlots),
                 BackpackUsed = character.Items.Count - equipped.Count,
-                AmmoLeftChance = _definitions.Rules.AmmoLeftChance + perks.Sum(perk => perk.AmmoLeftChance),
+                CritChance = _definitions.Rules.GetCritChance(stats.Luck) + perks.Sum(perk => perk.CritChance),
+                AmmoLeftBonus = perks.Sum(perk => perk.AmmoLeftChance),
                 Equipped = equipped,
                 Weapons = new List<RoguelikeWeaponStats>(),
+                EmptyWeaponKinds = new List<RoguelikeWeaponKind>(),
             };
 
             foreach (RoguelikeItemState item in equipped)
@@ -68,11 +70,11 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
 
             string ammo = result.Weapons[0].Ammo;
             result.AmmoLeft = ammo == null ? (int?)null : character.CountItems(ammo);
-            result.Skills = characterClass.Skills.Union(character.Skills)
-                .Select(skillId => TryGet(_definitions.Skills, skillId, out RoguelikeSkillDef skill) ? CreateSkill(result, skill) : null)
+            result.Skills = characterClass.Skills.Union(race.Skills).Union(character.Skills)
+                .Select(skillId => TryGet(_definitions.Skills, skillId, out RoguelikeSkillDef skill) ? CreateSkill(result, character, skill) : null)
                 .Where(skill => skill != null)
                 .ToList();
-            result.ItemSkills = equipped.Select(item => CreateItemSkill(result, item)).Where(skill => skill != null).ToList();
+            result.ItemSkills = equipped.Select(item => CreateItemSkill(result, character, item)).Where(skill => skill != null).ToList();
             return result;
         }
 
@@ -90,14 +92,14 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         }
 
         // Null when the item has no skill.
-        private RoguelikeSkillStats CreateItemSkill(RoguelikeCharacterStats result, RoguelikeItemState item)
+        private RoguelikeSkillStats CreateItemSkill(RoguelikeCharacterStats result, RoguelikeCharacterState character, RoguelikeItemState item)
         {
             if (!TryGet(_definitions.Items, item.ItemId, out RoguelikeItemDef definition)
                 || definition.Activation?.Kind != RoguelikeActivationKind.Skill
                 || !TryGet(_definitions.Skills, definition.Activation.Skill, out RoguelikeSkillDef skill))
                 return null;
 
-            RoguelikeSkillStats stats = CreateSkill(result, skill);
+            RoguelikeSkillStats stats = CreateSkill(result, character, skill);
             if (stats == null)
                 return null;
 
@@ -107,7 +109,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         }
 
         // Null when the damage is wrong: the skill disappears, the character stays.
-        private RoguelikeSkillStats CreateSkill(RoguelikeCharacterStats result, RoguelikeSkillDef skill)
+        private RoguelikeSkillStats CreateSkill(RoguelikeCharacterStats result, RoguelikeCharacterState character, RoguelikeSkillDef skill)
         {
             RoguelikeWeaponStats fittingWeapon = result.Weapons.Find(item => skill.WeaponKinds.Count == 0 || skill.WeaponKinds.Contains(item.Kind));
             RoguelikeWeaponStats weapon = fittingWeapon ?? result.Weapons[0];
@@ -122,6 +124,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 WeaponUid = weapon.ItemUid,
                 IsWeaponRight = fittingWeapon != null,
             };
+            stats.HasAmmo = fittingWeapon != null || !result.EmptyWeaponKinds.Exists(skill.WeaponKinds.Contains);
             if (skill.Damage == null)
                 return stats;
 
@@ -133,8 +136,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
 
             stats.Damage = damage;
             stats.AttackBonus = GetBestStat(result, skill.AttackStats);
-            stats.Ammo = null;
-            stats.AmmoPerShot = 0;
+            stats.Ammo = skill.AmmoPerShot == 0 ? null : weapon.Ammo;
+            stats.AmmoPerShot = stats.Ammo == null ? 0 : skill.AmmoPerShot;
+            stats.HasAmmo &= stats.Ammo == null || character.CountItems(stats.Ammo) >= stats.AmmoPerShot;
             return stats;
         }
 
@@ -153,7 +157,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             }
 
             if (weapon.Ammo != null && character.CountItems(weapon.Ammo) < weapon.AmmoPerShot)
+            {
+                result.EmptyWeaponKinds.Add(weapon.Kind);
                 return;
+            }
 
             result.Weapons.Add(new RoguelikeWeaponStats
             {

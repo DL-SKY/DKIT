@@ -1,0 +1,11 @@
+{
+  "Name": "status.poison.name",
+  "Description": "status.poison.description",
+  "Sprite": "Statuses/Roguelike/Poison",
+  "Turns": 4,
+  "Damage": "2",
+  "ArmorClass": 0,
+  "SkipsAction": false,
+  "NextStatus": null,
+  "BlockedBy": []
+}

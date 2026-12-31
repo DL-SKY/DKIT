@@ -83,7 +83,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Start("Ranger", RoguelikeTestLevels.CreateEnemy(1, 4, 2));
             Clear();
             Raid.Enemies[0].Health = 1000;
-            _definitions.Rules.AmmoLeftChance = 100;
+            _definitions.Items["Arrow"].AmmoLeftChance = 100;
             RoguelikeWeaponDef weapon = _definitions.Items["Bow"].Weapon;
             weapon.AmmoPerShot = 3;
             string bow = Wear("Bow", "RightHand");
@@ -104,7 +104,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Start("Ranger", RoguelikeTestLevels.CreateEnemy(1, 4, 2));
             Clear();
             Raid.Enemies[0].Health = 1000;
-            _definitions.Rules.AmmoLeftChance = 0;
+            _definitions.Items["Arrow"].AmmoLeftChance = 0;
             RoguelikeWeaponDef weapon = _definitions.Items["Bow"].Weapon;
             weapon.AmmoPerShot = 2;
             Hero.Equipment["LeftHand"] = Wear("Bow", "RightHand");
@@ -220,7 +220,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [Test]
         public void ChosenEnemyStaysATargetWhileTheSkillIsNotReady()
         {
-            Start("Mage", RoguelikeTestLevels.CreateEnemy(1, 5, 2));
+            Start("Pyromancer", RoguelikeTestLevels.CreateEnemy(1, 5, 2));
             Assert.IsTrue(_logic.TryGetTarget(out RoguelikeTarget target, 1));
             Raid.Cooldowns["FireBolt"] = 3;
 
@@ -253,7 +253,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             int used = calculator.Calculate(Hero).BackpackUsed;
             Dictionary<string, string> worn = new Dictionary<string, string>(Hero.Equipment);
             string potion = Wear("HealingPotion", "Belt1", 3);
-            RoguelikeCharacterState candidate = new RoguelikeCharacterFactory(_definitions).Create("Mage", "Human");
+            RoguelikeCharacterState candidate = new RoguelikeCharacterFactory(_definitions).Create("Pyromancer", "Human");
             candidate.Items.Add(Create("CooldownPotion"));
             candidate.Equipment["Belt2"] = candidate.Items.Last().Uid;
             _stateManager.State.Candidates = new List<RoguelikeCharacterState> { candidate };

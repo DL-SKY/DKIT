@@ -613,6 +613,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     // Till the end of the turn, then the state is shown again.
                     Signs = Signs.Append(_signDescriber.GetGuardSign(turnEvent.Damage)).ToList();
                     break;
+                case RoguelikeTurnEventKind.HeroStatusApplied:
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_HERO_STATUS, GetStatusName(turnEvent.StatusId)));
+                    break;
                 case RoguelikeTurnEventKind.HeroHealed:
                     AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_HERO_HEALED, turnEvent.Damage));
                     Health = turnEvent.HealthLeft;

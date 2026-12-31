@@ -1,0 +1,11 @@
+{
+  "Name": "status.corroded.name",
+  "Description": "status.corroded.description",
+  "Sprite": "Statuses/Roguelike/Corroded",
+  "Turns": 5,
+  "Damage": null,
+  "ArmorClass": -4,
+  "SkipsAction": false,
+  "NextStatus": null,
+  "BlockedBy": []
+}

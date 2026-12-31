@@ -1,0 +1,55 @@
+{
+  "Name": "race.dragonborn.name",
+  "Slots": [
+    {
+      "Id": "RightHand",
+      "Type": "Hand",
+      "Side": "Right"
+    },
+    {
+      "Id": "LeftHand",
+      "Type": "Hand",
+      "Side": "Left"
+    },
+    {
+      "Id": "Body",
+      "Type": "Body"
+    }
+  ],
+  "Perks": [
+    "DragonBlood"
+  ],
+  "Skills": [
+    "DragonBreath"
+  ],
+  "Male": {
+    "Names": [
+      "character_name.arrax",
+      "character_name.verizar",
+      "character_name.krazd",
+      "character_name.norrix",
+      "character_name.saurek",
+      "character_name.thoras"
+    ],
+    "Portraits": [
+      "Portraits/Roguelike/Dragonborn/Male_1",
+      "Portraits/Roguelike/Dragonborn/Male_2",
+      "Portraits/Roguelike/Dragonborn/Male_3"
+    ]
+  },
+  "Female": {
+    "Names": [
+      "character_name.azira",
+      "character_name.vexia",
+      "character_name.issara",
+      "character_name.kaidra",
+      "character_name.rhea",
+      "character_name.sifrra"
+    ],
+    "Portraits": [
+      "Portraits/Roguelike/Dragonborn/Female_1",
+      "Portraits/Roguelike/Dragonborn/Female_2",
+      "Portraits/Roguelike/Dragonborn/Female_3"
+    ]
+  }
+}

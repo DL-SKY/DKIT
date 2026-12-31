@@ -1,0 +1,27 @@
+{
+  "Type": "Weapon",
+  "Name": "item.rapier.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Hand"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Weapon": {
+    "Damage": "1+d4",
+    "AttackStats": [
+      "Dexterity"
+    ],
+    "Range": 1,
+    "Kind": "Melee",
+    "Ammo": null,
+    "AmmoPerShot": 0,
+    "Shot": null
+  },
+  "Activation": {
+    "Kind": "Attack"
+  },
+  "Sprite": "Items/Roguelike/Rapier",
+  "HandPrefab": "Items/Roguelike/Held/Rapier",
+  "Price": 10
+}

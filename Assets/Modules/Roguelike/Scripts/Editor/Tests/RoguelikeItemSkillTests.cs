@@ -87,7 +87,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [Test]
         public void SameSkillOfTheHeroAndOfTheItemAreNotConnected()
         {
-            Start("Mage", CreateTarget(4));
+            Start("Pyromancer", CreateTarget(4));
             string mantle = Wear("FireMantle");
             Use(mantle, 1);
             Assert.IsTrue(_logic.GetSkills(1).Find(skill => skill.Id == "FireBolt").CanUse);

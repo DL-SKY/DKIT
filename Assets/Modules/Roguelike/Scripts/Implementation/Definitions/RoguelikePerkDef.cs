@@ -17,7 +17,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Icon, a path from a Resources folder without an extension.</summary>
         public string Sprite;
 
-        /// <summary>How often it is offered compared to the others.</summary>
+        /// <summary>How often it is offered compared to the others. Zero for a perk that only a race or a class gives.</summary>
         public int Weight;
 
         /// <summary>Not offered before this level of the character.</summary>
@@ -34,8 +34,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Turns taken from the cooldown of every skill. See <see cref="RoguelikeRulesDef.GetCooldown"/>.</summary>
         public int CooldownCut;
 
-        /// <summary>Percents added to <see cref="RoguelikeRulesDef.AmmoLeftChance"/>.</summary>
+        /// <summary>Percents added to <see cref="RoguelikeItemDef.AmmoLeftChance"/> of ammo that may stay at all.</summary>
         public int AmmoLeftChance;
+
+        /// <summary>Percents added to the chance of a critical hit.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public int CritChance;
 
         /// <summary>Heals once in this number of turns. Zero for no healing.</summary>
         public int HealEvery;

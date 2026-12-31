@@ -1,0 +1,12 @@
+{
+  "Name": "status.mutated.name",
+  "Description": "status.mutated.description",
+  "Sprite": "Statuses/Roguelike/Mutated",
+  "Turns": 5,
+  "Damage": null,
+  "ArmorClass": 2,
+  "AttackBonus": 1,
+  "SkipsAction": false,
+  "NextStatus": null,
+  "BlockedBy": []
+}

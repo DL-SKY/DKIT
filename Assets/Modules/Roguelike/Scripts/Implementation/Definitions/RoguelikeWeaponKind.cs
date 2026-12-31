@@ -8,5 +8,6 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         Melee = 1,
         Bow = 2,
         Staff = 3,
+        Bomb = 4,
     }
 }

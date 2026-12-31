@@ -1,0 +1,52 @@
+{
+  "Name": "race.gnome.name",
+  "Slots": [
+    {
+      "Id": "RightHand",
+      "Type": "Hand",
+      "Side": "Right"
+    },
+    {
+      "Id": "LeftHand",
+      "Type": "Hand",
+      "Side": "Left"
+    },
+    {
+      "Id": "Body",
+      "Type": "Body"
+    }
+  ],
+  "Perks": [
+    "GnomeBlood"
+  ],
+  "Male": {
+    "Names": [
+      "character_name.fibbo",
+      "character_name.pimper",
+      "character_name.tindle",
+      "character_name.zuki",
+      "character_name.orwin",
+      "character_name.quib"
+    ],
+    "Portraits": [
+      "Portraits/Roguelike/Gnome/Male_1",
+      "Portraits/Roguelike/Gnome/Male_2",
+      "Portraits/Roguelike/Gnome/Male_3"
+    ]
+  },
+  "Female": {
+    "Names": [
+      "character_name.mizel",
+      "character_name.twinka",
+      "character_name.lulli",
+      "character_name.nissa",
+      "character_name.poppa",
+      "character_name.findra"
+    ],
+    "Portraits": [
+      "Portraits/Roguelike/Gnome/Female_1",
+      "Portraits/Roguelike/Gnome/Female_2",
+      "Portraits/Roguelike/Gnome/Female_3"
+    ]
+  }
+}

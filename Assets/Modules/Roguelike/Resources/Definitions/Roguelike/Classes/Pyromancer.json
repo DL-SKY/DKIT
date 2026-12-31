@@ -1,0 +1,48 @@
+{
+  "Name": "class.pyromancer.name",
+  "Stats": {
+    "Strength": -1,
+    "Dexterity": 0,
+    "Magic": 2,
+    "Luck": 0
+  },
+  "MaxHealth": 16,
+  "HealthPerLevel": 3,
+  "BaseArmorClass": 6,
+  "StartingItems": [
+    {
+      "Id": "Staff",
+      "Count": 1
+    },
+    {
+      "Id": "Robe",
+      "Count": 1
+    }
+  ],
+  "Skills": [
+    "FireBolt",
+    "FireWave"
+  ],
+  "Levels": [
+    {
+      "Experience": 15,
+      "Reward": "PerkChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 40,
+      "Reward": "StatChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 75,
+      "Reward": "PerkChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 120,
+      "Reward": "Skill",
+      "RewardId": "Leap"
+    }
+  ]
+}

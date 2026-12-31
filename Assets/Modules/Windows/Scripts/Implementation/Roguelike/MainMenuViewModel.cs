@@ -282,8 +282,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private string Describe(RoguelikeCharacterState character)
         {
             RoguelikeCharacterStats stats = _calculator.Calculate(character);
-            string className = _describer.GetClassName(character.ClassId);
-            string title = string.IsNullOrEmpty(character.Name) ? className : $"{character.Name}, {className}";
+            string title = $"{_describer.GetRaceName(character.RaceId)}, {_describer.GetClassName(character.ClassId)}";
+            if (!string.IsNullOrEmpty(character.Name))
+                title = $"{character.Name}, {title}";
+
             if (stats == null)
                 return title + "\n" + _localization.Get(RoguelikeTextKeys.MENU_BROKEN_TEXT);
 

@@ -46,7 +46,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>The hero has more armor class while the enemies answer.</summary>
         HeroGuarded,
 
-        /// <summary>By a potion or a perk.</summary>
+        /// <summary>The hero has got a status from the own skill or a potion.</summary>
+        HeroStatusApplied,
+
+        /// <summary>By a potion, a skill or a perk.</summary>
         HeroHealed,
 
         /// <summary>A potion has made the skills ready or almost ready.</summary>

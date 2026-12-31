@@ -273,6 +273,35 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             StringAssert.EndsWith("Эту вещь некуда надеть.", outfit.SelectedText);
         }
 
+        [TestCase("Classes")]
+        [TestCase("Races")]
+        public void ThingForOthersIsCarriedButNotPutOn(string field)
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            RoguelikeItemState great = Create("GreatSword");
+            warrior.Items.Add(great);
+            RoguelikeItemDef definition = _definitions.Items["GreatSword"];
+            RoguelikeOutfitViewModel outfit = OpenOutfit(warrior);
+            outfit.Select(great.Uid);
+            Assert.IsTrue(outfit.CanAct);
+            StringAssert.EndsWith("Только класс: Воин.", outfit.SelectedText);
+
+            definition.Classes = field == "Classes" ? new List<string> { "Pyromancer", "Ranger" } : null;
+            definition.Races = field == "Races" ? new List<string> { "Ogre" } : null;
+            outfit.Select(great.Uid);
+            Assert.IsFalse(outfit.CanAct);
+            Assert.IsTrue(outfit.CanMove);
+            StringAssert.EndsWith(
+                (field == "Classes" ? "Только класс: Пиромант, Стрелок." : "Только раса: Ogre.") + " Этому наёмнику не подходит.",
+                outfit.SelectedText);
+
+            // The same is seen before it is taken from the common inventory.
+            outfit.Move();
+            outfit.Select(great.Uid);
+            Assert.IsTrue(outfit.CanAct);
+            StringAssert.EndsWith("Этому наёмнику не подходит.", outfit.SelectedText);
+        }
+
         [Test]
         public void ThingOfTheStashIsDeletedByTheSecondTap()
         {

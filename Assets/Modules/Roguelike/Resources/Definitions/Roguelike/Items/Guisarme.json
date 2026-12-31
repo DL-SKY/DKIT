@@ -1,0 +1,30 @@
+{
+  "Type": "Weapon",
+  "Name": "item.guisarme.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Hand"
+  ],
+  "SlotCount": 2,
+  "Classes": [
+    "Warrior"
+  ],
+  "ArmorClass": 0,
+  "Weapon": {
+    "Damage": "2+d6",
+    "AttackStats": [
+      "Strength"
+    ],
+    "Range": 2,
+    "Kind": "Melee",
+    "Ammo": null,
+    "AmmoPerShot": 0,
+    "Shot": null
+  },
+  "Activation": {
+    "Kind": "Attack"
+  },
+  "Sprite": "Items/Roguelike/Guisarme",
+  "HandPrefab": "Items/Roguelike/Held/Guisarme",
+  "Price": 50
+}

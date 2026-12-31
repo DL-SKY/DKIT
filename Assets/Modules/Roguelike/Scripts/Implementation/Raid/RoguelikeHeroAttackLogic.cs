@@ -39,10 +39,19 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             else
                 context.Raid.ItemCooldowns[skill.ItemUid] = skill.Cooldown + 1;
 
-            // The hero is already in the new cell.
-            if (definition.Shape == RoguelikeSkillShape.Leap)
-                return;
+            // After a leap the hero is already in the new cell.
+            bool isAttack = definition.Shape != RoguelikeSkillShape.Leap && definition.Shape != RoguelikeSkillShape.Self;
+            bool isAnyHit = isAttack && AttackWithSkill(context, skill, targetId);
+            if (definition.SelfStatus != null)
+                _statusLogic.ApplyToHero(context, definition.SelfStatus);
 
+            if ((isAnyHit || !isAttack) && RoguelikeDamage.TryParse(definition.Heal, out RoguelikeDamage heal, out _))
+                context.HealHero(heal.Roll(context.Random), definition.GetHealLimit(context.Stats.MaxHealth));
+        }
+
+        private bool AttackWithSkill(RoguelikeTurnContext context, RoguelikeSkillStats skill, int targetId)
+        {
+            RoguelikeSkillDef definition = skill.Definition;
             bool isSure = definition.IsSureHit || IsSureHit(context.Raid);
             bool isAnyHit = false;
             int shots = definition.Shape == RoguelikeSkillShape.Target ? Mathf.Max(definition.Shots, 1) : 1;
@@ -58,6 +67,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             // A skill that always hits says nothing about the luck of the player, so it does not take the sure hit away.
             if (!definition.IsSureHit)
                 CountMiss(context.Raid, isAnyHit);
+
+            return isAnyHit;
         }
 
         private bool Shoot(
@@ -85,7 +96,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
         public int GetHitPercent(RoguelikeRaidState raid, RoguelikeEnemyState enemy, int attackBonus)
         {
-            return IsSureHit(raid) ? 100 : RoguelikeAttack.GetHitPercent(attackBonus, GetArmorClass(enemy));
+            return IsSureHit(raid) ? 100 : RoguelikeAttack.GetHitPercent(attackBonus + _statusLogic.GetAttackBonus(raid.Hero), GetArmorClass(enemy));
         }
 
         // The whole action counts as a miss only when nobody was hit.
@@ -111,10 +122,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
                 RoguelikeAttack attack = RoguelikeAttack.Roll(
                     context.Random,
-                    attackBonus,
+                    attackBonus + _statusLogic.GetAttackBonus(context.Raid.Hero),
                     GetArmorClass(enemy),
                     damage,
-                    _definitions.Rules.GetCritChance(context.Stats.Stats.Luck),
+                    context.Stats.CritChance,
                     isSure);
                 if (!attack.IsHit)
                 {

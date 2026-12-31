@@ -1,0 +1,12 @@
+{
+  "Name": "status.inspired.name",
+  "Description": "status.inspired.description",
+  "Sprite": "Statuses/Roguelike/Inspired",
+  "Turns": 6,
+  "Damage": null,
+  "ArmorClass": 2,
+  "AttackBonus": 2,
+  "SkipsAction": false,
+  "NextStatus": null,
+  "BlockedBy": []
+}

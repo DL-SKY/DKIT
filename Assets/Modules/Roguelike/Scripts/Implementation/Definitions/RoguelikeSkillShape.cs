@@ -20,5 +20,11 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         /// <summary>Hits nobody: the hero moves to the farthest free cell straight ahead, enemies do not stop it.</summary>
         Leap = 5,
+
+        /// <summary>Hits nobody: the hero heals or gets a status.</summary>
+        Self = 6,
+
+        /// <summary>One chosen enemy and everybody in the four cells beside it, except for the hero.</summary>
+        Burst = 7,
     }
 }

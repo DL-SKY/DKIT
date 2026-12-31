@@ -1,0 +1,30 @@
+{
+  "Type": "Weapon",
+  "Name": "item.master_bombs.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Hand"
+  ],
+  "SlotCount": 1,
+  "Classes": [
+    "Alchemist"
+  ],
+  "ArmorClass": 0,
+  "Weapon": {
+    "Damage": "2+d6",
+    "AttackStats": [
+      "Dexterity"
+    ],
+    "Range": 4,
+    "Kind": "Bomb",
+    "Ammo": "Gunpowder",
+    "AmmoPerShot": 1,
+    "Shot": "Effects/Roguelike/BombShot"
+  },
+  "Activation": {
+    "Kind": "Attack"
+  },
+  "Sprite": "Items/Roguelike/MasterBombs",
+  "HandPrefab": "Items/Roguelike/Held/MasterBombs",
+  "Price": 60
+}

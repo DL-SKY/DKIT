@@ -19,7 +19,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             _calculator = calculator;
         }
 
-        /// <summary>Slots for the item. Null when it is not worn or the backpack has no place for what it replaces.</summary>
+        /// <summary>Slots for the item. Null when it is not worn, is not for this character or the backpack has no place for what it replaces.</summary>
         /// <param name="slotId">Null to choose by itself: a second weapon goes to a free slot, other things replace the same type, then free slots, then the first one.</param>
         public List<string> FindSlots(RoguelikeCharacterState character, string itemUid, string slotId = null)
         {
@@ -28,14 +28,24 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 || character.RaceId == null
                 || !_definitions.Races.TryGetValue(character.RaceId, out RoguelikeRaceDef race)
                 || !_definitions.Items.TryGetValue(item.ItemId, out RoguelikeItemDef definition)
-                || definition.SlotCount < 1)
+                || definition.SlotCount < 1
+                || !definition.IsFor(character.ClassId, character.RaceId))
                 return null;
 
             List<string> slotIds = slotId == null ? ChooseSlots(character, race, definition) : SelectSlots(race, definition, slotId);
             return slotIds != null && HasPlaceForReplaced(character, itemUid, slotIds) ? slotIds : null;
         }
 
-        /// <summary>The race has enough slots for the thing. Then only a full backpack can stop the player from putting it on.</summary>
+        /// <summary>The class and the race may wear or drink the thing. An unknown one is for nobody.</summary>
+        public bool IsFor(RoguelikeCharacterState character, string itemId)
+        {
+            return character != null
+                && itemId != null
+                && _definitions.Items.TryGetValue(itemId, out RoguelikeItemDef definition)
+                && definition.IsFor(character.ClassId, character.RaceId);
+        }
+
+        /// <summary>The race has enough slots for the thing. If it is also for this character, only a full backpack can stop the player from putting it on.</summary>
         public bool HasSlotsFor(RoguelikeCharacterState character, string itemId)
         {
             return character?.RaceId != null
@@ -65,12 +75,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 character.Equipment[slotId] = itemUid;
         }
 
-        /// <summary>Worn items in slots the race does not have any more. They already take place in the backpack, but cannot be thrown.</summary>
+        /// <summary>
+        /// Worn items that may not be worn any more: the race has lost the slot, or the item is not for this character now.
+        /// An item without a definition is not touched.
+        /// </summary>
         public List<string> FindLost(RoguelikeCharacterState character)
         {
             return character.RaceId == null || !_definitions.Races.TryGetValue(character.RaceId, out RoguelikeRaceDef race)
                 ? new List<string>()
-                : character.Equipment.Where(pair => !race.Slots.Exists(slot => slot?.Id == pair.Key)).Select(pair => pair.Value).Distinct().ToList();
+                : character.Equipment.Where(pair => !race.Slots.Exists(slot => slot?.Id == pair.Key) || IsForbidden(character, pair.Value)).Select(pair => pair.Value).Distinct().ToList();
         }
 
         public static void TakeOff(RoguelikeCharacterState character, string itemUid)
@@ -94,6 +107,14 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 selected.Add(fitting[(first + i) % fitting.Count]);
 
             return selected;
+        }
+
+        private bool IsForbidden(RoguelikeCharacterState character, string itemUid)
+        {
+            string itemId = character.FindItem(itemUid)?.ItemId;
+            return itemId != null
+                && _definitions.Items.TryGetValue(itemId, out RoguelikeItemDef definition)
+                && !definition.IsFor(character.ClassId, character.RaceId);
         }
 
         private List<string> ChooseSlots(RoguelikeCharacterState character, RoguelikeRaceDef race, RoguelikeItemDef item)

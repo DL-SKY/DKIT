@@ -5,7 +5,6 @@
   "MaxCritChance": 20,
   "MissesBeforeSureHit": 2,
   "SightRange": 7,
-  "AmmoLeftChance": 25,
   "RareChancePerLuck": 10,
   "MinCooldown": 2,
   "PerkChoiceCount": 3,

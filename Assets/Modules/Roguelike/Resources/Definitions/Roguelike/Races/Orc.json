@@ -1,0 +1,52 @@
+{
+  "Name": "race.orc.name",
+  "Slots": [
+    {
+      "Id": "RightHand",
+      "Type": "Hand",
+      "Side": "Right"
+    },
+    {
+      "Id": "LeftHand",
+      "Type": "Hand",
+      "Side": "Left"
+    },
+    {
+      "Id": "Body",
+      "Type": "Body"
+    }
+  ],
+  "Perks": [
+    "OrcBlood"
+  ],
+  "Male": {
+    "Names": [
+      "character_name.gorm",
+      "character_name.drog",
+      "character_name.murgash",
+      "character_name.urzak",
+      "character_name.krag",
+      "character_name.brong"
+    ],
+    "Portraits": [
+      "Portraits/Roguelike/Orc/Male_1",
+      "Portraits/Roguelike/Orc/Male_2",
+      "Portraits/Roguelike/Orc/Male_3"
+    ]
+  },
+  "Female": {
+    "Names": [
+      "character_name.grumma",
+      "character_name.sharga",
+      "character_name.urma",
+      "character_name.dazga",
+      "character_name.vorha",
+      "character_name.mokra"
+    ],
+    "Portraits": [
+      "Portraits/Roguelike/Orc/Female_1",
+      "Portraits/Roguelike/Orc/Female_2",
+      "Portraits/Roguelike/Orc/Female_3"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "Name": "skill.discord.name",
+  "Description": "skill.discord.description",
+  "Sprite": "Skills/Roguelike/Discord",
+  "Cooldown": 4,
+  "Shape": "Target",
+  "Range": 4,
+  "Shots": 1,
+  "Damage": "d6",
+  "AttackStats": [
+    "Magic"
+  ],
+  "IsSureHit": false,
+  "WeaponKinds": [],
+  "Status": "Weakened",
+  "Shot": "Effects/Roguelike/NoteShot"
+}

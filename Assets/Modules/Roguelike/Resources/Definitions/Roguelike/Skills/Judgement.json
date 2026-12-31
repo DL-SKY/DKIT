@@ -1,0 +1,17 @@
+{
+  "Name": "skill.judgement.name",
+  "Description": "skill.judgement.description",
+  "Sprite": "Skills/Roguelike/Judgement",
+  "Cooldown": 15,
+  "Shape": "Around",
+  "Range": 1,
+  "Shots": 1,
+  "Damage": "2d4",
+  "AttackStats": [
+    "Magic"
+  ],
+  "IsSureHit": true,
+  "WeaponKinds": [],
+  "Status": null,
+  "Shot": null
+}

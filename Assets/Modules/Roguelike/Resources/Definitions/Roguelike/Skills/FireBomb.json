@@ -1,0 +1,20 @@
+{
+  "Name": "skill.fire_bomb.name",
+  "Description": "skill.fire_bomb.description",
+  "Sprite": "Skills/Roguelike/FireBomb",
+  "Cooldown": 6,
+  "Shape": "Burst",
+  "Range": 3,
+  "Shots": 1,
+  "Damage": "1+d4",
+  "AmmoPerShot": 2,
+  "AttackStats": [
+    "Dexterity"
+  ],
+  "IsSureHit": false,
+  "WeaponKinds": [
+    "Bomb"
+  ],
+  "Status": "Burning",
+  "Shot": "Effects/Roguelike/BombShot"
+}

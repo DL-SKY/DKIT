@@ -238,6 +238,46 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.IsTrue(_logic.CanEquip(great.Uid));
         }
 
+        [TestCase("Warrior", true, false)]
+        [TestCase("Pyromancer", false, true)]
+        [TestCase("Ranger", false, false)]
+        public void ShieldsAndStaffsAreOnlyForTheirClasses(string classId, bool wearsShields, bool wearsStaffs)
+        {
+            Start(classId);
+            foreach (string itemId in new[] { "WoodenShield", "IronShield", "GreatSword" })
+                Assert.AreEqual(wearsShields, CanEquipNew(itemId), itemId);
+
+            foreach (string itemId in new[] { "Staff", "BattleStaff" })
+                Assert.AreEqual(wearsStaffs, CanEquipNew(itemId), itemId);
+
+            Assert.IsTrue(CanEquipNew("Dagger"));
+        }
+
+        [Test]
+        public void PotionForOthersIsNotDrunk()
+        {
+            Start("Warrior");
+            RoguelikeItemState potion = Create("HealingPotion");
+            Hero.Items.Add(potion);
+            Raid.Hero.Health = 1;
+            Assert.IsTrue(_logic.CanDrink(potion.Uid));
+
+            _definitions.Items["HealingPotion"].Classes = new List<string> { "Pyromancer" };
+            Assert.IsFalse(_logic.CanDrink(potion.Uid));
+            Assert.AreEqual(
+                RoguelikeHeroMoveKind.Blocked,
+                Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.UseItem, itemUid: potion.Uid)).Move.Kind);
+        }
+
+        private bool CanEquipNew(string itemId)
+        {
+            RoguelikeItemState item = Create(itemId);
+            Hero.Items.Add(item);
+            bool canEquip = _logic.CanEquip(item.Uid);
+            Hero.Items.Remove(item);
+            return canEquip;
+        }
+
         [Test]
         public void DeadEnemyGivesExperienceAndLoot()
         {
@@ -402,7 +442,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [Test]
         public void LeapGoesThroughEnemiesAndTakesWhatLiesThere()
         {
-            Start("Mage", HALL, RoguelikeTestLevels.CreateEnemy(1, 2, 2));
+            Start("Pyromancer", HALL, RoguelikeTestLevels.CreateEnemy(1, 2, 2));
             Hero.Skills.Add("Leap");
             PutOnFloor(4, 2, "HealingPotion");
             RoguelikeTurn turn = Skill("Leap");
@@ -417,7 +457,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         public void SomeArrowsStayOnTheFloor()
         {
             Start("Ranger", HALL, RoguelikeTestLevels.CreateEnemy(1, 4, 2));
-            _definitions.Rules.AmmoLeftChance = 100;
+            _definitions.Items["Arrow"].AmmoLeftChance = 100;
             Raid.Enemies[0].Health = 1000;
             Execute(RoguelikeHeroCommand.Attack);
             Assert.AreEqual("Arrow", Raid.FloorItems.Single().Item.ItemId);
@@ -429,12 +469,12 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         {
             Start("Ranger", HALL, RoguelikeTestLevels.CreateEnemy(1, 4, 2));
             int bonus = _definitions.Perks["Thrift"].AmmoLeftChance;
-            Assert.AreEqual(_definitions.Rules.AmmoLeftChance, Calculate().AmmoLeftChance);
+            Assert.AreEqual(0, Calculate().AmmoLeftBonus);
             Hero.Perks.Add("Thrift");
-            Assert.AreEqual(_definitions.Rules.AmmoLeftChance + bonus, Calculate().AmmoLeftChance);
+            Assert.AreEqual(bonus, Calculate().AmmoLeftBonus);
 
             // The shot takes the chance with the perk: with the rules alone some arrows would be lost.
-            _definitions.Rules.AmmoLeftChance = 100 - bonus;
+            _definitions.Items["Arrow"].AmmoLeftChance = 100 - bonus;
             Raid.Enemies[0].Health = 1000;
             Raid.Hero.Health = 1000;
             for (int i = 0; i < 20; i++)
@@ -487,7 +527,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             _definitions.Perks["Toughness"].MaxHealth = 0;
             _definitions.Perks["Fortune"].Sprite = "Nope";
             _definitions.Classes["Warrior"].Levels[1].Experience = 1;
-            _definitions.Classes["Mage"].Levels[3].RewardId = "Nothing";
+            _definitions.Classes["Pyromancer"].Levels[3].RewardId = "Nothing";
             _definitions.Items["HealingPotion"].Potion = null;
 
             List<string> issues = new List<string>();

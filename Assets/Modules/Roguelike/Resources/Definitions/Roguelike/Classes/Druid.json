@@ -1,0 +1,48 @@
+{
+  "Name": "class.druid.name",
+  "Stats": {
+    "Strength": 0,
+    "Dexterity": 0,
+    "Magic": 2,
+    "Luck": -1
+  },
+  "MaxHealth": 24,
+  "HealthPerLevel": 4,
+  "BaseArmorClass": 6,
+  "StartingItems": [
+    {
+      "Id": "Staff",
+      "Count": 1
+    },
+    {
+      "Id": "LeatherArmor",
+      "Count": 1
+    }
+  ],
+  "Skills": [
+    "Thorns",
+    "Barkskin"
+  ],
+  "Levels": [
+    {
+      "Experience": 15,
+      "Reward": "PerkChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 40,
+      "Reward": "StatChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 75,
+      "Reward": "PerkChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 120,
+      "Reward": "Skill",
+      "RewardId": "Entangle"
+    }
+  ]
+}

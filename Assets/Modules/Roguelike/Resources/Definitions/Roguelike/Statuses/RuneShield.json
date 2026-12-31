@@ -1,0 +1,11 @@
+{
+  "Name": "status.rune_shield.name",
+  "Description": "status.rune_shield.description",
+  "Sprite": "Statuses/Roguelike/RuneShield",
+  "Turns": 5,
+  "Damage": null,
+  "ArmorClass": 3,
+  "SkipsAction": false,
+  "NextStatus": null,
+  "BlockedBy": []
+}

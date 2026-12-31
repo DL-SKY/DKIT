@@ -77,7 +77,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                     break;
                 case RoguelikeHeroMoveKind.UseSkill:
                     RoguelikeSkillStats skill = context.Stats.FindSkill(move.SkillId, move.ItemUid);
-                    turn.WeaponUid = hasMoved ? null : skill.WeaponUid;
+                    turn.WeaponUid = hasMoved || skill.Definition.Shape == RoguelikeSkillShape.Self ? null : skill.WeaponUid;
                     _attackLogic.UseSkill(context, skill, move.TargetId);
                     break;
                 case RoguelikeHeroMoveKind.Wait:
@@ -227,7 +227,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             return stats == null
                 ? Enumerable.Empty<RoguelikeSkillStats>()
                 : stats.Skills.Concat(stats.ItemSkills).Where(skill => skill.IsWeaponRight
-                    && skill.Definition.Shape == RoguelikeSkillShape.Target);
+                    && RoguelikeTargeting.HasChosenTarget(skill.Definition));
         }
 
         /// <summary>False when neither a weapon nor a skill reaches anybody.</summary>

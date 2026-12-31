@@ -157,6 +157,12 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             string uid = item.Uid;
             SelectedTitle = _describer.GetName(item.ItemId, item.Count);
             SelectedText = _describer.Describe(item.ItemId);
+            RoguelikeItemDef definition = _describer.Find(item.ItemId);
+            bool canBeWorn = definition?.SlotCount > 0;
+            // For a thing in the backpack that is worn the button tells the same.
+            if (definition != null && (own == null || !canBeWorn) && !_equipmentRules.IsFor(character, item.ItemId))
+                SelectedText += " " + _localization.Get(RoguelikeTextKeys.COMMON_NOT_FOR_YOU);
+
             if (own == null)
             {
                 SetAction(_localization.Get(RoguelikeTextKeys.OUTFIT_TAKE), _stashLogic.CanTake(character, item.ItemId), () => _stateManager.TakeItem(_stashLogic, _characterId, uid));
@@ -168,9 +174,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
             if (character.IsEquipped(uid))
                 SetAction(_localization.Get(RoguelikeTextKeys.COMMON_TAKE_OFF), _equipmentRules.CanTakeOff(character, uid), () => _equipmentLogic.TryTakeOff(_characterId, uid));
-            else if (_describer.Find(item.ItemId)?.SlotCount > 0)
+            else if (canBeWorn)
                 SetAction(_localization.Get(RoguelikeTextKeys.COMMON_EQUIP), _equipmentRules.FindSlots(character, uid) != null, () => _equipmentLogic.TryEquip(_characterId, uid),
-                    _equipmentRules.HasSlotsFor(character, item.ItemId) ? RoguelikeTextKeys.COMMON_BACKPACK_FULL : RoguelikeTextKeys.COMMON_NO_SLOT);
+                    RoguelikeItemDescriber.GetRefusalKey(_equipmentRules.IsFor(character, item.ItemId), _equipmentRules.HasSlotsFor(character, item.ItemId)));
 
             MoveTitle = _localization.Get(RoguelikeTextKeys.OUTFIT_STORE);
             CanMove = _stashLogic.CanStore(profile, item.ItemId);

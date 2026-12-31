@@ -21,6 +21,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         private readonly RoguelikeFloorLogic _floorLogic;
         private readonly RoguelikeLootFactory _lootFactory;
         private readonly RoguelikeLevelMapCache _maps;
+        private readonly RoguelikeStatusLogic _statusLogic;
 
         public RoguelikeHeroItemLogic(
             RoguelikeDefinitionsManager definitions,
@@ -28,7 +29,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             RoguelikeBackpackLogic backpackLogic,
             RoguelikeFloorLogic floorLogic,
             RoguelikeLootFactory lootFactory,
-            RoguelikeLevelMapCache maps)
+            RoguelikeLevelMapCache maps,
+            RoguelikeStatusLogic statusLogic)
         {
             _definitions = definitions;
             _calculator = calculator;
@@ -36,6 +38,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             _floorLogic = floorLogic;
             _lootFactory = lootFactory;
             _maps = maps;
+            _statusLogic = statusLogic;
         }
 
         /// <summary>Null for an item without a definition.</summary>
@@ -44,16 +47,18 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             return itemId != null && _definitions.Items.TryGetValue(itemId, out RoguelikeItemDef definition) ? definition : null;
         }
 
-        /// <summary>False for everything but a potion, and for a potion that would do nothing now.</summary>
+        /// <summary>False for everything but a potion, for a potion that is not for this character and for one that would do nothing now.</summary>
         public bool CanDrink(RoguelikeProfile profile, string itemUid)
         {
             RoguelikeCharacterState character = profile.FindCharacter(profile.Raid.CharacterId);
             RoguelikePotionDef potion = FindPotion(character?.FindItem(itemUid));
-            if (potion == null)
+            if (potion == null || !FindDefinition(character.FindItem(itemUid).ItemId).IsFor(character.ClassId, character.RaceId))
                 return false;
 
             bool isHurt = profile.Raid.Hero.Health < (_calculator.Calculate(character)?.MaxHealth ?? 0);
-            return (potion.Heal != null && isHurt) || (potion.CooldownCut > 0 && profile.Raid.Cooldowns.Count > 0);
+            return (potion.Heal != null && isHurt)
+                || (potion.CooldownCut > 0 && profile.Raid.Cooldowns.Count > 0)
+                || (potion.Status != null && !profile.Raid.Hero.Statuses.Exists(status => status.StatusId == potion.Status));
         }
 
         public void Drink(RoguelikeTurnContext context, string itemUid)
@@ -63,6 +68,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             RemoveOne(context.Character, item);
             if (RoguelikeDamage.TryParse(potion.Heal, out RoguelikeDamage heal, out _))
                 context.HealHero(heal.Roll(context.Random), context.Stats.MaxHealth);
+
+            if (potion.Status != null)
+                _statusLogic.ApplyToHero(context, potion.Status);
 
             if (potion.CooldownCut <= 0 || context.Raid.Cooldowns.Count == 0)
                 return;
@@ -134,10 +142,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>Some of the spent ammo stays near the target. Every piece has its own chance.</summary>
         public void LeaveAmmo(RoguelikeTurnContext context, string itemId, int spentCount, Vector2Int cell)
         {
+            int chance = FindDefinition(itemId).AmmoLeftChance;
+            if (chance == 0)
+                return;
+
+            chance += context.Stats.AmmoLeftBonus;
             int leftCount = 0;
             for (int i = 0; i < spentCount; i++)
             {
-                if (context.Random.Next(PERCENT) < context.Stats.AmmoLeftChance)
+                if (context.Random.Next(PERCENT) < chance)
                     leftCount++;
             }
 

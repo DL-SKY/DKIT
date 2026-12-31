@@ -1,0 +1,17 @@
+{
+  "Type": "Armor",
+  "Name": "item.holy_vestment.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Body"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 3,
+  "Activation": {
+    "Kind": "Skill",
+    "Skill": "Heal",
+    "Cooldown": 25
+  },
+  "Sprite": "Items/Roguelike/HolyVestment",
+  "Price": 80
+}

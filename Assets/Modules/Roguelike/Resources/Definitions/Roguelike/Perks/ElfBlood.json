@@ -1,0 +1,22 @@
+{
+  "Name": "perk.elf_blood.name",
+  "Description": "perk.elf_blood.description",
+  "Sprite": "Perks/Roguelike/ElfBlood",
+  "Weight": 0,
+  "MinLevel": 1,
+  "Classes": [],
+  "Stats": {
+    "Strength": 0,
+    "Dexterity": 1,
+    "Magic": 1,
+    "Luck": 0
+  },
+  "MaxHealth": -5,
+  "ArmorClass": 0,
+  "BackpackSlots": 0,
+  "CooldownCut": 0,
+  "AmmoLeftChance": 0,
+  "HealEvery": 0,
+  "HealAmount": 0,
+  "HealLimit": 0
+}

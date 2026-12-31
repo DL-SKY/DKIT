@@ -57,8 +57,8 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             foreach (RoguelikeCharacterState character in all)
                 AssertComplete(character);
 
-            // Three portraits for a sex: they repeat only when more people have it.
-            foreach (IGrouping<RoguelikeSex, RoguelikeCharacterState> group in all.GroupBy(character => character.Sex))
+            // Three portraits for a sex of a race: they repeat only when more people have it.
+            foreach (IGrouping<string, RoguelikeCharacterState> group in all.GroupBy(character => character.RaceId + character.Sex))
                 Assert.AreEqual(Mathf.Min(3, group.Count()), group.Select(character => character.Portrait).Distinct().Count());
         }
 
@@ -219,7 +219,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
 
         private void AssertComplete(RoguelikeCharacterState character)
         {
-            RoguelikeLookDef look = Human.FindLook(character.Sex);
+            RoguelikeLookDef look = _definitions.Races[character.RaceId].FindLook(character.Sex);
             Assert.IsNotNull(look);
             CollectionAssert.Contains(look.Portraits, character.Portrait);
             StringAssert.DoesNotContain("character_name", character.Name);

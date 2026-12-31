@@ -161,13 +161,16 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             return result;
         }
 
-        // The hero gets the added health at once.
+        // The hero gets the added health at once and loses what is above the new maximum.
         private void ChangeWithHealth(RoguelikeRaidState raid, RoguelikeCharacterState character, Action change)
         {
             int before = _calculator.Calculate(character)?.MaxHealth ?? 0;
             change();
             int after = _calculator.Calculate(character)?.MaxHealth ?? 0;
-            raid.Hero.Health += Math.Max(after - before, 0);
+            if (after > before)
+                raid.Hero.Health += after - before;
+            else if (after < before)
+                raid.Hero.Health = Math.Max(Math.Min(raid.Hero.Health, after), 1);
         }
     }
 }

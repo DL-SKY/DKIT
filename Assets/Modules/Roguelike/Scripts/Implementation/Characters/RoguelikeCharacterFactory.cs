@@ -47,13 +47,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             return character;
         }
 
-        // Without free slots the item stays in the backpack.
+        // Without free slots, or when it is not for this character, the item stays in the backpack.
         private static void AddItem(RoguelikeCharacterState character, RoguelikeRaceDef race, RoguelikeItemDef item, int count)
         {
             RoguelikeItemState state = new RoguelikeItemState { Uid = RoguelikeItemState.CreateUid(), ItemId = item.Id, Count = count };
             character.Items.Add(state);
 
-            List<string> slotIds = race.FindFreeSlots(item, character.Equipment.Keys);
+            List<string> slotIds = item.IsFor(character.ClassId, character.RaceId) ? race.FindFreeSlots(item, character.Equipment.Keys) : null;
             if (slotIds == null)
                 return;
 

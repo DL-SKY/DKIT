@@ -1,0 +1,13 @@
+{
+  "Name": "status.frozen.name",
+  "Description": "status.frozen.description",
+  "Sprite": "Statuses/Roguelike/Frozen",
+  "Turns": 1,
+  "Damage": null,
+  "ArmorClass": 0,
+  "SkipsAction": true,
+  "NextStatus": "StunImmunity",
+  "BlockedBy": [
+    "StunImmunity"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "Name": "perk.dark_pact.name",
+  "Description": "perk.dark_pact.description",
+  "Sprite": "Perks/Roguelike/DarkPact",
+  "Weight": 1,
+  "MinLevel": 1,
+  "Classes": [
+    "Hexer"
+  ],
+  "Stats": {
+    "Strength": 0,
+    "Dexterity": 0,
+    "Magic": 2,
+    "Luck": 0
+  },
+  "MaxHealth": -4,
+  "ArmorClass": 0,
+  "BackpackSlots": 0,
+  "CooldownCut": 0,
+  "AmmoLeftChance": 0,
+  "HealEvery": 0,
+  "HealAmount": 0,
+  "HealLimit": 0
+}

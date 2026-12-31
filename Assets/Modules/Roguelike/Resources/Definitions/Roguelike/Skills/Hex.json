@@ -1,0 +1,17 @@
+{
+  "Name": "skill.hex.name",
+  "Description": "skill.hex.description",
+  "Sprite": "Skills/Roguelike/Hex",
+  "Cooldown": 4,
+  "Shape": "Target",
+  "Range": 4,
+  "Shots": 1,
+  "Damage": "d6",
+  "AttackStats": [
+    "Magic"
+  ],
+  "IsSureHit": false,
+  "WeaponKinds": [],
+  "Status": "Cursed",
+  "Shot": "Effects/Roguelike/DarkShot"
+}

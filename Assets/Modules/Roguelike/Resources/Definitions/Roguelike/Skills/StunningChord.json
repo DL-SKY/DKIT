@@ -1,0 +1,17 @@
+{
+  "Name": "skill.stunning_chord.name",
+  "Description": "skill.stunning_chord.description",
+  "Sprite": "Skills/Roguelike/StunningChord",
+  "Cooldown": 15,
+  "Shape": "FrontRow",
+  "Range": 1,
+  "Shots": 1,
+  "Damage": "d4",
+  "AttackStats": [
+    "Magic"
+  ],
+  "IsSureHit": true,
+  "WeaponKinds": [],
+  "Status": "Stun",
+  "Shot": "Effects/Roguelike/NoteShot"
+}

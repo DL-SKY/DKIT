@@ -7,7 +7,7 @@ using Modules.State.Scripts.Actions.Models;
 namespace Modules.Roguelike.Scripts.Implementation.State.Actions
 {
     /// <summary>
-    /// Moves items from slots that the race does not have any more to the backpack, for characters and candidates.
+    /// Moves items that may not be worn any more to the backpack, see <see cref="RoguelikeEquipmentRules.FindLost"/>, for characters and candidates.
     /// </summary>
     public sealed class TakeOffLostRoguelikeItemsStateAction : StateActionBase<RoguelikeProfile>
     {

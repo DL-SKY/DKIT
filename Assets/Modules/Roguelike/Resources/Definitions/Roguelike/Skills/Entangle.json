@@ -1,0 +1,17 @@
+{
+  "Name": "skill.entangle.name",
+  "Description": "skill.entangle.description",
+  "Sprite": "Skills/Roguelike/Entangle",
+  "Cooldown": 15,
+  "Shape": "Burst",
+  "Range": 4,
+  "Shots": 1,
+  "Damage": "d4",
+  "AttackStats": [
+    "Magic"
+  ],
+  "IsSureHit": true,
+  "WeaponKinds": [],
+  "Status": "Entangled",
+  "Shot": "Effects/Roguelike/ThornShot"
+}

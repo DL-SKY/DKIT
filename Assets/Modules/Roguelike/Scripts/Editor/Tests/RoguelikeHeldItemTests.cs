@@ -24,6 +24,10 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [TestCase("WoodenShield")]
         [TestCase("Bow")]
         [TestCase("Staff")]
+        [TestCase("Rapier")]
+        [TestCase("Mace")]
+        [TestCase("Guisarme")]
+        [TestCase("Bombs")]
         public void LeftHandIsAMirrorOfTheRightOne(string item)
         {
             Bounds right = Show(item, false);
@@ -37,6 +41,10 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [TestCase("WoodenShield")]
         [TestCase("Bow")]
         [TestCase("Staff")]
+        [TestCase("Rapier")]
+        [TestCase("Mace")]
+        [TestCase("Guisarme")]
+        [TestCase("Bombs")]
         public void NearPlaneOfTheCameraDoesNotCutTheItem(string item)
         {
             Assert.Greater(Show(item, false).min.z, NEAR_PLANE);

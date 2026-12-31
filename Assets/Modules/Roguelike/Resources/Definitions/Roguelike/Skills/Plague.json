@@ -1,0 +1,17 @@
+{
+  "Name": "skill.plague.name",
+  "Description": "skill.plague.description",
+  "Sprite": "Skills/Roguelike/Plague",
+  "Cooldown": 15,
+  "Shape": "Burst",
+  "Range": 4,
+  "Shots": 1,
+  "Damage": "d4",
+  "AttackStats": [
+    "Magic"
+  ],
+  "IsSureHit": true,
+  "WeaponKinds": [],
+  "Status": "Poison",
+  "Shot": "Effects/Roguelike/DarkShot"
+}

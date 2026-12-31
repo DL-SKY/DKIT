@@ -1,0 +1,11 @@
+{
+  "Name": "status.hidden.name",
+  "Description": "status.hidden.description",
+  "Sprite": "Statuses/Roguelike/Hidden",
+  "Turns": 3,
+  "Damage": null,
+  "ArmorClass": 5,
+  "SkipsAction": false,
+  "NextStatus": null,
+  "BlockedBy": []
+}

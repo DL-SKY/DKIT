@@ -1,0 +1,24 @@
+{
+  "Name": "perk.faith.name",
+  "Description": "perk.faith.description",
+  "Sprite": "Perks/Roguelike/Faith",
+  "Weight": 1,
+  "MinLevel": 1,
+  "Classes": [
+    "Cleric"
+  ],
+  "Stats": {
+    "Strength": 0,
+    "Dexterity": 0,
+    "Magic": 1,
+    "Luck": 0
+  },
+  "MaxHealth": 2,
+  "ArmorClass": 0,
+  "BackpackSlots": 0,
+  "CooldownCut": 0,
+  "AmmoLeftChance": 0,
+  "HealEvery": 0,
+  "HealAmount": 0,
+  "HealLimit": 0
+}

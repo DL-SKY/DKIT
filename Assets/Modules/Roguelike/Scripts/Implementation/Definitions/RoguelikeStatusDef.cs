@@ -29,6 +29,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Added to the armor class while the status lasts.</summary>
         public int ArmorClass;
 
+        /// <summary>Added to the attack rolls while the status lasts.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public int AttackBonus;
+
         public bool SkipsAction;
 
         /// <summary>Status that comes after this one has run out. Null when there is none.</summary>

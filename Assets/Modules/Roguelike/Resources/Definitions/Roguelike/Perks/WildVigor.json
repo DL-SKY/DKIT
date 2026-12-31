@@ -1,0 +1,24 @@
+{
+  "Name": "perk.wild_vigor.name",
+  "Description": "perk.wild_vigor.description",
+  "Sprite": "Perks/Roguelike/WildVigor",
+  "Weight": 1,
+  "MinLevel": 1,
+  "Classes": [
+    "Druid"
+  ],
+  "Stats": {
+    "Strength": 0,
+    "Dexterity": 0,
+    "Magic": 0,
+    "Luck": 0
+  },
+  "MaxHealth": 0,
+  "ArmorClass": 0,
+  "BackpackSlots": 0,
+  "CooldownCut": 0,
+  "AmmoLeftChance": 0,
+  "HealEvery": 6,
+  "HealAmount": 1,
+  "HealLimit": 60
+}

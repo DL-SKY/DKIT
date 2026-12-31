@@ -15,14 +15,20 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         public int BackpackSize;
         public int BackpackUsed;
 
-        /// <summary>Percent for a spent piece of ammo to stay near the target: the rules and the perks together.</summary>
-        public int AmmoLeftChance;
+        /// <summary>Percent for a hit to be critical: the luck and the perks together.</summary>
+        public int CritChance;
+
+        /// <summary>Percents that the perks add to <see cref="RoguelikeItemDef.AmmoLeftChance"/>.</summary>
+        public int AmmoLeftBonus;
 
         /// <summary>Worn items in the order of the race slots, each one once.</summary>
         public List<RoguelikeItemState> Equipped;
 
         /// <summary>Held weapons in the order of the race slots. A weapon without ammo for one shot does not count. Bare hands when there are none, so it is never empty.</summary>
         public List<RoguelikeWeaponStats> Weapons;
+
+        /// <summary>Kinds of held weapons that have no ammo for one shot.</summary>
+        public List<RoguelikeWeaponKind> EmptyWeaponKinds;
 
         /// <summary>Active skills in the order they were learned.</summary>
         public List<RoguelikeSkillStats> Skills;

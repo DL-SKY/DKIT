@@ -1,0 +1,17 @@
+{
+  "Name": "skill.thorns.name",
+  "Description": "skill.thorns.description",
+  "Sprite": "Skills/Roguelike/Thorns",
+  "Cooldown": 3,
+  "Shape": "Target",
+  "Range": 4,
+  "Shots": 1,
+  "Damage": "d6",
+  "AttackStats": [
+    "Magic"
+  ],
+  "IsSureHit": false,
+  "WeaponKinds": [],
+  "Status": "Poison",
+  "Shot": "Effects/Roguelike/ThornShot"
+}

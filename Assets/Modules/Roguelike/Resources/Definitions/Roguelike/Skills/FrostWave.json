@@ -1,0 +1,17 @@
+{
+  "Name": "skill.frost_wave.name",
+  "Description": "skill.frost_wave.description",
+  "Sprite": "Skills/Roguelike/FrostWave",
+  "Cooldown": 15,
+  "Shape": "FrontRow",
+  "Range": 1,
+  "Shots": 1,
+  "Damage": "2d4",
+  "AttackStats": [
+    "Magic"
+  ],
+  "IsSureHit": true,
+  "WeaponKinds": [],
+  "Status": "Frozen",
+  "Shot": null
+}

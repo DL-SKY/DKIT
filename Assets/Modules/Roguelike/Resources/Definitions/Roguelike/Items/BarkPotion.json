@@ -1,0 +1,18 @@
+{
+  "Type": "Potion",
+  "Name": "item.bark_potion.name",
+  "StackSize": 5,
+  "SlotTypes": [],
+  "SlotCount": 0,
+  "ArmorClass": 0,
+  "Potion": {
+    "Heal": null,
+    "CooldownCut": 0,
+    "Status": "Barkskin"
+  },
+  "Activation": {
+    "Kind": "Drink"
+  },
+  "Sprite": "Items/Roguelike/BarkPotion",
+  "Price": 20
+}

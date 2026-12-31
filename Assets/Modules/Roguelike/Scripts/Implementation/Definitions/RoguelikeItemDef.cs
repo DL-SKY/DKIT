@@ -28,9 +28,21 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         [JsonProperty(Required = Required.Always)]
         public int SlotCount;
 
+        /// <summary>Classes that may wear or drink it. Null or empty for all of them.</summary>
+        public List<string> Classes;
+
+        /// <summary>The same for races. With both lists the character has to be in both.</summary>
+        public List<string> Races;
+
         /// <summary>Bonus to the armor class of the owner.</summary>
         [JsonProperty(Required = Required.Always)]
         public int ArmorClass;
+
+        /// <summary>
+        /// Percent for a spent piece to stay near the target, where it can be picked up. Only for ammo.
+        /// Zero for what is gone for good, like gunpowder: perks do not change it.
+        /// </summary>
+        public int AmmoLeftChance;
 
         /// <summary>Only weapons have it.</summary>
         public RoguelikeWeaponDef Weapon;
@@ -53,5 +65,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         [JsonProperty(Required = Required.Always)]
         public int Price;
+
+        /// <summary>The class and the race may wear or drink the item. Anyone may carry it.</summary>
+        public bool IsFor(string classId, string raceId)
+        {
+            return (Classes == null || Classes.Count == 0 || Classes.Contains(classId))
+                && (Races == null || Races.Count == 0 || Races.Contains(raceId));
+        }
     }
 }

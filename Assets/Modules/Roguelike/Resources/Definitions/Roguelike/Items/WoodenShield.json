@@ -6,6 +6,9 @@
     "Hand"
   ],
   "SlotCount": 1,
+  "Classes": [
+    "Warrior"
+  ],
   "ArmorClass": 2,
   "Activation": {
     "Kind": "Guard",

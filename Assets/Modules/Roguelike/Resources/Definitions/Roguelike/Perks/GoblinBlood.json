@@ -1,0 +1,22 @@
+{
+  "Name": "perk.goblin_blood.name",
+  "Description": "perk.goblin_blood.description",
+  "Sprite": "Perks/Roguelike/GoblinBlood",
+  "Weight": 0,
+  "MinLevel": 1,
+  "Classes": [],
+  "Stats": {
+    "Strength": 0,
+    "Dexterity": 1,
+    "Magic": 0,
+    "Luck": 0
+  },
+  "MaxHealth": -3,
+  "ArmorClass": 0,
+  "BackpackSlots": 0,
+  "CooldownCut": 0,
+  "AmmoLeftChance": 0,
+  "HealEvery": 0,
+  "HealAmount": 0,
+  "HealLimit": 0
+}

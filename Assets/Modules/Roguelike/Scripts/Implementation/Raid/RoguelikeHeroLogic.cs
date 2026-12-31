@@ -79,8 +79,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
             RoguelikeSkillDef skill = _turnLogic.GetHeroStats(_stateManager.State)?.FindSkill(action.SkillId, action.ItemUid)?.Definition;
             return skill != null
-                && skill.Shape == RoguelikeSkillShape.Target
-                && !RoguelikeTargeting.FindSkillTargets(raid, _maps.Get(raid.Level), skill, action.TargetId).Exists(enemy => enemy.Id == action.TargetId);
+                && RoguelikeTargeting.HasChosenTarget(skill)
+                && !RoguelikeTargeting.FindTargets(raid, _maps.Get(raid.Level), skill.Range).Exists(enemy => enemy.Id == action.TargetId);
         }
 
         /// <summary>Whom the player can choose: reached by a weapon or by a skill, even when it is not ready. Empty without a raid.</summary>
@@ -231,6 +231,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             return _equipmentRules.HasSlotsFor(FindCharacter(), itemId);
         }
 
+        /// <summary>See <see cref="RoguelikeEquipmentRules.IsFor"/>.</summary>
+        public bool IsFor(string itemId)
+        {
+            return _equipmentRules.IsFor(FindCharacter(), itemId);
+        }
+
         public bool CanTakeOff(string itemUid)
         {
             RoguelikeCharacterState character = FindCharacter();
@@ -335,16 +341,29 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             if (turnsLeft > 0)
                 return RoguelikeBlockReason.Cooldown;
 
+            if (!skill.HasAmmo)
+                return RoguelikeBlockReason.NoAmmo;
+
             if (!skill.IsWeaponRight)
                 return RoguelikeBlockReason.WrongWeapon;
 
             if (skill.Definition.Shape == RoguelikeSkillShape.Leap)
                 return FindLeapCell(raid, skill).HasValue ? RoguelikeBlockReason.None : RoguelikeBlockReason.NoWay;
 
-            // Only a skill with one target asks for the chosen enemy.
-            return skill.Definition.Shape == RoguelikeSkillShape.Target
+            if (skill.Definition.Shape == RoguelikeSkillShape.Self)
+                return IsHealUseless(raid, skill.Definition) ? RoguelikeBlockReason.Healthy : RoguelikeBlockReason.None;
+
+            // Only a skill with a chosen target asks for the chosen enemy.
+            return RoguelikeTargeting.HasChosenTarget(skill.Definition)
                 ? FindTargetReason(RoguelikeTargeting.FindTargets(raid, _maps.Get(raid.Level), skill.Definition.Range), targetId)
                 : FindTargetReason(RoguelikeTargeting.FindSkillTargets(raid, _maps.Get(raid.Level), skill.Definition, 0), 0);
+        }
+
+        // A skill that also gives a status is never useless.
+        private bool IsHealUseless(RoguelikeRaidState raid, RoguelikeSkillDef skill)
+        {
+            return skill.SelfStatus == null
+                && raid.Hero.Health >= skill.GetHealLimit(_turnLogic.GetHeroStats(_stateManager.State).MaxHealth);
         }
 
         private Vector2Int? FindLeapCell(RoguelikeRaidState raid, RoguelikeSkillStats skill)

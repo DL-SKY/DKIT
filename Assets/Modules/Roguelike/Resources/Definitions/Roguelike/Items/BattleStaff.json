@@ -6,6 +6,14 @@
     "Hand"
   ],
   "SlotCount": 1,
+  "Classes": [
+    "Pyromancer",
+    "Bard",
+    "Druid",
+    "Cleric",
+    "Hexer",
+    "Runeblade"
+  ],
   "ArmorClass": 0,
   "Weapon": {
     "Damage": "1+d4",

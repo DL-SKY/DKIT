@@ -1,0 +1,18 @@
+{
+  "Name": "skill.dragon_breath.name",
+  "Description": "skill.dragon_breath.description",
+  "Sprite": "Skills/Roguelike/DragonBreath",
+  "Cooldown": 20,
+  "Shape": "Line",
+  "Range": 3,
+  "Shots": 1,
+  "Damage": "1+2d4",
+  "AttackStats": [
+    "Strength",
+    "Magic"
+  ],
+  "IsSureHit": false,
+  "WeaponKinds": [],
+  "Status": "Burning",
+  "Shot": "Effects/Roguelike/FireShot"
+}

@@ -1,0 +1,52 @@
+{
+  "Name": "race.elf.name",
+  "Slots": [
+    {
+      "Id": "RightHand",
+      "Type": "Hand",
+      "Side": "Right"
+    },
+    {
+      "Id": "LeftHand",
+      "Type": "Hand",
+      "Side": "Left"
+    },
+    {
+      "Id": "Body",
+      "Type": "Body"
+    }
+  ],
+  "Perks": [
+    "ElfBlood"
+  ],
+  "Male": {
+    "Names": [
+      "character_name.aerin",
+      "character_name.lael",
+      "character_name.taelor",
+      "character_name.illian",
+      "character_name.faeron",
+      "character_name.silvar"
+    ],
+    "Portraits": [
+      "Portraits/Roguelike/Elf/Male_1",
+      "Portraits/Roguelike/Elf/Male_2",
+      "Portraits/Roguelike/Elf/Male_3"
+    ]
+  },
+  "Female": {
+    "Names": [
+      "character_name.eliena",
+      "character_name.miralin",
+      "character_name.naeva",
+      "character_name.sariel",
+      "character_name.tialla",
+      "character_name.iolin"
+    ],
+    "Portraits": [
+      "Portraits/Roguelike/Elf/Female_1",
+      "Portraits/Roguelike/Elf/Female_2",
+      "Portraits/Roguelike/Elf/Female_3"
+    ]
+  }
+}

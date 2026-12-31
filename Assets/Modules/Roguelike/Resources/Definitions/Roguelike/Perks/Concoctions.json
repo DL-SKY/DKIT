@@ -1,0 +1,24 @@
+{
+  "Name": "perk.concoctions.name",
+  "Description": "perk.concoctions.description",
+  "Sprite": "Perks/Roguelike/Concoctions",
+  "Weight": 1,
+  "MinLevel": 1,
+  "Classes": [
+    "Alchemist"
+  ],
+  "Stats": {
+    "Strength": 0,
+    "Dexterity": 0,
+    "Magic": 0,
+    "Luck": 0
+  },
+  "MaxHealth": 0,
+  "ArmorClass": 0,
+  "BackpackSlots": 2,
+  "CooldownCut": 1,
+  "AmmoLeftChance": 0,
+  "HealEvery": 0,
+  "HealAmount": 0,
+  "HealLimit": 0
+}

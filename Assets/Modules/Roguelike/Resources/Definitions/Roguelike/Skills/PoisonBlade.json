@@ -1,0 +1,17 @@
+{
+  "Name": "skill.poison_blade.name",
+  "Description": "skill.poison_blade.description",
+  "Sprite": "Skills/Roguelike/PoisonBlade",
+  "Cooldown": 4,
+  "Shape": "Target",
+  "Range": 1,
+  "Shots": 1,
+  "Damage": null,
+  "AttackStats": [],
+  "IsSureHit": false,
+  "WeaponKinds": [
+    "Melee"
+  ],
+  "Status": "Poison",
+  "Shot": null
+}

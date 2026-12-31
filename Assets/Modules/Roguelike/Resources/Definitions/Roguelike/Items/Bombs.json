@@ -1,0 +1,30 @@
+{
+  "Type": "Weapon",
+  "Name": "item.bombs.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Hand"
+  ],
+  "SlotCount": 1,
+  "Classes": [
+    "Alchemist"
+  ],
+  "ArmorClass": 0,
+  "Weapon": {
+    "Damage": "1+d4",
+    "AttackStats": [
+      "Dexterity"
+    ],
+    "Range": 3,
+    "Kind": "Bomb",
+    "Ammo": "Gunpowder",
+    "AmmoPerShot": 1,
+    "Shot": "Effects/Roguelike/BombShot"
+  },
+  "Activation": {
+    "Kind": "Attack"
+  },
+  "Sprite": "Items/Roguelike/Bombs",
+  "HandPrefab": "Items/Roguelike/Held/Bombs",
+  "Price": 0
+}

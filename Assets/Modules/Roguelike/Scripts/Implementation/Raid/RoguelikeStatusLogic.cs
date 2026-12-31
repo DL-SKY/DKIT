@@ -24,6 +24,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             return creature.Statuses.Sum(status => Find(status)?.ArmorClass ?? 0);
         }
 
+        /// <summary>Changes of the attack rolls from all statuses of the creature.</summary>
+        public int GetAttackBonus(RoguelikeCreatureState creature)
+        {
+            return creature.Statuses.Sum(status => Find(status)?.AttackBonus ?? 0);
+        }
+
         /// <summary>
         /// A second status of the same kind does not add up: the longer time is left.
         /// False when the creature is protected from the status.
@@ -41,6 +47,17 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 current.TurnsLeft = definition.Turns;
 
             return true;
+        }
+
+        /// <summary>From an own skill or a potion.</summary>
+        public void ApplyToHero(RoguelikeTurnContext context, string statusId)
+        {
+            if (!TryApply(context.Raid.Hero, statusId))
+                return;
+
+            // The turn that renews the status is not one of its turns either.
+            context.Raid.Hero.Statuses.Find(status => status.StatusId == statusId).IsNew = true;
+            context.Events.Add(new RoguelikeTurnEvent(RoguelikeTurnEventKind.HeroStatusApplied, 0, statusId: statusId));
         }
 
         public bool IsStunned(RoguelikeCreatureState creature)

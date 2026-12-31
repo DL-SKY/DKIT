@@ -30,9 +30,16 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Attacks in one use. When a target dies, the next one goes to another. More than one only for a skill with a target.</summary>
         public int Shots;
 
-        /// <summary>Null when the skill hits with the weapon: its damage, its hit chance and its ammo.</summary>
+        /// <summary>Null when the skill hits with the weapon: its damage, its hit chance and its ammo. Also null for a skill that hits nobody.</summary>
         [JsonProperty(Required = Required.AllowNull)]
         public string Damage;
+
+        /// <summary>
+        /// How many pieces of ammo of the weapon one use spends. Only for a skill with its own damage and a weapon kind:
+        /// a skill that hits with the weapon spends what the weapon does. Zero when nothing is spent.
+        /// </summary>
+        [JsonProperty(Required = Required.Default)]
+        public int AmmoPerShot;
 
         /// <summary>Stats for the hit chance, the highest one is used. Only for a skill with its own damage.</summary>
         public List<RoguelikeStat> AttackStats;
@@ -45,6 +52,24 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Id of the status that a hit puts on the enemy. Null when there is none.</summary>
         [JsonProperty(Required = Required.AllowNull)]
         public string Status;
+
+        /// <summary>Dice like 2+d4 that the hero restores. A skill that attacks heals only after a hit. Null when it does not heal.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public string Heal;
+
+        /// <summary>The skill heals only up to this percent of the whole health. Only together with <see cref="Heal"/>.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public int HealLimit;
+
+        /// <summary>Id of the status that the hero gets, whether the attack hits or not. Null when there is none.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public string SelfStatus;
+
+        /// <summary>The skill does not raise the health above it.</summary>
+        public int GetHealLimit(int maxHealth)
+        {
+            return maxHealth * HealLimit / 100;
+        }
 
         /// <summary>Texture of the flying shot, a path from a Resources folder. Null for a blow.</summary>
         [JsonProperty(Required = Required.AllowNull)]

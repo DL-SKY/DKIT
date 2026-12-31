@@ -1,0 +1,19 @@
+{
+  "Name": "skill.life_drain.name",
+  "Description": "skill.life_drain.description",
+  "Sprite": "Skills/Roguelike/LifeDrain",
+  "Cooldown": 6,
+  "Shape": "Target",
+  "Range": 3,
+  "Shots": 1,
+  "Damage": "d6",
+  "AttackStats": [
+    "Magic"
+  ],
+  "IsSureHit": false,
+  "WeaponKinds": [],
+  "Status": null,
+  "Heal": "d6",
+  "HealLimit": 100,
+  "Shot": "Effects/Roguelike/DarkShot"
+}

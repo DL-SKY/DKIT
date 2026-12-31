@@ -1,0 +1,13 @@
+{
+  "Name": "status.entangled.name",
+  "Description": "status.entangled.description",
+  "Sprite": "Statuses/Roguelike/Entangled",
+  "Turns": 1,
+  "Damage": null,
+  "ArmorClass": 0,
+  "SkipsAction": true,
+  "NextStatus": "StunImmunity",
+  "BlockedBy": [
+    "StunImmunity"
+  ]
+}

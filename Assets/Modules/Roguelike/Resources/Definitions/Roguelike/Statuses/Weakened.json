@@ -1,0 +1,12 @@
+{
+  "Name": "status.weakened.name",
+  "Description": "status.weakened.description",
+  "Sprite": "Statuses/Roguelike/Weakened",
+  "Turns": 4,
+  "Damage": null,
+  "ArmorClass": 0,
+  "AttackBonus": -3,
+  "SkipsAction": false,
+  "NextStatus": null,
+  "BlockedBy": []
+}

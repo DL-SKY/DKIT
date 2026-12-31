@@ -1,0 +1,52 @@
+{
+  "Name": "race.goblin.name",
+  "Slots": [
+    {
+      "Id": "RightHand",
+      "Type": "Hand",
+      "Side": "Right"
+    },
+    {
+      "Id": "LeftHand",
+      "Type": "Hand",
+      "Side": "Left"
+    },
+    {
+      "Id": "Body",
+      "Type": "Body"
+    }
+  ],
+  "Perks": [
+    "GoblinBlood"
+  ],
+  "Male": {
+    "Names": [
+      "character_name.gryz",
+      "character_name.shnyrk",
+      "character_name.zubok",
+      "character_name.krex",
+      "character_name.hvat",
+      "character_name.booms"
+    ],
+    "Portraits": [
+      "Portraits/Roguelike/Goblin/Male_1",
+      "Portraits/Roguelike/Goblin/Male_2",
+      "Portraits/Roguelike/Goblin/Male_3"
+    ]
+  },
+  "Female": {
+    "Names": [
+      "character_name.chika",
+      "character_name.zhuzha",
+      "character_name.vizga",
+      "character_name.klyaksa",
+      "character_name.iskra",
+      "character_name.ryska"
+    ],
+    "Portraits": [
+      "Portraits/Roguelike/Goblin/Female_1",
+      "Portraits/Roguelike/Goblin/Female_2",
+      "Portraits/Roguelike/Goblin/Female_3"
+    ]
+  }
+}

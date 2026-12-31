@@ -1,0 +1,48 @@
+{
+  "Name": "class.rogue.name",
+  "Stats": {
+    "Strength": -1,
+    "Dexterity": 2,
+    "Magic": -1,
+    "Luck": 1
+  },
+  "MaxHealth": 32,
+  "HealthPerLevel": 4,
+  "BaseArmorClass": 6,
+  "StartingItems": [
+    {
+      "Id": "Rapier",
+      "Count": 1
+    },
+    {
+      "Id": "LeatherArmor",
+      "Count": 1
+    }
+  ],
+  "Skills": [
+    "PoisonBlade",
+    "SmokeBomb"
+  ],
+  "Levels": [
+    {
+      "Experience": 15,
+      "Reward": "PerkChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 40,
+      "Reward": "StatChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 75,
+      "Reward": "PerkChoice",
+      "RewardId": null
+    },
+    {
+      "Experience": 120,
+      "Reward": "Skill",
+      "RewardId": "Flurry"
+    }
+  ]
+}

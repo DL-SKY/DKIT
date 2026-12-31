@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using UnityEngine;
 
@@ -13,7 +14,11 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
         public static void CheckCatalog(RoguelikeDefinitionsManager definitions, List<string> issues)
         {
             foreach (RoguelikeSkillDef skill in definitions.Skills.Values)
+            {
                 CheckSkill(skill, definitions.Statuses, issues);
+                if (skill.AmmoPerShot > 0 && !definitions.Items.Values.Any(item => item.Weapon?.Ammo != null && skill.WeaponKinds.Contains(item.Weapon.Kind)))
+                    issues.Add("Skill '" + skill.Id + "': AmmoPerShot is set, but no weapon of WeaponKinds has Ammo.");
+            }
 
             foreach (RoguelikeStatusDef status in definitions.Statuses.Values)
                 CheckStatus(status, definitions.Statuses, issues);
@@ -52,8 +57,29 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                     issues.Add(prefix + "a skill with its own damage needs AttackStats.");
             }
 
+            if (skill.AmmoPerShot < 0 || (skill.AmmoPerShot > 0 && (skill.Damage == null || skill.WeaponKinds.Count == 0)))
+                issues.Add(prefix + "AmmoPerShot must not be negative, and it needs Damage and WeaponKinds.");
+
             if (skill.Status != null && !statuses.ContainsKey(skill.Status))
                 issues.Add(prefix + "status '" + skill.Status + "' does not exist.");
+
+            if (skill.SelfStatus != null && !statuses.ContainsKey(skill.SelfStatus))
+                issues.Add(prefix + "SelfStatus '" + skill.SelfStatus + "' does not exist.");
+
+            if (skill.Heal != null && !RoguelikeDamage.TryParse(skill.Heal, out _, out string healError))
+                issues.Add(prefix + "Heal '" + skill.Heal + "' is wrong: " + healError + ".");
+
+            if (skill.Heal == null ? skill.HealLimit != 0 : skill.HealLimit < 1 || skill.HealLimit > 100)
+                issues.Add(prefix + "HealLimit must be from 1 to 100 with Heal and 0 without it.");
+
+            if (skill.Shape == RoguelikeSkillShape.Self)
+            {
+                if (skill.Damage != null || skill.Status != null || skill.Shot != null || skill.AttackStats.Count > 0 || skill.IsSureHit)
+                    issues.Add(prefix + "the shape Self hits nobody: Damage, AttackStats, IsSureHit, Status and Shot must be empty.");
+
+                if (skill.Heal == null && skill.SelfStatus == null)
+                    issues.Add(prefix + "the shape Self needs Heal or SelfStatus.");
+            }
 
             if (skill.Shot != null && Resources.Load<Texture2D>(skill.Shot) == null)
                 issues.Add(prefix + "Shot '" + skill.Shot + "' was not found in Resources.");

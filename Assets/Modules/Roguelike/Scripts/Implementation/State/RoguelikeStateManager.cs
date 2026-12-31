@@ -52,6 +52,10 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             LoadProfileState(PROFILE_ID);
             // The id is assigned by an action: the base load creates a new state twice, so a random id in CreateNewState would differ from the saved one.
             IsReady = Apply(new EnsureRoguelikePlayerIdStateAction(), true);
+            // Before anything looks at the class: with an unknown one the character would lose what it wears.
+            RenameRoguelikeClassesStateAction rename = new RenameRoguelikeClassesStateAction();
+            if (IsReady && rename.HasWork(State))
+                ApplyAndTrySave(rename, true);
         }
 
         public void Save()
@@ -139,7 +143,7 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             return true;
         }
 
-        /// <summary>A profile may be older than the slots of its race. What was worn in a removed slot goes to the backpack, even an overfull one.</summary>
+        /// <summary>A profile may be older than the slots of its race and than Classes and Races of items. What may not be worn any more goes to the backpack, even an overfull one.</summary>
         public void TakeOffLostItems(RoguelikeEquipmentRules rules)
         {
             TakeOffLostRoguelikeItemsStateAction action = new TakeOffLostRoguelikeItemsStateAction(rules);

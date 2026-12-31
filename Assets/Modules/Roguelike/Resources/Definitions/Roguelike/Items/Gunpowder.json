@@ -1,0 +1,11 @@
+{
+  "Type": "Ammo",
+  "Name": "item.gunpowder.name",
+  "StackSize": 99,
+  "SlotTypes": [],
+  "SlotCount": 0,
+  "ArmorClass": 0,
+  "AmmoLeftChance": 0,
+  "Sprite": "Items/Roguelike/Gunpowder",
+  "Price": 0
+}

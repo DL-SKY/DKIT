@@ -1,0 +1,17 @@
+{
+  "Name": "skill.flurry.name",
+  "Description": "skill.flurry.description",
+  "Sprite": "Skills/Roguelike/Flurry",
+  "Cooldown": 15,
+  "Shape": "Target",
+  "Range": 1,
+  "Shots": 3,
+  "Damage": null,
+  "AttackStats": [],
+  "IsSureHit": false,
+  "WeaponKinds": [
+    "Melee"
+  ],
+  "Status": null,
+  "Shot": null
+}

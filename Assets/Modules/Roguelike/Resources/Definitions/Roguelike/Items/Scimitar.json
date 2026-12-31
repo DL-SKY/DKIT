@@ -1,0 +1,30 @@
+{
+  "Type": "Weapon",
+  "Name": "item.scimitar.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Hand"
+  ],
+  "SlotCount": 1,
+  "Classes": [
+    "Warrior"
+  ],
+  "ArmorClass": 0,
+  "Weapon": {
+    "Damage": "1+d6",
+    "AttackStats": [
+      "Strength"
+    ],
+    "Range": 1,
+    "Kind": "Melee",
+    "Ammo": null,
+    "AmmoPerShot": 0,
+    "Shot": null
+  },
+  "Activation": {
+    "Kind": "Attack"
+  },
+  "Sprite": "Items/Roguelike/Scimitar",
+  "HandPrefab": "Items/Roguelike/Held/Scimitar",
+  "Price": 40
+}

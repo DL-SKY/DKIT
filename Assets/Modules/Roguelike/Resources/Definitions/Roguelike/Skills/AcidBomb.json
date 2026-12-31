@@ -1,0 +1,20 @@
+{
+  "Name": "skill.acid_bomb.name",
+  "Description": "skill.acid_bomb.description",
+  "Sprite": "Skills/Roguelike/AcidBomb",
+  "Cooldown": 15,
+  "Shape": "Burst",
+  "Range": 3,
+  "Shots": 1,
+  "Damage": "2d4",
+  "AmmoPerShot": 3,
+  "AttackStats": [
+    "Dexterity"
+  ],
+  "IsSureHit": false,
+  "WeaponKinds": [
+    "Bomb"
+  ],
+  "Status": "Corroded",
+  "Shot": "Effects/Roguelike/AcidShot"
+}

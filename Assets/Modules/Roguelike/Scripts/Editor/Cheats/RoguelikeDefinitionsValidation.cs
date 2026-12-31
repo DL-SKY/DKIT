@@ -105,9 +105,6 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (rules.SightRange <= 0)
                 issues.Add("Rules SightRange must be greater than zero.");
 
-            if (rules.AmmoLeftChance < 0 || rules.AmmoLeftChance > 100)
-                issues.Add("Rules AmmoLeftChance must be from 0 to 100.");
-
             if (rules.RareChancePerLuck < 0)
                 issues.Add("Rules RareChancePerLuck must not be negative.");
 

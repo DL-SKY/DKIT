@@ -1,0 +1,17 @@
+{
+  "Name": "skill.holy_light.name",
+  "Description": "skill.holy_light.description",
+  "Sprite": "Skills/Roguelike/HolyLight",
+  "Cooldown": 4,
+  "Shape": "Target",
+  "Range": 3,
+  "Shots": 1,
+  "Damage": "d8",
+  "AttackStats": [
+    "Magic"
+  ],
+  "IsSureHit": false,
+  "WeaponKinds": [],
+  "Status": null,
+  "Shot": "Effects/Roguelike/HolyShot"
+}

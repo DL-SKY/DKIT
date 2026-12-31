@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.LevelScene;
 using UnityEngine;
@@ -28,6 +29,8 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                 CheckRace(race, issues);
                 if (issues.Count == oldIssueCount)
                     validRaces.Add(race);
+
+                CheckRaceGifts(race, definitions, issues);
             }
 
             foreach (RoguelikeItemDef item in definitions.Items.Values)
@@ -40,6 +43,9 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
         public static void CheckRace(RoguelikeRaceDef race, List<string> issues)
         {
             string prefix = "Race '" + race.Id + "': ";
+            if (string.IsNullOrWhiteSpace(race.Name))
+                issues.Add(prefix + "Name is empty.");
+
             CheckLooks(race, prefix, issues);
             if (race.Slots.Count == 0)
                 issues.Add(prefix + "Slots is empty.");
@@ -65,6 +71,16 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                 else if (slot.Type != RoguelikeSlotType.Hand && slot.Side != RoguelikeSlotSide.None)
                     issues.Add(slotPrefix + "only a hand may have Side.");
             }
+        }
+
+        public static void CheckRaceGifts(RoguelikeRaceDef race, RoguelikeDefinitionsManager definitions, List<string> issues)
+        {
+            string prefix = "Race '" + race.Id + "': ";
+            foreach (string perkId in race.Perks.Where(id => id == null || !definitions.Perks.ContainsKey(id)))
+                issues.Add(prefix + "perk '" + perkId + "' does not exist.");
+
+            foreach (string skillId in race.Skills.Where(id => id == null || !definitions.Skills.ContainsKey(id)))
+                issues.Add(prefix + "skill '" + skillId + "' does not exist.");
         }
 
         // Repeats are looked for in both sexes together.
@@ -114,13 +130,24 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                 issues.Add(prefix + "Name is empty.");
 
             CheckItemSlots(item, validRaces, prefix, issues);
+            CheckOwners(item.Classes, definitions.Classes.Keys, prefix + "Classes", issues);
+            CheckOwners(item.Races, definitions.Races.Keys, prefix + "Races", issues);
             CheckWeapon(item, definitions.Items, prefix, issues);
-            CheckPotion(item, prefix, issues);
+            CheckPotion(item, definitions.Statuses, prefix, issues);
             CheckActivation(item, definitions.Skills, prefix, issues);
             CheckPictures(item, prefix, issues);
 
             if (item.Price < 0)
                 issues.Add(prefix + "Price must not be negative.");
+        }
+
+        private static void CheckOwners(List<string> ids, IEnumerable<string> known, string field, List<string> issues)
+        {
+            if (ids == null)
+                return;
+
+            foreach (string id in ids.Where(id => id == null || !known.Contains(id)))
+                issues.Add(field + ": '" + id + "' does not exist.");
         }
 
         public static void CheckClass(
@@ -158,6 +185,9 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                 if (itemId != null && items.TryGetValue(itemId, out RoguelikeItemDef item))
                 {
                     startingItems.Add(item);
+                    if (item.Classes?.Count > 0 && !item.Classes.Contains(definition.Id))
+                        issues.Add(prefix + "starting item '" + itemId + "' is not for this class.");
+
                     if (startingItem.Count < 1 || startingItem.Count > item.StackSize)
                         issues.Add(prefix + "Count of '" + itemId + "' must be from 1 to " + item.StackSize + ", the size of its stack.");
                 }
@@ -169,23 +199,25 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (rules == null || startingItems.Count != definition.StartingItems.Count)
                 return;
 
-            int backpackSize = rules.GetBackpackSize(definition.Stats.Strength);
             foreach (RoguelikeRaceDef race in validRaces)
             {
-                int backpackItemCount = CountBackpackItems(startingItems, race);
+                List<RoguelikePerkDef> perks = race.Perks.Where(definitions.Perks.ContainsKey).Select(id => definitions.Perks[id]).ToList();
+                int backpackSize = rules.GetBackpackSize(definition.Stats.Strength + perks.Sum(perk => perk.Stats.Strength))
+                    + perks.Sum(perk => perk.BackpackSlots);
+                int backpackItemCount = CountBackpackItems(startingItems, definition.Id, race);
                 if (backpackItemCount > backpackSize)
                     issues.Add(prefix + "race '" + race.Id + "' has to put " + backpackItemCount
                         + " starting items into the backpack, its size is " + backpackSize + ".");
             }
         }
 
-        private static int CountBackpackItems(List<RoguelikeItemDef> items, RoguelikeRaceDef race)
+        private static int CountBackpackItems(List<RoguelikeItemDef> items, string classId, RoguelikeRaceDef race)
         {
             int count = 0;
             HashSet<string> occupiedSlotIds = new HashSet<string>();
             foreach (RoguelikeItemDef item in items)
             {
-                List<string> slotIds = race.FindFreeSlots(item, occupiedSlotIds);
+                List<string> slotIds = item.IsFor(classId, race.Id) ? race.FindFreeSlots(item, occupiedSlotIds) : null;
                 if (slotIds == null)
                     count++;
                 else
@@ -202,6 +234,12 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             List<string> issues)
         {
             int oldIssueCount = issues.Count;
+            if (item.AmmoLeftChance < 0 || item.AmmoLeftChance > 100)
+                issues.Add(prefix + "AmmoLeftChance must be from 0 to 100.");
+
+            if (item.AmmoLeftChance != 0 && item.Type != RoguelikeItemType.Ammo)
+                issues.Add(prefix + "only ammo may have AmmoLeftChance.");
+
             if (item.StackSize < 1 || (item.StackSize > 1 && item.SlotTypes.Count > 0))
                 issues.Add(prefix + "StackSize must be at least 1, and exactly 1 for an item that is worn.");
 
@@ -230,11 +268,12 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
 
             foreach (RoguelikeRaceDef race in validRaces)
             {
-                if (race.FindFreeSlots(item, Array.Empty<string>()) != null)
+                bool isFor = item.Races == null || item.Races.Count == 0 || item.Races.Contains(race.Id);
+                if (isFor && race.FindFreeSlots(item, Array.Empty<string>()) != null)
                     return;
             }
 
-            issues.Add(prefix + "no race has " + item.SlotCount + " slot(s) of type " + string.Join(" or ", item.SlotTypes) + ".");
+            issues.Add(prefix + "no race that may wear it has " + item.SlotCount + " slot(s) of type " + string.Join(" or ", item.SlotTypes) + ".");
         }
 
         private static void CheckWeapon(RoguelikeItemDef item, IReadOnlyDictionary<string, RoguelikeItemDef> items, string prefix, List<string> issues)
@@ -308,7 +347,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                 issues.Add(prefix + "only a worn item without the Weapon and Potion blocks may have Activation Skill.");
         }
 
-        private static void CheckPotion(RoguelikeItemDef item, string prefix, List<string> issues)
+        private static void CheckPotion(RoguelikeItemDef item, IReadOnlyDictionary<string, RoguelikeStatusDef> statuses, string prefix, List<string> issues)
         {
             RoguelikePotionDef potion = item.Potion;
             if ((potion != null) != (item.Type == RoguelikeItemType.Potion))
@@ -323,7 +362,10 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (potion.CooldownCut < 0 || potion.CooldownCut > 100)
                 issues.Add(prefix + "CooldownCut must be from 0 to 100.");
 
-            if (potion.Heal == null && potion.CooldownCut == 0)
+            if (potion.Status != null && !statuses.ContainsKey(potion.Status))
+                issues.Add(prefix + "status '" + potion.Status + "' of the potion does not exist.");
+
+            if (potion.Heal == null && potion.CooldownCut == 0 && potion.Status == null)
                 issues.Add(prefix + "the potion does nothing.");
         }
 

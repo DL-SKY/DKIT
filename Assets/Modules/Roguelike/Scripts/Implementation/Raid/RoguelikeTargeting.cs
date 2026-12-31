@@ -55,12 +55,21 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                         .Where(enemy => enemy != null)
                         .ToList();
                 case RoguelikeSkillShape.Leap:
+                case RoguelikeSkillShape.Self:
                     return new List<RoguelikeEnemyState>();
+                case RoguelikeSkillShape.Burst:
+                    return FindInBurst(raid, map, skill.Range, targetId);
                 default:
                     List<RoguelikeEnemyState> targets = FindTargets(raid, map, skill.Range);
                     RoguelikeEnemyState target = Choose(targets, targetId);
                     return target == null ? targets : new List<RoguelikeEnemyState> { target };
             }
+        }
+
+        /// <summary>The player chooses whom the skill hits.</summary>
+        public static bool HasChosenTarget(RoguelikeSkillDef skill)
+        {
+            return skill.Shape == RoguelikeSkillShape.Target || skill.Shape == RoguelikeSkillShape.Burst;
         }
 
         /// <summary>The farthest free cell straight ahead. Walls and closed doors stop the leap, enemies do not. Null when there is none.</summary>
@@ -155,6 +164,19 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             }
 
             return result;
+        }
+
+        // The chosen enemy goes first. A step from cell to cell has no corner, so nothing can cover a neighbour.
+        private static List<RoguelikeEnemyState> FindInBurst(RoguelikeRaidState raid, RoguelikeLevelMap map, int range, int targetId)
+        {
+            RoguelikeEnemyState target = Choose(FindTargets(raid, map, range), targetId);
+            return target == null
+                ? new List<RoguelikeEnemyState>()
+                : RoguelikeGridPaths.DIRECTIONS
+                    .Select(direction => raid.FindEnemyAt(target.Cell.ToVector() + direction))
+                    .Where(enemy => enemy != null)
+                    .Prepend(target)
+                    .ToList();
         }
 
         private static List<RoguelikeEnemyState> FindInFrontRow(RoguelikeRaidState raid, RoguelikeLevelMap map)

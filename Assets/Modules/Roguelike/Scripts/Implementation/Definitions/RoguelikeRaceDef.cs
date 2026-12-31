@@ -9,6 +9,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
     /// </summary>
     public sealed class RoguelikeRaceDef : AbstractDefinition
     {
+        /// <summary>Localization key.</summary>
+        [JsonProperty(Required = Required.Always)]
+        public string Name;
+
         /// <summary>The order matters: starting items take the first free slots.</summary>
         [JsonProperty(Required = Required.Always)]
         public List<RoguelikeSlotDef> Slots;
@@ -18,6 +22,14 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         [JsonProperty(Required = Required.Always)]
         public RoguelikeLookDef Female;
+
+        /// <summary>Ids of the perks that every character of the race has.</summary>
+        [JsonProperty(Required = Required.DisallowNull)]
+        public List<string> Perks = new List<string>();
+
+        /// <summary>Ids of the skills that every character of the race knows.</summary>
+        [JsonProperty(Required = Required.DisallowNull)]
+        public List<string> Skills = new List<string>();
 
         /// <summary>Null when the sex is not known.</summary>
         public RoguelikeLookDef FindLook(RoguelikeSex sex)

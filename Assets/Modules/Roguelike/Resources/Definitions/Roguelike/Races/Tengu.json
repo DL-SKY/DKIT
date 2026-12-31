@@ -1,0 +1,52 @@
+{
+  "Name": "race.tengu.name",
+  "Slots": [
+    {
+      "Id": "RightHand",
+      "Type": "Hand",
+      "Side": "Right"
+    },
+    {
+      "Id": "LeftHand",
+      "Type": "Hand",
+      "Side": "Left"
+    },
+    {
+      "Id": "Body",
+      "Type": "Body"
+    }
+  ],
+  "Perks": [
+    "TenguBlood"
+  ],
+  "Male": {
+    "Names": [
+      "character_name.karro",
+      "character_name.kikuto",
+      "character_name.raku",
+      "character_name.tekka",
+      "character_name.jiro",
+      "character_name.kuroge"
+    ],
+    "Portraits": [
+      "Portraits/Roguelike/Tengu/Male_1",
+      "Portraits/Roguelike/Tengu/Male_2",
+      "Portraits/Roguelike/Tengu/Male_3"
+    ]
+  },
+  "Female": {
+    "Names": [
+      "character_name.ayakka",
+      "character_name.hane",
+      "character_name.miko",
+      "character_name.sumire",
+      "character_name.tokiko",
+      "character_name.reika"
+    ],
+    "Portraits": [
+      "Portraits/Roguelike/Tengu/Female_1",
+      "Portraits/Roguelike/Tengu/Female_2",
+      "Portraits/Roguelike/Tengu/Female_3"
+    ]
+  }
+}

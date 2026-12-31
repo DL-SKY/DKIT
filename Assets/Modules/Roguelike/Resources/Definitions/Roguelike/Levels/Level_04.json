@@ -53,7 +53,7 @@
     "Items": [
       {
         "Id": "HealingPotion",
-        "Weight": 12,
+        "Weight": 18,
         "IsRare": false,
         "MinCount": 1,
         "MaxCount": 1
@@ -67,7 +67,14 @@
       },
       {
         "Id": "Arrow",
-        "Weight": 12,
+        "Weight": 18,
+        "IsRare": false,
+        "MinCount": 15,
+        "MaxCount": 30
+      },
+      {
+        "Id": "Gunpowder",
+        "Weight": 8,
         "IsRare": false,
         "MinCount": 15,
         "MaxCount": 30
@@ -96,6 +103,41 @@
       {
         "Id": "IronShield",
         "Weight": 6,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "AimPotion",
+        "Weight": 3,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "BarkPotion",
+        "Weight": 3,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "RuneSword",
+        "Weight": 3,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "Scimitar",
+        "Weight": 3,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "Guisarme",
+        "Weight": 3,
         "IsRare": false,
         "MinCount": 1,
         "MaxCount": 1
@@ -144,6 +186,41 @@
       },
       {
         "Id": "LeaperArmor",
+        "Weight": 2,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "HolyMace",
+        "Weight": 6,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "ShadowBlade",
+        "Weight": 6,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "MasterBombs",
+        "Weight": 6,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "BarkMantle",
+        "Weight": 2,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "HolyVestment",
         "Weight": 2,
         "IsRare": true,
         "MinCount": 1,

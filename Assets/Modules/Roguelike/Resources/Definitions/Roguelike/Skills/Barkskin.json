@@ -1,0 +1,16 @@
+{
+  "Name": "skill.barkskin.name",
+  "Description": "skill.barkskin.description",
+  "Sprite": "Skills/Roguelike/Barkskin",
+  "Cooldown": 12,
+  "Shape": "Self",
+  "Range": 1,
+  "Shots": 1,
+  "Damage": null,
+  "AttackStats": [],
+  "IsSureHit": false,
+  "WeaponKinds": [],
+  "Status": null,
+  "SelfStatus": "Barkskin",
+  "Shot": null
+}

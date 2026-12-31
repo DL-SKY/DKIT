@@ -1,0 +1,16 @@
+{
+  "Name": "skill.rune_shield.name",
+  "Description": "skill.rune_shield.description",
+  "Sprite": "Skills/Roguelike/RuneShield",
+  "Cooldown": 10,
+  "Shape": "Self",
+  "Range": 1,
+  "Shots": 1,
+  "Damage": null,
+  "AttackStats": [],
+  "IsSureHit": false,
+  "WeaponKinds": [],
+  "Status": null,
+  "SelfStatus": "RuneShield",
+  "Shot": null
+}
