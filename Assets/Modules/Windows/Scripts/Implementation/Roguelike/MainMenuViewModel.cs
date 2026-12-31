@@ -57,7 +57,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         public bool CanChangeStaff { get; private set; }
 
-        /// <summary>Runs after the staff button has done something.</summary>
+        /// <summary>Runs after the staff button has done something or has asked to confirm it.</summary>
         public ButtonTimer StaffTimer { get; }
 
         private RoguelikeProfile Profile => _stateManager.State;
@@ -149,8 +149,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             }
             else if (!_isDismissAsked)
             {
-                // Neither the character nor the raid can be returned, so it takes two taps.
+                // Neither the character nor the raid can be returned, so it takes two taps with a countdown between them.
                 _isDismissAsked = true;
+                StaffTimer.Start();
                 StaffTitle = _localization.Get(RoguelikeTextKeys.COMMON_SURE);
                 SendOnChange();
                 return;
@@ -166,7 +167,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 _hiring.TryDismiss(SelectedId);
             }
 
-            // Now the same button may let a hired, a returned or the next character go, and quick taps would do it.
+            // Now the same button is about a hired, a returned or the next character, and quick taps must not even ask to let them go.
             StaffTimer.Start();
             _isLaunchFailed = false;
             Refresh();

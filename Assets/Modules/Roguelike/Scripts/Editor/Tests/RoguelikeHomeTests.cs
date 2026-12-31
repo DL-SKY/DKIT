@@ -102,23 +102,46 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
 
             // After a pause the button works as usual.
             _tapTime += TIMER_SECONDS;
-            menu.ChangeStaff();
+            TapStaffQuickly(menu);
             Assert.AreEqual(1, Profile.Characters.Count);
+            _tapTime += TIMER_SECONDS;
             menu.ChangeStaff();
             Assert.IsEmpty(Profile.Characters);
             menu.Dispose();
         }
 
         [Test]
-        public void QuickTapsDismissOnlyOneCharacter()
+        public void DismissalIsConfirmedAfterACountdownAndOnlyForOneCharacter()
         {
             AddWarrior();
             RoguelikeCharacterState other = AddWarrior();
             MainMenuViewModel menu = OpenMenu();
             menu.Select(Profile.Characters[0].Id);
             TapStaffQuickly(menu);
+            Assert.IsTrue(menu.StaffTimer.IsRunning);
+            Assert.AreEqual(2, Profile.Characters.Count);
 
+            _tapTime += TIMER_SECONDS;
+            TapStaffQuickly(menu);
             Assert.AreEqual(other.Id, Profile.Characters.Single().Id);
+            menu.Dispose();
+        }
+
+        [Test]
+        public void AnotherCharacterCancelsTheDismissal()
+        {
+            AddWarrior();
+            RoguelikeCharacterState other = AddWarrior();
+            MainMenuViewModel menu = OpenMenu();
+            menu.Select(Profile.Characters[0].Id);
+            menu.ChangeStaff();
+            menu.Select(other.Id);
+            Assert.IsFalse(menu.StaffTimer.IsRunning);
+
+            // It asks again and does not take the old answer.
+            menu.ChangeStaff();
+            Assert.IsTrue(menu.StaffTimer.IsRunning);
+            Assert.AreEqual(2, Profile.Characters.Count);
             menu.Dispose();
         }
 
@@ -131,7 +154,10 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             MainMenuViewModel menu = OpenMenu(launcher);
             RaiseFailed(launcher);
             TapStaffQuickly(menu);
+            Assert.IsNotNull(Profile.Raid);
 
+            _tapTime += TIMER_SECONDS;
+            TapStaffQuickly(menu);
             Assert.IsNull(Profile.Raid);
             Assert.AreEqual(hero.Id, Profile.Characters.Single().Id);
             menu.Dispose();
