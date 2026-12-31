@@ -89,6 +89,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string STATUS_ACTIONS_LEFT = "status.info.actions_left";
 
         public const string RAID_TURN = "raid.turn";
+        public const string RAID_FLOOR = "raid.floor";
         public const string RAID_PROGRESS = "raid.progress";
         public const string RAID_PROGRESS_LAST = "raid.progress_last";
         public const string RAID_WAY_BLOCKED = "raid.way_blocked";

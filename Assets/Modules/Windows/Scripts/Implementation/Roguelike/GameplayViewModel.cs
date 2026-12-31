@@ -86,9 +86,6 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         /// <summary>Experience of the next level. Null at the last one.</summary>
         public int? NextExperience { get; private set; }
 
-        /// <summary>Gold found in this raid.</summary>
-        public int Gold { get; private set; }
-
         /// <summary>What has happened in the last turn.</summary>
         public string Message { get; private set; } = string.Empty;
 
@@ -101,10 +98,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         /// <summary>How the raid has ended for a living hero.</summary>
         public string EndTitle { get; private set; } = string.Empty;
 
-        /// <summary>Number of the level, starts from 1.</summary>
+        /// <summary>Number of the floor, starts from 1.</summary>
         public int Depth { get; private set; }
 
-        public string DepthText => _localization.Get(RoguelikeTextKeys.COMMON_LEVEL, Depth);
+        public string DepthText => _localization.Get(RoguelikeTextKeys.RAID_FLOOR, Depth);
 
         /// <summary>What the button of the way down or home says. Null when the hero is not there.</summary>
         public string DescentTitle { get; private set; }
@@ -475,10 +472,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
             Experience = character.Experience;
             NextExperience = _heroLogic.GetNextExperience();
-            Gold = raid.Gold;
             Progress = NextExperience.HasValue
                 ? _localization.Get(RoguelikeTextKeys.RAID_PROGRESS, character.Level, Experience, NextExperience)
-                : _localization.Get(RoguelikeTextKeys.RAID_PROGRESS_LAST, character.Level, Experience);
+                : _localization.Get(RoguelikeTextKeys.RAID_PROGRESS_LAST, character.Level);
         }
 
         private void ShowSurroundings(RoguelikeRaidState raid)

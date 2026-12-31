@@ -36,7 +36,6 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private RoguelikeActionRowView _items;
         [SerializeField] private PressButton _backpackButton;
         [SerializeField] private RoguelikeBarView _experienceBar;
-        [SerializeField] private TMP_Text _goldText;
         [SerializeField] private Button _menuButton;
         [SerializeField] private DragArea _lookArea;
         [SerializeField] private TMP_Text _turnText;
@@ -73,7 +72,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private TMP_Text _endText;
         [SerializeField] private LocalizationText _endMenuText;
 
-        [Tooltip("Black cover with the number of the level, shown for a moment on a new level.")]
+        [Tooltip("Black cover with the number of the floor, shown for a moment on a new floor.")]
         [SerializeField] private CanvasGroup _levelCover;
         [SerializeField] private TMP_Text _levelCoverText;
 
@@ -200,7 +199,6 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _messageText.text = _viewModel.Message;
             // The last level has nothing to collect for, its bar is full.
             _experienceBar.Show(_viewModel.Experience, _viewModel.NextExperience ?? _viewModel.Experience, _viewModel.Progress);
-            _goldText.text = _viewModel.Gold.ToString();
             _skills.Show(_viewModel.Skills);
             _items.Show(_viewModel.Items);
             _depthText.text = _viewModel.DepthText;

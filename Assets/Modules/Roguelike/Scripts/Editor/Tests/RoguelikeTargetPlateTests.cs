@@ -9,8 +9,8 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         private static readonly Vector2 FRAME = new Vector2(1080f, 1200f);
         private static readonly Vector2 SIZE = new Vector2(388f, 136f);
 
-        // The panel of the level and the mini map.
-        private static readonly Rect[] OBSTACLES = { new Rect(20f, 1016f, 640f, 168f), new Rect(788f, 908f, 280f, 280f) };
+        // The number of the turn and the mini map with the floor under it.
+        private static readonly Rect[] OBSTACLES = { new Rect(316f, 1096f, 448f, 88f), new Rect(788f, 840f, 280f, 348f) };
 
         [Test]
         public void PlateStandsOnTheHeadWhenThereIsRoom()
@@ -26,15 +26,15 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
-        public void PlateGoesBelowThePanelOfTheLevel()
+        public void PlateGoesBelowTheTurn()
         {
-            Assert.AreEqual(new Vector2(540f, 1016f - 8f - SIZE.y), Find(540f, 931f));
+            Assert.AreEqual(new Vector2(540f, 1096f - 8f - SIZE.y), Find(540f, 1000f));
         }
 
         [Test]
-        public void PlateGoesBelowTheMiniMap()
+        public void PlateGoesBelowTheMapAndTheFloor()
         {
-            Assert.AreEqual(new Vector2(870f, 908f - 8f - SIZE.y), Find(964f, 791f));
+            Assert.AreEqual(new Vector2(870f, 840f - 8f - SIZE.y), Find(964f, 791f));
         }
 
         [Test]
@@ -51,11 +51,11 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
-        public void PlateHasRoomOnAWideCanvas()
+        public void PlateGoesBelowTheMapOnAWideCanvas()
         {
-            Rect[] obstacles = { new Rect(20f, 1166f, 640f, 168f), new Rect(923f, 1058f, 280f, 280f) };
+            Rect[] obstacles = { new Rect(383f, 1246f, 448f, 88f), new Rect(923f, 990f, 280f, 348f) };
             Vector2 place = RoguelikeTargetPlateView.FindPlace(new Vector2(1100f, 890f), SIZE, new Vector2(1215f, 1350f), obstacles);
-            Assert.AreEqual(new Vector2(1005f, 890f), place);
+            Assert.AreEqual(new Vector2(1005f, 990f - 8f - SIZE.y), place);
         }
 
         private static Vector2 Find(float x, float y)
