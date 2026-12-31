@@ -1,0 +1,27 @@
+{
+  "Type": "Weapon",
+  "Name": "item.wand.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Hand"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Weapon": {
+    "Damage": "d3",
+    "AttackStats": [
+      "Magic"
+    ],
+    "Range": 3,
+    "Kind": "Wand",
+    "Ammo": "Shard",
+    "AmmoPerShot": 1,
+    "Shot": "Effects/Roguelike/MagicShot"
+  },
+  "Activation": {
+    "Kind": "Attack"
+  },
+  "Sprite": "Items/Roguelike/Wand",
+  "HandPrefab": "Items/Roguelike/Held/Wand",
+  "Price": 10
+}

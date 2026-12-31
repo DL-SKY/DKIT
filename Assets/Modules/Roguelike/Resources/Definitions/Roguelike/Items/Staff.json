@@ -5,7 +5,7 @@
   "SlotTypes": [
     "Hand"
   ],
-  "SlotCount": 1,
+  "SlotCount": 2,
   "Classes": [
     "Pyromancer",
     "Bard",
@@ -16,7 +16,7 @@
   ],
   "ArmorClass": 0,
   "Weapon": {
-    "Damage": "d3",
+    "Damage": "d4",
     "AttackStats": [
       "Magic"
     ],

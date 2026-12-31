@@ -194,6 +194,54 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
+        public void WandIsForEveryClassAndSpendsShardsWithMagic()
+        {
+            Start("Warrior", CreateTarget(1, 4, 2));
+            RoguelikeEquipmentRules.TakeOff(Hero, Hero.Equipment["LeftHand"]);
+            RoguelikeItemState wand = new RoguelikeItemState { Uid = RoguelikeItemState.CreateUid(), ItemId = "Wand", Count = 1 };
+            Hero.Items.Add(wand);
+            Hero.Equipment["LeftHand"] = wand.Uid;
+            Assert.AreEqual(RoguelikeBlockReason.NoAmmo, FindWand().Reason);
+
+            RoguelikeItemState shards = new RoguelikeItemState { Uid = RoguelikeItemState.CreateUid(), ItemId = "Shard", Count = 2 };
+            Hero.Items.Add(shards);
+            RoguelikeCharacterStats stats = new RoguelikeCharacterCalculator(_definitions).Calculate(Hero);
+            Assert.AreEqual(stats.Stats.Magic, stats.FindWeapon(wand.Uid).AttackBonus);
+            Assert.IsTrue(FindWand().CanUse);
+
+            Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.Attack, 1, itemUid: wand.Uid));
+            Assert.AreEqual(1, shards.Count);
+            Assert.IsEmpty(Raid.FloorItems);
+
+            RoguelikeActivationInfo FindWand()
+            {
+                return _logic.GetActivations(1).Find(info => info.ItemUid == wand.Uid);
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void StaffWornInOneHandTakesBothOrGoesToTheBackpack(bool hasDagger)
+        {
+            Start("Pyromancer");
+            string staff = Hero.Equipment["RightHand"];
+            Assert.AreEqual(staff, Hero.Equipment["LeftHand"]);
+            Hero.Equipment.Remove("LeftHand");
+            if (hasDagger)
+            {
+                RoguelikeItemState dagger = new RoguelikeItemState { Uid = RoguelikeItemState.CreateUid(), ItemId = "Dagger", Count = 1 };
+                Hero.Items.Add(dagger);
+                Hero.Equipment["LeftHand"] = dagger.Uid;
+            }
+
+            _stateManager.TakeOffLostItems(new RoguelikeEquipmentRules(_definitions, new RoguelikeCharacterCalculator(_definitions)));
+            Assert.IsNotNull(Hero.FindItem(staff));
+            Assert.AreEqual(!hasDagger, Hero.IsEquipped(staff));
+            Assert.IsTrue(Hero.Equipment.ContainsKey("LeftHand"));
+            Assert.AreEqual(hasDagger ? 0 : 2, Hero.Equipment.Values.Count(uid => uid == staff));
+        }
+
+        [Test]
         public void OldProfileGetsTheNewIdOfTheClassAndKeepsTheWornStaff()
         {
             RoguelikeCharacterFactory factory = new RoguelikeCharacterFactory(_definitions);

@@ -5,7 +5,7 @@
   "SlotTypes": [
     "Hand"
   ],
-  "SlotCount": 1,
+  "SlotCount": 2,
   "Classes": [
     "Pyromancer",
     "Bard",

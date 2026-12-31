@@ -24,6 +24,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [TestCase("WoodenShield")]
         [TestCase("Bow")]
         [TestCase("Staff")]
+        [TestCase("Wand")]
         [TestCase("Rapier")]
         [TestCase("Mace")]
         [TestCase("Guisarme")]
@@ -41,6 +42,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [TestCase("WoodenShield")]
         [TestCase("Bow")]
         [TestCase("Staff")]
+        [TestCase("Wand")]
         [TestCase("Rapier")]
         [TestCase("Mace")]
         [TestCase("Guisarme")]
@@ -66,6 +68,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [TestCase("Sword")]
         [TestCase("Bow")]
         [TestCase("Staff")]
+        [TestCase("Wand")]
         public void GripStaysBehindTheEdgeOfTheWindow(string item)
         {
             Show(item, false);

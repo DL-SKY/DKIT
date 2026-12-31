@@ -143,7 +143,7 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             return true;
         }
 
-        /// <summary>A profile may be older than the slots of its race and than Classes and Races of items. What may not be worn any more goes to the backpack, even an overfull one.</summary>
+        /// <summary>A profile may be older than the slots of its race and than Classes, Races and SlotCount of items. What may not be worn any more goes to the backpack, even an overfull one.</summary>
         public void TakeOffLostItems(RoguelikeEquipmentRules rules)
         {
             TakeOffLostRoguelikeItemsStateAction action = new TakeOffLostRoguelikeItemsStateAction(rules);

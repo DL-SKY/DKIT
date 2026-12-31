@@ -86,6 +86,30 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 : character.Equipment.Where(pair => !race.Slots.Exists(slot => slot?.Id == pair.Key) || IsForbidden(character, pair.Value)).Select(pair => pair.Value).Distinct().ToList();
         }
 
+        /// <summary>Worn items that take another number of slots now than when they were put on.</summary>
+        public List<string> FindMisplaced(RoguelikeCharacterState character)
+        {
+            return character.Equipment.Values
+                .GroupBy(itemUid => itemUid)
+                .Where(slots => FindDefinition(character, slots.Key)?.SlotCount > 0 && FindDefinition(character, slots.Key).SlotCount != slots.Count())
+                .Select(slots => slots.Key)
+                .ToList();
+        }
+
+        /// <summary>The item stays on when all the slots it needs are free, or goes to the backpack.</summary>
+        public void PutAgain(RoguelikeCharacterState character, string itemUid)
+        {
+            RoguelikeItemDef definition = FindDefinition(character, itemUid);
+            string slotId = character.Equipment.First(pair => pair.Value == itemUid).Key;
+            TakeOff(character, itemUid);
+            if (definition == null || character.RaceId == null || !_definitions.Races.TryGetValue(character.RaceId, out RoguelikeRaceDef race))
+                return;
+
+            List<string> slotIds = SelectSlots(race, definition, slotId);
+            if (slotIds != null && !slotIds.Exists(character.Equipment.ContainsKey))
+                Put(character, itemUid, slotIds);
+        }
+
         public static void TakeOff(RoguelikeCharacterState character, string itemUid)
         {
             foreach (string slotId in character.Equipment.Keys.Where(slotId => character.Equipment[slotId] == itemUid).ToList())
@@ -111,10 +135,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
 
         private bool IsForbidden(RoguelikeCharacterState character, string itemUid)
         {
+            RoguelikeItemDef definition = FindDefinition(character, itemUid);
+            return definition != null && !definition.IsFor(character.ClassId, character.RaceId);
+        }
+
+        // Null when the item or its definition is lost.
+        private RoguelikeItemDef FindDefinition(RoguelikeCharacterState character, string itemUid)
+        {
             string itemId = character.FindItem(itemUid)?.ItemId;
-            return itemId != null
-                && _definitions.Items.TryGetValue(itemId, out RoguelikeItemDef definition)
-                && !definition.IsFor(character.ClassId, character.RaceId);
+            return itemId != null && _definitions.Items.TryGetValue(itemId, out RoguelikeItemDef definition) ? definition : null;
         }
 
         private List<string> ChooseSlots(RoguelikeCharacterState character, RoguelikeRaceDef race, RoguelikeItemDef item)

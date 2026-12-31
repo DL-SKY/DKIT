@@ -133,6 +133,18 @@ def mace(metal, gem):
     return weapon(parts, (25, 59), 56, 31)
 
 
+def wand(wood, metal, gem, wings):
+    """Shorter than a staff: a crystal on a stick for one hand."""
+    parts = grip(17, 44, wood) + [
+        ([(0, 0), (4, 6), (3, 13), (-3, 13), (-4, 6)], gem['base']), ([(0, 0), (-4, 6), (-3, 13), (-1, 13), (-1, 5)], gem['light']),
+        ([(4, 6), (3, 13), (1, 13), (2, 6)], gem['dark']),
+        (box(-3, 14, 3, 17), metal['base']), (box(-3, 14, 0, 14), metal['light']),
+        (box(-2, 28, 2, 30), metal['base']), (box(-2, 45, 2, 48), metal['base']), (box(-2, 45, -1, 48), metal['light'])]
+    if wings:
+        parts += [([(-3, 16), (-7, 11), (-7, 4), (-5, 9), (-3, 12)], metal['light']), ([(3, 16), (7, 11), (7, 4), (5, 9), (3, 12)], metal['base'])]
+    return weapon(parts, (19, 51), 48, 31)
+
+
 def bomb(d, cx, cy, r, c, up=1):
     ball(d, cx, cy, r, c)
     d.rectangle((cx - 1, cy - r - 2, cx + 1, cy - r), fill=IRON['base'])
@@ -216,6 +228,17 @@ def gunpowder():
     d.line((18, 12, 20, 10), fill=FIRE['base'])
     outline(image)
     layer(image, lambda p: (p.polygon([(17, 29), (21, 24), (24, 24), (29, 29)], fill=NIGHT['dark']), p.line((21, 26, 24, 26), fill=NIGHT['light'])))
+    return image
+
+
+def shard():
+    """Three pieces of a crystal, ammo of wands."""
+    image = new(32)
+    for points in ([(8, 9), (13, 15), (11, 27), (6, 27), (3, 16)], [(24, 11), (29, 18), (26, 28), (21, 28), (19, 18)], [(16, 1), (22, 10), (19, 29), (13, 29), (10, 10)]):
+        top, right, down, left, far = points
+        layer(image, lambda p, a=top, b=right, c=down, e=left, f=far: (
+            p.polygon([a, b, c, e, f], fill=RUNE['base']), p.polygon([a, (a[0], b[1] + 2), e, f], fill=RUNE['light']),
+            p.polygon([b, c, (c[0] - 2, c[1]), (a[0] + 2, b[1] + 1)], fill=RUNE['dark'])))
     return image
 
 
@@ -500,6 +523,7 @@ def main():
         'Rapier': rapier, 'ShadowBlade': shadow_blade, 'RuneSword': rune_sword, 'Scimitar': scimitar, 'Guisarme': guisarme,
         'Mace': lambda: mace(IRON | {'dark': IRON['shade']}, BLOOD), 'HolyMace': lambda: mace(GOLD, RUNE),
         'Bombs': lambda: bombs(NIGHT, small), 'MasterBombs': lambda: bombs(BLOOD, big),
+        'Wand': lambda: wand(BROWN, IRON | {'dark': IRON['shade']}, RUNE, False), 'BattleWand': lambda: wand(NIGHT, GOLD, DARK, True),
     }.items():
         held, picture = make()
         save('Items', name + 'Hand', held)
@@ -507,6 +531,7 @@ def main():
     save('Items', 'BarkMantle', bark_mantle())
     save('Items', 'HolyVestment', holy_vestment())
     save('Items', 'Gunpowder', gunpowder())
+    save('Items', 'Shard', shard())
     save('Items', 'AimPotion', potion(GOLD, 'sword'))
     save('Items', 'BarkPotion', potion(VENOM, 'shield'))
     for folder, icons in (('Skills', SKILLS), ('Statuses', STATUSES), ('Perks', PERKS), ('Effects', SHOTS)):

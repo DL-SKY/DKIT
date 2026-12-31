@@ -9,5 +9,6 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         Bow = 2,
         Staff = 3,
         Bomb = 4,
+        Wand = 5,
     }
 }

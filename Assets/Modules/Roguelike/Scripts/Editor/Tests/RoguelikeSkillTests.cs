@@ -236,15 +236,16 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.IsTrue(Skill("StunningBlow").Events.Exists(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.StatusApplied));
         }
 
-        [TestCase("BattleStaff", "LongSword")]
-        [TestCase("LongSword", "BattleStaff")]
+        [TestCase("BattleWand", "LongSword")]
+        [TestCase("LongSword", "BattleWand")]
         [TestCase("Dagger", "LongSword")]
         public void SkillTakesTheFirstFittingWeaponOfAllHeldOnes(string rightHand, string leftHand)
         {
             Start("Warrior", HALL, Sleeper(1, 2, 2));
             Hold("RightHand", rightHand);
             Hold("LeftHand", leftHand);
-            string itemId = rightHand == "BattleStaff" ? leftHand : rightHand;
+            Hero.Items.Add(new RoguelikeItemState { Uid = RoguelikeItemState.CreateUid(), ItemId = "Shard", Count = 1 });
+            string itemId = rightHand == "BattleWand" ? leftHand : rightHand;
             string uid = Hero.Items.Find(item => item.ItemId == itemId).Uid;
             RoguelikeCharacterStats stats = new RoguelikeCharacterCalculator(_definitions).Calculate(Hero);
             RoguelikeSkillStats skill = stats.FindSkill("StunningBlow");
@@ -261,7 +262,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         {
             Start("Warrior", HALL, Sleeper(1, 2, 2));
             Hold("RightHand", "BattleStaff");
-            Hold("LeftHand", "BattleStaff");
+            Hero.Equipment["LeftHand"] = Hero.Equipment["RightHand"];
             Assert.AreEqual(RoguelikeBlockReason.WrongWeapon, _logic.GetSkills()[0].Reason);
             Assert.AreEqual(RoguelikeHeroMoveKind.Blocked, Skill("StunningBlow").Move.Kind);
         }

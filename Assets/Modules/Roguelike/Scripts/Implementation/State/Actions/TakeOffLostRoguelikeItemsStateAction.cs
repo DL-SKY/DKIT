@@ -8,6 +8,7 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
 {
     /// <summary>
     /// Moves items that may not be worn any more to the backpack, see <see cref="RoguelikeEquipmentRules.FindLost"/>, for characters and candidates.
+    /// An item that takes more slots than before stays on if they are free.
     /// </summary>
     public sealed class TakeOffLostRoguelikeItemsStateAction : StateActionBase<RoguelikeProfile>
     {
@@ -22,7 +23,7 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
 
         public bool HasWork(RoguelikeProfile state)
         {
-            return GetCharacters(state).Any(character => _rules.FindLost(character).Count > 0);
+            return GetCharacters(state).Any(character => _rules.FindLost(character).Count > 0 || _rules.FindMisplaced(character).Count > 0);
         }
 
         public override void Execute(RoguelikeProfile state)
@@ -31,6 +32,9 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
             {
                 foreach (string itemUid in _rules.FindLost(character))
                     RoguelikeEquipmentRules.TakeOff(character, itemUid);
+
+                foreach (string itemUid in _rules.FindMisplaced(character))
+                    _rules.PutAgain(character, itemUid);
             }
         }
 

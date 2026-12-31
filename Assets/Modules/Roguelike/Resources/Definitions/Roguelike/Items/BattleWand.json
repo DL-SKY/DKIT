@@ -1,0 +1,27 @@
+{
+  "Type": "Weapon",
+  "Name": "item.battle_wand.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Hand"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Weapon": {
+    "Damage": "1+d3",
+    "AttackStats": [
+      "Magic"
+    ],
+    "Range": 4,
+    "Kind": "Wand",
+    "Ammo": "Shard",
+    "AmmoPerShot": 1,
+    "Shot": "Effects/Roguelike/MagicShot"
+  },
+  "Activation": {
+    "Kind": "Attack"
+  },
+  "Sprite": "Items/Roguelike/BattleWand",
+  "HandPrefab": "Items/Roguelike/Held/BattleWand",
+  "Price": 60
+}

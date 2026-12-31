@@ -80,6 +80,13 @@
         "MaxCount": 30
       },
       {
+        "Id": "Shard",
+        "Weight": 8,
+        "IsRare": false,
+        "MinCount": 15,
+        "MaxCount": 30
+      },
+      {
         "Id": "StuddedArmor",
         "Weight": 6,
         "IsRare": false,
@@ -143,6 +150,13 @@
         "MaxCount": 1
       },
       {
+        "Id": "Wand",
+        "Weight": 3,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
         "Id": "LongSword",
         "Weight": 8,
         "IsRare": true,
@@ -158,6 +172,13 @@
       },
       {
         "Id": "BattleStaff",
+        "Weight": 8,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "BattleWand",
         "Weight": 8,
         "IsRare": true,
         "MinCount": 1,

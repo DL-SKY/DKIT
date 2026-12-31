@@ -148,12 +148,13 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Start("Warrior", RoguelikeTestLevels.CreateEnemy(1, 4, 2));
             Clear();
             Wear("Sword", "RightHand");
-            string staff = Wear("Staff", "LeftHand");
+            string wand = Wear("Wand", "LeftHand");
+            Hero.Items.Add(Create("Shard"));
 
             Assert.IsTrue(_logic.TryGetTarget(out RoguelikeTarget target));
             Assert.AreEqual(1, target.Id);
             Assert.IsFalse(target.CanAttack);
-            Assert.IsTrue(_logic.GetActivations().Find(info => info.ItemUid == staff).CanUse);
+            Assert.IsTrue(_logic.GetActivations().Find(info => info.ItemUid == wand).CanUse);
         }
 
         [Test]
