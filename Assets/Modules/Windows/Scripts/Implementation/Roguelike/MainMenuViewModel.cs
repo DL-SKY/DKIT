@@ -27,6 +27,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private readonly RoguelikeCharacterCalculator _calculator;
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeItemDescriber _describer;
+        private readonly RoguelikeOriginDescriber _originDescriber;
         private readonly RoguelikeLocalization _localization;
         private readonly WindowsManager _windowsManager;
         private readonly ViewModelFactory _viewModelFactory;
@@ -47,7 +48,12 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         /// <summary>A character or a candidate. Null when there is nobody.</summary>
         public string SelectedId { get; private set; }
 
+        /// <summary>Null when nobody is selected.</summary>
+        public RoguelikeHeroTitle SelectedTitle { get; private set; }
+
+        /// <summary>Everything under the title.</summary>
         public string SelectedText { get; private set; }
+
         public string PlayTitle { get; private set; }
         public bool CanPlay { get; private set; }
         public bool CanOutfit { get; private set; }
@@ -71,6 +77,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeCharacterCalculator calculator,
             RoguelikeDefinitionsManager definitions,
             RoguelikeItemDescriber describer,
+            RoguelikeOriginDescriber originDescriber,
             RoguelikeLocalization localization,
             WindowsManager windowsManager,
             ViewModelFactory viewModelFactory)
@@ -82,6 +89,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _calculator = calculator;
             _definitions = definitions;
             _describer = describer;
+            _originDescriber = originDescriber;
             _localization = localization;
             _windowsManager = windowsManager;
             _viewModelFactory = viewModelFactory;
@@ -136,6 +144,16 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             model.Closed += OnWindowClosed;
             _isWindowOpen = true;
             _windowsManager.OpenView<RoguelikeOutfitView, RoguelikeOutfitViewModel>(RoguelikeOutfitView.Path, model);
+        }
+
+        public void ShowRaceInfo()
+        {
+            ShowOrigin(_originDescriber.DescribeRace(Find(SelectedId)?.RaceId));
+        }
+
+        public void ShowClassInfo()
+        {
+            ShowOrigin(_originDescriber.DescribeClass(Find(SelectedId)?.ClassId));
         }
 
         public void ChangeStaff()
@@ -195,6 +213,19 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             Refresh();
         }
 
+        private void ShowOrigin(RoguelikeOriginInfo info)
+        {
+            if (info == null || _isWindowOpen || _gameplayLauncher.IsLaunching)
+                return;
+
+            RoguelikeInfoViewModel model = _viewModelFactory.Create<RoguelikeInfoViewModel>();
+            model.Init(info.Name, info.Text, null, info.Signs);
+            // Nothing changes in this window, so there is no refresh.
+            model.Closed += () => _isWindowOpen = false;
+            _isWindowOpen = true;
+            _windowsManager.OpenView<RoguelikeInfoView, RoguelikeInfoViewModel>(RoguelikeInfoView.Path, model);
+        }
+
         private void OnWindowClosed()
         {
             _isWindowOpen = false;
@@ -235,6 +266,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeCharacterState selected = Find(SelectedId);
             bool isUsable = _calculator.Calculate(selected) != null;
             bool isCandidate = IsCandidateSelected;
+            SelectedTitle = selected == null ? null : new RoguelikeHeroTitle(selected, _describer, _originDescriber);
             SelectedText = selected == null ? _localization.Get(RoguelikeTextKeys.MENU_NOBODY) : Describe(selected);
             PlayTitle = _localization.Get(isRaid ? RoguelikeTextKeys.MENU_CONTINUE_RAID
                 : isCandidate ? RoguelikeTextKeys.MENU_HIRE_AND_GO
@@ -282,21 +314,16 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private string Describe(RoguelikeCharacterState character)
         {
             RoguelikeCharacterStats stats = _calculator.Calculate(character);
-            string title = $"{_describer.GetRaceName(character.RaceId)}, {_describer.GetClassName(character.ClassId)}";
-            if (!string.IsNullOrEmpty(character.Name))
-                title = $"{character.Name}, {title}";
-
             if (stats == null)
-                return title + "\n" + _localization.Get(RoguelikeTextKeys.MENU_BROKEN_TEXT);
+                return _localization.Get(RoguelikeTextKeys.MENU_BROKEN_TEXT);
 
-            string text = $"{title}\n<size=80%>"
-                + _localization.Get(RoguelikeTextKeys.MENU_HERO, stats.MaxHealth, stats.ArmorClass, character.Experience) + "\n"
+            string text = _localization.Get(RoguelikeTextKeys.MENU_HERO, stats.MaxHealth, stats.ArmorClass, character.Experience) + "\n"
                 + _describer.DescribeStats(stats.Stats) + "\n"
                 + _localization.Get(RoguelikeTextKeys.MENU_SKILLS, string.Join(", ", stats.Skills.Select(skill => _localization.Get(skill.Definition.Name))));
             if (stats.Perks.Count > 0)
                 text += "\n" + _localization.Get(RoguelikeTextKeys.MENU_PERKS, string.Join(", ", stats.Perks.Select(perk => _localization.Get(perk.Name))));
 
-            return text + "</size>";
+            return text;
         }
     }
 }

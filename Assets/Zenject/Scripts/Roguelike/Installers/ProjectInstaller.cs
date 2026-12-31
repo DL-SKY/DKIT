@@ -54,6 +54,7 @@ namespace Zenject.Scripts.Roguelike.Installers
             Container.Bind<RoguelikeLookLogic>().AsSingle();
             Container.Bind<RoguelikeHiring>().AsSingle();
             Container.Bind<RoguelikeItemDescriber>().AsSingle();
+            Container.Bind<RoguelikeOriginDescriber>().AsSingle();
             Container.Bind<RoguelikeFloorLogic>().AsSingle();
             Container.Bind<RoguelikeLootFactory>().AsSingle();
             Container.Bind<RoguelikeHeroItemLogic>().AsSingle();

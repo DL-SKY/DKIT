@@ -12,6 +12,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         public static string Path = "Prefabs/Views/Roguelike/RoguelikeBackpackView";
 
         [SerializeField] private TMP_Text _titleText;
+        [SerializeField] private RoguelikeHeroTitleView _hero;
         [SerializeField] private TMP_Text _heroText;
         [SerializeField] private RoguelikeItemGridView _worn;
         [SerializeField] private RoguelikeItemGridView _items;
@@ -35,6 +36,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         protected override void Subscribe()
         {
             _viewModel.OnChange += UpdateAll;
+            _hero.RaceClicked += _viewModel.ShowRaceInfo;
+            _hero.ClassClicked += _viewModel.ShowClassInfo;
             _worn.Clicked += _viewModel.Select;
             _items.Clicked += _viewModel.Select;
             _actionButton.onClick.AddListener(_viewModel.Act);
@@ -46,6 +49,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         protected override void Unsubscribe()
         {
             _viewModel.OnChange -= UpdateAll;
+            _hero.RaceClicked -= _viewModel.ShowRaceInfo;
+            _hero.ClassClicked -= _viewModel.ShowClassInfo;
             _worn.Clicked -= _viewModel.Select;
             _items.Clicked -= _viewModel.Select;
             _actionButton.onClick.RemoveListener(_viewModel.Act);
@@ -57,6 +62,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private void UpdateAll()
         {
             _titleText.text = _viewModel.Title;
+            _hero.Show(_viewModel.Hero);
             _heroText.text = _viewModel.HeroText;
             _worn.Show(_viewModel.Worn, _viewModel.Worn.Count, _viewModel.SelectedUid);
             _items.Show(_viewModel.Items, _viewModel.Size, _viewModel.SelectedUid);

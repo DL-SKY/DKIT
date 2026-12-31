@@ -7,6 +7,7 @@ using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Modules.Windows.Scripts.Managers;
+using Zenject.Scripts.Factories;
 
 namespace Modules.Windows.Scripts.Implementation.Roguelike
 {
@@ -15,6 +16,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
     /// </summary>
     public sealed class RoguelikeBackpackViewModel : RoguelikeRaidWindowModel
     {
+        private readonly WindowsManager _windowsManager;
+        private readonly ViewModelFactory _viewModelFactory;
         private readonly RoguelikeStateManager _stateManager;
         private readonly RoguelikeLevelPresenter _presenter;
         private readonly RoguelikeHeroLogic _heroLogic;
@@ -22,14 +25,19 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private readonly RoguelikeCharacterCalculator _calculator;
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeItemDescriber _describer;
+        private readonly RoguelikeOriginDescriber _originDescriber;
         private readonly RoguelikeLocalization _localization;
 
         private RoguelikeHeroCommand _command;
+
+        // False under the window of the race or the class and after the player has closed this one.
+        private bool _canOpenInfo = true;
 
         public IReadOnlyList<RoguelikeItemInfo> Worn { get; private set; }
         public IReadOnlyList<RoguelikeItemInfo> Items { get; private set; }
         public int Size { get; private set; }
         public string Title { get; private set; }
+        public RoguelikeHeroTitle Hero { get; private set; }
         public string HeroText { get; private set; }
         public string SelectedUid { get; private set; }
         public string SelectedTitle { get; private set; }
@@ -48,6 +56,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         public RoguelikeBackpackViewModel(
             WindowsManager windowsManager,
+            ViewModelFactory viewModelFactory,
             RoguelikeStateManager stateManager,
             RoguelikeLevelPresenter presenter,
             RoguelikeHeroLogic heroLogic,
@@ -55,8 +64,11 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeCharacterCalculator calculator,
             RoguelikeDefinitionsManager definitions,
             RoguelikeItemDescriber describer,
+            RoguelikeOriginDescriber originDescriber,
             RoguelikeLocalization localization) : base(windowsManager)
         {
+            _windowsManager = windowsManager;
+            _viewModelFactory = viewModelFactory;
             _stateManager = stateManager;
             _presenter = presenter;
             _heroLogic = heroLogic;
@@ -64,7 +76,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _calculator = calculator;
             _definitions = definitions;
             _describer = describer;
+            _originDescriber = originDescriber;
             _localization = localization;
+            Closed += () => _canOpenInfo = false;
             Update();
         }
 
@@ -73,6 +87,16 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             SelectedUid = uid;
             Update();
             SendOnChange();
+        }
+
+        public void ShowRaceInfo()
+        {
+            ShowOrigin(_originDescriber.DescribeRace(FindHero().RaceId));
+        }
+
+        public void ShowClassInfo()
+        {
+            ShowOrigin(_originDescriber.DescribeClass(FindHero().ClassId));
         }
 
         public void Act()
@@ -108,10 +132,28 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             SendOnChange();
         }
 
+        private void ShowOrigin(RoguelikeOriginInfo info)
+        {
+            // Two fingers may tap two buttons at once.
+            if (info == null || !_canOpenInfo)
+                return;
+
+            _canOpenInfo = false;
+            RoguelikeInfoViewModel model = _viewModelFactory.Create<RoguelikeInfoViewModel>();
+            model.Init(info.Name, info.Text, null, info.Signs);
+            model.Closed += () => _canOpenInfo = true;
+            _windowsManager.OpenView<RoguelikeInfoView, RoguelikeInfoViewModel>(RoguelikeInfoView.Path, model);
+        }
+
+        private RoguelikeCharacterState FindHero()
+        {
+            return _stateManager.State.FindCharacter(_stateManager.State.Raid.CharacterId);
+        }
+
         private void Update()
         {
             RoguelikeRaidState raid = _stateManager.State.Raid;
-            RoguelikeCharacterState character = _stateManager.State.FindCharacter(raid.CharacterId);
+            RoguelikeCharacterState character = FindHero();
             RoguelikeCharacterStats stats = _calculator.Calculate(character);
             List<RoguelikeItemInfo> worn = new List<RoguelikeItemInfo>();
             foreach (RoguelikeSlotDef slot in _definitions.Races[character.RaceId].Slots)
@@ -122,6 +164,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             Items = character.Items.Where(item => !worn.Exists(info => info.Uid == item.Uid)).Select(item => CreateInfo(item, null)).ToList();
             Size = stats.BackpackSize;
             Title = _localization.Get(RoguelikeTextKeys.BACKPACK_TITLE, stats.BackpackUsed, stats.BackpackSize);
+            Hero = new RoguelikeHeroTitle(character, _describer, _originDescriber);
             int armorClass = stats.ArmorClass + _statusLogic.GetArmorClass(raid.Hero);
             HeroText = _localization.Get(RoguelikeTextKeys.BACKPACK_HERO, raid.Hero.Health, stats.MaxHealth, armorClass, raid.Gold)
                 + "\n" + _describer.DescribeStats(stats.Stats);

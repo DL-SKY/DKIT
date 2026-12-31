@@ -266,7 +266,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             int subscribers = CountSubscribers(_manager);
             MainMenuViewModel menu = CreateMenu();
             StringAssert.StartsWith(name, menu.Candidates[0].Text);
-            StringAssert.StartsWith(name, menu.SelectedText);
+            Assert.AreEqual(name, menu.SelectedTitle.Name);
             int changes = 0;
             menu.OnChange += () => changes++;
             List<string> russian = GetTexts(menu);
@@ -302,6 +302,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 calculator,
                 _definitions,
                 new RoguelikeItemDescriber(_definitions, _localization),
+                new RoguelikeOriginDescriber(_definitions, new RoguelikeItemDescriber(_definitions, _localization), _localization),
                 _localization,
                 null,
                 null);
@@ -309,7 +310,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
 
         private static List<string> GetTexts(MainMenuViewModel menu)
         {
-            return new[] { menu.GoldText, menu.StatisticsTitle, menu.CharactersTitle, menu.SelectedText, menu.PlayTitle, menu.StaffTitle }
+            return new[] { menu.GoldText, menu.StatisticsTitle, menu.CharactersTitle, menu.SelectedTitle.Race, menu.SelectedTitle.Class, menu.SelectedText, menu.PlayTitle, menu.StaffTitle }
                 .Concat(menu.Characters.Concat(menu.Candidates).Select(character => character.Text))
                 .ToList();
         }

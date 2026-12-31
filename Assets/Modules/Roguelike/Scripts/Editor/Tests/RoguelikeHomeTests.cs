@@ -457,6 +457,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 new RoguelikeCharacterCalculator(_definitions),
                 _definitions,
                 new RoguelikeItemDescriber(_definitions, localization),
+                new RoguelikeOriginDescriber(_definitions, new RoguelikeItemDescriber(_definitions, localization), localization),
                 localization,
                 null,
                 null);

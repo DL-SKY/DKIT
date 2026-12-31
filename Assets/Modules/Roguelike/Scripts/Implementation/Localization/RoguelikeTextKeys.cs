@@ -217,5 +217,11 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string MENU_HERO = "menu.hero";
         public const string MENU_SKILLS = "menu.skills";
         public const string MENU_PERKS = "menu.perks";
+        public const string ORIGIN_CLASS_HEALTH = "origin.class_health";
+        public const string ORIGIN_CLASS_LEVEL = "origin.class_level";
+        public const string ORIGIN_CLASS_PERKS = "origin.class_perks";
+        public const string ORIGIN_COMMON_PERKS = "origin.common_perks";
+        public const string ORIGIN_RACE_PERK = "origin.race_perk";
+        public const string ORIGIN_RACE_PLAIN = "origin.race_plain";
     }
 }

@@ -21,6 +21,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [Tooltip("Extra cards are hidden.")]
         [SerializeField] private RoguelikeCharacterCardView[] _characters;
         [SerializeField] private RoguelikeCharacterCardView[] _candidates;
+        [SerializeField] private RoguelikeHeroTitleView _selectedTitle;
         [SerializeField] private TMP_Text _selectedText;
         [SerializeField] private Button _outfitButton;
         [SerializeField] private Button _staffButton;
@@ -48,6 +49,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             foreach (RoguelikeCharacterCardView card in _candidates)
                 card.Clicked += _viewModel.Select;
 
+            _selectedTitle.RaceClicked += _viewModel.ShowRaceInfo;
+            _selectedTitle.ClassClicked += _viewModel.ShowClassInfo;
             _outfitButton.onClick.AddListener(_viewModel.OpenOutfit);
             _staffButton.onClick.AddListener(_viewModel.ChangeStaff);
             _playButton.onClick.AddListener(_viewModel.Play);
@@ -63,6 +66,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             foreach (RoguelikeCharacterCardView card in _candidates)
                 card.Clicked -= _viewModel.Select;
 
+            _selectedTitle.RaceClicked -= _viewModel.ShowRaceInfo;
+            _selectedTitle.ClassClicked -= _viewModel.ShowClassInfo;
             _outfitButton.onClick.RemoveListener(_viewModel.OpenOutfit);
             _staffButton.onClick.RemoveListener(_viewModel.ChangeStaff);
             _playButton.onClick.RemoveListener(_viewModel.Play);
@@ -76,6 +81,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _charactersTitle.text = _viewModel.CharactersTitle;
             Show(_characters, _viewModel.Characters);
             Show(_candidates, _viewModel.Candidates);
+            _selectedTitle.Show(_viewModel.SelectedTitle);
             _selectedText.text = _viewModel.SelectedText;
             _outfitButton.interactable = _viewModel.CanOutfit;
             _staffTimer.SetAllowed(_viewModel.CanChangeStaff);

@@ -15,6 +15,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private const float ICON_SIZE = 160f;
         private const float ICON_ROOM = 208f;
         private const float SIGNS_ROOM = 140f;
+        private const float READABLE_SIZE = 38f;
+        private const float MAX_TEXT_ROOM = 560f;
 
         [SerializeField] private RawImage _icon;
 
@@ -41,6 +43,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _closeText.SetText(RoguelikeTextKeys.COMMON_CONTINUE);
             _titleText.text = _viewModel.Title;
             _text.text = _viewModel.Text;
+            FitLongText();
 
             bool hasSigns = _viewModel.Signs.Count > 0;
             _signs.gameObject.SetActive(hasSigns);
@@ -72,6 +75,18 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _closeButton.onClick.RemoveListener(_viewModel.Close);
             _signs.Tapped -= _viewModel.ShowSign;
             _signs.LongPressed -= _viewModel.ShowSign;
+        }
+
+        // A long text makes the window higher before its letters become too small.
+        private void FitLongText()
+        {
+            Vector2 size = _text.rectTransform.rect.size;
+            _text.enableAutoSizing = false;
+            _text.fontSize = READABLE_SIZE;
+            float room = Mathf.Clamp(_text.GetPreferredValues(_text.text, size.x, float.PositiveInfinity).y - size.y, 0f, MAX_TEXT_ROOM);
+            _text.enableAutoSizing = true;
+            _text.rectTransform.sizeDelta += new Vector2(0f, room);
+            _panel.sizeDelta += new Vector2(0f, room);
         }
 
         // Makes the window higher and moves the text down.
