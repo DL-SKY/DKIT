@@ -167,6 +167,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
 
         public const string REWARD_PERK = "reward.perk";
         public const string REWARD_STAT = "reward.stat";
+        public const string REWARD_CONFIRM = "reward.confirm";
 
         public const string CHEST_TITLE = "chest.title";
         public const string CHEST_EMPTY = "chest.empty";

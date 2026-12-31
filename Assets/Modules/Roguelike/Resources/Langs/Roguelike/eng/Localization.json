@@ -149,6 +149,7 @@
     "death.kills": "Enemies killed",
     "reward.perk": "Choose a perk",
     "reward.stat": "Choose a stat",
+    "reward.confirm": "Choose",
     "chest.title": "Chest",
     "chest.empty": "Empty.",
     "chest.nothing_taken_chest": "{0}: no room, left in the chest",

@@ -149,6 +149,7 @@
     "death.kills": "Убито врагов",
     "reward.perk": "Выбери способность",
     "reward.stat": "Выбери характеристику",
+    "reward.confirm": "Выбрать",
     "chest.title": "Сундук",
     "chest.empty": "Пусто.",
     "chest.nothing_taken_chest": "{0}: нет места, осталось в сундуке",

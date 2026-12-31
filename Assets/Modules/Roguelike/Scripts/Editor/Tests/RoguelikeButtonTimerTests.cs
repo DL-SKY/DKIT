@@ -117,7 +117,6 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             }
         }
 
-        [TestCase("RoguelikeRewardView", 4)]
         [TestCase("MainMenuView", 1)]
         public void ButtonsWaitForTheEndOfTheTimer(string prefab, int buttonCount)
         {

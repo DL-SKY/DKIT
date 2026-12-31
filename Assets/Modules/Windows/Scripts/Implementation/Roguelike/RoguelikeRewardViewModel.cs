@@ -7,13 +7,12 @@ using Modules.Roguelike.Scripts.Implementation.LevelScene;
 using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
-using Modules.Windows.Scripts.Components;
 using Modules.Windows.Scripts.Managers;
 
 namespace Modules.Windows.Scripts.Implementation.Roguelike
 {
     /// <summary>
-    /// Choice for a new level. It closes only after every waiting choice is made.
+    /// Choice for a new level: the player selects an option and confirms it. It closes only after every waiting choice is made.
     /// </summary>
     public sealed class RoguelikeRewardViewModel : RoguelikeRaidWindowModel
     {
@@ -30,8 +29,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         /// <summary>Texts and pictures of the buttons.</summary>
         public IReadOnlyList<RoguelikeChoiceInfo> Choices { get; private set; }
 
-        /// <summary>Runs after the window has opened and after every choice but the last one.</summary>
-        public ButtonTimer ChoiceTimer { get; }
+        /// <summary>Null until the player selects something. Every new choice starts without a selection, so quick taps cannot make it.</summary>
+        public int? SelectedIndex { get; private set; }
 
         public RoguelikeRewardViewModel(
             WindowsManager windowsManager,
@@ -46,18 +45,25 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _definitions = definitions;
             _describer = describer;
             _localization = localization;
-            ChoiceTimer = new ButtonTimer(_definitions.Rules.ButtonTimerMs);
-            // The window opens by itself over the buttons of the fight.
-            ChoiceTimer.Start();
             Update();
         }
 
-        public void Choose(int index)
+        public void Select(int index)
         {
-            if (ChoiceTimer.IsRunning)
+            if (index < 0 || index >= _options.Count)
                 return;
 
-            bool isChosen = index < _options.Count && _presenter.TryChooseReward(_options[index]);
+            SelectedIndex = index;
+            SendOnChange();
+        }
+
+        /// <summary>Takes the selected option.</summary>
+        public void Confirm()
+        {
+            if (!SelectedIndex.HasValue)
+                return;
+
+            _presenter.TryChooseReward(_options[SelectedIndex.Value]);
 
             // The last choice is made, or there is nothing to choose any more.
             if (_heroLogic.FindReward() == null)
@@ -65,10 +71,6 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 Close();
                 return;
             }
-
-            // The next choice is on the same buttons, and a double tap would make it unread.
-            if (isChosen)
-                ChoiceTimer.Start();
 
             Update();
             SendOnChange();
@@ -78,6 +80,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         {
             RoguelikeRewardState reward = _heroLogic.FindReward();
             _options = reward.Options.ToList();
+            SelectedIndex = null;
             bool isPerk = reward.Kind == RoguelikeRewardKind.PerkChoice;
             string hint = _localization.Get(isPerk ? RoguelikeTextKeys.REWARD_PERK : RoguelikeTextKeys.REWARD_STAT);
             Title = $"{_localization.Get(RoguelikeTextKeys.COMMON_LEVEL, reward.Level)}\n<size=70%>{hint}</size>";

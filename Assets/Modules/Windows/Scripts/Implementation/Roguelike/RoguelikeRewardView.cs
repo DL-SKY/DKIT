@@ -1,5 +1,6 @@
+using Modules.Localization.Scripts.Components;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Windows.Scripts.Base;
-using Modules.Windows.Scripts.Components;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,11 +17,15 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private Button[] _buttons;
         [SerializeField] private TMP_Text[] _texts;
         [SerializeField] private Image[] _icons;
-        [SerializeField] private ButtonTimerView _timer;
+
+        [Tooltip("Frames of the buttons, in the same order.")]
+        [SerializeField] private GameObject[] _selections;
+        [SerializeField] private Button _confirmButton;
+        [SerializeField] private LocalizationText _confirmText;
 
         protected override void InitImplementation()
         {
-            _timer.Init(_viewModel.ChoiceTimer);
+            _confirmText.SetText(RoguelikeTextKeys.REWARD_CONFIRM);
             UpdateAll();
         }
 
@@ -30,8 +35,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             for (int i = 0; i < _buttons.Length; i++)
             {
                 int index = i;
-                _buttons[i].onClick.AddListener(() => _viewModel.Choose(index));
+                _buttons[i].onClick.AddListener(() => _viewModel.Select(index));
             }
+
+            _confirmButton.onClick.AddListener(_viewModel.Confirm);
         }
 
         protected override void Unsubscribe()
@@ -39,11 +46,14 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _viewModel.OnChange -= UpdateAll;
             foreach (Button button in _buttons)
                 button.onClick.RemoveAllListeners();
+
+            _confirmButton.onClick.RemoveListener(_viewModel.Confirm);
         }
 
         private void UpdateAll()
         {
             _titleText.text = _viewModel.Title;
+            _confirmButton.interactable = _viewModel.SelectedIndex.HasValue;
             for (int i = 0; i < _buttons.Length; i++)
             {
                 bool isShown = i < _viewModel.Choices.Count;
@@ -52,6 +62,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     continue;
 
                 RoguelikeChoiceInfo choice = _viewModel.Choices[i];
+                _selections[i].SetActive(i == _viewModel.SelectedIndex);
                 _texts[i].text = choice.Text;
                 Sprite sprite = string.IsNullOrEmpty(choice.Sprite) ? null : Resources.Load<Sprite>(choice.Sprite);
                 _icons[i].sprite = sprite;
