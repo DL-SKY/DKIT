@@ -12,7 +12,8 @@ using Zenject.Scripts.Factories;
 namespace Modules.Windows.Scripts.Implementation.Roguelike
 {
     /// <summary>
-    /// Items of the hero in a raid. Using or wearing something takes a turn, so the window closes to show it.
+    /// Items of the hero in a raid. Drinking takes a turn, and the window closes to show it.
+    /// Wearing takes one too, but the window stays open: only the death of the hero closes it.
     /// </summary>
     public sealed class RoguelikeBackpackViewModel : RoguelikeRaidWindowModel
     {
@@ -78,8 +79,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _describer = describer;
             _originDescriber = originDescriber;
             _localization = localization;
-            Closed += () => _canOpenInfo = false;
+            Closed += OnClosed;
             Update();
+            // Last: nobody disposes a model whose constructor has failed.
+            _presenter.Changed += OnRaidChanged;
         }
 
         public void Select(string uid)
@@ -104,9 +107,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (!CanAct)
                 return;
 
-            RoguelikeHeroAction action = new RoguelikeHeroAction(_command, itemUid: SelectedUid);
-            Close();
-            _presenter.SendCommand(action);
+            _presenter.SendCommand(new RoguelikeHeroAction(_command, itemUid: SelectedUid));
         }
 
         public void Drink()
@@ -129,6 +130,31 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (!isThrown)
                 SelectedText = _localization.Get(RoguelikeTextKeys.BACKPACK_FLOOR_FULL);
 
+            SendOnChange();
+        }
+
+        public override void Dispose()
+        {
+            _presenter.Changed -= OnRaidChanged;
+            base.Dispose();
+        }
+
+        private void OnClosed()
+        {
+            _canOpenInfo = false;
+            _presenter.Changed -= OnRaidChanged;
+        }
+
+        private void OnRaidChanged()
+        {
+            // Enemies have killed the hero in answer. It is known before it is shown.
+            if (_stateManager.State.Raid == null)
+            {
+                Close();
+                return;
+            }
+
+            Update();
             SendOnChange();
         }
 
@@ -205,6 +231,14 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             else if (definition != null && definition.SlotCount > 0)
                 SetAction(RoguelikeHeroCommand.Equip, _localization.Get(RoguelikeTextKeys.COMMON_EQUIP), _heroLogic.CanEquip(item.Uid),
                     RoguelikeItemDescriber.GetRefusalKey(_heroLogic.IsFor(item.ItemId), _heroLogic.HasSlotsFor(item.ItemId)));
+
+            // The buttons wait for the end of the turn.
+            if (_presenter.IsTurnPlaying)
+            {
+                CanAct = false;
+                CanDrink = false;
+                CanThrow = false;
+            }
         }
 
         private void SetAction(RoguelikeHeroCommand command, string title, bool canAct, string refusalKey = RoguelikeTextKeys.COMMON_BACKPACK_FULL)

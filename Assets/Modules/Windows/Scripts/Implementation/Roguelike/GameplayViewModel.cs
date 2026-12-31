@@ -391,7 +391,11 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private void OnWindowClosed()
         {
             _isWindowOpen = false;
-            UpdateFromState();
+            // The backpack may be closed during a turn: the message about its first events must stay.
+            if (_presenter.IsTurnPlaying)
+                SendOnChange();
+            else
+                UpdateFromState();
         }
 
         public void DragLook(Vector2 screenPixels)
