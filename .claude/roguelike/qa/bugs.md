@@ -112,8 +112,8 @@
 
 Выводы по файлам. Это могут быть осознанные решения, поэтому в ошибки не внесены.
 
-- Первая сцена в `EditorBuildSettings` — `Adventure_MainScene`, а не сцена Roguelike.
-- Сборка Android включает только ARMv7. Google Play требует и 64-битную версию.
+- Решено 2026-12-31: в `EditorBuildSettings` включены только сцены Roguelike, первая — `Roguelike/MainScene`. Сцены других игр остались в списке выключенными.
+- Решено 2026-12-31: сборка Android идёт под ARM64 вместо ARMv7.
 - Системная кнопка «Назад» на Android не закроет окна сундука, рюкзака и снаряжения: `WindowsManager` её обрабатывает, но у этих окон задано `canCloseOnEsc: false` (`RoguelikeRaidWindowModel`).
 
 ## Проверено без ошибок
