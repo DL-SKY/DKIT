@@ -385,8 +385,9 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
 
             Assert.IsFalse(_stateManager.StoreItem(_stashLogic, warrior.Id, warrior.Items[0].Uid));
             Assert.IsFalse(_stateManager.TakeItem(_stashLogic, warrior.Id, Profile.Stash.Items[0].Uid));
-            Assert.IsFalse(_stateManager.EquipItem(warrior.Id, sword, new[] { "LeftHand" }));
-            Assert.IsFalse(_stateManager.TakeOffItem(warrior.Id, sword));
+            RoguelikeEquipmentRules rules = new RoguelikeEquipmentRules(_definitions, new RoguelikeCharacterCalculator(_definitions));
+            Assert.IsFalse(_stateManager.EquipItem(rules, warrior.Id, sword, new[] { "LeftHand" }));
+            Assert.IsFalse(_stateManager.TakeOffItem(rules, warrior.Id, sword));
             Assert.AreEqual(sword, warrior.Equipment["RightHand"]);
             Assert.IsFalse(_hiring.CanDismiss(warrior.Id));
         }

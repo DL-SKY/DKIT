@@ -1,0 +1,22 @@
+{
+  "Name": "property.misfortune.name",
+  "Kind": "Bad",
+  "Weight": 10,
+  "Group": "Luck",
+  "ItemTypes": [],
+  "Stats": {
+    "Strength": 0,
+    "Dexterity": 0,
+    "Magic": 0,
+    "Luck": -1
+  },
+  "MaxHealth": 0,
+  "ArmorClass": 0,
+  "BackpackSlots": 0,
+  "CooldownCut": 0,
+  "AmmoLeftChance": 0,
+  "CritChance": 0,
+  "HealEvery": 0,
+  "HealAmount": 0,
+  "HealLimit": 0
+}

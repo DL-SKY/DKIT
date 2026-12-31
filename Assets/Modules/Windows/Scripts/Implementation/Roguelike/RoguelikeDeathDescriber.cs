@@ -29,7 +29,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     ? new RoguelikeItemInfo[0]
                     : character.Items
                         .OrderBy(item => character.IsEquipped(item.Uid) ? 0 : 1)
-                        .Select(item => new RoguelikeItemInfo(item.Uid, describer.Find(item.ItemId)?.Sprite, item.Count))
+                        .Select(item => new RoguelikeItemInfo(item.Uid, describer.Find(item.ItemId)?.Sprite, item.Count, mark: describer.GetMark(item)))
                         .ToArray(),
                 Gold = report.Gold,
                 Depth = report.Depth,

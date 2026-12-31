@@ -1,0 +1,22 @@
+{
+  "Name": "property.sorcery.name",
+  "Kind": "Good",
+  "Weight": 10,
+  "Group": "Magic",
+  "ItemTypes": [],
+  "Stats": {
+    "Strength": 0,
+    "Dexterity": 0,
+    "Magic": 1,
+    "Luck": 0
+  },
+  "MaxHealth": 0,
+  "ArmorClass": 0,
+  "BackpackSlots": 0,
+  "CooldownCut": 0,
+  "AmmoLeftChance": 0,
+  "CritChance": 0,
+  "HealEvery": 0,
+  "HealAmount": 0,
+  "HealLimit": 0
+}

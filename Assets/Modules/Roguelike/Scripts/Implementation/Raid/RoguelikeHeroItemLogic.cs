@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Modules.Roguelike.Scripts.Implementation.Raid
 {
     /// <summary>
-    /// What the hero does with things in a raid: potions, things on the floor and chests.
+    /// What the hero does with things in a raid: potions, scrolls, things on the floor and chests.
     /// It changes the profile, so only state-actions may call it, except for the checks.
     /// </summary>
     public sealed class RoguelikeHeroItemLogic
@@ -87,6 +87,22 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             context.Events.Add(new RoguelikeTurnEvent(RoguelikeTurnEventKind.CooldownsCut, 0));
         }
 
+        /// <summary>The item is in the backpack or worn, it has unknown properties and there is a scroll to read.</summary>
+        public bool CanIdentify(RoguelikeProfile profile, string itemUid)
+        {
+            RoguelikeCharacterState character = profile.FindCharacter(profile.Raid.CharacterId);
+            return character != null
+                && RoguelikeItemProperties.HasUnknown(character.FindItem(itemUid), _definitions)
+                && FindScroll(character) != null;
+        }
+
+        /// <summary>Spends one scroll. Everything about the item becomes known.</summary>
+        public void Identify(RoguelikeTurnContext context, string itemUid)
+        {
+            RemoveOne(context.Character, FindScroll(context.Character));
+            RoguelikeItemProperties.LearnAll(context.Character.FindItem(itemUid), _definitions);
+        }
+
         /// <summary>A worn item must be taken off first.</summary>
         public bool CanThrow(RoguelikeProfile profile, string itemUid)
         {
@@ -119,12 +135,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             RoguelikeFloorItemState floorItem = context.Raid.FindItemAt(context.HeroCell);
             if (floorItem != null)
             {
+                bool hasUnknown = RoguelikeItemProperties.HasUnknown(floorItem.Item, _definitions);
                 int count = TakeUnderFeet(context.Raid, context.Character);
                 if (count > 0)
-                    AddEvent(context, RoguelikeTurnEventKind.ItemTaken, context.HeroCell, floorItem.Item.ItemId, count);
+                    AddEvent(context, RoguelikeTurnEventKind.ItemTaken, context.HeroCell, floorItem.Item.ItemId, count, hasUnknown);
 
                 if (hasMoved && context.Raid.FloorItems.Contains(floorItem))
-                    AddEvent(context, RoguelikeTurnEventKind.ItemLeft, context.HeroCell, floorItem.Item.ItemId, floorItem.Item.Count);
+                    AddEvent(context, RoguelikeTurnEventKind.ItemLeft, context.HeroCell, floorItem.Item.ItemId, floorItem.Item.Count, hasUnknown);
             }
 
             RoguelikeChestState chest = hasMoved ? context.Raid.FindChestAt(context.HeroCell) : null;
@@ -194,7 +211,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 if (isLeft)
                     left.Add(item);
 
-                result.Add(new RoguelikeChestItem(item.ItemId, count, taken, isLeft));
+                result.Add(new RoguelikeChestItem(
+                    item.ItemId, count, taken, isLeft, RoguelikeItemProperties.HasUnknown(item, _definitions)));
             }
 
             chest.Items = left;
@@ -242,9 +260,20 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             return item?.ItemId != null && _definitions.Items.TryGetValue(item.ItemId, out RoguelikeItemDef definition) ? definition.Potion : null;
         }
 
-        private static void AddEvent(RoguelikeTurnContext context, RoguelikeTurnEventKind kind, Vector2Int cell, string itemId, int count)
+        // The first one in the backpack. Null when there is none for this character.
+        private RoguelikeItemState FindScroll(RoguelikeCharacterState character)
         {
-            context.Events.Add(new RoguelikeTurnEvent(kind, 0, cell: cell, itemId: itemId, count: count));
+            return character.Items.Find(item =>
+            {
+                RoguelikeItemDef definition = FindDefinition(item.ItemId);
+                return definition?.Activation?.Kind == RoguelikeActivationKind.Identify && definition.IsFor(character.ClassId, character.RaceId);
+            });
+        }
+
+        private static void AddEvent(
+            RoguelikeTurnContext context, RoguelikeTurnEventKind kind, Vector2Int cell, string itemId, int count, bool hasUnknown = false)
+        {
+            context.Events.Add(new RoguelikeTurnEvent(kind, 0, cell: cell, itemId: itemId, count: count, hasUnknown: hasUnknown));
         }
     }
 }

@@ -242,6 +242,30 @@ def shard():
     return image
 
 
+def identify_scroll():
+    """An open scroll with an eye on it: it shows what is hidden."""
+    image = new(32)
+    d = pen(image)
+    d.rectangle((6, 5, 25, 26), fill=BONE['base'])
+    d.rectangle((6, 5, 9, 26), fill=BONE['light'])
+    d.rectangle((23, 5, 25, 26), fill=BONE['dark'])
+    for y in (3, 25):
+        d.rectangle((3, y, 28, y + 3), fill=BONE['base'])
+        d.line((3, y, 28, y), fill=BONE['light'])
+        d.line((3, y + 3, 28, y + 3), fill=BONE['dark'])
+        for x in (2, 27):
+            d.rectangle((x, y, x + 2, y + 3), fill=BARK['base'])
+    outline(image)
+    d = pen(image)
+    d.polygon([(8, 15), (12, 11), (19, 11), (23, 15), (19, 19), (12, 19)], fill=RUNE['dark'])
+    d.polygon([(10, 15), (13, 12), (18, 12), (21, 15), (18, 18), (13, 18)], fill=BONE['light'])
+    d.ellipse((13, 12, 18, 18), fill=RUNE['base'])
+    d.rectangle((15, 14, 16, 16), fill=NIGHT['dark'])
+    d.point((14, 13), fill=BONE['light'])
+    d.line((11, 22, 20, 22), fill=BONE['dark'])
+    return image
+
+
 # ---------- Motifs of icons ----------
 
 def note(d, x, y, c, size=1):
@@ -532,6 +556,7 @@ def main():
     save('Items', 'HolyVestment', holy_vestment())
     save('Items', 'Gunpowder', gunpowder())
     save('Items', 'Shard', shard())
+    save('Items', 'IdentifyScroll', identify_scroll())
     save('Items', 'AimPotion', potion(GOLD, 'sword'))
     save('Items', 'BarkPotion', potion(VENOM, 'shield'))
     for folder, icons in (('Skills', SKILLS), ('Statuses', STATUSES), ('Perks', PERKS), ('Effects', SHOTS)):

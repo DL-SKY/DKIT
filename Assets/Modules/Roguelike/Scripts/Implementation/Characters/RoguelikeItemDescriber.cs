@@ -12,6 +12,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
     /// </summary>
     public sealed class RoguelikeItemDescriber
     {
+        // Changes always have a sign.
+        private const string SIGNED = "+0;-0";
+
         private const string STRENGTH_SPRITE = "Items/Roguelike/GreatSword";
         private const string DEXTERITY_SPRITE = "Items/Roguelike/LongBow";
         private const string MAGIC_SPRITE = "Items/Roguelike/BattleStaff";
@@ -40,6 +43,32 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             return count > 1 ? $"{name} ×{count}" : name;
         }
 
+        /// <summary>For messages: it also tells that something is unknown about the thing.</summary>
+        public string GetFoundName(string itemId, int count, bool hasUnknown)
+        {
+            string name = GetName(itemId, count);
+            return hasUnknown ? _localization.Get(RoguelikeTextKeys.ITEM_NAME_UNKNOWN, name) : name;
+        }
+
+        public bool HasUnknown(RoguelikeItemState item)
+        {
+            return RoguelikeItemProperties.HasUnknown(item, _definitions);
+        }
+
+        public RoguelikeItemMark GetMark(RoguelikeItemState item)
+        {
+            if (RoguelikeItemProperties.IsKnownCursed(item, _definitions))
+                return RoguelikeItemMark.Cursed;
+
+            return HasUnknown(item) ? RoguelikeItemMark.Unknown : RoguelikeItemMark.None;
+        }
+
+        /// <summary>The id for a property without a definition.</summary>
+        public string GetPropertyName(string propertyId)
+        {
+            return _definitions.Properties.TryGetValue(propertyId, out RoguelikePropertyDef property) ? _localization.Get(property.Name) : propertyId;
+        }
+
         public string GetClassName(string classId)
         {
             return classId != null && _definitions.Classes.TryGetValue(classId, out RoguelikeClassDef definition)
@@ -55,9 +84,21 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         }
 
         /// <summary>The four stats in one line.</summary>
-        public string DescribeStats(RoguelikeStatsDef stats)
+        /// <param name="isUnsure">Unknown properties of worn items may change them.</param>
+        public string DescribeStats(RoguelikeStatsDef stats, bool isUnsure = false)
         {
-            return _localization.Get(RoguelikeTextKeys.COMMON_STATS, stats.Strength, stats.Dexterity, stats.Magic, stats.Luck);
+            return _localization.Get(
+                RoguelikeTextKeys.COMMON_STATS,
+                GetNumber(stats.Strength, isUnsure),
+                GetNumber(stats.Dexterity, isUnsure),
+                GetNumber(stats.Magic, isUnsure),
+                GetNumber(stats.Luck, isUnsure));
+        }
+
+        /// <summary>A question mark follows a number that may be another in fact.</summary>
+        public static string GetNumber(int value, bool isUnsure)
+        {
+            return isUnsure ? value + "?" : value.ToString();
         }
 
         /// <param name="cooldown">It depends on who uses the skill, a character or an item.</param>
@@ -99,6 +140,52 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             return string.Join(" ", parts);
         }
 
+        /// <summary>
+        /// The thing itself and what is known about its properties. The number of unknown ones is not told: three of them would mean a curse.
+        /// </summary>
+        public string Describe(RoguelikeItemState item)
+        {
+            List<string> properties = new List<string>();
+            foreach (RoguelikeItemProperty property in RoguelikeItemProperties.Find(item, _definitions).Where(property => property.State.IsKnown))
+                properties.Add(_localization.Get(
+                    RoguelikeTextKeys.ITEM_PROPERTY, _localization.Get(property.Definition.Name), DescribeProperty(property.Definition)));
+
+            if (HasUnknown(item))
+                properties.Add(_localization.Get(RoguelikeTextKeys.ITEM_HAS_UNKNOWN));
+
+            string text = Describe(item.ItemId);
+            return properties.Count == 0 ? text : text + "\n" + string.Join(" ", properties);
+        }
+
+        private string DescribeProperty(RoguelikePropertyDef property)
+        {
+            List<string> parts = new List<string>();
+            Add(RoguelikeTextKeys.BONUS_STRENGTH, property.Stats.Strength);
+            Add(RoguelikeTextKeys.BONUS_DEXTERITY, property.Stats.Dexterity);
+            Add(RoguelikeTextKeys.BONUS_MAGIC, property.Stats.Magic);
+            Add(RoguelikeTextKeys.BONUS_LUCK, property.Stats.Luck);
+            Add(RoguelikeTextKeys.BONUS_HEALTH, property.MaxHealth);
+            Add(RoguelikeTextKeys.BONUS_ARMOR, property.ArmorClass);
+            Add(RoguelikeTextKeys.BONUS_BACKPACK, property.BackpackSlots);
+            Add(RoguelikeTextKeys.BONUS_CRIT, property.CritChance);
+            Add(RoguelikeTextKeys.BONUS_COOLDOWN, -property.CooldownCut);
+            Add(RoguelikeTextKeys.BONUS_AMMO, property.AmmoLeftChance);
+            if (property.HealEvery > 0)
+                parts.Add(_localization.Get(RoguelikeTextKeys.BONUS_HEAL, property.HealAmount, property.HealEvery, property.HealLimit));
+
+            if (property.Kind == RoguelikePropertyKind.Curse)
+                parts.Add(_localization.Get(RoguelikeTextKeys.BONUS_CURSE));
+
+            return string.Join(", ", parts);
+
+            void Add(string key, int value)
+            {
+                if (value != 0)
+                    parts.Add(_localization.Get(key, value.ToString(SIGNED)));
+            }
+        }
+
+        /// <summary>What all things of this kind have in common.</summary>
         public string Describe(string itemId)
         {
             RoguelikeItemDef item = Find(itemId);
@@ -149,6 +236,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             if (potion?.Status != null)
                 parts.Add(DescribeStatus(potion.Status));
 
+            if (item.Activation?.Kind == RoguelikeActivationKind.Identify)
+                parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_IDENTIFY));
+
             if (item.Type == RoguelikeItemType.Ammo)
                 parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_STACK, item.StackSize));
 
@@ -169,19 +259,23 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
 
             List<string> parts = new List<string> { _localization.Get(RoguelikeTextKeys.SKILL_SELF_STATUS, _localization.Get(status.Name), status.Turns) };
             if (status.AttackBonus != 0)
-                parts.Add(_localization.Get(RoguelikeTextKeys.STATUS_ATTACK, status.AttackBonus.ToString("+0;-0")));
+                parts.Add(_localization.Get(RoguelikeTextKeys.STATUS_ATTACK, status.AttackBonus.ToString(SIGNED)));
 
             if (status.ArmorClass != 0)
-                parts.Add(_localization.Get(RoguelikeTextKeys.STATUS_ARMOR, status.ArmorClass.ToString("+0;-0")));
+                parts.Add(_localization.Get(RoguelikeTextKeys.STATUS_ARMOR, status.ArmorClass.ToString(SIGNED)));
 
             return string.Join(" ", parts);
         }
 
         /// <summary>Key of the text why a thing cannot be put on.</summary>
-        public static string GetRefusalKey(bool isFor, bool hasSlots)
+        /// <param name="isBlocked">A worn cursed thing holds the slots.</param>
+        public static string GetRefusalKey(bool isFor, bool hasSlots, bool isBlocked)
         {
             if (!isFor)
                 return RoguelikeTextKeys.COMMON_NOT_FOR_YOU;
+
+            if (isBlocked)
+                return RoguelikeTextKeys.COMMON_CURSE_IN_THE_WAY;
 
             return hasSlots ? RoguelikeTextKeys.COMMON_BACKPACK_FULL : RoguelikeTextKeys.COMMON_NO_SLOT;
         }

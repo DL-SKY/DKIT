@@ -58,12 +58,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             int count = Math.Min(item.Count, stackSize);
             item.Count -= count;
             // The last part keeps the uid: a whole thing stays the same thing.
-            character.Items.Add(new RoguelikeItemState
-            {
-                Uid = item.Count == 0 ? item.Uid : RoguelikeItemState.CreateUid(),
-                ItemId = item.ItemId,
-                Count = count,
-            });
+            character.Items.Add(item.Copy(item.Count == 0 ? item.Uid : RoguelikeItemState.CreateUid(), count));
         }
 
         /// <summary>One for an item without a definition.</summary>

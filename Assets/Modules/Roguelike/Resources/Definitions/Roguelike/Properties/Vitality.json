@@ -1,0 +1,22 @@
+{
+  "Name": "property.vitality.name",
+  "Kind": "Good",
+  "Weight": 10,
+  "Group": "Health",
+  "ItemTypes": [],
+  "Stats": {
+    "Strength": 0,
+    "Dexterity": 0,
+    "Magic": 0,
+    "Luck": 0
+  },
+  "MaxHealth": 4,
+  "ArmorClass": 0,
+  "BackpackSlots": 0,
+  "CooldownCut": 0,
+  "AmmoLeftChance": 0,
+  "CritChance": 0,
+  "HealEvery": 0,
+  "HealAmount": 0,
+  "HealLimit": 0
+}

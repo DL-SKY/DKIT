@@ -122,6 +122,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 .Concat(_definitions.Races.Values.Select(definition => definition.Name))
                 .Concat(_definitions.Races.Values.SelectMany(definition => definition.Male.Names.Concat(definition.Female.Names)))
                 .Concat(_definitions.Perks.Values.SelectMany(definition => new[] { definition.Name, definition.Description }))
+                .Concat(_definitions.Properties.Values.Select(definition => definition.Name))
                 .Concat(_definitions.Skills.Values.SelectMany(definition => new[] { definition.Name, definition.Description }))
                 .Concat(_definitions.Statuses.Values.SelectMany(definition => new[] { definition.Name, definition.Description }));
         }

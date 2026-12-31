@@ -14,6 +14,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
     /// </summary>
     public sealed class RoguelikeTurnLogic
     {
+        private const int PERCENT = 100;
+
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeCharacterCalculator _calculator;
         private readonly RoguelikeHeroAttackLogic _attackLogic;
@@ -91,12 +93,20 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                     _itemLogic.Drink(context, move.ItemUid);
                     break;
                 case RoguelikeHeroMoveKind.Equip:
-                    RoguelikeEquipmentRules.Put(context.Character, move.ItemUid, _equipmentRules.FindSlots(context.Character, move.ItemUid));
-                    context.Stats = _calculator.Calculate(context.Character);
+                    RoguelikePropertyDef curse = _equipmentRules.Put(
+                        context.Character, move.ItemUid, _equipmentRules.FindSlots(context.Character, move.ItemUid));
+                    if (curse != null)
+                        AddLearned(context, RoguelikeTurnEventKind.CurseFound, context.Character.FindItem(move.ItemUid), curse.Id);
+
+                    ChangeStats(context);
                     break;
                 case RoguelikeHeroMoveKind.TakeOff:
                     RoguelikeEquipmentRules.TakeOff(context.Character, move.ItemUid);
-                    context.Stats = _calculator.Calculate(context.Character);
+                    ChangeStats(context);
+                    break;
+                case RoguelikeHeroMoveKind.Identify:
+                    _itemLogic.Identify(context, move.ItemUid);
+                    AddLearned(context, RoguelikeTurnEventKind.ItemIdentified, context.Character.FindItem(move.ItemUid), null);
                     break;
                 case RoguelikeHeroMoveKind.OpenWall:
                     OpenWall(context);
@@ -133,7 +143,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         // The hero is alive.
         private void EndTurn(RoguelikeTurnContext context, RoguelikeTurn turn, bool hasMoved)
         {
-            context.HealHero(GetPerkHealing(context.Raid, context.Stats), context.Stats.MaxHealth);
+            context.HealHero(GetBonusHealing(context.Raid, context.Stats), context.Stats.MaxHealth);
+            LearnProperties(context);
             turn.ChestItems = _itemLogic.CollectFromCell(context, hasMoved);
             if (_rewardLogic.TryLevelUp(context.Raid, context.Character, context.Random))
                 context.Events.Add(new RoguelikeTurnEvent(
@@ -141,18 +152,44 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         }
 
         /// <summary>
-        /// Health that perks give at the end of the current turn. In the descent, which is a turn too, only this and cooldowns work.
+        /// Health that perks and worn items give at the end of the current turn. In the descent, which is a turn too, only this and cooldowns work.
         /// </summary>
-        public static int GetPerkHealing(RoguelikeRaidState raid, RoguelikeCharacterStats stats)
+        public static int GetBonusHealing(RoguelikeRaidState raid, RoguelikeCharacterStats stats)
         {
             int health = raid.Hero.Health;
-            foreach (RoguelikePerkDef perk in stats.Perks)
+            foreach (RoguelikeBonusDef bonus in stats.Bonuses)
             {
-                if (perk.HealEvery > 0 && raid.TurnCount % perk.HealEvery == 0)
-                    health = Mathf.Max(health, Mathf.Min(health + perk.HealAmount, stats.MaxHealth * perk.HealLimit / 100));
+                if (bonus.HealEvery > 0 && raid.TurnCount % bonus.HealEvery == 0)
+                    health = Mathf.Max(health, Mathf.Min(health + bonus.HealAmount, stats.MaxHealth * bonus.HealLimit / 100));
             }
 
             return health - raid.Hero.Health;
+        }
+
+        // Every worn item with unknown properties has its own chance, and only one property of it becomes known at a time.
+        private void LearnProperties(RoguelikeTurnContext context)
+        {
+            int chance = _definitions.Rules.GetLearnChance(context.Stats.Stats.Magic);
+            foreach (RoguelikeItemState item in context.Stats.Equipped)
+            {
+                if (!RoguelikeItemProperties.HasUnknown(item, _definitions) || context.Random.Next(PERCENT) >= chance)
+                    continue;
+
+                RoguelikePropertyDef property = RoguelikeItemProperties.LearnNext(item, _definitions);
+                AddLearned(context, RoguelikeTurnEventKind.PropertyLearned, item, property.Id);
+            }
+        }
+
+        private static void AddLearned(RoguelikeTurnContext context, RoguelikeTurnEventKind kind, RoguelikeItemState item, string propertyId)
+        {
+            context.Events.Add(new RoguelikeTurnEvent(kind, 0, itemId: item.ItemId, count: item.Count, propertyId: propertyId));
+        }
+
+        // Other worn items give other numbers. The health never grows from it, or the hero would heal by changing clothes.
+        private void ChangeStats(RoguelikeTurnContext context)
+        {
+            context.Stats = _calculator.Calculate(context.Character);
+            context.Raid.Hero.Health = Mathf.Min(context.Raid.Hero.Health, context.Stats.MaxHealth);
         }
 
         private void OnEnemyDied(RoguelikeTurnContext context, RoguelikeEnemyState enemy)
@@ -250,8 +287,11 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
             RoguelikeEnemyDef definition = _definitions.Enemies[enemy.EnemyId];
             bool canAttack = FindTargets(profile).Contains(enemy);
+            // The player sees only what is known about the worn items.
+            RoguelikeCharacterStats known = _calculator.CalculateKnown(profile.FindCharacter(raid.CharacterId));
+            bool isUnsure = known.HasUnknown && !_attackLogic.IsSureHit(raid);
             // The chance of the first weapon that reaches, in the order of the buttons.
-            RoguelikeWeaponStats reaching = GetHeroStats(profile).Weapons.Find(weapon => FindTargets(profile, weapon.ItemUid).Contains(enemy));
+            RoguelikeWeaponStats reaching = known.Weapons.Find(weapon => FindTargets(profile, weapon.ItemUid).Contains(enemy));
             int percent;
             if (reaching != null)
             {
@@ -260,10 +300,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             else
             {
                 RoguelikeSkillStats skill = FindTargetSkills(profile).First(item => FindSkillTargets(raid, item).Contains(enemy));
-                percent = skill.Definition.IsSureHit ? 100 : _attackLogic.GetHitPercent(raid, enemy, skill.AttackBonus);
+                int attackBonus = known.FindSkill(skill.Definition.Id, skill.ItemUid).AttackBonus;
+                percent = skill.Definition.IsSureHit ? PERCENT : _attackLogic.GetHitPercent(raid, enemy, attackBonus);
+                isUnsure &= !skill.Definition.IsSureHit;
             }
 
-            target = new RoguelikeTarget(enemy.Id, enemy.Health, definition.MaxHealth, percent, canAttack);
+            target = new RoguelikeTarget(enemy.Id, enemy.Health, definition.MaxHealth, percent, isUnsure, canAttack);
             return true;
         }
 

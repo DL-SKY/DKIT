@@ -29,5 +29,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
         /// <summary>Moves a worn item to the backpack.</summary>
         TakeOff,
+
+        /// <summary>Reads a scroll over another item. The item is the one to learn, not the scroll.</summary>
+        Identify,
     }
 }

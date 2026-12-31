@@ -15,10 +15,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         public int BackpackSize;
         public int BackpackUsed;
 
-        /// <summary>Percent for a hit to be critical: the luck and the perks together.</summary>
+        /// <summary>Percent for a hit to be critical: the luck, the perks and the worn items together.</summary>
         public int CritChance;
 
-        /// <summary>Percents that the perks add to <see cref="RoguelikeItemDef.AmmoLeftChance"/>.</summary>
+        /// <summary>Percents that the perks and the worn items add to <see cref="RoguelikeItemDef.AmmoLeftChance"/>.</summary>
         public int AmmoLeftBonus;
 
         /// <summary>Worn items in the order of the race slots, each one once.</summary>
@@ -35,6 +35,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
 
         /// <summary>Skills of worn items in the order of the race slots. Two items may have the same skill.</summary>
         public List<RoguelikeSkillStats> ItemSkills;
+
+        /// <summary>Everything that adds numbers: the perks and the properties of worn items. Two items may have the same property.</summary>
+        public List<RoguelikeBonusDef> Bonuses;
+
+        /// <summary>A worn item has a property the player does not know yet.</summary>
+        public bool HasUnknown;
 
         /// <summary>Perks with a known definition.</summary>
         public List<RoguelikePerkDef> Perks;

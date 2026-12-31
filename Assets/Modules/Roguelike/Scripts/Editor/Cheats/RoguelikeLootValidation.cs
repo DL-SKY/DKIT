@@ -29,6 +29,9 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (loot.ChestCount < 0 || loot.ChestItemCount < 0 || loot.GoldCount < 0)
                 issues.Add(prefix + "ChestCount, ChestItemCount and GoldCount must not be negative.");
 
+            if (loot.PropertyChance < 0 || loot.PropertyChance > 100)
+                issues.Add(prefix + "PropertyChance must be from 0 to 100.");
+
             if (loot.SureItems.Count + loot.ChestCount * loot.ChestItemCount > loot.MaxItems)
                 issues.Add(prefix + "sure items and things in chests do not fit into MaxItems.");
 

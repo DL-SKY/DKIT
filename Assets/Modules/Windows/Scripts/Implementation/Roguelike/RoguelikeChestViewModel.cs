@@ -29,13 +29,14 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         public void Init(IReadOnlyList<RoguelikeChestItem> items)
         {
             // Things in this window have no uid of their own: nothing can be done with them here.
-            Items = items.Select(item => new RoguelikeItemInfo(null, _describer.Find(item.ItemId)?.Sprite, item.Count)).ToList();
+            Items = items.Select(item => new RoguelikeItemInfo(null, _describer.Find(item.ItemId)?.Sprite, item.Count,
+                mark: item.HasUnknown ? RoguelikeItemMark.Unknown : RoguelikeItemMark.None)).ToList();
             Text = items.Count == 0 ? _localization.Get(RoguelikeTextKeys.CHEST_EMPTY) : string.Join("\n", items.Select(Describe));
         }
 
         private string Describe(RoguelikeChestItem item)
         {
-            string name = _describer.GetName(item.ItemId, item.Count);
+            string name = _describer.GetFoundName(item.ItemId, item.Count, item.HasUnknown);
             if (item.TakenCount == item.Count)
                 return name;
 

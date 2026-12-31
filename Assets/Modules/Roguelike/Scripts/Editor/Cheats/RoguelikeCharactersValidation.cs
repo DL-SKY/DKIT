@@ -243,7 +243,8 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (item.StackSize < 1 || (item.StackSize > 1 && item.SlotTypes.Count > 0))
                 issues.Add(prefix + "StackSize must be at least 1, and exactly 1 for an item that is worn.");
 
-            if (item.Type == RoguelikeItemType.Ammo || item.Type == RoguelikeItemType.Gold || item.Type == RoguelikeItemType.Potion)
+            if (item.Type == RoguelikeItemType.Ammo || item.Type == RoguelikeItemType.Gold
+                || item.Type == RoguelikeItemType.Potion || item.Type == RoguelikeItemType.Scroll)
             {
                 if (item.SlotTypes.Count > 0 || item.SlotCount != 0)
                     issues.Add(prefix + "it is not worn, SlotTypes must be empty and SlotCount zero.");
@@ -307,8 +308,8 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             RoguelikeActivationDef activation = item.Activation;
             if (activation == null)
             {
-                if (item.Weapon != null || item.Potion != null || item.Type == RoguelikeItemType.Shield)
-                    issues.Add(prefix + "a weapon, a shield and a potion need Activation.");
+                if (item.Weapon != null || item.Potion != null || item.Type == RoguelikeItemType.Shield || item.Type == RoguelikeItemType.Scroll)
+                    issues.Add(prefix + "a weapon, a shield, a potion and a scroll need Activation.");
 
                 return;
             }
@@ -317,13 +318,16 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                 issues.Add(prefix + "Activation has a missing or unknown Kind.");
 
             if (item.Type == RoguelikeItemType.Ammo || item.Type == RoguelikeItemType.Gold)
-                issues.Add(prefix + "only a worn item and a potion may have Activation.");
+                issues.Add(prefix + "only a worn item, a potion and a scroll may have Activation.");
 
             if ((activation.Kind == RoguelikeActivationKind.Attack) != (item.Weapon != null))
                 issues.Add(prefix + "Activation Attack needs the Weapon block, and a weapon needs Activation Attack.");
 
             if ((activation.Kind == RoguelikeActivationKind.Drink) != (item.Potion != null))
                 issues.Add(prefix + "Activation Drink needs the Potion block, and a potion needs Activation Drink.");
+
+            if ((activation.Kind == RoguelikeActivationKind.Identify) != (item.Type == RoguelikeItemType.Scroll))
+                issues.Add(prefix + "a scroll needs Activation Identify, and only a scroll may have it.");
 
             bool isGuard = activation.Kind == RoguelikeActivationKind.Guard;
             if (isGuard ? activation.ArmorClass < 1 : activation.ArmorClass != 0)

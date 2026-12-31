@@ -19,5 +19,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         /// <summary>Uses a skill of the worn item, whoever wears it.</summary>
         Skill = 4,
+
+        /// <summary>Reads a scroll that makes all properties of another item known.</summary>
+        Identify = 5,
     }
 }

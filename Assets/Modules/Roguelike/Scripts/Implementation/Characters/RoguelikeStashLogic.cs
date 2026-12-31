@@ -34,11 +34,17 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             return _backpackLogic.CanTake(character, itemId);
         }
 
-        /// <summary>Everything the character has fits into the common inventory.</summary>
+        /// <summary>A worn cursed thing cannot be taken away from its owner.</summary>
+        public bool IsHeld(RoguelikeCharacterState character, string itemUid)
+        {
+            return character.IsEquipped(itemUid) && RoguelikeItemProperties.IsCursed(character.FindItem(itemUid), _definitions);
+        }
+
+        /// <summary>Everything the character has fits into the common inventory. Worn cursed things do not count: they leave with their owner.</summary>
         public bool CanStoreAll(RoguelikeProfile profile, RoguelikeCharacterState character)
         {
             List<RoguelikeItemState> stash = profile.Stash.Items.Select(Copy).ToList();
-            return character.Items.All(item =>
+            return character.Items.Where(item => !IsHeld(character, item.Uid)).All(item =>
             {
                 RoguelikeItemState rest = Copy(item);
                 Add(stash, rest);
@@ -95,7 +101,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
 
         private static RoguelikeItemState Copy(RoguelikeItemState item)
         {
-            return new RoguelikeItemState { Uid = item.Uid, ItemId = item.ItemId, Count = item.Count };
+            return item.Copy(item.Uid, item.Count);
         }
     }
 }

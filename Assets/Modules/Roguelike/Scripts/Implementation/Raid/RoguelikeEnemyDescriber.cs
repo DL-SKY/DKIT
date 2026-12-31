@@ -20,7 +20,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         }
 
         /// <param name="hitPercent">Null when no weapon and no skill with one target reaches the enemy.</param>
-        public string Describe(RoguelikeEnemyState enemy, int? hitPercent)
+        /// <param name="isHitUnsure">See <see cref="RoguelikeTarget.IsHitUnsure"/>.</param>
+        public string Describe(RoguelikeEnemyState enemy, int? hitPercent, bool isHitUnsure = false)
         {
             RoguelikeEnemyDef definition = _definitions.Enemies[enemy.EnemyId];
             List<string> lines = new List<string>
@@ -37,7 +38,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 lines.Add(_localization.Get(RoguelikeTextKeys.ENEMY_DOUBLE_ACTION));
 
             lines.Add("\n" + (hitPercent.HasValue
-                ? _localization.Get(RoguelikeTextKeys.ENEMY_HIT_CHANCE, hitPercent)
+                ? _localization.Get(isHitUnsure ? RoguelikeTextKeys.ENEMY_HIT_CHANCE_UNSURE : RoguelikeTextKeys.ENEMY_HIT_CHANCE, hitPercent)
                 : _localization.Get(RoguelikeTextKeys.ENEMY_OUT_OF_REACH)));
             return string.Join("\n", lines);
         }

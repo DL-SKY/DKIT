@@ -171,6 +171,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 _isDismissAsked = true;
                 StaffTimer.Start();
                 StaffTitle = _localization.Get(RoguelikeTextKeys.COMMON_SURE);
+                WarnAboutCursedItems();
                 SendOnChange();
                 return;
             }
@@ -293,6 +294,21 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             SelectedText += "\n" + _localization.Get(isCandidate ? RoguelikeTextKeys.MENU_NO_PLACES : RoguelikeTextKeys.MENU_STASH_SMALL);
         }
 
+        // They cannot be taken off and moved to the common inventory. A broken raid takes nothing away.
+        private void WarnAboutCursedItems()
+        {
+            RoguelikeCharacterState character = Find(SelectedId);
+            if (_preparation.CanContinue() || character == null)
+                return;
+
+            List<string> names = character.Items
+                .Where(item => character.IsEquipped(item.Uid) && _describer.GetMark(item) == RoguelikeItemMark.Cursed)
+                .Select(item => _describer.GetName(item.ItemId))
+                .ToList();
+            if (names.Count > 0)
+                SelectedText += "\n" + _localization.Get(RoguelikeTextKeys.MENU_CURSED_ITEMS, string.Join(", ", names));
+        }
+
         private RoguelikeCharacterState Find(string id)
         {
             return id == null ? null : Profile.FindCharacter(id) ?? Profile.FindCandidate(id);
@@ -317,8 +333,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (stats == null)
                 return _localization.Get(RoguelikeTextKeys.MENU_BROKEN_TEXT);
 
-            string text = _localization.Get(RoguelikeTextKeys.MENU_HERO, stats.MaxHealth, stats.ArmorClass, character.Experience) + "\n"
-                + _describer.DescribeStats(stats.Stats) + "\n"
+            RoguelikeCharacterStats known = _calculator.CalculateKnown(character);
+            string text = _localization.Get(RoguelikeTextKeys.MENU_HERO, stats.MaxHealth,
+                    RoguelikeItemDescriber.GetNumber(known.ArmorClass, known.HasUnknown), character.Experience) + "\n"
+                + _describer.DescribeStats(known.Stats, known.HasUnknown) + "\n"
                 + _localization.Get(RoguelikeTextKeys.MENU_SKILLS, string.Join(", ", stats.Skills.Select(skill => _localization.Get(skill.Definition.Name))));
             if (stats.Perks.Count > 0)
                 text += "\n" + _localization.Get(RoguelikeTextKeys.MENU_PERKS, string.Join(", ", stats.Perks.Select(perk => _localization.Get(perk.Name))));

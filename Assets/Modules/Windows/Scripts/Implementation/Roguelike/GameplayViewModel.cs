@@ -211,10 +211,11 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 return;
 
             RoguelikeActivationInfo info = _heroLogic.GetActivations(GetTargetId()).Find(item => item.ItemUid == uid);
-            if (info.ItemUid != null)
+            RoguelikeItemState worn = _character?.FindItem(info.ItemUid);
+            if (worn != null)
                 ShowInfo(
                     _describer.GetName(info.ItemId),
-                    $"{_describer.Describe(info.ItemId)}\n\n{_describer.GetReason(info.Reason, info.TurnsLeft)}",
+                    $"{_describer.Describe(worn)}\n\n{_describer.GetReason(info.Reason, info.TurnsLeft)}",
                     _describer.Find(info.ItemId).Sprite);
         }
 
@@ -246,7 +247,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         private void ShowFloorItemInfo(RoguelikeItemState item)
         {
-            ShowInfo(_describer.GetName(item.ItemId, item.Count), _describer.Describe(item.ItemId), _describer.Find(item.ItemId)?.Sprite);
+            ShowInfo(_describer.GetName(item.ItemId, item.Count), _describer.Describe(item), _describer.Find(item.ItemId)?.Sprite);
         }
 
         private void ShowEnemyInfo(int enemyId)
@@ -259,11 +260,12 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (enemy == null)
                 return;
 
-            int? percent = _heroLogic.TryGetTarget(out RoguelikeTarget target, enemyId) && target.Id == enemyId ? target.HitPercent : (int?)null;
+            bool isReached = _heroLogic.TryGetTarget(out RoguelikeTarget target, enemyId) && target.Id == enemyId;
+            int? percent = isReached ? target.HitPercent : (int?)null;
             RoguelikeEnemyDef definition = _definitions.Enemies[enemy.EnemyId];
             ShowInfo(
                 _localization.Get(definition.Name),
-                _enemyDescriber.Describe(enemy, percent),
+                _enemyDescriber.Describe(enemy, percent, isReached && target.IsHitUnsure),
                 definition.Sprite,
                 _signDescriber.GetEnemySigns(enemy));
         }
@@ -576,7 +578,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     if (Target?.Id == turnEvent.EnemyId)
                     {
                         RoguelikeTarget old = Target.Value;
-                        Target = new RoguelikeTarget(old.Id, turnEvent.HealthLeft, old.MaxHealth, old.HitPercent, old.CanAttack);
+                        Target = new RoguelikeTarget(old.Id, turnEvent.HealthLeft, old.MaxHealth, old.HitPercent, old.IsHitUnsure, old.CanAttack);
                     }
 
                     break;
@@ -639,10 +641,20 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_COOLDOWNS_CUT));
                     break;
                 case RoguelikeTurnEventKind.ItemTaken:
-                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_ITEM_TAKEN, _describer.GetName(turnEvent.ItemId, turnEvent.Count)));
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_ITEM_TAKEN, _describer.GetFoundName(turnEvent.ItemId, turnEvent.Count, turnEvent.HasUnknown)));
                     break;
                 case RoguelikeTurnEventKind.ItemLeft:
-                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_ITEM_LEFT, _describer.GetName(turnEvent.ItemId, turnEvent.Count)));
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_ITEM_LEFT, _describer.GetFoundName(turnEvent.ItemId, turnEvent.Count, turnEvent.HasUnknown)));
+                    break;
+                case RoguelikeTurnEventKind.PropertyLearned:
+                    AddMessage(_localization.Get(
+                        RoguelikeTextKeys.MESSAGE_PROPERTY_LEARNED, _describer.GetName(turnEvent.ItemId), _describer.GetPropertyName(turnEvent.PropertyId)));
+                    break;
+                case RoguelikeTurnEventKind.CurseFound:
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_CURSE_FOUND, _describer.GetName(turnEvent.ItemId)));
+                    break;
+                case RoguelikeTurnEventKind.ItemIdentified:
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_ITEM_IDENTIFIED, _describer.GetName(turnEvent.ItemId)));
                     break;
                 case RoguelikeTurnEventKind.LevelUp:
                     AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_LEVEL_UP, turnEvent.Damage));

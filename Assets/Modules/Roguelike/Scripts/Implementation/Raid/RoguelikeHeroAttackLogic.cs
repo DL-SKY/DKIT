@@ -165,7 +165,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             return _definitions.Enemies[enemy.EnemyId].ArmorClass + _statusLogic.GetArmorClass(enemy);
         }
 
-        private bool IsSureHit(RoguelikeRaidState raid)
+        /// <summary>After several misses in a row the next attack hits whatever the numbers are.</summary>
+        public bool IsSureHit(RoguelikeRaidState raid)
         {
             return raid.MissCount >= _definitions.Rules.MissesBeforeSureHit;
         }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Modules.Definitions.Scripts.Defs;
 using Newtonsoft.Json;
 
@@ -56,6 +57,22 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         [JsonProperty(Required = Required.Always)]
         public int StashSize;
 
+        /// <summary>What a found item with properties gets, see <see cref="RoguelikeLootDef.PropertyChance"/>.</summary>
+        [JsonProperty(Required = Required.Always)]
+        public List<RoguelikePropertySetDef> PropertySets;
+
+        /// <summary>Percent per turn to learn one property of a worn item, before the magic of the hero.</summary>
+        [JsonProperty(Required = Required.Always)]
+        public int LearnChance;
+
+        /// <summary>The chance is never lower, whatever the magic is.</summary>
+        [JsonProperty(Required = Required.Always)]
+        public int MinLearnChance;
+
+        /// <summary>Gold for taking a curse off one worn item at home.</summary>
+        [JsonProperty(Required = Required.Always)]
+        public int CurseRemovalPrice;
+
         /// <summary>Milliseconds while an important button does not work, see ButtonTimer. Zero turns the countdown off.</summary>
         [JsonProperty(Required = Required.Always)]
         public int ButtonTimerMs;
@@ -82,6 +99,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
                 && CharacterSlots > 0
                 && CandidateCount > 0
                 && StashSize > 0
+                && PropertySets != null
+                && PropertySets.TrueForAll(set => set?.Kinds != null && set.Weight >= 0)
+                && CurseRemovalPrice >= 0
                 && ButtonTimerMs >= 0
                 && LongPressMs > 0
                 && RoguelikeDamage.TryParse(Unarmed.Damage, out _, out _);
@@ -90,6 +110,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         public int GetCritChance(int luck)
         {
             return Math.Min(MinCritChance + CritChancePerLuck * Math.Max(luck, 0), MaxCritChance);
+        }
+
+        /// <summary>Percent per turn to learn one property of a worn item.</summary>
+        public int GetLearnChance(int magic)
+        {
+            return Math.Min(Math.Max(LearnChance + magic, MinLearnChance), 100);
         }
 
         /// <param name="cut">Turns taken away by bonuses.</param>

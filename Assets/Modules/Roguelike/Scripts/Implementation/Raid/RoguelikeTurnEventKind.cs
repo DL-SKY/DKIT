@@ -65,6 +65,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         ItemDropped,
         ChestOpened,
 
+        /// <summary>One property of a worn item has become known by itself.</summary>
+        PropertyLearned,
+
+        /// <summary>The hero has put on a cursed item and cannot take it off.</summary>
+        CurseFound,
+
+        /// <summary>A scroll has made all properties of an item known.</summary>
+        ItemIdentified,
+
         /// <summary>The character has a new level.</summary>
         LevelUp,
 

@@ -1,0 +1,22 @@
+{
+  "Name": "property.weakness.name",
+  "Kind": "Bad",
+  "Weight": 10,
+  "Group": "Strength",
+  "ItemTypes": [],
+  "Stats": {
+    "Strength": -1,
+    "Dexterity": 0,
+    "Magic": 0,
+    "Luck": 0
+  },
+  "MaxHealth": 0,
+  "ArmorClass": 0,
+  "BackpackSlots": 0,
+  "CooldownCut": 0,
+  "AmmoLeftChance": 0,
+  "CritChance": 0,
+  "HealEvery": 0,
+  "HealAmount": 0,
+  "HealLimit": 0
+}

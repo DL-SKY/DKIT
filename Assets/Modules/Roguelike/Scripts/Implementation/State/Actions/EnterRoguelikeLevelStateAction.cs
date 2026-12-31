@@ -6,7 +6,7 @@ using Modules.State.Scripts.Actions.Models;
 namespace Modules.Roguelike.Scripts.Implementation.State.Actions
 {
     /// <summary>
-    /// Moves the hero of the raid to another level. It takes one turn: cooldowns get shorter and perks heal. The hero keeps everything.
+    /// Moves the hero of the raid to another level. It takes one turn: cooldowns get shorter and perks and worn items heal. The hero keeps everything.
     /// </summary>
     public sealed class EnterRoguelikeLevelStateAction : StateActionBase<RoguelikeProfile>
     {
@@ -52,7 +52,7 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
             raid.Hero.Cell = _next.Hero.Cell;
             raid.Hero.Facing = _next.Hero.Facing;
             raid.TurnCount++;
-            raid.Hero.Health += RoguelikeTurnLogic.GetPerkHealing(raid, _stats);
+            raid.Hero.Health += RoguelikeTurnLogic.GetBonusHealing(raid, _stats);
             RoguelikeTurnLogic.TickCooldowns(raid);
         }
     }

@@ -28,6 +28,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             RoguelikeSkillsValidation.CheckCatalog(definitions, issues);
             RoguelikeProgressValidation.CheckCatalog(definitions, issues);
             RoguelikeLootValidation.CheckCatalog(definitions, issues);
+            RoguelikePropertiesValidation.CheckCatalog(definitions, issues);
             CheckRaids(definitions, issues);
             foreach (RoguelikeLevelStyleDef style in definitions.Styles.Values)
                 RoguelikeLevelStyleLoader.Load(style, issues);

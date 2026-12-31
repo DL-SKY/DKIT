@@ -11,14 +11,17 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
     /// </summary>
     public sealed class EquipRoguelikeItemStateAction : StateActionBase<RoguelikeProfile>
     {
+        private readonly RoguelikeEquipmentRules _rules;
         private readonly string _characterId;
         private readonly string _itemUid;
         private readonly IReadOnlyList<string> _slotIds;
 
         public override StateChangeSource Source => StateChangeSource.Profile;
 
-        public EquipRoguelikeItemStateAction(string characterId, string itemUid, IReadOnlyList<string> slotIds)
+        public EquipRoguelikeItemStateAction(
+            RoguelikeEquipmentRules rules, string characterId, string itemUid, IReadOnlyList<string> slotIds)
         {
+            _rules = rules;
             _characterId = characterId;
             _itemUid = itemUid;
             _slotIds = slotIds;
@@ -32,14 +35,17 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
             if (state.FindCharacter(_characterId)?.FindItem(_itemUid) == null)
                 return StateActionValidationResult.Fail($"Character '{_characterId}' has no item '{_itemUid}'.");
 
-            return _slotIds == null || _slotIds.Count == 0
-                ? StateActionValidationResult.Fail("There are no slots for the item.")
-                : StateActionValidationResult.Ok;
+            if (_slotIds == null || _slotIds.Count == 0)
+                return StateActionValidationResult.Fail("There are no slots for the item.");
+
+            return _rules.CanReplace(state.FindCharacter(_characterId), _itemUid, _slotIds)
+                ? StateActionValidationResult.Ok
+                : StateActionValidationResult.Fail("A cursed item cannot be replaced.");
         }
 
         public override void Execute(RoguelikeProfile state)
         {
-            RoguelikeEquipmentRules.Put(state.FindCharacter(_characterId), _itemUid, _slotIds);
+            _rules.Put(state.FindCharacter(_characterId), _itemUid, _slotIds);
         }
     }
 }

@@ -67,7 +67,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Clear();
             RoguelikeItemState bow = Create("Bow");
             Hero.Items.Add(bow);
-            RoguelikeEquipmentRules.Put(Hero, bow.Uid, new List<string> { "RightHand", "LeftHand" });
+            new RoguelikeEquipmentRules(_definitions, new RoguelikeCharacterCalculator(_definitions)).Put(Hero, bow.Uid, new List<string> { "RightHand", "LeftHand" });
             Assert.AreEqual(RoguelikeBlockReason.NoAmmo, _logic.GetActivations().Single().Reason);
 
             string arrows = _definitions.Items["Bow"].Weapon.Ammo;
@@ -305,7 +305,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeSkillsValidation.CheckCatalog(_definitions, issues);
             foreach (string part in new[]
             {
-                "'Sword': a weapon, a shield and a potion need Activation",
+                "'Sword': a weapon, a shield, a potion and a scroll need Activation",
                 "'WoodenShield': Activation Guard needs ArmorClass",
                 "'HealingPotion': Activation Attack needs the Weapon block",
                 "'HealingPotion': Activation Drink needs the Potion block",

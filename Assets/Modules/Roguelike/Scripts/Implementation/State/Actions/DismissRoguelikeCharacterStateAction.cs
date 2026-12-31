@@ -6,7 +6,7 @@ using Modules.State.Scripts.Actions.Models;
 namespace Modules.Roguelike.Scripts.Implementation.State.Actions
 {
     /// <summary>
-    /// A character leaves forever. Everything it has goes to the common inventory.
+    /// A character leaves forever. Everything it has goes to the common inventory, except worn cursed things.
     /// </summary>
     public sealed class DismissRoguelikeCharacterStateAction : StateActionBase<RoguelikeProfile>
     {
@@ -35,7 +35,7 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
         public override void Execute(RoguelikeProfile state)
         {
             RoguelikeCharacterState character = state.FindCharacter(_characterId);
-            foreach (RoguelikeItemState item in character.Items.ToList())
+            foreach (RoguelikeItemState item in character.Items.Where(item => !_logic.IsHeld(character, item.Uid)).ToList())
                 _logic.Store(state, character, item.Uid);
 
             state.Characters.Remove(character);

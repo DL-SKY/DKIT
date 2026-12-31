@@ -27,6 +27,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private Action _action;
         private Action _move;
         private bool _isDeleteAsked;
+        private bool _isCurseAsked;
 
         public string Title { get; private set; }
         public string HeroText { get; private set; }
@@ -40,7 +41,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         public string SelectedTitle { get; private set; }
         public string SelectedText { get; private set; }
 
-        /// <summary>Puts on, takes off or takes from the common inventory. Null when nothing of it fits the item.</summary>
+        /// <summary>Puts on, takes off, pays for the end of a curse or takes from the common inventory. Null when nothing of it fits the item.</summary>
         public string ActionTitle { get; private set; }
 
         public bool CanAct { get; private set; }
@@ -90,7 +91,11 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 return;
 
             _action();
-            Refresh();
+            // The question about the gold must stay on the button.
+            if (_isCurseAsked)
+                SendOnChange();
+            else
+                Refresh();
         }
 
         public void Move()
@@ -132,14 +137,17 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 stats.BackpackUsed,
                 stats.BackpackSize);
             StashTitle = _localization.Get(RoguelikeTextKeys.OUTFIT_STASH, profile.Stash.Items.Count, StashSize);
-            HeroText = _localization.Get(RoguelikeTextKeys.OUTFIT_HERO, stats.MaxHealth, stats.ArmorClass)
-                + "\n" + _describer.DescribeStats(stats.Stats);
+            RoguelikeCharacterStats known = _calculator.CalculateKnown(character);
+            HeroText = _localization.Get(
+                    RoguelikeTextKeys.OUTFIT_HERO, stats.MaxHealth, RoguelikeItemDescriber.GetNumber(known.ArmorClass, known.HasUnknown))
+                + "\n" + _describer.DescribeStats(known.Stats, known.HasUnknown);
             UpdateSelected(profile, character);
         }
 
         private void UpdateSelected(RoguelikeProfile profile, RoguelikeCharacterState character)
         {
             _isDeleteAsked = false;
+            _isCurseAsked = false;
             ActionTitle = null;
             MoveTitle = null;
             CanAct = false;
@@ -156,7 +164,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
             string uid = item.Uid;
             SelectedTitle = _describer.GetName(item.ItemId, item.Count);
-            SelectedText = _describer.Describe(item.ItemId);
+            SelectedText = _describer.Describe(item);
             RoguelikeItemDef definition = _describer.Find(item.ItemId);
             bool canBeWorn = definition?.SlotCount > 0;
             // For a thing in the backpack that is worn the button tells the same.
@@ -172,13 +180,26 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 return;
             }
 
+            MoveTitle = _localization.Get(RoguelikeTextKeys.OUTFIT_STORE);
+            if (_equipmentRules.IsHeld(character, uid))
+            {
+                int price = _equipmentRules.CurseRemovalPrice;
+                ActionTitle = _localization.Get(RoguelikeTextKeys.OUTFIT_REMOVE_CURSE, price);
+                CanAct = _equipmentLogic.CanRemoveCurse(_characterId, uid);
+                _action = () => RemoveCurse(uid);
+                if (!CanAct)
+                    SelectedText += " " + _localization.Get(RoguelikeTextKeys.OUTFIT_NO_GOLD, profile.Gold, price);
+
+                return;
+            }
+
             if (character.IsEquipped(uid))
                 SetAction(_localization.Get(RoguelikeTextKeys.COMMON_TAKE_OFF), _equipmentRules.CanTakeOff(character, uid), () => _equipmentLogic.TryTakeOff(_characterId, uid));
             else if (canBeWorn)
                 SetAction(_localization.Get(RoguelikeTextKeys.COMMON_EQUIP), _equipmentRules.FindSlots(character, uid) != null, () => _equipmentLogic.TryEquip(_characterId, uid),
-                    RoguelikeItemDescriber.GetRefusalKey(_equipmentRules.IsFor(character, item.ItemId), _equipmentRules.HasSlotsFor(character, item.ItemId)));
+                    RoguelikeItemDescriber.GetRefusalKey(_equipmentRules.IsFor(character, item.ItemId), _equipmentRules.HasSlotsFor(character, item.ItemId),
+                        _equipmentRules.IsBlockedByCurse(character, item.ItemId)));
 
-            MoveTitle = _localization.Get(RoguelikeTextKeys.OUTFIT_STORE);
             CanMove = _stashLogic.CanStore(profile, item.ItemId);
             _move = () => Store(uid);
             if (!CanMove)
@@ -192,6 +213,20 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _action = action;
             if (!canAct)
                 SelectedText += " " + _localization.Get(refusalKey);
+        }
+
+        // The gold is not returned. A quick second tap after "Equip" must not spend it either, so it takes two taps.
+        private void RemoveCurse(string uid)
+        {
+            if (_isCurseAsked)
+            {
+                _isCurseAsked = false;
+                _equipmentLogic.TryRemoveCurse(_characterId, uid);
+                return;
+            }
+
+            _isCurseAsked = true;
+            ActionTitle = _localization.Get(RoguelikeTextKeys.COMMON_SURE);
         }
 
         // The stored thing is not selected any more: the same button deletes things of the common inventory,
@@ -221,7 +256,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         {
             return item == null
                 ? new RoguelikeItemInfo(null, null, 0, caption)
-                : new RoguelikeItemInfo(item.Uid, _describer.Find(item.ItemId)?.Sprite, item.Count, caption);
+                : new RoguelikeItemInfo(item.Uid, _describer.Find(item.ItemId)?.Sprite, item.Count, caption, _describer.GetMark(item));
         }
     }
 }

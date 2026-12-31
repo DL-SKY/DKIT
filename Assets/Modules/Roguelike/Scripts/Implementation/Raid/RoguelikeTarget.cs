@@ -12,15 +12,19 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         public readonly int MaxHealth;
         public readonly int HitPercent;
 
+        /// <summary>The real chance may be another: a worn item has unknown properties.</summary>
+        public readonly bool IsHitUnsure;
+
         /// <summary>The weapon reaches it. Otherwise only a skill does.</summary>
         public readonly bool CanAttack;
 
-        public RoguelikeTarget(int id, int health, int maxHealth, int hitPercent, bool canAttack)
+        public RoguelikeTarget(int id, int health, int maxHealth, int hitPercent, bool isHitUnsure, bool canAttack)
         {
             Id = id;
             Health = health;
             MaxHealth = maxHealth;
             HitPercent = hitPercent;
+            IsHitUnsure = isHitUnsure;
             CanAttack = canAttack;
         }
     }

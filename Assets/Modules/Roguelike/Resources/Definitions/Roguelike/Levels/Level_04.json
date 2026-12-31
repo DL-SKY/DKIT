@@ -66,6 +66,13 @@
         "MaxCount": 1
       },
       {
+        "Id": "IdentifyScroll",
+        "Weight": 10,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
         "Id": "Arrow",
         "Weight": 18,
         "IsRare": false,
@@ -248,6 +255,7 @@
         "MaxCount": 1
       }
     ],
+    "PropertyChance": 50,
     "ChestCount": 1,
     "ChestItemCount": 2,
     "ChestGold": "11+2d6",

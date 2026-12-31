@@ -10,13 +10,15 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
     /// </summary>
     public sealed class TakeOffRoguelikeItemStateAction : StateActionBase<RoguelikeProfile>
     {
+        private readonly RoguelikeEquipmentRules _rules;
         private readonly string _characterId;
         private readonly string _itemUid;
 
         public override StateChangeSource Source => StateChangeSource.Profile;
 
-        public TakeOffRoguelikeItemStateAction(string characterId, string itemUid)
+        public TakeOffRoguelikeItemStateAction(RoguelikeEquipmentRules rules, string characterId, string itemUid)
         {
+            _rules = rules;
             _characterId = characterId;
             _itemUid = itemUid;
         }
@@ -26,9 +28,13 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
             if (state.Raid?.CharacterId == _characterId)
                 return StateActionValidationResult.Fail($"Character '{_characterId}' is not at home.");
 
-            return state.FindCharacter(_characterId)?.IsEquipped(_itemUid) == true
-                ? StateActionValidationResult.Ok
-                : StateActionValidationResult.Fail($"Character '{_characterId}' does not wear '{_itemUid}'.");
+            RoguelikeCharacterState character = state.FindCharacter(_characterId);
+            if (character == null || !character.IsEquipped(_itemUid))
+                return StateActionValidationResult.Fail($"Character '{_characterId}' does not wear '{_itemUid}'.");
+
+            return _rules.IsHeld(character, _itemUid)
+                ? StateActionValidationResult.Fail($"Item '{_itemUid}' is cursed and cannot be taken off.")
+                : StateActionValidationResult.Ok;
         }
 
         public override void Execute(RoguelikeProfile state)

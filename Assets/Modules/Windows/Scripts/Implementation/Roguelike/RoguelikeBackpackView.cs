@@ -20,6 +20,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private TMP_Text _selectedText;
         [SerializeField] private Button _actionButton;
         [SerializeField] private TMP_Text _actionText;
+        [Tooltip("Drinks a potion or reads a scroll over an item with unknown properties.")]
         [SerializeField] private Button _drinkButton;
         [SerializeField] private Button _throwButton;
         [SerializeField] private Button _closeButton;
@@ -28,7 +29,6 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         protected override void InitImplementation()
         {
-            _drinkText.SetText(RoguelikeTextKeys.BACKPACK_DRINK);
             _throwText.SetText(RoguelikeTextKeys.BACKPACK_THROW);
             UpdateAll();
         }
@@ -41,7 +41,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _worn.Clicked += _viewModel.Select;
             _items.Clicked += _viewModel.Select;
             _actionButton.onClick.AddListener(_viewModel.Act);
-            _drinkButton.onClick.AddListener(_viewModel.Drink);
+            _drinkButton.onClick.AddListener(Use);
             _throwButton.onClick.AddListener(_viewModel.Throw);
             _closeButton.onClick.AddListener(_viewModel.Close);
         }
@@ -54,9 +54,17 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _worn.Clicked -= _viewModel.Select;
             _items.Clicked -= _viewModel.Select;
             _actionButton.onClick.RemoveListener(_viewModel.Act);
-            _drinkButton.onClick.RemoveListener(_viewModel.Drink);
+            _drinkButton.onClick.RemoveListener(Use);
             _throwButton.onClick.RemoveListener(_viewModel.Throw);
             _closeButton.onClick.RemoveListener(_viewModel.Close);
+        }
+
+        private void Use()
+        {
+            if (_viewModel.HasUnknown)
+                _viewModel.Identify();
+            else
+                _viewModel.Drink();
         }
 
         private void UpdateAll()
@@ -71,8 +79,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _actionButton.gameObject.SetActive(_viewModel.ActionTitle != null);
             _actionButton.interactable = _viewModel.CanAct;
             _actionText.text = _viewModel.ActionTitle;
-            _drinkButton.gameObject.SetActive(_viewModel.IsPotion);
-            _drinkButton.interactable = _viewModel.CanDrink;
+            _drinkButton.gameObject.SetActive(_viewModel.IsPotion || _viewModel.HasUnknown);
+            _drinkButton.interactable = _viewModel.HasUnknown ? _viewModel.CanIdentify : _viewModel.CanDrink;
+            _drinkText.SetText(_viewModel.HasUnknown ? RoguelikeTextKeys.BACKPACK_IDENTIFY : RoguelikeTextKeys.BACKPACK_DRINK);
             _throwButton.gameObject.SetActive(_viewModel.SelectedUid != null);
             _throwButton.interactable = _viewModel.CanThrow;
         }

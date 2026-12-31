@@ -40,7 +40,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         public void Show(RoguelikeTarget target)
         {
             _bar.Show(target.Health, target.MaxHealth, $"{target.Health}/{target.MaxHealth}");
-            _hitPercentText.text = target.HitPercent + "%";
+            _hitPercentText.text = target.HitPercent + (target.IsHitUnsure ? "%?" : "%");
         }
 
         /// <param name="mark">Null hides the plate.</param>

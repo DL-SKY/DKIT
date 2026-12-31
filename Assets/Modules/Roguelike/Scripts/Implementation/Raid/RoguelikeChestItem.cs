@@ -14,12 +14,16 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>There was no place even on the floor, the rest is still in the chest.</summary>
         public readonly bool IsLeftInChest;
 
-        public RoguelikeChestItem(string itemId, int count, int takenCount, bool isLeftInChest)
+        /// <summary>It has properties the player does not know.</summary>
+        public readonly bool HasUnknown;
+
+        public RoguelikeChestItem(string itemId, int count, int takenCount, bool isLeftInChest, bool hasUnknown = false)
         {
             ItemId = itemId;
             Count = count;
             TakenCount = takenCount;
             IsLeftInChest = isLeftInChest;
+            HasUnknown = hasUnknown;
         }
     }
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
@@ -22,6 +23,19 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         /// </summary>
         public RoguelikeCharacterStats Calculate(RoguelikeCharacterState character)
         {
+            return Calculate(character, false);
+        }
+
+        /// <summary>
+        /// The same without the properties the player does not know: only these numbers may be shown while <see cref="RoguelikeCharacterStats.HasUnknown"/>.
+        /// </summary>
+        public RoguelikeCharacterStats CalculateKnown(RoguelikeCharacterState character)
+        {
+            return Calculate(character, true);
+        }
+
+        private RoguelikeCharacterStats Calculate(RoguelikeCharacterState character, bool isOnlyKnown)
+        {
             if (character == null
                 || !TryGet(_definitions.Classes, character.ClassId, out RoguelikeClassDef characterClass)
                 || !TryGet(_definitions.Races, character.RaceId, out RoguelikeRaceDef race))
@@ -39,17 +53,26 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 .Select(perkId => TryGet(_definitions.Perks, perkId, out RoguelikePerkDef perk) ? perk : null)
                 .Where(perk => perk != null)
                 .ToList();
-            RoguelikeStatsDef stats = GetStats(character, characterClass, perks);
+            List<RoguelikeBonusDef> bonuses = perks
+                .Concat<RoguelikeBonusDef>(equipped
+                    .SelectMany(item => RoguelikeItemProperties.Find(item, _definitions))
+                    .Where(property => property.State.IsKnown || !isOnlyKnown)
+                    .Select(property => property.Definition))
+                .ToList();
+            RoguelikeStatsDef stats = GetStats(character, characterClass, bonuses);
             RoguelikeCharacterStats result = new RoguelikeCharacterStats
             {
                 Stats = stats,
                 Perks = perks,
-                MaxHealth = characterClass.MaxHealth + characterClass.HealthPerLevel * (character.Level - 1) + perks.Sum(perk => perk.MaxHealth),
-                ArmorClass = characterClass.BaseArmorClass + stats.Dexterity + perks.Sum(perk => perk.ArmorClass),
-                BackpackSize = _definitions.Rules.GetBackpackSize(stats.Strength) + perks.Sum(perk => perk.BackpackSlots),
+                Bonuses = bonuses,
+                HasUnknown = equipped.Exists(item => RoguelikeItemProperties.HasUnknown(item, _definitions)),
+                MaxHealth = Math.Max(
+                    characterClass.MaxHealth + characterClass.HealthPerLevel * (character.Level - 1) + bonuses.Sum(bonus => bonus.MaxHealth), 1),
+                ArmorClass = characterClass.BaseArmorClass + stats.Dexterity + bonuses.Sum(bonus => bonus.ArmorClass),
+                BackpackSize = Math.Max(_definitions.Rules.GetBackpackSize(stats.Strength) + bonuses.Sum(bonus => bonus.BackpackSlots), 0),
                 BackpackUsed = character.Items.Count - equipped.Count,
-                CritChance = _definitions.Rules.GetCritChance(stats.Luck) + perks.Sum(perk => perk.CritChance),
-                AmmoLeftBonus = perks.Sum(perk => perk.AmmoLeftChance),
+                CritChance = _definitions.Rules.GetCritChance(stats.Luck) + bonuses.Sum(bonus => bonus.CritChance),
+                AmmoLeftBonus = bonuses.Sum(bonus => bonus.AmmoLeftChance),
                 Equipped = equipped,
                 Weapons = new List<RoguelikeWeaponStats>(),
                 EmptyWeaponKinds = new List<RoguelikeWeaponKind>(),
@@ -78,15 +101,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             return result;
         }
 
-        private static RoguelikeStatsDef GetStats(RoguelikeCharacterState character, RoguelikeClassDef characterClass, List<RoguelikePerkDef> perks)
+        private static RoguelikeStatsDef GetStats(RoguelikeCharacterState character, RoguelikeClassDef characterClass, List<RoguelikeBonusDef> bonuses)
         {
             RoguelikeStatsDef stats = new RoguelikeStatsDef();
             stats.Add(characterClass.Stats);
-            foreach (RoguelikePerkDef perk in perks)
-                stats.Add(perk.Stats);
+            foreach (RoguelikeBonusDef bonus in bonuses)
+                stats.Add(bonus.Stats);
 
-            foreach (KeyValuePair<RoguelikeStat, int> bonus in character.StatBonuses)
-                stats.Add(bonus.Key, bonus.Value);
+            foreach (KeyValuePair<RoguelikeStat, int> chosen in character.StatBonuses)
+                stats.Add(chosen.Key, chosen.Value);
 
             return stats;
         }
@@ -116,7 +139,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             RoguelikeSkillStats stats = new RoguelikeSkillStats
             {
                 Definition = skill,
-                Cooldown = _definitions.Rules.GetCooldown(skill.Cooldown, result.Perks.Sum(perk => perk.CooldownCut)),
+                Cooldown = _definitions.Rules.GetCooldown(skill.Cooldown, result.Bonuses.Sum(bonus => bonus.CooldownCut)),
                 AttackBonus = weapon.AttackBonus,
                 Damage = weapon.Damage,
                 Ammo = weapon.Ammo,

@@ -22,6 +22,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>What the other things, chests and enemies give.</summary>
         public List<RoguelikeLootItemDef> Items;
 
+        /// <summary>Percent for a found weapon, shield or armor to have unknown properties.</summary>
+        public int PropertyChance;
+
         public int ChestCount;
         public int ChestItemCount;
 

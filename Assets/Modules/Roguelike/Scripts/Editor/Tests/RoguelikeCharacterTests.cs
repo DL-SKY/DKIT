@@ -64,7 +64,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             string sword = warrior.Equipment["RightHand"];
             string shield = warrior.Equipment["LeftHand"];
 
-            new EquipRoguelikeItemStateAction(warrior.Id, sword, new[] { "LeftHand" }).Execute(profile);
+            new EquipRoguelikeItemStateAction(CreateRules(), warrior.Id, sword, new[] { "LeftHand" }).Execute(profile);
 
             Assert.AreEqual(sword, warrior.Equipment["LeftHand"]);
             Assert.IsFalse(warrior.Equipment.ContainsKey("RightHand"));
@@ -81,10 +81,10 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             string sword = warrior.Equipment["RightHand"];
             string shield = warrior.Equipment["LeftHand"];
 
-            new EquipRoguelikeItemStateAction(warrior.Id, sword, new[] { "RightHand", "LeftHand" }).Execute(profile);
+            new EquipRoguelikeItemStateAction(CreateRules(), warrior.Id, sword, new[] { "RightHand", "LeftHand" }).Execute(profile);
             Assert.AreEqual(1, new RoguelikeCharacterCalculator(_definitions).Calculate(warrior).Weapons.Count);
 
-            new EquipRoguelikeItemStateAction(warrior.Id, shield, new[] { "LeftHand" }).Execute(profile);
+            new EquipRoguelikeItemStateAction(CreateRules(), warrior.Id, shield, new[] { "LeftHand" }).Execute(profile);
             Assert.IsFalse(warrior.IsEquipped(sword));
             Assert.AreEqual(shield, warrior.Equipment["LeftHand"]);
         }
@@ -97,10 +97,10 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             string sword = warrior.Equipment["RightHand"];
             CollectionAssert.AreEqual(new[] { "Right Sword", "Left WoodenShield" }, FindHeld(warrior));
 
-            new EquipRoguelikeItemStateAction(warrior.Id, sword, new[] { "LeftHand" }).Execute(profile);
+            new EquipRoguelikeItemStateAction(CreateRules(), warrior.Id, sword, new[] { "LeftHand" }).Execute(profile);
             CollectionAssert.AreEqual(new[] { "Left Sword" }, FindHeld(warrior));
 
-            new EquipRoguelikeItemStateAction(warrior.Id, sword, new[] { "RightHand", "LeftHand" }).Execute(profile);
+            new EquipRoguelikeItemStateAction(CreateRules(), warrior.Id, sword, new[] { "RightHand", "LeftHand" }).Execute(profile);
             CollectionAssert.AreEqual(new[] { "Right Sword" }, FindHeld(warrior));
         }
 
@@ -174,6 +174,11 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         private IEnumerable<string> FindHeld(RoguelikeCharacterState character)
         {
             return RoguelikeHeldItems.Find(character, _definitions).Select(held => held.Side + " " + held.Item.Id);
+        }
+
+        private RoguelikeEquipmentRules CreateRules()
+        {
+            return new RoguelikeEquipmentRules(_definitions, new RoguelikeCharacterCalculator(_definitions));
         }
 
         private RoguelikeProfile CreateProfile()

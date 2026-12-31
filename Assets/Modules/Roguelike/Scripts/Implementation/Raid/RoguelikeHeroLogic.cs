@@ -218,6 +218,26 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             return FindRaid() != null && _itemLogic.CanDrink(_stateManager.State, itemUid);
         }
 
+        /// <summary>The item has unknown properties and there is a scroll that shows them.</summary>
+        public bool CanIdentify(string itemUid)
+        {
+            return FindRaid() != null && _itemLogic.CanIdentify(_stateManager.State, itemUid);
+        }
+
+        /// <summary>See <see cref="RoguelikeEquipmentRules.IsHeld"/>.</summary>
+        public bool IsHeld(string itemUid)
+        {
+            RoguelikeCharacterState character = FindCharacter();
+            return character != null && _equipmentRules.IsHeld(character, itemUid);
+        }
+
+        /// <summary>See <see cref="RoguelikeEquipmentRules.IsBlockedByCurse"/>.</summary>
+        public bool IsBlockedByCurse(string itemId)
+        {
+            RoguelikeCharacterState character = FindCharacter();
+            return character != null && _equipmentRules.IsBlockedByCurse(character, itemId);
+        }
+
         /// <summary>The item is worn and the backpack has a place for what it replaces.</summary>
         public bool CanEquip(string itemUid)
         {
@@ -315,6 +335,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                     return ResolveItem(RoguelikeHeroMoveKind.Equip, CanEquip(action.ItemUid));
                 case RoguelikeHeroCommand.TakeOff:
                     return ResolveItem(RoguelikeHeroMoveKind.TakeOff, CanTakeOff(action.ItemUid));
+                case RoguelikeHeroCommand.Identify:
+                    return ResolveItem(RoguelikeHeroMoveKind.Identify, CanIdentify(action.ItemUid));
                 default:
                     RoguelikeHeroMove move = RoguelikeHeroRules.Resolve(_maps.Get(raid.Level).Level, raid, action.Command);
                     return move.Kind == RoguelikeHeroMoveKind.Step && !_turnLogic.CanHeroMove(raid)

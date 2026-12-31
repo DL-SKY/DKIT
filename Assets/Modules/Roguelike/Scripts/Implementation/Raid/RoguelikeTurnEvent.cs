@@ -30,6 +30,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>Number of things in the stack.</summary>
         public readonly int Count;
 
+        /// <summary>Id of the learned property. Null when it is not about one property.</summary>
+        public readonly string PropertyId;
+
+        /// <summary>The thing has properties the player does not know.</summary>
+        public readonly bool HasUnknown;
+
         /// <summary>Texture of a flying shot.</summary>
         public readonly string Shot;
 
@@ -43,7 +49,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             string statusId = null,
             string shot = null,
             string itemId = null,
-            int count = 0)
+            int count = 0,
+            string propertyId = null,
+            bool hasUnknown = false)
         {
             Kind = kind;
             EnemyId = enemyId;
@@ -55,6 +63,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             Shot = shot;
             ItemId = itemId;
             Count = count;
+            PropertyId = propertyId;
+            HasUnknown = hasUnknown;
         }
     }
 }

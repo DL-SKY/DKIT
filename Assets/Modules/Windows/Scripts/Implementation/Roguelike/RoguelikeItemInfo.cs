@@ -1,3 +1,5 @@
+using Modules.Roguelike.Scripts.Implementation.Characters;
+
 namespace Modules.Windows.Scripts.Implementation.Roguelike
 {
     /// <summary>
@@ -15,8 +17,11 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         /// <summary>Small text under the picture.</summary>
         public readonly string Caption;
 
-        public RoguelikeItemInfo(string uid, string sprite, int count, string caption = null)
+        public readonly RoguelikeItemMark Mark;
+
+        public RoguelikeItemInfo(string uid, string sprite, int count, string caption = null, RoguelikeItemMark mark = RoguelikeItemMark.None)
         {
+            Mark = mark;
             Uid = uid;
             Sprite = sprite;
             Count = count;

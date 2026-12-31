@@ -22,6 +22,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
             EditorGUI.indentLevel++;
             loot.MinItems = DrawCount("Min items", loot.MinItems);
             loot.MaxItems = DrawCount("Max items", loot.MaxItems);
+            loot.PropertyChance = EditorGUILayout.IntSlider("Properties, %", loot.PropertyChance, 0, 100);
             loot.ChestCount = DrawCount("Chests", loot.ChestCount);
             loot.ChestItemCount = DrawCount("Items in a chest", loot.ChestItemCount);
             loot.ChestGold = EditorGUILayout.DelayedTextField("Gold in a chest", loot.ChestGold);

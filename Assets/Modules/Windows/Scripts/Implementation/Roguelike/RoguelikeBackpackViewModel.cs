@@ -55,6 +55,12 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         public bool CanDrink { get; private set; }
         public bool CanThrow { get; private set; }
 
+        /// <summary>The selected thing has unknown properties.</summary>
+        public bool HasUnknown { get; private set; }
+
+        /// <summary>There is a scroll to read.</summary>
+        public bool CanIdentify { get; private set; }
+
         public RoguelikeBackpackViewModel(
             WindowsManager windowsManager,
             ViewModelFactory viewModelFactory,
@@ -118,6 +124,13 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeHeroAction action = new RoguelikeHeroAction(RoguelikeHeroCommand.UseItem, itemUid: SelectedUid);
             Close();
             _presenter.SendCommand(action);
+        }
+
+        /// <summary>The window stays open: what was learned is seen here.</summary>
+        public void Identify()
+        {
+            if (CanIdentify)
+                _presenter.SendCommand(new RoguelikeHeroAction(RoguelikeHeroCommand.Identify, itemUid: SelectedUid));
         }
 
         public void Throw()
@@ -191,9 +204,12 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             Size = stats.BackpackSize;
             Title = _localization.Get(RoguelikeTextKeys.BACKPACK_TITLE, stats.BackpackUsed, stats.BackpackSize);
             Hero = new RoguelikeHeroTitle(character, _describer, _originDescriber);
-            int armorClass = stats.ArmorClass + _statusLogic.GetArmorClass(raid.Hero);
-            HeroText = _localization.Get(RoguelikeTextKeys.BACKPACK_HERO, raid.Hero.Health, stats.MaxHealth, armorClass, raid.Gold)
-                + "\n" + _describer.DescribeStats(stats.Stats);
+            // Health and the backpack are always real, or the player could not play. The rest is only what is known.
+            RoguelikeCharacterStats known = _calculator.CalculateKnown(character);
+            int armorClass = known.ArmorClass + _statusLogic.GetArmorClass(raid.Hero);
+            HeroText = _localization.Get(RoguelikeTextKeys.BACKPACK_HERO, raid.Hero.Health, stats.MaxHealth,
+                    RoguelikeItemDescriber.GetNumber(armorClass, known.HasUnknown), raid.Gold)
+                + "\n" + _describer.DescribeStats(known.Stats, known.HasUnknown);
             if (stats.Perks.Count > 0)
                 HeroText += "\n" + string.Join(", ", stats.Perks.Select(perk => _localization.Get(perk.Name)));
 
@@ -207,6 +223,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             CanThrow = false;
             IsPotion = false;
             CanDrink = false;
+            HasUnknown = false;
+            CanIdentify = false;
             ActionTitle = null;
             if (item == null)
             {
@@ -217,26 +235,34 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             }
 
             SelectedTitle = _describer.GetName(item.ItemId, item.Count);
-            SelectedText = _describer.Describe(item.ItemId);
+            SelectedText = _describer.Describe(item);
             CanThrow = !character.IsEquipped(item.Uid);
             RoguelikeItemDef definition = _describer.Find(item.ItemId);
             IsPotion = definition?.Potion != null;
             CanDrink = _heroLogic.CanDrink(item.Uid);
+            HasUnknown = _describer.HasUnknown(item);
+            CanIdentify = _heroLogic.CanIdentify(item.Uid);
+            if (HasUnknown && !CanIdentify)
+                SelectedText += " " + _localization.Get(RoguelikeTextKeys.BACKPACK_NO_SCROLL);
+
             if (IsPotion && !CanDrink)
                 SelectedText += " " + _localization.Get(
                     _heroLogic.IsFor(item.ItemId) ? RoguelikeTextKeys.BACKPACK_DRINK_USELESS : RoguelikeTextKeys.COMMON_NOT_FOR_YOU);
 
             if (character.IsEquipped(item.Uid))
-                SetAction(RoguelikeHeroCommand.TakeOff, _localization.Get(RoguelikeTextKeys.COMMON_TAKE_OFF), _heroLogic.CanTakeOff(item.Uid));
+                SetAction(RoguelikeHeroCommand.TakeOff, _localization.Get(RoguelikeTextKeys.COMMON_TAKE_OFF), _heroLogic.CanTakeOff(item.Uid),
+                    _heroLogic.IsHeld(item.Uid) ? RoguelikeTextKeys.COMMON_CURSE_HOLDS : RoguelikeTextKeys.COMMON_BACKPACK_FULL);
             else if (definition != null && definition.SlotCount > 0)
                 SetAction(RoguelikeHeroCommand.Equip, _localization.Get(RoguelikeTextKeys.COMMON_EQUIP), _heroLogic.CanEquip(item.Uid),
-                    RoguelikeItemDescriber.GetRefusalKey(_heroLogic.IsFor(item.ItemId), _heroLogic.HasSlotsFor(item.ItemId)));
+                    RoguelikeItemDescriber.GetRefusalKey(
+                        _heroLogic.IsFor(item.ItemId), _heroLogic.HasSlotsFor(item.ItemId), _heroLogic.IsBlockedByCurse(item.ItemId)));
 
             // The buttons wait for the end of the turn.
             if (_presenter.IsTurnPlaying)
             {
                 CanAct = false;
                 CanDrink = false;
+                CanIdentify = false;
                 CanThrow = false;
             }
         }
@@ -254,7 +280,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         {
             return item == null
                 ? new RoguelikeItemInfo(null, null, 0, caption)
-                : new RoguelikeItemInfo(item.Uid, _describer.Find(item.ItemId)?.Sprite, item.Count, caption);
+                : new RoguelikeItemInfo(item.Uid, _describer.Find(item.ItemId)?.Sprite, item.Count, caption, _describer.GetMark(item));
         }
     }
 }

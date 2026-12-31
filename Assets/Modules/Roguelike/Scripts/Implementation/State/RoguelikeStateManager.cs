@@ -134,9 +134,9 @@ namespace Modules.Roguelike.Scripts.Implementation.State
         }
 
         /// <summary>Whether the slots fit the item is checked by <see cref="Characters.RoguelikeEquipmentRules"/>.</summary>
-        public bool EquipItem(string characterId, string itemUid, IReadOnlyList<string> slotIds)
+        public bool EquipItem(RoguelikeEquipmentRules rules, string characterId, string itemUid, IReadOnlyList<string> slotIds)
         {
-            if (!ApplyAndTrySave(new EquipRoguelikeItemStateAction(characterId, itemUid, slotIds), true))
+            if (!ApplyAndTrySave(new EquipRoguelikeItemStateAction(rules, characterId, itemUid, slotIds), true))
                 return false;
 
             EquipmentChanged?.Invoke();
@@ -159,13 +159,19 @@ namespace Modules.Roguelike.Scripts.Implementation.State
                 ApplyAndTrySave(action, true);
         }
 
-        public bool TakeOffItem(string characterId, string itemUid)
+        public bool TakeOffItem(RoguelikeEquipmentRules rules, string characterId, string itemUid)
         {
-            if (!ApplyAndTrySave(new TakeOffRoguelikeItemStateAction(characterId, itemUid), true))
+            if (!ApplyAndTrySave(new TakeOffRoguelikeItemStateAction(rules, characterId, itemUid), true))
                 return false;
 
             EquipmentChanged?.Invoke();
             return true;
+        }
+
+        /// <summary>Costs gold of the player, see <see cref="Definitions.RoguelikeRulesDef.CurseRemovalPrice"/>.</summary>
+        public bool RemoveCurse(RoguelikeEquipmentRules rules, string characterId, string itemUid)
+        {
+            return ApplyAndTrySave(new RemoveRoguelikeCurseStateAction(rules, characterId, itemUid), true);
         }
 
         /// <summary>False when there is no free cell on the level.</summary>

@@ -34,5 +34,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
         /// <summary>Spends a turn.</summary>
         TakeOff,
+
+        /// <summary>Reads a scroll over an item with unknown properties. Spends a turn.</summary>
+        Identify,
     }
 }

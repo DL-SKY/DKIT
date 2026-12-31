@@ -16,6 +16,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string COMMON_BACKPACK_FULL = "common.backpack_full";
         public const string COMMON_NO_SLOT = "common.no_slot";
         public const string COMMON_NOT_FOR_YOU = "common.not_for_you";
+        public const string COMMON_CURSE_HOLDS = "common.curse_holds";
+        public const string COMMON_CURSE_IN_THE_WAY = "common.curse_in_the_way";
         public const string COMMON_STATS = "common.stats";
 
         public const string LOAD_FAILED = "load.failed";
@@ -59,6 +61,22 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string ITEM_STACK = "item.info.stack";
         public const string ITEM_CLASSES = "item.info.classes";
         public const string ITEM_RACES = "item.info.races";
+        public const string ITEM_IDENTIFY = "item.info.identify";
+        public const string ITEM_HAS_UNKNOWN = "item.info.has_unknown";
+        public const string ITEM_NAME_UNKNOWN = "item.info.name_unknown";
+        public const string ITEM_PROPERTY = "item.info.property";
+        public const string BONUS_STRENGTH = "bonus.strength";
+        public const string BONUS_DEXTERITY = "bonus.dexterity";
+        public const string BONUS_MAGIC = "bonus.magic";
+        public const string BONUS_LUCK = "bonus.luck";
+        public const string BONUS_HEALTH = "bonus.health";
+        public const string BONUS_ARMOR = "bonus.armor";
+        public const string BONUS_BACKPACK = "bonus.backpack";
+        public const string BONUS_COOLDOWN = "bonus.cooldown";
+        public const string BONUS_AMMO = "bonus.ammo";
+        public const string BONUS_CRIT = "bonus.crit";
+        public const string BONUS_HEAL = "bonus.heal";
+        public const string BONUS_CURSE = "bonus.curse";
 
         public const string BLOCK_WRONG_WEAPON = "block.wrong_weapon";
         public const string BLOCK_NO_AMMO = "block.no_ammo";
@@ -74,6 +92,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string ENEMY_STRONG_DAMAGE = "enemy.info.strong_damage";
         public const string ENEMY_DOUBLE_ACTION = "enemy.info.double_action";
         public const string ENEMY_HIT_CHANCE = "enemy.info.hit_chance";
+        public const string ENEMY_HIT_CHANCE_UNSURE = "enemy.info.hit_chance_unsure";
         public const string ENEMY_OUT_OF_REACH = "enemy.info.out_of_reach";
         public const string ENEMY_ASLEEP = "enemy.info.asleep";
         public const string ENEMY_ON_GUARD = "enemy.info.on_guard";
@@ -152,6 +171,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string MESSAGE_COOLDOWNS_CUT = "message.cooldowns_cut";
         public const string MESSAGE_ITEM_TAKEN = "message.item_taken";
         public const string MESSAGE_ITEM_LEFT = "message.item_left";
+        public const string MESSAGE_PROPERTY_LEARNED = "message.property_learned";
+        public const string MESSAGE_CURSE_FOUND = "message.curse_found";
+        public const string MESSAGE_ITEM_IDENTIFIED = "message.item_identified";
         public const string MESSAGE_LEVEL_UP = "message.level_up";
         public const string MESSAGE_WALL_OPENED = "message.wall_opened";
 
@@ -182,6 +204,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string BACKPACK_DRINK = "backpack.drink";
         public const string BACKPACK_DRINK_USELESS = "backpack.drink_useless";
         public const string BACKPACK_THROW = "backpack.throw";
+        public const string BACKPACK_IDENTIFY = "backpack.identify";
+        public const string BACKPACK_NO_SCROLL = "backpack.no_scroll";
         public const string BACKPACK_FLOOR_FULL = "backpack.floor_full";
 
         public const string OUTFIT_TITLE = "outfit.title";
@@ -193,6 +217,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string OUTFIT_TAKE = "outfit.take";
         public const string OUTFIT_STORE = "outfit.store";
         public const string OUTFIT_DELETE = "outfit.delete";
+        public const string OUTFIT_REMOVE_CURSE = "outfit.remove_curse";
+        public const string OUTFIT_NO_GOLD = "outfit.no_gold";
 
         public const string MENU_STATISTICS = "menu.statistics";
         public const string MENU_STATISTICS_COPIED = "menu.statistics_copied";
@@ -211,6 +237,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string MENU_RAID_NOT_STARTED = "menu.raid_not_started";
         public const string MENU_NO_PLACES = "menu.no_places";
         public const string MENU_STASH_SMALL = "menu.stash_small";
+        public const string MENU_CURSED_ITEMS = "menu.cursed_items";
         public const string MENU_BROKEN = "menu.broken";
         public const string MENU_BROKEN_TEXT = "menu.broken_text";
         public const string MENU_CLASS_LEVEL = "menu.class_level";

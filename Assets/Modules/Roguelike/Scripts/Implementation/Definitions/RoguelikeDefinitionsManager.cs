@@ -30,6 +30,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         public IReadOnlyDictionary<string, RoguelikePerkDef> Perks { get; private set; } = new Dictionary<string, RoguelikePerkDef>();
 
+        /// <summary>What found items may have.</summary>
+        public IReadOnlyDictionary<string, RoguelikePropertyDef> Properties { get; private set; } = new Dictionary<string, RoguelikePropertyDef>();
+
         /// <summary>Records that were skipped while loading. Only the camera settings and the rules affect <see cref="IsReady"/>.</summary>
         public IReadOnlyList<string> LoadIssues => _loadIssues;
 
@@ -50,6 +53,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
             Skills = RoguelikeDefinitionLoader.Load<RoguelikeSkillDef>(RoguelikeDefinitionLoader.SKILLS_PATH, _loadIssues);
             Statuses = RoguelikeDefinitionLoader.Load<RoguelikeStatusDef>(RoguelikeDefinitionLoader.STATUSES_PATH, _loadIssues);
             Perks = RoguelikeDefinitionLoader.Load<RoguelikePerkDef>(RoguelikeDefinitionLoader.PERKS_PATH, _loadIssues);
+            Properties = RoguelikeDefinitionLoader.Load<RoguelikePropertyDef>(RoguelikeDefinitionLoader.PROPERTIES_PATH, _loadIssues);
             IsReady = CameraSettings != null && CameraSettings.IsUsable() && Rules != null && Rules.IsUsable();
         }
     }

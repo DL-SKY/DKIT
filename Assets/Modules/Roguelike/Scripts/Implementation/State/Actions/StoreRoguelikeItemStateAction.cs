@@ -28,6 +28,9 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
             if (item == null || state.Raid?.CharacterId == _characterId)
                 return StateActionValidationResult.Fail($"Item '{_itemUid}' does not belong to a character at home.");
 
+            if (_logic.IsHeld(state.FindCharacter(_characterId), _itemUid))
+                return StateActionValidationResult.Fail($"Item '{_itemUid}' is cursed and cannot be taken off.");
+
             return _logic.CanStore(state, item.ItemId)
                 ? StateActionValidationResult.Ok
                 : StateActionValidationResult.Fail("The common inventory is full.");

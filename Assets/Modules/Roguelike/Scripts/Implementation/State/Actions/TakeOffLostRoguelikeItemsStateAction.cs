@@ -36,6 +36,11 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
                 foreach (string itemUid in _rules.FindMisplaced(character))
                     _rules.PutAgain(character, itemUid);
             }
+
+            // What was taken off could give health.
+            int? maxHealth = state.Raid?.Hero == null ? null : _rules.GetMaxHealth(state.FindCharacter(state.Raid.CharacterId));
+            if (maxHealth.HasValue && state.Raid.Hero.Health > maxHealth.Value)
+                state.Raid.Hero.Health = maxHealth.Value;
         }
 
         private static IEnumerable<RoguelikeCharacterState> GetCharacters(RoguelikeProfile state)

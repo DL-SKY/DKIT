@@ -356,6 +356,9 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 case RoguelikeTurnEventKind.ItemTaken:
                 case RoguelikeTurnEventKind.ItemDropped:
                 case RoguelikeTurnEventKind.HeroHealed:
+                case RoguelikeTurnEventKind.PropertyLearned:
+                case RoguelikeTurnEventKind.CurseFound:
+                case RoguelikeTurnEventKind.ItemIdentified:
                 case RoguelikeTurnEventKind.HeroStatusApplied:
                     return FREE_SECONDS;
                 default:

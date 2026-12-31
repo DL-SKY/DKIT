@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.Generation;
 using Modules.Roguelike.Scripts.Implementation.State;
@@ -117,7 +118,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 roll -= weights[index++];
 
             RoguelikeLootItemDef item = choices[index];
-            return Create(item.Id, random.Range(item.MinCount, Math.Max(item.MinCount, item.MaxCount)));
+            RoguelikeItemState result = Create(item.Id, random.Range(item.MinCount, Math.Max(item.MinCount, item.MaxCount)));
+            result.Properties = RoguelikeItemProperties.Roll(_definitions.Items[item.Id], loot.PropertyChance, _definitions, random);
+            return result;
         }
 
         // The weights are in percents, so one point of luck is seen even in a small one.

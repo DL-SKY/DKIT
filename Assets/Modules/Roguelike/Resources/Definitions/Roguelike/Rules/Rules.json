@@ -11,6 +11,52 @@
   "CharacterSlots": 3,
   "CandidateCount": 3,
   "StashSize": 30,
+  "PropertySets": [
+    {
+      "Weight": 50,
+      "Kinds": [
+        "Good"
+      ]
+    },
+    {
+      "Weight": 17,
+      "Kinds": [
+        "Good",
+        "Good"
+      ]
+    },
+    {
+      "Weight": 15,
+      "Kinds": [
+        "Good",
+        "Bad"
+      ]
+    },
+    {
+      "Weight": 8,
+      "Kinds": [
+        "Bad"
+      ]
+    },
+    {
+      "Weight": 7,
+      "Kinds": [
+        "Strong",
+        "Bad",
+        "Curse"
+      ]
+    },
+    {
+      "Weight": 3,
+      "Kinds": [
+        "Bad",
+        "Curse"
+      ]
+    }
+  ],
+  "LearnChance": 0,
+  "MinLearnChance": 1,
+  "CurseRemovalPrice": 30,
   "ButtonTimerMs": 3000,
   "LongPressMs": 400,
   "Unarmed": {

@@ -23,12 +23,17 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         private const int MAX_TURNS = 1500;
         private const int STRONG_HEALTH = 5000;
         private const int MAX_THROWS = 5;
+
+        // An unknown property of a new thing may take slots of a full backpack. Nothing is lost then.
+        private const int MAX_OVERFILL = 6;
         private const int TRACE_LENGTH = 16;
 
         private RoguelikeDefinitionsManager _definitions;
         private Game _game;
         private Game _restarted;
         private int _throwCount;
+        private int _overfill;
+        private string _worn;
         private bool _wasWithoutAmmo;
         private int _outfitCount;
         private int _itemSkillCount;
@@ -63,11 +68,17 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             DateTime now = RoguelikeTestClock.START;
             RoguelikeStatisticsLogic.Now = () => now;
             _game = new Game(_definitions, new RoguelikeMemorySaveManager());
-            _game.Start(classId, seed, isStrong ? STRONG_HEALTH : 0, isStrong ? "FireMantle" : null);
+            // The class itself is strong: a change of worn things does not leave health above the maximum.
+            if (isStrong)
+                _definitions.Classes[classId].MaxHealth = STRONG_HEALTH;
+
+            _game.Start(classId, seed, 0, isStrong ? "FireMantle" : null);
             HashSet<Vector2Int> visited = new HashSet<Vector2Int>();
             System.Random random = new System.Random(seed);
             int depth = 1;
             int turn = 0;
+            _overfill = 0;
+            _worn = null;
             for (; turn < MAX_TURNS && _game.Raid != null; turn++)
             {
                 if (_game.Raid.Depth != depth)
@@ -273,6 +284,10 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             if (useful >= 0)
                 return game => game.Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.UseItem, itemUid: game.State.Characters[0].Items[useful].Uid));
 
+            int unknown = hero.Items.FindIndex(item => _game.Logic.CanIdentify(item.Uid));
+            if (unknown >= 0)
+                return game => game.Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.Identify, itemUid: game.State.Characters[0].Items[unknown].Uid));
+
             // Changes the things sometimes.
             int change = random.Next(12) == 0
                 ? hero.Items.FindIndex(item => hero.IsEquipped(item.Uid) ? _game.Logic.CanTakeOff(item.Uid) : _game.Logic.CanEquip(item.Uid))
@@ -326,7 +341,12 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 if (useful != null)
                     return game => game.Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.UseItem, itemUid: useful.Uid));
 
-                RoguelikeItemState better = isFight ? null : hero.Items.Find(item => _game.Logic.CanEquip(item.Uid) && IsBetter(hero, stats, item));
+                RoguelikeItemState better = isFight ? null : hero.Items.Find(item => _game.Logic.CanEquip(item.Uid) && IsBetter(hero, stats, item)
+                    && !RoguelikeItemProperties.IsKnownCursed(item, _definitions));
+                // A scroll goes to what is about to be worn.
+                if (better != null && _game.Logic.CanIdentify(better.Uid))
+                    return game => game.Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.Identify, itemUid: better.Uid));
+
                 if (better != null)
                     return game => game.Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.Equip, itemUid: better.Uid));
 
@@ -442,7 +462,13 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 Assert.IsTrue(character.Equipment.Values.All(uid => character.FindItem(uid) != null), $"turn {turn}: a worn thing is lost");
                 Assert.IsTrue(character.Items.TrueForAll(item => item.Count > 0), $"turn {turn}: an empty stack");
                 RoguelikeCharacterStats stats = _game.Calculator.Calculate(character);
-                Assert.LessOrEqual(stats.BackpackUsed, stats.BackpackSize, $"turn {turn}: the backpack is too full");
+                Assert.LessOrEqual(stats.BackpackUsed, stats.BackpackSize + MAX_OVERFILL, $"turn {turn}: the backpack is too full");
+                // Only a change of worn things may do it.
+                int overfill = Math.Max(stats.BackpackUsed - stats.BackpackSize, 0);
+                string worn = string.Join(",", character.Equipment.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => pair.Key + pair.Value));
+                Assert.IsTrue(overfill <= _overfill || worn != _worn, $"turn {turn}: the backpack takes too much");
+                _overfill = overfill;
+                _worn = worn;
             }
 
             if (_game.Raid == null)

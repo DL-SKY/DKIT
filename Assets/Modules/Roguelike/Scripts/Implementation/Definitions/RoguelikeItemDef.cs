@@ -50,7 +50,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Only potions have it.</summary>
         public RoguelikePotionDef Potion;
 
-        /// <summary>What using the item does: a worn one by its button, a potion from the inventory. Null when it cannot be used.</summary>
+        /// <summary>What using the item does: a worn one by its button, a potion or a scroll from the inventory. Null when it cannot be used.</summary>
         public RoguelikeActivationDef Activation;
 
         /// <summary>Picture for the inventory and the floor, a path from a Resources folder without an extension.</summary>

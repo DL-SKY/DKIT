@@ -20,6 +20,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         public const string SKILLS_PATH = "Definitions/Roguelike/Skills";
         public const string STATUSES_PATH = "Definitions/Roguelike/Statuses";
         public const string PERKS_PATH = "Definitions/Roguelike/Perks";
+        public const string PROPERTIES_PATH = "Definitions/Roguelike/Properties";
         public const string RULES_PATH = "Definitions/Roguelike/Rules/Rules";
 
         private static readonly JsonSerializerSettings SETTINGS = new JsonSerializerSettings

@@ -22,13 +22,26 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         public bool TryEquip(string characterId, string itemUid, string slotId = null)
         {
             List<string> slotIds = _rules.FindSlots(_stateManager.State?.FindCharacter(characterId), itemUid, slotId);
-            return slotIds != null && _stateManager.EquipItem(characterId, itemUid, slotIds);
+            return slotIds != null && _stateManager.EquipItem(_rules, characterId, itemUid, slotIds);
+        }
+
+        /// <summary>The player has enough gold to free the worn item from its curse.</summary>
+        public bool CanRemoveCurse(string characterId, string itemUid)
+        {
+            RoguelikeCharacterState character = _stateManager.State?.FindCharacter(characterId);
+            return character != null && _rules.IsHeld(character, itemUid) && _stateManager.State.Gold >= _rules.CurseRemovalPrice;
+        }
+
+        /// <summary>Takes the gold. The item stays on, and now it can be taken off.</summary>
+        public bool TryRemoveCurse(string characterId, string itemUid)
+        {
+            return CanRemoveCurse(characterId, itemUid) && _stateManager.RemoveCurse(_rules, characterId, itemUid);
         }
 
         public bool TryTakeOff(string characterId, string itemUid)
         {
             return _rules.CanTakeOff(_stateManager.State?.FindCharacter(characterId), itemUid)
-                && _stateManager.TakeOffItem(characterId, itemUid);
+                && _stateManager.TakeOffItem(_rules, characterId, itemUid);
         }
     }
 }
