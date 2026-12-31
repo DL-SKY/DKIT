@@ -67,6 +67,17 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             context.Events.Add(new RoguelikeTurnEvent(RoguelikeTurnEventKind.HeroStatusApplied, 0, statusId: statusId));
         }
 
+        /// <summary>
+        /// From an enemy. Unlike <see cref="ApplyToHero"/> a renewed status keeps working this turn,
+        /// or hits in every turn would never let it hurt.
+        /// </summary>
+        /// <param name="statusId">Null when the hit has no status.</param>
+        public void InflictOnHero(RoguelikeTurnContext context, string statusId)
+        {
+            if (statusId != null && context.Raid.Hero.Health > 0 && TryApply(context.Raid.Hero, statusId))
+                context.Events.Add(new RoguelikeTurnEvent(RoguelikeTurnEventKind.HeroStatusApplied, 0, statusId: statusId));
+        }
+
         public bool IsStunned(RoguelikeCreatureState creature)
         {
             return creature.Statuses.Exists(status => Find(status)?.SkipsAction == true);

@@ -231,7 +231,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             slime.Sprite = "Nope";
             slime.SignHeight = 0;
             List<string> issues = new List<string>();
-            RoguelikeEnemiesValidation.CheckEnemy(slime, issues);
+            RoguelikeEnemiesValidation.CheckEnemy(slime, _definitions, issues);
             Assert.AreEqual(7, issues.Count, string.Join("\n", issues));
 
             RoguelikeLevelDef level = _definitions.Levels["Level_01"];

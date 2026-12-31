@@ -10,6 +10,8 @@
   "KeepsDistance": false,
   "StrongDamage": null,
   "StrongEvery": 0,
+  "HitStatus": "Venom",
+  "HitStatusChance": 40,
   "ExtraActionEvery": 4,
   "StartMood": "Asleep",
   "WakeChance": 30,

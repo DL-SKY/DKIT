@@ -11,16 +11,18 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
     /// </summary>
     public static class RoguelikeEnemiesValidation
     {
+        private const int PERCENT = 100;
+
         public static void CheckCatalog(RoguelikeDefinitionsManager definitions, List<string> issues)
         {
             foreach (RoguelikeEnemyDef enemy in definitions.Enemies.Values)
-                CheckEnemy(enemy, issues);
+                CheckEnemy(enemy, definitions, issues);
 
             foreach (RoguelikeLevelDef level in definitions.Levels.Values)
                 CheckLevel(level, definitions, issues);
         }
 
-        public static void CheckEnemy(RoguelikeEnemyDef enemy, List<string> issues)
+        public static void CheckEnemy(RoguelikeEnemyDef enemy, RoguelikeDefinitionsManager definitions, List<string> issues)
         {
             string prefix = "Enemy '" + enemy.Id + "': ";
             if (enemy.Level < 1)
@@ -56,6 +58,14 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                     issues.Add(prefix + "StrongEvery must be at least 1.");
             }
 
+            CheckStatus(enemy.HitStatus, "HitStatus", definitions, prefix, issues);
+            CheckStatus(enemy.StrongStatus, "StrongStatus", definitions, prefix, issues);
+            if (enemy.HitStatus == null ? enemy.HitStatusChance != 0 : enemy.HitStatusChance < 1 || enemy.HitStatusChance > PERCENT)
+                issues.Add(prefix + "HitStatusChance must be from 1 to 100 with HitStatus and 0 without it.");
+
+            if (enemy.StrongStatus != null && enemy.StrongDamage == null)
+                issues.Add(prefix + "StrongStatus does nothing without StrongDamage.");
+
             if (enemy.StartMood == RoguelikeEnemyMood.None || !Enum.IsDefined(typeof(RoguelikeEnemyMood), enemy.StartMood))
                 issues.Add(prefix + "StartMood is missing or unknown.");
 
@@ -87,6 +97,12 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                 issues.Add(prefix + "Sprite '" + enemy.Sprite + "' was not found in Resources.");
             else if (sprite.height > maxHeight)
                 issues.Add(prefix + "Sprite '" + enemy.Sprite + "' is higher than the ceiling, " + maxHeight + " pixels.");
+        }
+
+        private static void CheckStatus(string statusId, string field, RoguelikeDefinitionsManager definitions, string prefix, List<string> issues)
+        {
+            if (statusId != null && !definitions.Statuses.ContainsKey(statusId))
+                issues.Add(prefix + field + " '" + statusId + "' does not exist.");
         }
 
         public static void CheckLevel(RoguelikeLevelDef level, RoguelikeDefinitionsManager definitions, List<string> issues)

@@ -32,8 +32,14 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                     ? _localization.Get(RoguelikeTextKeys.ENEMY_DAMAGE_RANGE, definition.Damage, definition.AttackRange)
                     : _localization.Get(RoguelikeTextKeys.ENEMY_DAMAGE, definition.Damage),
             };
+            if (FindStatus(definition.HitStatus) is RoguelikeStatusDef hitStatus)
+                lines.Add(_localization.Get(RoguelikeTextKeys.ENEMY_HIT_STATUS, _localization.Get(hitStatus.Name), definition.HitStatusChance));
+
             if (definition.StrongDamage != null)
                 lines.Add(_localization.Get(RoguelikeTextKeys.ENEMY_STRONG_DAMAGE, definition.StrongDamage));
+
+            if (FindStatus(definition.StrongStatus) is RoguelikeStatusDef strongStatus)
+                lines.Add(_localization.Get(RoguelikeTextKeys.ENEMY_STRONG_STATUS, _localization.Get(strongStatus.Name)));
 
             if (definition.ExtraActionEvery > 0)
                 lines.Add(_localization.Get(RoguelikeTextKeys.ENEMY_DOUBLE_ACTION));
@@ -42,6 +48,11 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 ? _localization.Get(isHitUnsure ? RoguelikeTextKeys.ENEMY_HIT_CHANCE_UNSURE : RoguelikeTextKeys.ENEMY_HIT_CHANCE, hitPercent)
                 : _localization.Get(RoguelikeTextKeys.ENEMY_OUT_OF_REACH)));
             return string.Join("\n", lines);
+        }
+
+        private RoguelikeStatusDef FindStatus(string statusId)
+        {
+            return statusId != null && _definitions.Statuses.TryGetValue(statusId, out RoguelikeStatusDef status) ? status : null;
         }
 
         private string GetMood(RoguelikeEnemyMood mood)

@@ -42,6 +42,18 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Which action in close combat prepares the strong strike.</summary>
         public int StrongEvery;
 
+        /// <summary>Status the hero may get from a common hit. Null for none.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public string HitStatus;
+
+        /// <summary>Percent to put <see cref="HitStatus"/> on with every common hit.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public int HitStatusChance;
+
+        /// <summary>Status the hero always gets from the strong strike. Null for none.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public string StrongStatus;
+
         /// <summary>Every this turn of a chase gives an extra action. Zero for none.</summary>
         public int ExtraActionEvery;
 

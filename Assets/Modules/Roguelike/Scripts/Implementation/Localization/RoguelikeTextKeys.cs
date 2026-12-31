@@ -95,6 +95,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string ENEMY_DAMAGE = "enemy.info.damage";
         public const string ENEMY_DAMAGE_RANGE = "enemy.info.damage_range";
         public const string ENEMY_STRONG_DAMAGE = "enemy.info.strong_damage";
+        public const string ENEMY_HIT_STATUS = "enemy.info.hit_status";
+        public const string ENEMY_STRONG_STATUS = "enemy.info.strong_status";
         public const string ENEMY_DOUBLE_ACTION = "enemy.info.double_action";
         public const string ENEMY_HIT_CHANCE = "enemy.info.hit_chance";
         public const string ENEMY_HIT_CHANCE_UNSURE = "enemy.info.hit_chance_unsure";

@@ -632,6 +632,7 @@ SKILLS = {
 }
 
 STATUSES = {
+    'Bleeding': lambda: icon(*[lambda d, x=x: d.polygon([(x + 8, 2), (x + 5, 14), (x, 24), (x + 2, 12)], fill=BLOOD['base']) for x in (2, 10, 18)], lambda d: drop(d, 23, 13, 5, BLOOD)),
     'Poison': lambda: icon(lambda d: drop(d, 11, 2, 7, VENOM), lambda d: drop(d, 23, 13, 5, VENOM)),
     'Inspired': lambda: icon(lambda d: note(d, 4, 2, HOLY, 1), lambda d: arrow_up(d, 19, 15, GREEN)),
     'Weakened': lambda: icon(lambda d: dagger(d, STEEL, -2), lambda d: arrow_down(d, 20, 16, BLOOD)),

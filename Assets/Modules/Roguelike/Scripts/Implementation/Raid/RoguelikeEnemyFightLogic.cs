@@ -10,6 +10,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
     /// </summary>
     public sealed class RoguelikeEnemyFightLogic
     {
+        private const int PERCENT = 100;
+
         private readonly RoguelikeStatusLogic _statusLogic;
 
         public RoguelikeEnemyFightLogic(RoguelikeStatusLogic statusLogic)
@@ -57,6 +59,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
             RoguelikeDamage.TryParse(definition.StrongDamage, out RoguelikeDamage damage, out _);
             context.DamageHero(enemy.Id, damage?.Roll(context.Random) ?? 0, true);
+            _statusLogic.InflictOnHero(context, definition.StrongStatus);
         }
 
         private void Attack(RoguelikeTurnContext context, RoguelikeEnemyState enemy, RoguelikeEnemyDef definition)
@@ -69,10 +72,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             int armorClass = context.Stats.ArmorClass + _statusLogic.GetArmorClass(context.Raid.Hero) + context.GuardArmorClass;
             int attackBonus = definition.AttackBonus + _statusLogic.GetAttackBonus(enemy);
             RoguelikeAttack attack = RoguelikeAttack.Roll(context.Random, attackBonus, armorClass, damage, 0, false);
-            if (attack.IsHit)
-                context.DamageHero(enemy.Id, attack.Damage);
-            else
+            if (!attack.IsHit)
+            {
                 context.Events.Add(new RoguelikeTurnEvent(RoguelikeTurnEventKind.EnemyMissed, enemy.Id));
+                return;
+            }
+
+            context.DamageHero(enemy.Id, attack.Damage);
+            if (definition.HitStatus != null && context.Random.Next(PERCENT) < definition.HitStatusChance)
+                _statusLogic.InflictOnHero(context, definition.HitStatus);
         }
 
         // Straight away from the hero is better than aside: the next turn it can shoot at once.

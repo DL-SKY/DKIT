@@ -1,0 +1,11 @@
+{
+  "Name": "status.bleeding.name",
+  "Description": "status.bleeding.description",
+  "Sprite": "Statuses/Roguelike/Bleeding",
+  "Turns": 2,
+  "Damage": "2",
+  "ArmorClass": 0,
+  "SkipsAction": false,
+  "NextStatus": null,
+  "BlockedBy": []
+}

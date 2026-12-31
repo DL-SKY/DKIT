@@ -10,6 +10,8 @@
   "KeepsDistance": false,
   "StrongDamage": null,
   "StrongEvery": 0,
+  "HitStatus": "Bleeding",
+  "HitStatusChance": 35,
   "ExtraActionEvery": 4,
   "StartMood": "OnGuard",
   "WakeChance": 0,

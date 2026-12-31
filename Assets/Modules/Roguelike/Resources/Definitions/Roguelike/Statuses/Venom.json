@@ -1,0 +1,11 @@
+{
+  "Name": "status.venom.name",
+  "Description": "status.venom.description",
+  "Sprite": "Statuses/Roguelike/Poison",
+  "Turns": 5,
+  "Damage": "1",
+  "ArmorClass": 0,
+  "SkipsAction": false,
+  "NextStatus": null,
+  "BlockedBy": []
+}
