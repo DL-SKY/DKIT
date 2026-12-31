@@ -74,3 +74,6 @@ TEA/WEB/node_modules/
 TEA/WEB/dist/
 TEA/WEB/playwright-report/
 TEA/WEB/test-results/
+
+# Temporary files of the Android build
+/.utmp/
