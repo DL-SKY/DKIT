@@ -239,13 +239,17 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [TestCase("Warrior", true, false)]
+        [TestCase("Cleric", true, true)]
+        [TestCase("Runeblade", true, true)]
         [TestCase("Pyromancer", false, true)]
         [TestCase("Ranger", false, false)]
         public void ShieldsAndStaffsAreOnlyForTheirClasses(string classId, bool wearsShields, bool wearsStaffs)
         {
             Start(classId);
-            foreach (string itemId in new[] { "WoodenShield", "IronShield", "GreatSword" })
+            foreach (string itemId in new[] { "WoodenShield", "IronShield" })
                 Assert.AreEqual(wearsShields, CanEquipNew(itemId), itemId);
+
+            Assert.AreEqual(classId == "Warrior", CanEquipNew("GreatSword"));
 
             foreach (string itemId in new[] { "Staff", "BattleStaff" })
                 Assert.AreEqual(wearsStaffs, CanEquipNew(itemId), itemId);

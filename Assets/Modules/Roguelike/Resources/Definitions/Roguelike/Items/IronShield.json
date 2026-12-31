@@ -7,7 +7,9 @@
   ],
   "SlotCount": 1,
   "Classes": [
-    "Warrior"
+    "Warrior",
+    "Cleric",
+    "Runeblade"
   ],
   "ArmorClass": 3,
   "Activation": {
