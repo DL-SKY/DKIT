@@ -266,6 +266,20 @@ def identify_scroll():
     return image
 
 
+def curse_mark():
+    """A small skull in the corner of a cell: the item is cursed. Bright, or it is lost on a dark cell."""
+    colors = {'#': '#1C0E2A', 'b': '#A85CE0', 'l': '#DCA4FF', 'd': '#7034A4'}
+    rows = ('..#######..', '.#bbbbbbb#.', '#blbbbbbbb#', '#bbbbbbbbd#', '#b##bbb##d#', '#b##bbb##d#',
+            '#bbbb#bbbd#', '.#dbbbbbd#.', '..#b#b#b#..', '..#d#d#d#..', '...#.#.#...')
+    image = new(11)
+    d = pen(image)
+    for y, row in enumerate(rows):
+        for x, symbol in enumerate(row):
+            if symbol in colors:
+                d.point((x, y), fill=colors[symbol])
+    return image
+
+
 # ---------- Motifs of icons ----------
 
 def note(d, x, y, c, size=1):
@@ -557,6 +571,7 @@ def main():
     save('Items', 'Gunpowder', gunpowder())
     save('Items', 'Shard', shard())
     save('Items', 'IdentifyScroll', identify_scroll())
+    save('Icons', 'Curse', curse_mark())
     save('Items', 'AimPotion', potion(GOLD, 'sword'))
     save('Items', 'BarkPotion', potion(VENOM, 'shield'))
     for folder, icons in (('Skills', SKILLS), ('Statuses', STATUSES), ('Perks', PERKS), ('Effects', SHOTS)):
