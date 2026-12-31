@@ -9,6 +9,12 @@
     },
     "+": {
       "Texture": "Styles/Roguelike/Dungeon/DungeonDoor"
+    },
+    "<": {
+      "LadderTexture": "Styles/Roguelike/Dungeon/DungeonLadder"
+    },
+    ">": {
+      "LadderTexture": "Styles/Roguelike/Dungeon/DungeonLadder"
     }
   },
   "Light": {

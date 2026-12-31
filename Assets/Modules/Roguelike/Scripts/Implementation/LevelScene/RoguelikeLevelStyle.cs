@@ -48,6 +48,12 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             return own != null ? own : WallTexture;
         }
 
+        /// <summary>Null when the way out or the way down has no ladder.</summary>
+        public Texture2D GetLadderTexture(char symbol)
+        {
+            return Find(symbol)?.LadderTexture;
+        }
+
         /// <summary>Null when the symbol has no object.</summary>
         public GameObject GetObject(char symbol)
         {

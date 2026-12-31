@@ -133,6 +133,35 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.AreEqual(8, data.GetQuadCount(_wall));
         }
 
+        [TestCase(RoguelikeRoomSymbols.ENTRANCE, 0f, 2.3f)]
+        [TestCase(RoguelikeRoomSymbols.DESCENT, -2f, 1f)]
+        public void LadderStandsInTheCornerAndGoesThroughTheHole(char symbol, float bottom, float top)
+        {
+            const float GAP = 0.05f;
+            const float EYE_CIRCLE = 0.9f;
+            Texture2D wood = CreateTexture(1);
+            RoguelikeLevel level = CreateSmallLevel();
+            Vector2Int cell = GetAllCells(level).Single(place => level.GetSymbol(place) == symbol);
+            RoguelikeLevelStyle style = CreateStyle((symbol, new RoguelikeStyleCell(null, ladderTexture: wood)));
+            RoguelikeMeshData data = new RoguelikeLevelMeshBuilder(level, style).Build(new[] { cell });
+            List<Texture2D> textures = new List<Texture2D>();
+            Mesh mesh = data.ToMesh("Test", textures);
+            _created.Add(mesh);
+
+            Vector3[] vertices = mesh.vertices;
+            Vector3 center = RoguelikeLevelGeometry.GetFloorCenter(cell);
+            List<Vector3> points = mesh.GetTriangles(textures.IndexOf(wood)).Select(index => vertices[index] - center).ToList();
+            Assert.AreEqual(bottom, points.Min(point => point.y), GAP);
+            Assert.AreEqual(top, points.Max(point => point.y), GAP);
+            foreach (Vector3 point in points)
+            {
+                Assert.LessOrEqual(Mathf.Max(Mathf.Abs(point.x), Mathf.Abs(point.z)), RoguelikeLevelGeometry.CELL_SIZE * 0.5f + GAP);
+                // At the height of the eyes the ladder must not cut the view of a turning hero.
+                if (Mathf.Abs(point.y - 1f) < 0.1f)
+                    Assert.Greater(new Vector2(point.x, point.z).magnitude, EYE_CIRCLE - GAP);
+            }
+        }
+
         [Test]
         public void MeshFacesLookAtTheViewer()
         {
@@ -201,12 +230,13 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeLevelStyleDef style = definitions.Styles[RoguelikeLevelStyleDef.DEFAULT_ID];
             style.Cells["#"].Texture = "Nope";
             style.Cells["S"] = new RoguelikeStyleCellDef();
+            style.Cells["."].LadderTexture = style.Cells["<"].LadderTexture;
             style.Light.DarknessColor = "dark";
 
             List<string> issues = new List<string>();
             Assert.IsNull(RoguelikeLevelStyleLoader.Load(style, issues));
             // The lost texture is reported twice: by its path and as a wall without a texture.
-            Assert.AreEqual(4, issues.Count, string.Join("\n", issues));
+            Assert.AreEqual(5, issues.Count, string.Join("\n", issues));
         }
 
         [Test]

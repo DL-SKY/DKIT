@@ -30,6 +30,10 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                     continue;
                 }
 
+                bool isHole = pair.Key[0] == RoguelikeRoomSymbols.ENTRANCE || pair.Key[0] == RoguelikeRoomSymbols.DESCENT;
+                if (!isHole && !string.IsNullOrEmpty(pair.Value.LadderTexture))
+                    issues.Add(cellPrefix + "only the way out and the way down may have a ladder.");
+
                 cells.Add(pair.Key[0], LoadCell(pair.Value, cellPrefix, issues));
             }
 
@@ -60,7 +64,8 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             return new RoguelikeStyleCell(
                 LoadTexture(cell.Texture, prefix, issues),
                 LoadTexture(cell.CeilingTexture, prefix, issues),
-                LoadAsset<GameObject>(cell.Object, prefix, issues));
+                LoadAsset<GameObject>(cell.Object, prefix, issues),
+                LoadTexture(cell.LadderTexture, prefix, issues));
         }
 
         private static Texture2D LoadTexture(string path, string prefix, List<string> issues)
