@@ -1,5 +1,6 @@
 using Modules.Initializer.Scripts.Tasks;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Windows.Scripts.Components;
 
 namespace Modules.Roguelike.Scripts.Implementation.Initialization
 {
@@ -22,6 +23,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
                 return;
             }
 
+            PressButton.LongPressSeconds = _definitionsManager.Rules.LongPressMs / 1000f;
             Complete();
         }
     }

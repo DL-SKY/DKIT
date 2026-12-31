@@ -90,7 +90,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         // Null when the damage is wrong: the skill disappears, the character stays.
         private RoguelikeSkillStats CreateSkill(RoguelikeCharacterStats result, RoguelikeSkillDef skill)
         {
-            RoguelikeWeaponStats weapon = result.Weapons[0];
+            RoguelikeWeaponStats fittingWeapon = result.Weapons.Find(item => skill.WeaponKinds.Count == 0 || skill.WeaponKinds.Contains(item.Kind));
+            RoguelikeWeaponStats weapon = fittingWeapon ?? result.Weapons[0];
             RoguelikeSkillStats stats = new RoguelikeSkillStats
             {
                 Definition = skill,
@@ -98,7 +99,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 AttackBonus = weapon.AttackBonus,
                 Damage = weapon.Damage,
                 Ammo = weapon.Ammo,
-                IsWeaponRight = skill.WeaponKinds.Count == 0 || skill.WeaponKinds.Contains(weapon.Kind),
+                WeaponUid = weapon.ItemUid,
+                IsWeaponRight = fittingWeapon != null,
             };
             if (skill.Damage == null)
                 return stats;

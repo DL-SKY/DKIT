@@ -13,6 +13,7 @@ using Modules.Roguelike.Scripts.Implementation.Initialization;
 using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
+using Modules.Windows.Scripts.Components;
 using Modules.Windows.Scripts.Implementation.Roguelike;
 using NUnit.Framework;
 using TMPro;
@@ -121,6 +122,50 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
 
             settings.LanguageFolders[working] = BROKEN_FOLDER;
             Assert.IsFalse(new RoguelikeLocalization(new LocalizationManager(), _definitions, _stateManager).TryInit());
+        }
+
+        [Test]
+        public void LanguageIsFoundWithoutAProfile()
+        {
+            RoguelikeStateManager noProfile = new RoguelikeStateManager();
+            RoguelikeLocalization localization = new RoguelikeLocalization(new LocalizationManager(), _definitions, noProfile);
+
+            Assert.IsNull(noProfile.State);
+            Assert.IsTrue(localization.TryInit());
+            StringAssert.Contains("2", localization.Get(RoguelikeTextKeys.LOAD_FAILED, RoguelikeInitErrorCodes.STATE));
+
+            // A damaged profile is not a reason to stop either.
+            _stateManager.State.Settings = null;
+            Assert.IsTrue(new RoguelikeLocalization(new LocalizationManager(), _definitions, _stateManager).TryInit());
+        }
+
+        [Test]
+        public void ErrorOfTheLoadingIsShownOnTheSign()
+        {
+            GameObject window = UnityEngine.Object.Instantiate(Resources.Load<GameObject>(RoguelikeLoadView.Path));
+            try
+            {
+                // Unity does not call it outside of Play.
+                ProgressBar bar = window.GetComponentInChildren<ProgressBar>(true);
+                typeof(ProgressBar).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(bar, null);
+                RoguelikeLoadViewModel viewModel = new RoguelikeLoadViewModel();
+                window.GetComponent<RoguelikeLoadView>().Init(viewModel);
+                TMP_Text sign = window.GetComponentInChildren<TMP_Text>(true);
+                Assert.AreEqual("ROGUELIKE", sign.text);
+
+                foreach (SystemLanguage language in new[] { SystemLanguage.Russian, SystemLanguage.English })
+                {
+                    Assert.IsTrue(_localization.TrySelect(language));
+                    viewModel.ShowError(_localization.Get(RoguelikeTextKeys.LOAD_FAILED, RoguelikeInitErrorCodes.STATE));
+                    Assert.AreEqual(viewModel.ErrorText, sign.text);
+                    sign.ForceMeshUpdate(true, true);
+                    Assert.IsFalse(sign.isTextOverflowing, language.ToString());
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(window);
+            }
         }
 
         [Test]

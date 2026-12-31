@@ -35,6 +35,16 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             return slotIds != null && HasPlaceForReplaced(character, itemUid, slotIds) ? slotIds : null;
         }
 
+        /// <summary>The race has enough slots for the thing. Then only a full backpack can stop the player from putting it on.</summary>
+        public bool HasSlotsFor(RoguelikeCharacterState character, string itemId)
+        {
+            return character?.RaceId != null
+                && itemId != null
+                && _definitions.Races.TryGetValue(character.RaceId, out RoguelikeRaceDef race)
+                && _definitions.Items.TryGetValue(itemId, out RoguelikeItemDef definition)
+                && FindFitting(race, definition).Count >= definition.SlotCount;
+        }
+
         /// <summary>A free cell of the backpack is needed.</summary>
         public bool CanTakeOff(RoguelikeCharacterState character, string itemUid)
         {

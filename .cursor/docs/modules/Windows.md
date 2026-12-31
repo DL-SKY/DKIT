@@ -38,7 +38,12 @@
 
 - Примеры реализаций: `AdventureApplicationLoadView`/`AdventureApplicationLoadViewModel` (живой старт), `AdventureMainView`/`AdventureMainViewModel`, `HintView`/`HintViewModel`, `ListDialogView`/`ListDialogViewModel`, `CreateCharacterView`/`CreateCharacterViewModel`. `MainLoadView` и `DefaultMatch3View` в коде есть, текущий Adventure-`Initializer` их не открывает.
 
-- Компоненты: `ProgressBar`, `SafeAreaRect`, `CachedPathImage`.
+- Компоненты: `ProgressBar`, `SafeAreaRect` (следит за безопасной зоной экрана, в том числе при её смене; внутри другого `SafeAreaRect` занимает всего родителя, чтобы отступ не применялся дважды), `CachedPathImage`.
+
+- Таймер важной кнопки: `ButtonTimer` + `ButtonTimerView`. Кнопка видна, но неактивна, пока под ней идёт отсчёт: быстрые нажатия, сделанные для другого, её не нажмут. Как добавить в окно:
+  1. Во ViewModel — свойство `ButtonTimer`, длительность в миллисекундах передаётся в конструктор из настроек игры (в Roguelike — `Rules.ButtonTimerMs`). `Start()` в конструкторе (отсчёт после открытия окна) или после действия, `Stop()` — прервать. Перед самим действием проверить `IsRunning`.
+  2. В префабе — текст под кнопкой и `ButtonTimerView` с этим текстом и одной или несколькими кнопками. Текст и компонент лежат на активном объекте: без отсчёта текст пустой, но место за ним остаётся.
+  3. Во View — `Init(viewModel.Timer)`. Если у кнопки есть и своё условие доступности, передавать его в `SetAllowed(...)`, а не в `button.interactable`.
 
 - Сервисы: `IImageCache` / `CachedPathImageService` (Zenject singleton).
 

@@ -7,6 +7,7 @@ using Modules.Roguelike.Scripts.Implementation.LevelScene;
 using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
+using Modules.Windows.Scripts.Components;
 using Modules.Windows.Scripts.Managers;
 
 namespace Modules.Windows.Scripts.Implementation.Roguelike
@@ -29,6 +30,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         /// <summary>Texts of the buttons.</summary>
         public IReadOnlyList<string> Choices { get; private set; }
 
+        /// <summary>Runs after the window has opened and after every choice but the last one.</summary>
+        public ButtonTimer ChoiceTimer { get; }
+
         public RoguelikeRewardViewModel(
             WindowsManager windowsManager,
             RoguelikeLevelPresenter presenter,
@@ -42,20 +46,29 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _definitions = definitions;
             _describer = describer;
             _localization = localization;
+            ChoiceTimer = new ButtonTimer(_definitions.Rules.ButtonTimerMs);
+            // The window opens by itself over the buttons of the fight.
+            ChoiceTimer.Start();
             Update();
         }
 
         public void Choose(int index)
         {
-            if (index < _options.Count)
-                _presenter.TryChooseReward(_options[index]);
+            if (ChoiceTimer.IsRunning)
+                return;
 
-            // Also when there was nothing to choose from: the window must never lock the game.
+            bool isChosen = index < _options.Count && _presenter.TryChooseReward(_options[index]);
+
+            // The last choice is made, or there is nothing to choose any more.
             if (_heroLogic.FindReward() == null)
             {
                 Close();
                 return;
             }
+
+            // The next choice is on the same buttons, and a double tap would make it unread.
+            if (isChosen)
+                ChoiceTimer.Start();
 
             Update();
             SendOnChange();

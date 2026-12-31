@@ -22,8 +22,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Look angle for a drag across the whole width of the screen.</summary>
         public float LookDegreesPerScreenWidth;
 
-        /// <summary>Time of returning to the look direction of the hero after the drag.</summary>
-        public float LookReturnSeconds;
+        /// <summary>Milliseconds of returning to the look direction of the hero after the drag. Zero turns the view back at once.</summary>
+        public int LookReturnMs;
 
         public bool IsUsable()
         {
@@ -34,7 +34,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
                 && LookPitchLimit >= 0f
                 && LookPitchLimit <= MAX_LOOK_PITCH
                 && LookDegreesPerScreenWidth >= 0f
-                && LookReturnSeconds >= 0f;
+                && LookReturnMs >= 0;
         }
     }
 }

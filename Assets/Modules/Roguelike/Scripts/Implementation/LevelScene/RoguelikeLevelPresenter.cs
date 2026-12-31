@@ -69,7 +69,21 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             _stateManager.EquipmentChanged += ShowHands;
         }
 
+        /// <summary>False when the level was not shown to the end. Never throws: the task queue of the start and the descent need a result.</summary>
         public bool TryShow()
+        {
+            try
+            {
+                return Show();
+            }
+            catch (Exception exception)
+            {
+                UnityEngine.Debug.LogError($"[Roguelike] Level was not shown: {exception}");
+                return false;
+            }
+        }
+
+        private bool Show()
         {
             RoguelikeRaidState raid = _stateManager.State?.Raid;
             RoguelikeLevelState state = raid?.Level;

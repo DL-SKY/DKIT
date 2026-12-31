@@ -48,7 +48,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 return;
 
             _returnTime += deltaTime;
-            float part = _settings.LookReturnSeconds > 0f ? Mathf.Clamp01(_returnTime / _settings.LookReturnSeconds) : 1f;
+            float part = _settings.LookReturnMs > 0 ? Mathf.Clamp01(_returnTime * 1000f / _settings.LookReturnMs) : 1f;
             _angles = Vector2.Lerp(_releasedAngles, Vector2.zero, Mathf.SmoothStep(0f, 1f, part));
         }
     }

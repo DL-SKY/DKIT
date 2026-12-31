@@ -1,4 +1,5 @@
 using Modules.Windows.Scripts.Base;
+using Modules.Windows.Scripts.Components;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,9 +15,11 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [Tooltip("Extra buttons are hidden.")]
         [SerializeField] private Button[] _buttons;
         [SerializeField] private TMP_Text[] _texts;
+        [SerializeField] private ButtonTimerView _timer;
 
         protected override void InitImplementation()
         {
+            _timer.Init(_viewModel.ChoiceTimer);
             UpdateAll();
         }
 

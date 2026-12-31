@@ -3,5 +3,5 @@
   "LookYawLimit": 40,
   "LookPitchLimit": 25,
   "LookDegreesPerScreenWidth": 90,
-  "LookReturnSeconds": 0.25
+  "LookReturnMs": 250
 }

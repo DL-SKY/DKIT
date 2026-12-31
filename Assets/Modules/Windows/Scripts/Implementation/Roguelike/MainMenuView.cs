@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Modules.Localization.Scripts.Components;
 using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Windows.Scripts.Base;
+using Modules.Windows.Scripts.Components;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -24,6 +25,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private Button _outfitButton;
         [SerializeField] private Button _staffButton;
         [SerializeField] private TMP_Text _staffText;
+        [SerializeField] private ButtonTimerView _staffTimer;
         [SerializeField] private Button _playButton;
         [SerializeField] private TMP_Text _playText;
         [SerializeField] private LocalizationText _candidatesTitle;
@@ -33,6 +35,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         {
             _candidatesTitle.SetText(RoguelikeTextKeys.MENU_CANDIDATES);
             _outfitText.SetText(RoguelikeTextKeys.MENU_OUTFIT);
+            _staffTimer.Init(_viewModel.StaffTimer);
             UpdateAll();
         }
 
@@ -75,7 +78,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             Show(_candidates, _viewModel.Candidates);
             _selectedText.text = _viewModel.SelectedText;
             _outfitButton.interactable = _viewModel.CanOutfit;
-            _staffButton.interactable = _viewModel.CanChangeStaff;
+            _staffTimer.SetAllowed(_viewModel.CanChangeStaff);
             _staffText.text = _viewModel.StaffTitle;
             _playButton.interactable = _viewModel.CanPlay;
             _playText.text = _viewModel.PlayTitle;

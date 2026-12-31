@@ -10,6 +10,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
     /// </summary>
     public sealed class RoguelikeRaidLevelFactory
     {
+        // A seed may give no level at all, the next one almost always does.
+        private const int CREATE_ATTEMPTS = 5;
+
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeLevelGenerator _generator;
         private readonly RoguelikeEnemyFactory _enemyFactory;
@@ -34,6 +37,22 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         public int GetLevelCount(string raidId)
         {
             return FindRaid(raidId)?.Levels.Count ?? 0;
+        }
+
+        /// <summary>
+        /// The same as <see cref="Create"/>, but when the seed gives no level, several other ones from the random source are tried.
+        /// </summary>
+        public RoguelikeRaidState CreateWithAnySeed(string raidId, int depth, int seed, RoguelikeRandom random, int luck)
+        {
+            RoguelikeRaidState result = Create(raidId, depth, seed, random, luck);
+            for (int i = 1; i < CREATE_ATTEMPTS && result == null; i++)
+                result = Create(raidId, depth, random.Next(int.MaxValue), random, luck);
+
+            // A tester who has asked for this very seed must know it.
+            if (result != null && result.Level.Seed != seed)
+                UnityEngine.Debug.LogWarning($"[Roguelike] Seed {seed} gives no level, seed {result.Level.Seed} is used.");
+
+            return result;
         }
 
         /// <summary>

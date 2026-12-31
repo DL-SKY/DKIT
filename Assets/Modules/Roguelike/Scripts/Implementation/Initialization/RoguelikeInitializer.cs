@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Modules.Initializer.Scripts.Core;
 using Modules.Initializer.Scripts.Tasks;
@@ -24,7 +25,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
         private const int TASK_WEIGHT = 10;
         private const float FULL_BAR_PAUSE_SECONDS = 0.25f;
 
+        // For the case when no language can be loaded.
+        private const string FAILURE_TEXT = "The game did not start. Close it and open it again. Error {0}.";
+
         private InitializeTasker _tasker;
+        private RoguelikeLocalization _localization;
+        private RoguelikeLoadViewModel _loaderViewModel;
 
         private void Start()
         {
@@ -35,23 +41,24 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
             var state = container.Resolve<RoguelikeStateManager>();
             var updater = container.Resolve<Updater>();
             var coroutineHolder = container.Resolve<CoroutineHolder>();
-            var loaderViewModel = viewModelFactory.Create<RoguelikeLoadViewModel>();
+            _localization = container.Resolve<RoguelikeLocalization>();
+            _loaderViewModel = viewModelFactory.Create<RoguelikeLoadViewModel>();
 
             var tasks = new List<TaskBase>
             {
                 new RoguelikeDefinitionsInitTask(TASK_WEIGHT, definitions),
                 new RoguelikeStateInitTask(TASK_WEIGHT, state, container.Resolve<RoguelikeEquipmentRules>()),
-                new RoguelikeLocalizationInitTask(TASK_WEIGHT, container.Resolve<RoguelikeLocalization>()),
+                new RoguelikeLocalizationInitTask(TASK_WEIGHT, _localization),
                 new RoguelikeLoadSceneTask(TASK_WEIGHT, RoguelikeSceneNames.MAIN_MENU, coroutineHolder),
                 new RoguelikeCameraInitTask(TASK_WEIGHT, definitions),
                 new PauseTask(updater, FULL_BAR_PAUSE_SECONDS, 0),
                 new RoguelikeOpenViewTask<MainMenuView, MainMenuViewModel>(0, MainMenuView.Path, windowsManager, viewModelFactory),
-                new CloseViewTask(windowsManager, loaderViewModel, 0),
+                new CloseViewTask(windowsManager, _loaderViewModel, 0),
             };
 
             _tasker = new InitializeTasker(tasks);
-            loaderViewModel.Init(_tasker);
-            windowsManager.OpenView<RoguelikeLoadView, RoguelikeLoadViewModel>(RoguelikeLoadView.Path, loaderViewModel);
+            _loaderViewModel.Init(_tasker);
+            windowsManager.OpenView<RoguelikeLoadView, RoguelikeLoadViewModel>(RoguelikeLoadView.Path, _loaderViewModel);
             _tasker.Run(OnCompleted, OnFailed);
         }
 
@@ -65,6 +72,24 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
         {
             FinishStartup();
             UnityEngine.Debug.LogError($"[Roguelike] Initialization failed with error {errorCode}.");
+            // There is no menu to return to, so the loader stays and explains it.
+            _loaderViewModel.ShowError(GetFailureText(errorCode));
+        }
+
+        private string GetFailureText(int errorCode)
+        {
+            try
+            {
+                // The queue may stop before the language is loaded.
+                if (_localization.IsReady || _localization.TryInit())
+                    return _localization.Get(RoguelikeTextKeys.LOAD_FAILED, errorCode);
+            }
+            catch (Exception exception)
+            {
+                UnityEngine.Debug.LogError($"[Roguelike] No language for the error text: {exception}");
+            }
+
+            return string.Format(FAILURE_TEXT, errorCode);
         }
 
         private void FinishStartup()

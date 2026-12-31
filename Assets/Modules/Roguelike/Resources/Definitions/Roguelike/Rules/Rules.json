@@ -12,6 +12,8 @@
   "CharacterSlots": 3,
   "CandidateCount": 3,
   "StashSize": 30,
+  "ButtonTimerMs": 3000,
+  "LongPressMs": 400,
   "Unarmed": {
     "Damage": "1",
     "AttackStats": [

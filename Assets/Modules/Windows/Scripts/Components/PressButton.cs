@@ -10,8 +10,6 @@ namespace Modules.Windows.Scripts.Components
     /// </summary>
     public sealed class PressButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerClickHandler
     {
-        public const float LONG_PRESS_SECONDS = 0.4f;
-
         private const float PRESSED_ALPHA = 0.7f;
         private const float DISABLED_ALPHA = 0.4f;
 
@@ -33,6 +31,9 @@ namespace Modules.Windows.Scripts.Components
 
         /// <summary>Works on a disabled button too: the information tells why it is disabled.</summary>
         public event Action LongPressed;
+
+        /// <summary>Common for all buttons and for <see cref="DragArea"/>. The game sets it at the start from its settings.</summary>
+        public static float LongPressSeconds { get; set; } = 0.4f;
 
         public bool IsInteractable
         {
@@ -90,7 +91,7 @@ namespace Modules.Windows.Scripts.Components
                 return;
 
             _time += Time.unscaledDeltaTime;
-            if (_time < LONG_PRESS_SECONDS)
+            if (_time < LongPressSeconds)
                 return;
 
             _isLongDone = true;

@@ -52,7 +52,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 isAnyHit |= Shoot(context, targets, skill.Ammo, skill.AttackBonus, skill.Damage, isSure, definition.Status, definition.Shot);
             }
 
-            CountMiss(context.Raid, isAnyHit);
+            // A skill that always hits says nothing about the luck of the player, so it does not take the sure hit away.
+            if (!definition.IsSureHit)
+                CountMiss(context.Raid, isAnyHit);
         }
 
         private bool Shoot(

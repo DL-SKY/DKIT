@@ -22,10 +22,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
             {
                 _stateManager.Init();
                 _stateManager.Load();
+                if (_stateManager.IsReady)
+                    _stateManager.TakeOffLostItems(_equipmentRules);
             }
             catch (Exception exception)
             {
-                UnityEngine.Debug.LogError($"[Roguelike] Profile was not loaded: {exception.Message}");
+                UnityEngine.Debug.LogError($"[Roguelike] Profile was not loaded: {exception}");
                 Fail(RoguelikeInitErrorCodes.STATE);
                 return;
             }
@@ -36,7 +38,6 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
                 return;
             }
 
-            _stateManager.TakeOffLostItems(_equipmentRules);
             UnityEngine.Debug.Log($"[Roguelike] Profile ready. Player {_stateManager.State.PlayerId}.");
             Complete();
         }

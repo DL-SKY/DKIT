@@ -1,4 +1,3 @@
-using System;
 using Modules.Initializer.Scripts.Tasks;
 using Modules.Roguelike.Scripts.Implementation.LevelScene;
 
@@ -18,20 +17,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
 
         public override void Run()
         {
-            bool isDone;
-            try
-            {
-                isDone = _presenter.TryShow();
-            }
-            catch (Exception exception)
-            {
-                // Without a result the task queue never ends and the loader stays on the screen.
-                UnityEngine.Debug.LogError($"[Roguelike] Level was not shown: {exception}");
-                isDone = false;
-            }
-
-            // Outside of the try block: the next tasks run inside Complete.
-            if (isDone)
+            if (_presenter.TryShow())
                 Complete();
             else
                 Fail(RoguelikeInitErrorCodes.LEVEL);

@@ -60,6 +60,14 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         [JsonProperty(Required = Required.Always)]
         public int StashSize;
 
+        /// <summary>Milliseconds while an important button does not work, see ButtonTimer. Zero turns the countdown off.</summary>
+        [JsonProperty(Required = Required.Always)]
+        public int ButtonTimerMs;
+
+        /// <summary>Milliseconds of holding a button or an enemy until the information is shown.</summary>
+        [JsonProperty(Required = Required.Always)]
+        public int LongPressMs;
+
         /// <summary>Attack of a hero without a weapon.</summary>
         [JsonProperty(Required = Required.Always)]
         public RoguelikeWeaponDef Unarmed;
@@ -78,6 +86,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
                 && CharacterSlots > 0
                 && CandidateCount > 0
                 && StashSize > 0
+                && ButtonTimerMs >= 0
+                && LongPressMs > 0
                 && RoguelikeDamage.TryParse(Unarmed.Damage, out _, out _);
         }
 

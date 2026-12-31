@@ -25,6 +25,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
 
         public SystemLanguage Language => _manager.Language;
 
+        /// <summary>There is a language with texts.</summary>
+        public bool IsReady { get; private set; }
+
         public RoguelikeLocalization(LocalizationManager manager, RoguelikeDefinitionsManager definitions, RoguelikeStateManager stateManager)
         {
             _manager = manager;
@@ -34,7 +37,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
 
         /// <summary>
         /// Takes the language selected by the player, then the language of the device, then the default one.
-        /// The definitions and the profile must be loaded.
+        /// The definitions must be loaded. Without a profile the first step is skipped.
         /// </summary>
         public bool TryInit()
         {
@@ -43,12 +46,11 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
                 return false;
 
             _manager.SetSettings(settings);
-            SystemLanguage selected = _stateManager.State.Settings.Language;
-            if (selected != SystemLanguage.Unknown && _manager.TrySetLanguage(selected))
-                return true;
-
-            return _manager.TrySetLanguage(_manager.ResolveSystemLanguageOrDefault())
+            SystemLanguage selected = _stateManager.State?.Settings?.Language ?? SystemLanguage.Unknown;
+            IsReady = (selected != SystemLanguage.Unknown && _manager.TrySetLanguage(selected))
+                || _manager.TrySetLanguage(_manager.ResolveSystemLanguageOrDefault())
                 || _manager.TrySetLanguage(_manager.GetDefaultLanguage());
+            return IsReady;
         }
 
         /// <summary>Changes the language and remembers it in the profile.</summary>

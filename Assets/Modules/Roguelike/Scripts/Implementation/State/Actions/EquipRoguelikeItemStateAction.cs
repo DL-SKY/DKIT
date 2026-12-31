@@ -7,7 +7,7 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
 {
     /// <summary>
     /// Moves an item of a character to the given slots. Items from these slots go to the backpack.
-    /// Whether the slots fit the item is checked by the rules before it.
+    /// Whether the slots fit the item is checked by the rules before it. In a raid it takes a turn, so this action is not possible.
     /// </summary>
     public sealed class EquipRoguelikeItemStateAction : StateActionBase<RoguelikeProfile>
     {
@@ -26,6 +26,9 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
 
         public override StateActionValidationResult Validate(RoguelikeProfile state)
         {
+            if (state.Raid?.CharacterId == _characterId)
+                return StateActionValidationResult.Fail($"Character '{_characterId}' is not at home.");
+
             if (state.FindCharacter(_characterId)?.FindItem(_itemUid) == null)
                 return StateActionValidationResult.Fail($"Character '{_characterId}' has no item '{_itemUid}'.");
 

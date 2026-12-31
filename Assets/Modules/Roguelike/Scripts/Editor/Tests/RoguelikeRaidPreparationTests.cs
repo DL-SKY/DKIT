@@ -106,6 +106,22 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
+        public void SeveralSeedsAreTriedBeforeTheRaidIsRefused()
+        {
+            AddCharacter();
+            // Rooms with rows of different length are not used.
+            foreach (RoguelikeRoomDef room in _definitions.Rooms.Values)
+                room.Rows.Add("#");
+
+            for (int i = 0; i < 5; i++)
+                LogAssert.Expect(LogType.Error, new Regex("Level was not generated"));
+
+            Assert.IsFalse(TryPrepare());
+            Assert.IsNull(Profile.Raid);
+            Assert.AreEqual(1, Profile.Characters.Count);
+        }
+
+        [Test]
         public void FailedSaveReturnsThePreviousRaid()
         {
             TryPrepare();
@@ -145,7 +161,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [Test]
         public void ItemIsEquippedOnlyIntoAFittingSlot()
         {
-            TryPrepare();
+            AddCharacter();
             RoguelikeCharacterState warrior = Profile.Characters[0];
             RoguelikeEquipmentLogic equipment = new RoguelikeEquipmentLogic(
                 new RoguelikeEquipmentRules(_definitions, new RoguelikeCharacterCalculator(_definitions)), _stateManager);

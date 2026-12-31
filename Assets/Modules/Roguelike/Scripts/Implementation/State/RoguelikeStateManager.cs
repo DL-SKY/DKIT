@@ -193,9 +193,9 @@ namespace Modules.Roguelike.Scripts.Implementation.State
         }
 
         /// <summary>Saved at once, as every turn.</summary>
-        public bool EnterLevel(RoguelikeRaidState next, RoguelikeRaidChoice choice)
+        public bool EnterLevel(RoguelikeRaidState next, RoguelikeCharacterStats stats, RoguelikeRaidChoice choice)
         {
-            return ApplyAndTrySave(new EnterRoguelikeLevelStateAction(next, choice), true);
+            return ApplyAndTrySave(new EnterRoguelikeLevelStateAction(next, stats, choice), true);
         }
 
         public bool FinishRaid(RoguelikeRaidChoice choice)

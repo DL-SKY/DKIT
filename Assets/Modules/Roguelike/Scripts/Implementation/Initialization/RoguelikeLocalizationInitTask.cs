@@ -4,7 +4,7 @@ using Modules.Roguelike.Scripts.Implementation.Localization;
 namespace Modules.Roguelike.Scripts.Implementation.Initialization
 {
     /// <summary>
-    /// Runs after the definitions and the profile: it needs both.
+    /// Runs after the definitions and the profile: the language selected by the player is in the profile.
     /// </summary>
     public sealed class RoguelikeLocalizationInitTask : TaskBase
     {

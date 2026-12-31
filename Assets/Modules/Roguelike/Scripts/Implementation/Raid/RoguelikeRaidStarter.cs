@@ -33,6 +33,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>
         /// Sends a character with full health to a new raid. A raid in progress is lost only on request and only when the new one is ready.
         /// </summary>
+        /// <param name="seed">Another one is taken when this one gives no level.</param>
         /// <param name="depth">Later levels are only for cheats.</param>
         public bool TryStart(string characterId, string raidId, int seed, bool canReplace = false, int depth = 1)
         {
@@ -43,7 +44,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 return false;
             }
 
-            RoguelikeRaidState raid = _levelFactory.Create(raidId, depth, seed, CreateRandom(seed), stats.Stats.Luck);
+            RoguelikeRaidState raid = _levelFactory.CreateWithAnySeed(raidId, depth, seed, CreateRandom(seed), stats.Stats.Luck);
             if (raid == null)
                 return false;
 

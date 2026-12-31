@@ -61,7 +61,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 LookYawLimit = 40f,
                 LookPitchLimit = 25f,
                 LookDegreesPerScreenWidth = 90f,
-                LookReturnSeconds = 0.25f,
+                LookReturnMs = 250,
             });
         }
     }

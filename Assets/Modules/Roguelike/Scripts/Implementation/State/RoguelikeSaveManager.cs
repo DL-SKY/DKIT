@@ -54,19 +54,19 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             if (TryRead(path, out data))
                 return true;
 
+            PutCorruptFileAside(path);
+
             // The write could stop after the old file was moved away. The temporary file is newer than the backup.
             bool isTempRestored = TryRead(path + TEMP_EXTENSION, out data);
+            // The move finishes the stopped write. Otherwise the next save would start by erasing the only copy of the newest data.
             if (isTempRestored)
-                PromoteTempFile(path);
+                File.Move(path + TEMP_EXTENSION, path);
 
-            if (isTempRestored || TryRead(path + BACKUP_EXTENSION, out data))
-            {
-                UnityEngine.Debug.LogWarning($"[Roguelike] Save '{profileId}' was restored from a spare file.");
-                return true;
-            }
+            if (!isTempRestored && !TryRead(path + BACKUP_EXTENSION, out data))
+                return false;
 
-            KeepCorruptFile(path);
-            return false;
+            UnityEngine.Debug.LogWarning($"[Roguelike] Save '{profileId}' was restored from a spare file.");
+            return true;
         }
 
         public bool Delete(string profileId)
@@ -97,19 +97,15 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             return data != null;
         }
 
-        // Finishes the stopped write. Otherwise the next save would start by erasing the only copy of the newest data.
-        private static void PromoteTempFile(string path)
+        // It stays for recovery by hand. If it were left in place, the next save would make it the backup and erase the good one.
+        // A move needs no free space on the disk.
+        private static void PutCorruptFileAside(string path)
         {
-            KeepCorruptFile(path);
-            File.Delete(path);
-            File.Move(path + TEMP_EXTENSION, path);
-        }
+            if (!File.Exists(path))
+                return;
 
-        // The caller creates a new save after a failed load, so the unreadable one is put aside for recovery by hand.
-        private static void KeepCorruptFile(string path)
-        {
-            if (File.Exists(path))
-                File.Copy(path, path + CORRUPT_EXTENSION, true);
+            File.Delete(path + CORRUPT_EXTENSION);
+            File.Move(path, path + CORRUPT_EXTENSION);
         }
 
         private static void WriteToDisk(string path, string text)

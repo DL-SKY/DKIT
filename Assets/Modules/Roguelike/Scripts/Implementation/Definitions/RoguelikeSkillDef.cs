@@ -39,7 +39,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         public bool IsSureHit;
 
-        /// <summary>The first held weapon must be one of these. Any weapon fits an empty list.</summary>
+        /// <summary>The skill uses the first held weapon of these kinds. An empty list takes the first held weapon.</summary>
         public List<RoguelikeWeaponKind> WeaponKinds;
 
         /// <summary>Id of the status that a hit puts on the enemy. Null when there is none.</summary>

@@ -70,7 +70,7 @@ namespace Modules.Windows.Scripts.Components
 
         private void Update()
         {
-            if (!_pointerId.HasValue || _isLongDone || !IsStill || Time.unscaledTime - _pressTime < PressButton.LONG_PRESS_SECONDS)
+            if (!_pointerId.HasValue || _isLongDone || !IsStill || Time.unscaledTime - _pressTime < PressButton.LongPressSeconds)
                 return;
 
             _isLongDone = true;

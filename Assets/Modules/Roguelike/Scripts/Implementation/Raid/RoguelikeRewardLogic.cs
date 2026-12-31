@@ -100,7 +100,16 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             switch (level.Reward)
             {
                 case RoguelikeRewardKind.Perk:
+                    // The player may have already chosen it: a second one would be lost or doubled, so there is a new choice.
+                    if (character.Perks.Contains(level.RewardId))
+                    {
+                        character.Rewards.Add(new RoguelikeRewardState { Level = character.Level, Kind = RoguelikeRewardKind.PerkChoice });
+                        break;
+                    }
+
                     character.Perks.Add(level.RewardId);
+                    // A choice made ready before may offer it. An empty one gets new options.
+                    character.Rewards.ForEach(reward => reward.Options.Remove(level.RewardId));
                     break;
                 case RoguelikeRewardKind.Skill:
                     character.Skills.Add(level.RewardId);

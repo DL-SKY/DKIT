@@ -169,7 +169,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (character.IsEquipped(uid))
                 SetAction(_localization.Get(RoguelikeTextKeys.COMMON_TAKE_OFF), _equipmentRules.CanTakeOff(character, uid), () => _equipmentLogic.TryTakeOff(_characterId, uid));
             else if (_describer.Find(item.ItemId)?.SlotCount > 0)
-                SetAction(_localization.Get(RoguelikeTextKeys.COMMON_EQUIP), _equipmentRules.FindSlots(character, uid) != null, () => _equipmentLogic.TryEquip(_characterId, uid));
+                SetAction(_localization.Get(RoguelikeTextKeys.COMMON_EQUIP), _equipmentRules.FindSlots(character, uid) != null, () => _equipmentLogic.TryEquip(_characterId, uid),
+                    _equipmentRules.HasSlotsFor(character, item.ItemId) ? RoguelikeTextKeys.COMMON_BACKPACK_FULL : RoguelikeTextKeys.COMMON_NO_SLOT);
 
             MoveTitle = _localization.Get(RoguelikeTextKeys.OUTFIT_STORE);
             CanMove = _stashLogic.CanStore(profile, item.ItemId);
@@ -178,13 +179,13 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 SelectedText += " " + _localization.Get(RoguelikeTextKeys.OUTFIT_STASH_FULL);
         }
 
-        private void SetAction(string title, bool canAct, Action action)
+        private void SetAction(string title, bool canAct, Action action, string refusalKey = RoguelikeTextKeys.COMMON_BACKPACK_FULL)
         {
             ActionTitle = title;
             CanAct = canAct;
             _action = action;
             if (!canAct)
-                SelectedText += " " + _localization.Get(RoguelikeTextKeys.COMMON_BACKPACK_FULL);
+                SelectedText += " " + _localization.Get(refusalKey);
         }
 
         // The stored thing is not selected any more: the same button deletes things of the common inventory,

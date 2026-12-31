@@ -155,16 +155,17 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (character.IsEquipped(item.Uid))
                 SetAction(RoguelikeHeroCommand.TakeOff, _localization.Get(RoguelikeTextKeys.COMMON_TAKE_OFF), _heroLogic.CanTakeOff(item.Uid));
             else if (definition != null && definition.SlotCount > 0)
-                SetAction(RoguelikeHeroCommand.Equip, _localization.Get(RoguelikeTextKeys.COMMON_EQUIP), _heroLogic.CanEquip(item.Uid));
+                SetAction(RoguelikeHeroCommand.Equip, _localization.Get(RoguelikeTextKeys.COMMON_EQUIP), _heroLogic.CanEquip(item.Uid),
+                    _heroLogic.HasSlotsFor(item.ItemId) ? RoguelikeTextKeys.COMMON_BACKPACK_FULL : RoguelikeTextKeys.COMMON_NO_SLOT);
         }
 
-        private void SetAction(RoguelikeHeroCommand command, string title, bool canAct)
+        private void SetAction(RoguelikeHeroCommand command, string title, bool canAct, string refusalKey = RoguelikeTextKeys.COMMON_BACKPACK_FULL)
         {
             _command = command;
             ActionTitle = title;
             CanAct = canAct;
             if (!canAct)
-                SelectedText += " " + _localization.Get(RoguelikeTextKeys.COMMON_BACKPACK_FULL);
+                SelectedText += " " + _localization.Get(refusalKey);
         }
 
         private RoguelikeItemInfo CreateInfo(RoguelikeItemState item, string caption)

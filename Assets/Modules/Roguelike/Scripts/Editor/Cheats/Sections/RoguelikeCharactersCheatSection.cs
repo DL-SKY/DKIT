@@ -54,8 +54,12 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
             DrawSectionHeader(character.RaceId + " " + character.ClassId + ", level " + character.Level + (isInRaid ? ", in the raid" : ""));
             EditorGUI.indentLevel++;
             DrawStats(character, isInRaid ? stateManager.State.Raid.Hero?.Health : null);
-            foreach (RoguelikeItemState item in character.Items.ToList())
-                DrawItem(character, item);
+            // In a raid equipping takes a turn, so it is done from the raid inventory.
+            using (new EditorGUI.DisabledScope(isInRaid))
+            {
+                foreach (RoguelikeItemState item in character.Items.ToList())
+                    DrawItem(character, item);
+            }
 
             EditorGUI.indentLevel--;
         }

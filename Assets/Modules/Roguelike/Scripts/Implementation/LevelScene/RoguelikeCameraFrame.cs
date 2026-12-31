@@ -17,7 +17,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
 
         // The angle in the settings is for this window. A narrower one keeps the side view, otherwise enemies
         // on neighbour lines go out of the frame. It shows more of the floor and the ceiling instead.
-        private const float DESIGN_ASPECT = 0.9f;
+        private const float DESIGN_ASPECT = RoguelikeHandsView.DESIGN_ASPECT;
         private const float BACKDROP_DEPTH_OFFSET = -1f;
 
         private Camera _camera;

@@ -7,8 +7,12 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
     public sealed class RoguelikeLoadViewModel : ViewModelBase
     {
         public const string ON_CHANGE_PROGRESS = "ON_CHANGE_PROGRESS";
+        public const string ON_CHANGE_ERROR = "ON_CHANGE_ERROR";
 
         public float Progress { get; private set; }
+
+        /// <summary>Why the loading has stopped for good. Null while it goes on.</summary>
+        public string ErrorText { get; private set; }
 
         private IProgressable _progressableHolder;
 
@@ -17,6 +21,12 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _progressableHolder = progressableHolder;
             Progress = 0.0f;
             Subscribe();
+        }
+
+        public void ShowError(string text)
+        {
+            ErrorText = text;
+            SendOnChange(ON_CHANGE_ERROR);
         }
 
         protected override Options CreateOptions()

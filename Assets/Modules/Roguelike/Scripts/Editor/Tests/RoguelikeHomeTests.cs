@@ -1,11 +1,15 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Initialization;
 using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
+using Modules.Windows.Scripts.Components;
 using Modules.Windows.Scripts.Implementation.Roguelike;
 using NUnit.Framework;
 using UnityEngine;
@@ -18,6 +22,8 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
     /// </summary>
     public sealed class RoguelikeHomeTests
     {
+        private const float TIMER_SECONDS = 3f;
+
         private static readonly string[] HALL =
         {
             "#####",
@@ -32,6 +38,8 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         private RoguelikeStashLogic _stashLogic;
         private RoguelikeHeroLogic _heroLogic;
         private RoguelikeRaidTravel _travel;
+        private Func<float> _oldTapClock;
+        private float _tapTime;
 
         private RoguelikeProfile Profile => _stateManager.State;
 
@@ -40,8 +48,18 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         {
             _definitions = new RoguelikeDefinitionsManager();
             _definitions.Init();
+            _definitions.Rules.ButtonTimerMs = (int)(TIMER_SECONDS * 1000);
             _saves = new RoguelikeMemorySaveManager();
+            _oldTapClock = ButtonTimer.Now;
+            ButtonTimer.Now = () => _tapTime;
+            _tapTime = 0;
             LoadGame();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            ButtonTimer.Now = _oldTapClock;
         }
 
         [Test]
@@ -71,6 +89,82 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.IsTrue(_hiring.TryPrepareCandidates());
             Assert.IsEmpty(Profile.Candidates);
             Assert.IsFalse(_hiring.CanHire());
+        }
+
+        [Test]
+        public void QuickTapsHireACandidateAndDoNotDismissHim()
+        {
+            MainMenuViewModel menu = OpenMenu();
+            string id = SelectCandidate(menu);
+            TapStaffQuickly(menu);
+
+            Assert.AreEqual(id, Profile.Characters.Single().Id);
+
+            // After a pause the button works as usual.
+            _tapTime += TIMER_SECONDS;
+            menu.ChangeStaff();
+            Assert.AreEqual(1, Profile.Characters.Count);
+            menu.ChangeStaff();
+            Assert.IsEmpty(Profile.Characters);
+            menu.Dispose();
+        }
+
+        [Test]
+        public void QuickTapsDismissOnlyOneCharacter()
+        {
+            AddWarrior();
+            RoguelikeCharacterState other = AddWarrior();
+            MainMenuViewModel menu = OpenMenu();
+            menu.Select(Profile.Characters[0].Id);
+            TapStaffQuickly(menu);
+
+            Assert.AreEqual(other.Id, Profile.Characters.Single().Id);
+            menu.Dispose();
+        }
+
+        [Test]
+        public void QuickTapsReturnAHeroOfABrokenRaidAndDoNotDismissHim()
+        {
+            RoguelikeCharacterState hero = AddWarrior();
+            StartRaid(hero);
+            RoguelikeGameplayLauncher launcher = new RoguelikeGameplayLauncher();
+            MainMenuViewModel menu = OpenMenu(launcher);
+            RaiseFailed(launcher);
+            TapStaffQuickly(menu);
+
+            Assert.IsNull(Profile.Raid);
+            Assert.AreEqual(hero.Id, Profile.Characters.Single().Id);
+            menu.Dispose();
+        }
+
+        [Test]
+        public void FailedStartOfARaidIsExplainedUntilTheNextAction()
+        {
+            string text = RoguelikeTestLevels.CreateLocalization(_definitions).Get(RoguelikeTextKeys.MENU_RAID_NOT_STARTED);
+            RoguelikeCharacterState warrior = AddWarrior();
+            RoguelikeGameplayLauncher launcher = new RoguelikeGameplayLauncher();
+            MainMenuViewModel menu = OpenMenu(launcher);
+            StringAssert.DoesNotContain(text, menu.SelectedText);
+
+            RaiseFailed(launcher);
+            StringAssert.Contains(text, menu.SelectedText);
+            Assert.IsTrue(menu.CanPlay);
+
+            menu.Select(warrior.Id);
+            StringAssert.DoesNotContain(text, menu.SelectedText);
+            menu.Dispose();
+        }
+
+        [Test]
+        public void AnotherCandidateIsHiredWithoutAPause()
+        {
+            MainMenuViewModel menu = OpenMenu();
+            SelectCandidate(menu);
+            menu.ChangeStaff();
+            SelectCandidate(menu);
+            menu.ChangeStaff();
+            Assert.AreEqual(2, Profile.Characters.Count);
+            menu.Dispose();
         }
 
         [Test]
@@ -122,6 +216,27 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.AreEqual(sword, Profile.Stash.Items.Single().Uid);
             Assert.IsNull(outfit.SelectedUid);
             Assert.IsFalse(outfit.CanMove);
+        }
+
+        [Test]
+        public void ThingThatCannotBePutOnTellsWhy()
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            RoguelikeItemState great = Create("GreatSword");
+            warrior.Items.Add(great);
+            while (warrior.Items.Count < 20)
+                warrior.Items.Add(Create("LongSword"));
+
+            RoguelikeOutfitViewModel outfit = OpenOutfit(warrior);
+            outfit.Select(great.Uid);
+            Assert.IsFalse(outfit.CanAct);
+            StringAssert.EndsWith("В рюкзаке нет места.", outfit.SelectedText);
+
+            _definitions.Races["Human"].Slots.RemoveAll(slot => slot.Id == "LeftHand");
+            warrior.Items.RemoveAll(item => item != great && !warrior.IsEquipped(item.Uid));
+            outfit.Select(great.Uid);
+            Assert.IsFalse(outfit.CanAct);
+            StringAssert.EndsWith("Эту вещь некуда надеть.", outfit.SelectedText);
         }
 
         [Test]
@@ -201,10 +316,15 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeCharacterState warrior = AddWarrior();
             StartRaid(warrior);
             FillStash(1);
-            LogAssert.Expect(LogType.Warning, new Regex("at home"));
-            LogAssert.Expect(LogType.Warning, new Regex("at home"));
+            string sword = warrior.Equipment["RightHand"];
+            for (int i = 0; i < 4; i++)
+                LogAssert.Expect(LogType.Warning, new Regex("at home"));
+
             Assert.IsFalse(_stateManager.StoreItem(_stashLogic, warrior.Id, warrior.Items[0].Uid));
             Assert.IsFalse(_stateManager.TakeItem(_stashLogic, warrior.Id, Profile.Stash.Items[0].Uid));
+            Assert.IsFalse(_stateManager.EquipItem(warrior.Id, sword, new[] { "LeftHand" }));
+            Assert.IsFalse(_stateManager.TakeOffItem(warrior.Id, sword));
+            Assert.AreEqual(sword, warrior.Equipment["RightHand"]);
             Assert.IsFalse(_hiring.CanDismiss(warrior.Id));
         }
 
@@ -252,6 +372,46 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.IsNull(Profile.Candidates);
             Hire();
             Assert.AreEqual(1, Profile.Characters.Count);
+        }
+
+        private void TapStaffQuickly(MainMenuViewModel menu)
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                menu.ChangeStaff();
+                _tapTime += 0.2f;
+            }
+        }
+
+        private MainMenuViewModel OpenMenu(RoguelikeGameplayLauncher launcher = null)
+        {
+            RoguelikeLocalization localization = RoguelikeTestLevels.CreateLocalization(_definitions);
+            return new MainMenuViewModel(
+                launcher ?? new RoguelikeGameplayLauncher(),
+                _stateManager,
+                _hiring,
+                new RoguelikeRaidPreparation(_stateManager, null),
+                new RoguelikeCharacterCalculator(_definitions),
+                _definitions,
+                new RoguelikeItemDescriber(_definitions, localization),
+                localization,
+                null,
+                null);
+        }
+
+        // The real one loads a scene.
+        private static void RaiseFailed(RoguelikeSceneLauncher launcher)
+        {
+            FieldInfo field = typeof(RoguelikeSceneLauncher).GetField(
+                nameof(RoguelikeSceneLauncher.Failed), BindingFlags.Instance | BindingFlags.NonPublic);
+            ((Action)field.GetValue(launcher)).Invoke();
+        }
+
+        private string SelectCandidate(MainMenuViewModel menu)
+        {
+            string id = Profile.Candidates[0].Id;
+            menu.Select(id);
+            return id;
         }
 
         private RoguelikeOutfitViewModel OpenOutfit(RoguelikeCharacterState character)

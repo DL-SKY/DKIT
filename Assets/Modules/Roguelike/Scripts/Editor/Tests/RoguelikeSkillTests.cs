@@ -167,6 +167,34 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
+        public void SureHitOfASkillDoesNotTakeAwayTheOneAfterMisses()
+        {
+            Start("Mage", HALL, Sleeper(1, 4, 2));
+            Enemy.Health = 1000;
+            _definitions.Skills["FireBolt"].IsSureHit = true;
+            Raid.MissCount = 2;
+            Skill("FireBolt");
+            Assert.AreEqual(2, Raid.MissCount);
+
+            Raid.Cooldowns.Clear();
+            _definitions.Skills["FireBolt"].IsSureHit = false;
+            Skill("FireBolt");
+            Assert.AreEqual(0, Raid.MissCount);
+        }
+
+        [Test]
+        public void EnemiesDoNotBurnAfterTheHeroHasBurntDown()
+        {
+            Start("Mage", HALL, Sleeper(1, 6, 2));
+            Enemy.Statuses.Add(new RoguelikeStatusState { StatusId = "Burning", TurnsLeft = 3 });
+            Raid.Hero.Statuses.Add(new RoguelikeStatusState { StatusId = "Burning", TurnsLeft = 3 });
+            Raid.Hero.Health = 1;
+            CollectionAssert.AreEqual(
+                new[] { RoguelikeTurnEventKind.HeroDamaged, RoguelikeTurnEventKind.HeroDied },
+                Execute(RoguelikeHeroCommand.Wait).Events.Select(turnEvent => turnEvent.Kind));
+        }
+
+        [Test]
         public void FireCanKill()
         {
             Start("Mage", HALL, Sleeper(1, 6, 2));
@@ -200,6 +228,36 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Raid.Cooldowns.Clear();
             Raid.MissCount = 2;
             Assert.IsTrue(Skill("StunningBlow").Events.Exists(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.StatusApplied));
+        }
+
+        [TestCase("BattleStaff", "LongSword")]
+        [TestCase("LongSword", "BattleStaff")]
+        [TestCase("Dagger", "LongSword")]
+        public void SkillTakesTheFirstFittingWeaponOfAllHeldOnes(string rightHand, string leftHand)
+        {
+            Start("Warrior", HALL, Sleeper(1, 2, 2));
+            Hold("RightHand", rightHand);
+            Hold("LeftHand", leftHand);
+            string itemId = rightHand == "BattleStaff" ? leftHand : rightHand;
+            string uid = Hero.Items.Find(item => item.ItemId == itemId).Uid;
+            RoguelikeCharacterStats stats = new RoguelikeCharacterCalculator(_definitions).Calculate(Hero);
+            RoguelikeSkillStats skill = stats.FindSkill("StunningBlow");
+            RoguelikeWeaponStats weapon = stats.FindWeapon(uid);
+            Assert.IsTrue(skill.IsWeaponRight);
+            Assert.AreEqual(weapon.AttackBonus, skill.AttackBonus);
+            Assert.AreEqual(weapon.Damage, skill.Damage);
+
+            Assert.AreEqual(uid, Skill("StunningBlow").WeaponUid);
+        }
+
+        [Test]
+        public void SkillWithoutAFittingWeaponIsNotAvailable()
+        {
+            Start("Warrior", HALL, Sleeper(1, 2, 2));
+            Hold("RightHand", "BattleStaff");
+            Hold("LeftHand", "BattleStaff");
+            Assert.AreEqual(RoguelikeBlockReason.WrongWeapon, _logic.GetSkills()[0].Reason);
+            Assert.AreEqual(RoguelikeHeroMoveKind.Blocked, Skill("StunningBlow").Move.Kind);
         }
 
         [Test]
@@ -356,8 +414,23 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         {
             Start("Mage", HALL);
             Raid.Cooldowns["FireBolt"] = 3;
-            Assert.IsTrue(_stateManager.EnterLevel(RoguelikeTestLevels.CreateRaid(Hero.Id, new List<RoguelikeEnemyState>(), HALL), null));
+            Descend();
             Assert.AreEqual(2, Raid.GetCooldown("FireBolt"));
+        }
+
+        // Half of the health of the warrior is 16.
+        [TestCase(9, 10, 11)]
+        [TestCase(8, 10, 10)]
+        [TestCase(9, 16, 16)]
+        [TestCase(9, 20, 20)]
+        public void DescentIsATurnForHealingPerks(int turnCount, int health, int expected)
+        {
+            Start("Warrior", HALL);
+            Hero.Perks.Add("Regeneration");
+            Raid.TurnCount = turnCount;
+            Raid.Hero.Health = health;
+            Descend();
+            Assert.AreEqual(expected, Raid.Hero.Health);
         }
 
         [Test]
@@ -393,6 +466,22 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         {
             _stateManager.AddCharacter(new RoguelikeCharacterFactory(_definitions).Create(classId, "Human"));
             Assert.IsTrue(_stateManager.StartRaid(RoguelikeTestLevels.CreateRaid(Hero.Id, enemies.ToList(), rows)));
+        }
+
+        private void Descend()
+        {
+            Assert.IsTrue(_stateManager.EnterLevel(
+                RoguelikeTestLevels.CreateRaid(Hero.Id, new List<RoguelikeEnemyState>(), HALL),
+                new RoguelikeCharacterCalculator(_definitions).Calculate(Hero),
+                null));
+        }
+
+        private void Hold(string slotId, string itemId)
+        {
+            RoguelikeItemState item = new RoguelikeItemState { Uid = RoguelikeItemState.CreateUid(), ItemId = itemId, Count = 1 };
+            Hero.Items.RemoveAll(old => old.Uid == Hero.Equipment.GetValueOrDefault(slotId));
+            Hero.Items.Add(item);
+            Hero.Equipment[slotId] = item.Uid;
         }
 
         private static RoguelikeEnemyState Sleeper(int id, int x, int y)

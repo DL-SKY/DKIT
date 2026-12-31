@@ -12,7 +12,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>The player adds a point to one of the stats.</summary>
         StatChoice = 2,
 
-        /// <summary>A certain perk.</summary>
+        /// <summary>A certain perk. Someone who already has it chooses another one.</summary>
         Perk = 3,
 
         /// <summary>A certain active skill.</summary>

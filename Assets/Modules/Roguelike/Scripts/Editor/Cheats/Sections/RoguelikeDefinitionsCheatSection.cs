@@ -82,7 +82,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
             EditorGUI.indentLevel++;
             EditorGUILayout.LabelField("field of view " + settings.FieldOfView);
             EditorGUILayout.LabelField("look to the sides " + settings.LookYawLimit + ", up and down " + settings.LookPitchLimit);
-            EditorGUILayout.LabelField("look per screen width " + settings.LookDegreesPerScreenWidth + ", return seconds " + settings.LookReturnSeconds);
+            EditorGUILayout.LabelField("look per screen width " + settings.LookDegreesPerScreenWidth + ", return ms " + settings.LookReturnMs);
             EditorGUI.indentLevel--;
         }
 

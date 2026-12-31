@@ -52,6 +52,40 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
+        public void BrokenFileIsKeptAsideAndDoesNotReplaceTheBackup()
+        {
+            Save("first");
+            Save("second");
+            File.WriteAllText(_path, "not json");
+            File.WriteAllText(_path + RoguelikeSaveManager.CORRUPT_EXTENSION, "older");
+
+            LogAssert.Expect(LogType.Error, new Regex("is not readable"));
+            Assert.AreEqual("first", Load());
+            Assert.AreEqual("not json", File.ReadAllText(_path + RoguelikeSaveManager.CORRUPT_EXTENSION));
+
+            // The backup is good before the next save and after it.
+            Assert.AreEqual("first", Load());
+            Save("third");
+            Assert.AreEqual("third", Load());
+            File.Delete(_path);
+            Assert.AreEqual("first", Load());
+        }
+
+        [Test]
+        public void BrokenFileIsKeptAsideWhenTheNewerOneIsUsed()
+        {
+            Save("first");
+            Save("second");
+            File.Move(_path, _path + RoguelikeSaveManager.TEMP_EXTENSION);
+            File.WriteAllText(_path, "not json");
+
+            LogAssert.Expect(LogType.Error, new Regex("is not readable"));
+            Assert.AreEqual("second", Load());
+            Assert.AreEqual("second", Load());
+            Assert.AreEqual("not json", File.ReadAllText(_path + RoguelikeSaveManager.CORRUPT_EXTENSION));
+        }
+
+        [Test]
         public void NewerFileIsUsedWhenTheWriteStoppedBeforeTheLastStep()
         {
             Save("first");

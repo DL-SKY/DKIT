@@ -245,8 +245,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         private void Interact(Vector2 screenPoint)
         {
-            // The look works on the whole screen, but a miss between the buttons must not spend a turn.
-            if (Camera.main != null && Camera.main.pixelRect.Contains(screenPoint))
+            // The look works on the whole screen, but a miss between the buttons must not spend a turn. Neither must a finger lifted over the open map.
+            if (!_mapPanel.activeSelf && Camera.main != null && Camera.main.pixelRect.Contains(screenPoint))
                 _viewModel.Interact(screenPoint);
         }
 

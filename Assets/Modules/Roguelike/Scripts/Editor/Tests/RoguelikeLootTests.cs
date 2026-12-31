@@ -291,6 +291,41 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             CollectionAssert.DoesNotContain(_logic.FindReward().Options, perk);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CertainPerkIsNotGivenTwice(bool hasPerk)
+        {
+            Start("Warrior");
+            RoguelikeClassLevelDef level = _definitions.Classes["Warrior"].Levels[0];
+            level.Reward = RoguelikeRewardKind.Perk;
+            level.RewardId = "Toughness";
+            if (hasPerk)
+                Hero.Perks.Add("Toughness");
+
+            Hero.Experience = level.Experience;
+            Execute(RoguelikeHeroCommand.Wait);
+            CollectionAssert.AreEqual(new[] { "Toughness" }, Hero.Perks);
+            Assert.AreEqual(hasPerk, _logic.FindReward() != null);
+            if (hasPerk)
+                CollectionAssert.DoesNotContain(_logic.FindReward().Options, "Toughness");
+        }
+
+        [Test]
+        public void CertainPerkLeavesTheChoiceThatIsWaiting()
+        {
+            Start("Warrior");
+            RoguelikeClassLevelDef level = _definitions.Classes["Warrior"].Levels[0];
+            level.Reward = RoguelikeRewardKind.Perk;
+            level.RewardId = "Toughness";
+            Hero.Rewards.Add(new RoguelikeRewardState { Level = 1, Kind = RoguelikeRewardKind.PerkChoice, Options = new List<string> { "Toughness" } });
+            Hero.Experience = level.Experience;
+            Execute(RoguelikeHeroCommand.Wait);
+
+            CollectionAssert.AreEqual(new[] { "Toughness" }, Hero.Perks);
+            CollectionAssert.IsNotEmpty(_logic.FindReward().Options);
+            CollectionAssert.DoesNotContain(_logic.FindReward().Options, "Toughness");
+        }
+
         [Test]
         public void ChoiceWaitsForTheEndOfAChase()
         {

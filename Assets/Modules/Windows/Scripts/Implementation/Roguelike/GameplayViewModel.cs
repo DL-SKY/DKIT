@@ -42,8 +42,14 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private Action _delayedInfo;
         private bool _isLeaveAsked;
 
+        // Calculated after every change, but not during a turn: the search for enemies in sight is too slow for every frame.
+        private bool _canChooseReward;
+
         // The last turn takes a dead hero out of the profile, but the screen still shows the name and the items.
         private RoguelikeCharacterState _character;
+
+        // The 3D window gets a finger lifted over another window or over the loader of the menu. Nothing may change in the raid behind them.
+        private bool IsCovered => _isWindowOpen || _mainMenuLauncher.IsLaunching;
 
         public int TurnCount { get; private set; }
 
@@ -141,20 +147,27 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _localization = localization;
             _windowsManager = windowsManager;
             _viewModelFactory = viewModelFactory;
-            _presenter.Changed += UpdateFromState;
-            _presenter.TurnEventStarted += ShowEvent;
             Health = _stateManager.State?.Raid?.Hero?.Health ?? 0;
             UpdateFromState();
+            // Last: nobody disposes a model whose constructor has failed.
+            _presenter.Changed += UpdateFromState;
+            _presenter.TurnEventStarted += ShowEvent;
         }
 
         public void Send(RoguelikeHeroCommand command)
         {
+            if (IsCovered)
+                return;
+
             _usedItemUid = null;
             _presenter.SendCommand(new RoguelikeHeroAction(command, GetTargetId()));
         }
 
         public void UseSkill(string id)
         {
+            if (IsCovered)
+                return;
+
             _usedItemUid = null;
             _presenter.SendCommand(new RoguelikeHeroAction(RoguelikeHeroCommand.UseSkill, GetTargetId(), id));
         }
@@ -162,7 +175,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         /// <summary>The button of a worn item.</summary>
         public void UseItem(string uid)
         {
-            if (!_heroLogic.TryCreateActivation(uid, GetTargetId(), out RoguelikeHeroAction action))
+            if (IsCovered || !_heroLogic.TryCreateActivation(uid, GetTargetId(), out RoguelikeHeroAction action))
                 return;
 
             // A second tap during the turn must not guard once more.
@@ -294,7 +307,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 chest.Init(_presenter.ChestItems);
                 OpenWindow<RoguelikeChestView, RoguelikeChestViewModel>(RoguelikeChestView.Path, chest);
             }
-            else if (_heroLogic.CanChooseReward())
+            else if (_canChooseReward)
             {
                 OpenWindow<RoguelikeRewardView, RoguelikeRewardViewModel>(
                     RoguelikeRewardView.Path, _viewModelFactory.Create<RoguelikeRewardViewModel>());
@@ -309,7 +322,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         private bool CanOpenWindow()
         {
-            return !_presenter.IsTurnPlaying && !IsRaidOver && !_isWindowOpen && !_mainMenuLauncher.IsLaunching;
+            return !_presenter.IsTurnPlaying && !IsRaidOver && !IsCovered;
         }
 
         private void OpenWindow<TView, TModel>(string path, TModel model)
@@ -341,13 +354,14 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         /// <summary>A tap on the 3D window.</summary>
         public void Interact(Vector2 screenPoint)
         {
-            _presenter.Interact(screenPoint);
+            if (!IsCovered)
+                _presenter.Interact(screenPoint);
         }
 
         /// <summary>Goes down, or home from the last level.</summary>
         public void Descend()
         {
-            if (_presenter.IsTurnPlaying)
+            if (_presenter.IsTurnPlaying || IsCovered)
                 return;
 
             if (_travel.CanLeave())
@@ -357,7 +371,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             else if (_travel.TryDescend())
             {
                 Message = string.Empty;
-                _presenter.TryShow();
+                // The hero is already on the new level in the profile, but the screen has the old one or a half-built new one.
+                if (!_presenter.TryShow())
+                    ReturnToMenu();
             }
             else if (_travel.IsAtDescent())
             {
@@ -429,6 +445,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     Target = _heroLogic.TryGetTarget(out RoguelikeTarget target, _presenter.ChosenEnemyId) ? target : (RoguelikeTarget?)null;
 
                 _isLeaveAsked = false;
+                _canChooseReward = _heroLogic.CanChooseReward();
                 DescentTitle = _travel.CanLeave() ? _localization.Get(RoguelikeTextKeys.RAID_LEAVE)
                     : _travel.IsAtDescent() ? _localization.Get(RoguelikeTextKeys.RAID_DESCEND)
                     : null;

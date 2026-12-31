@@ -201,6 +201,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             return character != null && !character.IsEquipped(itemUid) && _equipmentRules.FindSlots(character, itemUid) != null;
         }
 
+        /// <summary>See <see cref="RoguelikeEquipmentRules.HasSlotsFor"/>.</summary>
+        public bool HasSlotsFor(string itemId)
+        {
+            return _equipmentRules.HasSlotsFor(FindCharacter(), itemId);
+        }
+
         public bool CanTakeOff(string itemUid)
         {
             RoguelikeCharacterState character = FindCharacter();

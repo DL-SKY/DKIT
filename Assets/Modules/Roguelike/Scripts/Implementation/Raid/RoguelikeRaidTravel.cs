@@ -12,9 +12,6 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
     /// </summary>
     public sealed class RoguelikeRaidTravel
     {
-        // A seed may give no level at all, the next one almost always does.
-        private const int CREATE_ATTEMPTS = 5;
-
         private readonly RoguelikeStateManager _stateManager;
         private readonly RoguelikeRaidLevelFactory _levelFactory;
         private readonly RoguelikeLevelMapCache _maps;
@@ -64,15 +61,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
             RoguelikeRaidState raid = _stateManager.State.Raid;
             RoguelikeRandom random = RoguelikeRandom.FromState(raid.RandomState);
-            int luck = _calculator.Calculate(_stateManager.State.FindCharacter(raid.CharacterId))?.Stats.Luck ?? 0;
-            for (int i = 0; i < CREATE_ATTEMPTS; i++)
-            {
-                RoguelikeRaidState next = _levelFactory.Create(raid.RaidId, raid.Depth + 1, random.Next(int.MaxValue), random, luck);
-                if (next != null)
-                    return _stateManager.EnterLevel(next, CreateChoice(false));
-            }
+            RoguelikeCharacterStats stats = _calculator.Calculate(_stateManager.State.FindCharacter(raid.CharacterId));
+            if (stats == null)
+                return false;
 
-            return false;
+            RoguelikeRaidState next = _levelFactory.CreateWithAnySeed(
+                raid.RaidId, raid.Depth + 1, random.Next(int.MaxValue), random, stats.Stats.Luck);
+            return next != null && _stateManager.EnterLevel(next, stats, CreateChoice(false));
         }
 
         /// <summary>Ends the raid. The hero keeps everything. It takes no turn, so enemies nearby do not matter.</summary>

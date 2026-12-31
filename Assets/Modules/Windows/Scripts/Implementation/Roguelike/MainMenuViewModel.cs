@@ -7,6 +7,7 @@ using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Modules.Windows.Scripts.Base;
+using Modules.Windows.Scripts.Components;
 using Modules.Windows.Scripts.Managers;
 using Modules.Windows.Scripts.Settings;
 using UnityEngine;
@@ -56,6 +57,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         public bool CanChangeStaff { get; private set; }
 
+        /// <summary>Runs after the staff button has done something.</summary>
+        public ButtonTimer StaffTimer { get; }
+
         private RoguelikeProfile Profile => _stateManager.State;
         private bool IsCandidateSelected => Profile.FindCandidate(SelectedId) != null;
 
@@ -81,10 +85,12 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _localization = localization;
             _windowsManager = windowsManager;
             _viewModelFactory = viewModelFactory;
-            _gameplayLauncher.Failed += OnLaunchFailed;
-            _localization.LanguageChanged += OnLanguageChanged;
+            StaffTimer = new ButtonTimer(_definitions.Rules.ButtonTimerMs);
             _hiring.TryPrepareCandidates();
             Update();
+            // Last: nobody disposes a model whose constructor has failed.
+            _gameplayLauncher.Failed += OnLaunchFailed;
+            _localization.LanguageChanged += OnLanguageChanged;
         }
 
         public void Select(string id)
@@ -93,6 +99,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 return;
 
             SelectedId = id;
+            _isLaunchFailed = false;
+            StaffTimer.Stop();
             Refresh();
         }
 
@@ -105,6 +113,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (IsCandidateSelected && !_hiring.TryHire(SelectedId))
                 return;
 
+            _isLaunchFailed = false;
             Refresh();
             _gameplayLauncher.Launch(this, SelectedId);
         }
@@ -131,7 +140,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         public void ChangeStaff()
         {
-            if (!CanChangeStaff || _gameplayLauncher.IsLaunching)
+            if (!CanChangeStaff || _gameplayLauncher.IsLaunching || StaffTimer.IsRunning)
                 return;
 
             if (IsCandidateSelected && !_preparation.CanContinue())
@@ -149,7 +158,6 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             else if (_preparation.CanContinue())
             {
                 // The raid is broken by a mistake of the game, so the hero keeps everything.
-                _isLaunchFailed = false;
                 _stateManager.FinishRaid(null);
                 _hiring.TryPrepareCandidates();
             }
@@ -158,6 +166,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 _hiring.TryDismiss(SelectedId);
             }
 
+            // Now the same button may let a hired, a returned or the next character go, and quick taps would do it.
+            StaffTimer.Start();
+            _isLaunchFailed = false;
             Refresh();
         }
 
@@ -239,6 +250,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 SelectedText += "\n" + _localization.Get(RoguelikeTextKeys.MENU_RAID_BROKEN);
                 return;
             }
+
+            if (_isLaunchFailed && selected != null)
+                SelectedText += "\n" + _localization.Get(RoguelikeTextKeys.MENU_RAID_NOT_STARTED);
 
             if (isRaid || selected == null || CanChangeStaff)
                 return;

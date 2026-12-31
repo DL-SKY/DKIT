@@ -120,6 +120,12 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (rules.CharacterSlots < 1 || rules.CandidateCount < 1 || rules.StashSize < 1)
                 issues.Add("Rules CharacterSlots, CandidateCount and StashSize must be at least 1.");
 
+            if (rules.ButtonTimerMs < 0)
+                issues.Add("Rules ButtonTimerMs must not be negative.");
+
+            if (rules.LongPressMs <= 0)
+                issues.Add("Rules LongPressMs must be greater than zero.");
+
             RoguelikeCharactersValidation.CheckAttack(rules.Unarmed, "Rules Unarmed: ", issues);
         }
 
@@ -142,8 +148,8 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (camera.LookDegreesPerScreenWidth <= 0f)
                 issues.Add("Camera settings LookDegreesPerScreenWidth must be greater than zero.");
 
-            if (camera.LookReturnSeconds < 0f)
-                issues.Add("Camera settings LookReturnSeconds must not be negative.");
+            if (camera.LookReturnMs < 0)
+                issues.Add("Camera settings LookReturnMs must not be negative.");
         }
     }
 }

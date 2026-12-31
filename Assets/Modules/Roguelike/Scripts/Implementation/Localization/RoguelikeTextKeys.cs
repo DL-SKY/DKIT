@@ -14,7 +14,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string COMMON_EQUIP = "common.equip";
         public const string COMMON_TAKE_OFF = "common.take_off";
         public const string COMMON_BACKPACK_FULL = "common.backpack_full";
+        public const string COMMON_NO_SLOT = "common.no_slot";
         public const string COMMON_STATS = "common.stats";
+
+        public const string LOAD_FAILED = "load.failed";
 
         public const string STAT_STRENGTH = "stat.strength.name";
         public const string STAT_DEXTERITY = "stat.dexterity.name";
@@ -184,6 +187,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string MENU_DISMISS = "menu.dismiss";
         public const string MENU_RETURN_HOME = "menu.return_home";
         public const string MENU_RAID_BROKEN = "menu.raid_broken";
+        public const string MENU_RAID_NOT_STARTED = "menu.raid_not_started";
         public const string MENU_NO_PLACES = "menu.no_places";
         public const string MENU_STASH_SMALL = "menu.stash_small";
         public const string MENU_BROKEN = "menu.broken";

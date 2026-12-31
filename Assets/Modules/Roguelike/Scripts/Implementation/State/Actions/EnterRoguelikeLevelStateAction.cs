@@ -1,3 +1,4 @@
+using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.State.Scripts.Actions.Core;
 using Modules.State.Scripts.Actions.Models;
@@ -5,20 +6,23 @@ using Modules.State.Scripts.Actions.Models;
 namespace Modules.Roguelike.Scripts.Implementation.State.Actions
 {
     /// <summary>
-    /// Moves the hero of the raid to another level. It takes one turn. The hero keeps the health and everything else.
+    /// Moves the hero of the raid to another level. It takes one turn: cooldowns get shorter and perks heal. The hero keeps everything.
     /// </summary>
     public sealed class EnterRoguelikeLevelStateAction : StateActionBase<RoguelikeProfile>
     {
         private readonly RoguelikeRaidState _next;
+        private readonly RoguelikeCharacterStats _stats;
         private readonly RoguelikeRaidChoice _choice;
 
         public override StateChangeSource Source => StateChangeSource.Profile;
 
         /// <param name="next">Made by <see cref="RoguelikeRaidLevelFactory"/>.</param>
+        /// <param name="stats">Current numbers of the hero.</param>
         /// <param name="choice">For the statistics.</param>
-        public EnterRoguelikeLevelStateAction(RoguelikeRaidState next, RoguelikeRaidChoice choice)
+        public EnterRoguelikeLevelStateAction(RoguelikeRaidState next, RoguelikeCharacterStats stats, RoguelikeRaidChoice choice)
         {
             _next = next;
+            _stats = stats;
             _choice = choice;
         }
 
@@ -26,6 +30,9 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
         {
             if (state.Raid?.Hero == null)
                 return StateActionValidationResult.Fail("There is no raid to go on.");
+
+            if (_stats == null)
+                return StateActionValidationResult.Fail("The class or the race of the hero is lost.");
 
             return _next?.Hero != null && _next.Enemies != null && RoguelikeLevelStateMapper.IsUsable(_next.Level)
                 ? StateActionValidationResult.Ok
@@ -45,6 +52,7 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
             raid.Hero.Cell = _next.Hero.Cell;
             raid.Hero.Facing = _next.Hero.Facing;
             raid.TurnCount++;
+            raid.Hero.Health += RoguelikeTurnLogic.GetPerkHealing(raid, _stats);
             RoguelikeTurnLogic.TickCooldowns(raid);
         }
     }

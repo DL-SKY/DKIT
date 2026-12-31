@@ -76,7 +76,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                     _attackLogic.Attack(context, weapon, move.TargetId);
                     break;
                 case RoguelikeHeroMoveKind.UseSkill:
-                    turn.WeaponUid = hasMoved ? null : context.Stats.Weapons[0].ItemUid;
+                    turn.WeaponUid = hasMoved ? null : context.Stats.FindSkill(move.SkillId).WeaponUid;
                     _attackLogic.UseSkill(context, move.SkillId, move.TargetId);
                     break;
                 case RoguelikeHeroMoveKind.Wait:
@@ -132,21 +132,26 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         // The hero is alive.
         private void EndTurn(RoguelikeTurnContext context, RoguelikeTurn turn, bool hasMoved)
         {
-            foreach (RoguelikePerkDef perk in context.Stats.Perks)
-            {
-                if (perk.HealEvery > 0 && context.Raid.TurnCount % perk.HealEvery == 0)
-                    context.HealHero(perk.HealAmount, GetHealLimit(context.Stats, perk));
-            }
-
+            context.HealHero(GetPerkHealing(context.Raid, context.Stats), context.Stats.MaxHealth);
             turn.ChestItems = _itemLogic.CollectFromCell(context, hasMoved);
             if (_rewardLogic.TryLevelUp(context.Raid, context.Character, context.Random))
                 context.Events.Add(new RoguelikeTurnEvent(
                     RoguelikeTurnEventKind.LevelUp, 0, context.Character.Level, healthLeft: context.Raid.Hero.Health));
         }
 
-        private static int GetHealLimit(RoguelikeCharacterStats stats, RoguelikePerkDef perk)
+        /// <summary>
+        /// Health that perks give at the end of the current turn. In the descent, which is a turn too, only this and cooldowns work.
+        /// </summary>
+        public static int GetPerkHealing(RoguelikeRaidState raid, RoguelikeCharacterStats stats)
         {
-            return stats.MaxHealth * perk.HealLimit / 100;
+            int health = raid.Hero.Health;
+            foreach (RoguelikePerkDef perk in stats.Perks)
+            {
+                if (perk.HealEvery > 0 && raid.TurnCount % perk.HealEvery == 0)
+                    health = Mathf.Max(health, Mathf.Min(health + perk.HealAmount, stats.MaxHealth * perk.HealLimit / 100));
+            }
+
+            return health - raid.Hero.Health;
         }
 
         private void OnEnemyDied(RoguelikeTurnContext context, RoguelikeEnemyState enemy)
@@ -280,6 +285,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         private void TickStatuses(RoguelikeTurnContext context)
         {
             TickStatuses(context, context.Raid.Hero, (damage, statusId) => context.DamageHero(0, damage, false, statusId));
+            // The raid is over, as after a deadly strike of an enemy.
+            if (context.Raid.Hero.Health <= 0)
+                return;
+
             // The dead leave the list.
             foreach (RoguelikeEnemyState enemy in new List<RoguelikeEnemyState>(context.Raid.Enemies))
                 TickStatuses(context, enemy, (damage, statusId) => context.DamageEnemy(enemy, damage, false, statusId));
