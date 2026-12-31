@@ -461,6 +461,10 @@ PERKS = {
     'ElfBlood': lambda: icon(lambda d: leaf(d, [(5, 28), (5, 15), (13, 5), (28, 2), (26, 15), (17, 25)], RUNE), lambda d: d.polygon(star(22, 23, 7, 2, 4), fill=HOLY['light'])),
     'TenguBlood': lambda: icon(lambda d: (d.polygon([(5, 29), (6, 17), (14, 6), (27, 2), (26, 13), (18, 23), (9, 26)], fill=NIGHT['base']), d.polygon([(6, 17), (14, 6), (27, 2), (9, 24)], fill=NIGHT['light']),
                                           d.line((4, 30, 24, 6), fill=BONE['base']), d.line((20, 20, 17, 17), fill=NIGHT['dark']))),
+    'DwarfBlood': lambda: icon(lambda d: (d.polygon([(1, 8), (9, 6), (29, 6), (29, 13), (21, 17), (21, 21), (26, 24), (26, 28), (6, 28), (6, 24), (11, 21), (11, 16), (5, 13)], fill=IRON['base']),
+                                          d.polygon([(1, 8), (9, 6), (29, 6), (29, 8), (4, 9)], fill=IRON['light']),
+                                          d.polygon([(21, 17), (21, 21), (26, 24), (26, 28), (19, 28), (17, 21), (17, 17)], fill=IRON['shade'])),
+                               lambda d: d.rectangle((12, 9, 23, 12), fill=GOLD['base'])),
     'DragonBlood': lambda: icon(*[lambda d, x=x, y=y: (d.polygon([(x, y), (x + 5, y - 3), (x + 10, y), (x + 10, y + 7), (x + 5, y + 12), (x, y + 7)], fill=BLOOD['base']),
                                        d.polygon([(x, y), (x + 5, y - 3), (x + 5, y + 12), (x, y + 7)], fill=BLOOD['light'])) for x, y in ((1, 17), (19, 17), (10, 15), (5, 7), (15, 7), (10, 4))]),
 }

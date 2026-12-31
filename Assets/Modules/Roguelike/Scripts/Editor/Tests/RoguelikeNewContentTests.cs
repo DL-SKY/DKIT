@@ -298,6 +298,19 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
+        public void DwarfIsArmoredButSlow()
+        {
+            RoguelikeCharacterCalculator calculator = new RoguelikeCharacterCalculator(_definitions);
+            RoguelikeCharacterFactory factory = new RoguelikeCharacterFactory(_definitions);
+            RoguelikeCharacterStats human = calculator.Calculate(factory.Create("Warrior", "Human"));
+            RoguelikeCharacterStats dwarf = calculator.Calculate(factory.Create("Warrior", "Dwarf"));
+            // The perk gives 2, one is lost with the dexterity.
+            Assert.AreEqual(human.ArmorClass + 1, dwarf.ArmorClass);
+            Assert.AreEqual(human.MaxHealth + 2, dwarf.MaxHealth);
+            Assert.AreEqual(human.Stats.Dexterity - 1, dwarf.Stats.Dexterity);
+        }
+
+        [Test]
         public void MistakesInNewFieldsAreReported()
         {
             _definitions.Skills["Inspire"].SelfStatus = "Lost";

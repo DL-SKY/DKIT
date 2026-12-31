@@ -1,0 +1,52 @@
+{
+  "Name": "race.dwarf.name",
+  "Slots": [
+    {
+      "Id": "RightHand",
+      "Type": "Hand",
+      "Side": "Right"
+    },
+    {
+      "Id": "LeftHand",
+      "Type": "Hand",
+      "Side": "Left"
+    },
+    {
+      "Id": "Body",
+      "Type": "Body"
+    }
+  ],
+  "Perks": [
+    "DwarfBlood"
+  ],
+  "Male": {
+    "Names": [
+      "character_name.borgar",
+      "character_name.hralf",
+      "character_name.torvin",
+      "character_name.skaldi",
+      "character_name.gundar",
+      "character_name.brokk"
+    ],
+    "Portraits": [
+      "Portraits/Roguelike/Dwarf/Male_1",
+      "Portraits/Roguelike/Dwarf/Male_2",
+      "Portraits/Roguelike/Dwarf/Male_3"
+    ]
+  },
+  "Female": {
+    "Names": [
+      "character_name.hilda",
+      "character_name.sigrun",
+      "character_name.bergta",
+      "character_name.astrid",
+      "character_name.greta",
+      "character_name.ingvild"
+    ],
+    "Portraits": [
+      "Portraits/Roguelike/Dwarf/Female_1",
+      "Portraits/Roguelike/Dwarf/Female_2",
+      "Portraits/Roguelike/Dwarf/Female_3"
+    ]
+  }
+}

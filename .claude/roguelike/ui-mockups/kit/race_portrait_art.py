@@ -1,7 +1,7 @@
 """Portraits of mercenaries of the fantasy races, 44x44. Run it to save them right into the game.
 
 The rules are the same as in portrait_art.py: race and sex only, plain clothes, no weapons.
-Gnomes, goblins, orcs and elves look straight ahead, beaks and snouts are turned a little to the left.
+Gnomes, goblins, orcs, elves and dwarves look straight ahead, beaks and snouts are turned a little to the left.
 """
 from kit_art import GOLD, IRON, OUTLINE, new, pen
 from portrait_art import (DEEP, FUR, GAME, GINGER, LAST, LEATHER, LINEN, MOSS, PALE, RAVEN, SILVER, SIZE, STRAW, TAN, TEAL,
@@ -1140,12 +1140,193 @@ def dragon_female_3():
     return image
 
 
+# ---------- Dwarf: a broad low head, a wide nose, thick brows, heavy shoulders ----------
+
+def dwarf_head(image, skin, man=True):
+    ear = [(12, 17), (9, 16), (8, 19), (9, 23), (12, 24)]
+    part(image, (skin['base'], ear), (skin['shade'], [(10, 18), (10, 21)]))
+    part(image, (skin['shade'], mirror(ear)), (skin['dark'], mirror([(10, 18), (10, 21)])))
+    if man:
+        points = [(11, 13), (15, 9), (28, 9), (32, 13), (32, 25), (28, 30), (15, 30), (11, 25)]
+        shade = [(32, 13), (32, 25), (28, 30), (24, 30), (29, 24), (29, 12)]
+    else:
+        points = [(11, 14), (15, 10), (28, 10), (32, 14), (32, 24), (28, 29), (24, 31), (19, 31), (15, 29), (11, 24)]
+        shade = [(32, 14), (32, 24), (28, 29), (24, 31), (24, 29), (29, 24), (29, 13)]
+    part(image, (skin['base'], points), (skin['shade'], shade), (skin['light'], [(15, 12), (21, 12), (21, 13), (14, 13)]))
+
+
+def dwarf_face(d, skin, iris, brow, blush, lashes=False):
+    for x in (14, 26):
+        d.rectangle((x, 18, x + 3, 19), fill='#F6EFE2')
+        inner = x + 2 if x < 22 else x + 1
+        d.line((inner, 18, inner, 19), fill=iris)
+        d.point((inner, 19), fill=OUTLINE)
+        d.line((x, 17, x + 3, 17), fill=OUTLINE)
+        if lashes:
+            d.point((x - 1 if x < 22 else x + 4, 17), fill=OUTLINE)
+    if lashes:
+        stroke(d, brow, (13, 15, 17, 15), (26, 15, 30, 15))
+    else:
+        d.polygon([(12, 14), (18, 15), (18, 16), (12, 16)], fill=brow)
+        d.polygon([(31, 14), (25, 15), (25, 16), (31, 16)], fill=brow)
+    # A wide nose with round nostrils.
+    d.rectangle((20, 17, 23, 21), fill=skin['base'])
+    d.line((20, 17, 20, 21), fill=skin['light'])
+    d.rectangle((18, 21, 25, 23), fill=blush)
+    d.rectangle((19, 20, 24, 20), fill=blush)
+    d.rectangle((19, 21, 20, 21), fill=skin['light'])
+    d.line((25, 21, 25, 23), fill=skin['shade'])
+    d.line((19, 24, 24, 24), fill=skin['dark'])
+
+
+def dwarf_moustache(image, hair):
+    half = [(22, 25), (18, 25), (13, 28), (10, 32), (15, 32), (20, 29), (22, 28)]
+    part(image, (hair['base'], half), (hair['dark'], mirror(half)), (hair['light'], [(14, 29), (18, 26)]))
+
+
+def dwarf_male_1():
+    """A red beard in two braids with golden rings."""
+    image = new(SIZE)
+    shoulders(image, SLATE, 32, 21)
+    dwarf_head(image, PALE)
+    part(image, (GINGER['base'], [(10, 18), (9, 11), (13, 6), (19, 4), (27, 4), (32, 7), (34, 12), (33, 18), (31, 12), (24, 10), (17, 11), (12, 13)]),
+         (GINGER['dark'], [(27, 4), (32, 7), (34, 12), (33, 18), (31, 12), (27, 9)]), (GINGER['light'], [(12, 10), (17, 6)]),
+         (GINGER['light'], [(17, 9), (22, 6)]))
+    part(image, (GINGER['base'], [(10, 21), (13, 26), (30, 26), (33, 21), (35, 29), (32, 36), (26, 39), (17, 39), (11, 36), (8, 29)]),
+         (GINGER['dark'], [(33, 21), (35, 29), (32, 36), (26, 39), (23, 39), (30, 31)]), (GINGER['light'], [(11, 27), (12, 33)]),
+         (GINGER['dark'], [(22, 31), (22, 37)]))
+    for x, tone, line in ((16, 'base', 'light'), (27, 'dark', 'base')):
+        part(image, (GINGER[tone], [(x - 3, 34), (x + 3, 34), (x + 2, 43), (x - 2, 43)]), (GINGER[line], [(x - 1, 35), (x, 37)]))
+        pen(image).rectangle((x - 3, 38, x + 3, 40), fill=GOLD['base'])
+        pen(image).line((x - 3, 38, x, 38), fill=GOLD['light'])
+    dwarf_moustache(image, GINGER)
+    dwarf_face(pen(image), PALE, '#4C8FC0', GINGER['dark'], '#E08E70')
+    return image
+
+
+def dwarf_male_2():
+    """Dark skin, bald, a square black beard and an iron earring."""
+    image = new(SIZE)
+    shoulders(image, WINE, 32, 21)
+    dwarf_head(image, DEEP)
+    part(image, (DEEP['base'], [(11, 15), (12, 9), (16, 6), (27, 6), (31, 9), (32, 15)]), (DEEP['shade'], [(27, 6), (31, 9), (32, 15), (29, 15), (28, 9)]),
+         (DEEP['light'], [(15, 8), (21, 8), (20, 10), (14, 10)]))
+    pen(image).rectangle((14, 14, 29, 16), fill=DEEP['base'])
+    part(image, (RAVEN['base'], [(10, 19), (13, 25), (30, 25), (33, 19), (34, 40), (30, 42), (13, 42), (9, 40)]),
+         (RAVEN['dark'], [(33, 19), (34, 40), (30, 42), (26, 42), (30, 30)]), (RAVEN['light'], [(12, 28), (12, 38)]),
+         (RAVEN['light'], [(16, 34), (16, 39)]), (RAVEN['dark'], [(20, 33), (20, 40)]), (RAVEN['dark'], [(25, 33), (25, 39)]))
+    dwarf_moustache(image, RAVEN)
+    d = pen(image)
+    dwarf_face(d, DEEP, '#D0A040', RAVEN['dark'], '#A5623F')
+    stroke(d, IRON['light'], (8, 24, 8, 26))
+    stroke(d, IRON['base'], (9, 26, 10, 26), (10, 24, 10, 25))
+    return image
+
+
+def dwarf_male_3():
+    """An old one: a white beard down to the belt and a leather cap."""
+    image = new(SIZE)
+    shoulders(image, MOSS, 32, 21)
+    dwarf_head(image, TAN)
+    part(image, (LEATHER['base'], [(9, 16), (10, 9), (15, 4), (21, 2), (28, 4), (33, 9), (34, 16), (28, 13), (15, 13)]),
+         (LEATHER['dark'], [(28, 4), (33, 9), (34, 16), (29, 13), (27, 8)]), (LEATHER['light'], [(12, 10), (17, 5)]),
+         (LEATHER['dark'], [(21, 4), (21, 11)]))
+    part(image, (GOLD['base'], [(9, 13), (15, 11), (28, 11), (34, 13), (34, 15), (28, 13), (15, 13), (9, 15)]), (GOLD['light'], [(11, 13), (16, 11)]))
+    part(image, (SILVER['light'], [(10, 19), (13, 25), (30, 25), (33, 19), (35, 30), (32, 38), (26, 43), (17, 43), (11, 38), (8, 30)]),
+         (SILVER['base'], [(33, 19), (35, 30), (32, 38), (26, 43), (22, 43), (29, 32)]), (SILVER['dark'], [(16, 34), (18, 41)]),
+         (SILVER['dark'], [(22, 32), (22, 41)]), (SILVER['dark'], [(28, 33), (26, 40)]))
+    half = [(22, 25), (18, 25), (13, 28), (9, 33), (15, 33), (20, 29), (22, 28)]
+    part(image, (SILVER['light'], half), (SILVER['base'], mirror(half)))
+    d = pen(image)
+    dwarf_face(d, TAN, '#6A8F9A', SILVER['light'], '#D27C58')
+    stroke(d, TAN['shade'], (13, 21, 15, 21), (28, 21, 30, 21))
+    return image
+
+
+def dwarf_female_1():
+    """Two thick golden braids and freckles."""
+    image = new(SIZE)
+    part(image, (STRAW['dark'], [(9, 13), (14, 5), (29, 5), (34, 13), (35, 27), (8, 27)]))
+    shoulders(image, TEAL, 33, 20)
+    neck(image, PALE, 6)
+    skin_v(image, PALE, 33, 7, 5)
+    dwarf_head(image, PALE, False)
+    part(image, (STRAW['base'], [(10, 20), (9, 12), (14, 5), (21, 3), (29, 5), (34, 12), (33, 20), (31, 14), (22, 8), (21, 8), (12, 14)]),
+         (STRAW['dark'], [(29, 5), (34, 12), (33, 20), (31, 14), (26, 9)]), (STRAW['light'], [(11, 12), (16, 6)]), (STRAW['light'], [(15, 10), (19, 6)]))
+
+    def braid(x, tone, line):
+        def draw(d):
+            for y in (21, 26, 31):
+                d.ellipse((x - 3, y, x + 3, y + 6), fill=STRAW[tone])
+                d.line((x - 2, y + 2, x, y + 3), fill=STRAW[line])
+            d.rectangle((x - 3, 37, x + 3, 38), fill=WINE['base'])
+            d.polygon([(x - 3, 39), (x + 3, 39), (x + 1, 43), (x - 1, 43)], fill=STRAW[tone])
+
+        layer(image, draw)
+
+    braid(6, 'base', 'light')
+    braid(37, 'dark', 'base')
+    d = pen(image)
+    dwarf_face(d, PALE, '#4E9A55', STRAW['dark'], '#EE9C80', True)
+    stroke(d, PALE['shade'], (14, 22), (16, 21), (15, 24), (28, 22), (29, 24), (30, 21))
+    mouth(d, PALE['lips'], PALE['lips'], y=27)
+    return image
+
+
+def dwarf_female_2():
+    """Dark skin, a chestnut crown of braids, a golden necklace."""
+    image = new(SIZE)
+    shoulders(image, VIOLET, 33, 20)
+    neck(image, DEEP, 6)
+    skin_v(image, DEEP, 33, 8, 5)
+    dwarf_head(image, DEEP, False)
+    part(image, (CHESTNUT['base'], [(10, 20), (10, 12), (15, 8), (28, 8), (33, 12), (33, 20), (30, 14), (25, 12), (18, 12), (13, 14)]),
+         (CHESTNUT['dark'], [(28, 8), (33, 12), (33, 20), (30, 14), (27, 11)]), (CHESTNUT['light'], [(12, 13), (16, 9)]))
+
+    def crown(d):
+        for i, (x, y) in enumerate(((8, 7), (12, 4), (17, 2), (22, 2), (27, 4), (30, 7))):
+            d.ellipse((x, y, x + 6, y + 6), fill=CHESTNUT['base' if i < 4 else 'dark'])
+            d.line((x + 2, y + 1, x + 4, y + 3), fill=CHESTNUT['light' if i < 4 else 'base'])
+
+    layer(image, crown)
+    d = pen(image)
+    dwarf_face(d, DEEP, '#D08A2C', CHESTNUT['dark'], '#A9603F', True)
+    mouth(d, '#B04A48', '#C9625A', y=27)
+    ring(d, 8, 25)
+    ring(d, 34, 25)
+    for x, y in ((15, 34), (18, 36), (21, 37), (24, 36), (27, 34)):
+        d.rectangle((x, y, x + 1, y + 1), fill=GOLD['base'])
+        d.point((x, y), fill=GOLD['light'])
+    return image
+
+
+def dwarf_female_3():
+    """Short grey hair, a scar on the cheek, a fur collar."""
+    image = new(SIZE)
+    part(image, (SILVER['dark'], [(8, 14), (14, 6), (29, 6), (35, 14), (36, 27), (30, 29), (13, 29), (7, 27)]))
+    shoulders(image, RUST, 33, 21)
+    neck(image, TAN, 6)
+    part(image, (FUR['base'], [(3, 39), (9, 33), (14, 32), (22, 37), (29, 32), (34, 33), (40, 39), (36, 42), (22, 43), (7, 42)]),
+         *[(FUR['dark'], [(x, 36), (x + 1, 40)]) for x in (8, 14, 27, 34)], *[(FUR['light'], [(x, 35), (x, 38)]) for x in (11, 17, 30)])
+    dwarf_head(image, TAN, False)
+    part(image, (SILVER['base'], [(12, 27), (7, 28), (7, 14), (12, 6), (20, 3), (29, 5), (35, 12), (36, 28), (31, 27), (32, 16), (27, 11), (18, 14), (12, 18)]),
+         (SILVER['dark'], [(29, 5), (35, 12), (36, 28), (33, 28), (33, 15), (28, 10)]), (SILVER['light'], [(10, 13), (16, 7)]),
+         (SILVER['light'], [(9, 17), (9, 25)]), (SILVER['light'], [(17, 11), (24, 7)]))
+    d = pen(image)
+    dwarf_face(d, TAN, '#4C8FC0', SILVER['dark'], '#D98A62', True)
+    stroke(d, '#F2C9A0', (29, 21, 27, 26))
+    stroke(d, TAN['shade'], (14, 21, 16, 21), (17, 25, 16, 27))
+    mouth(d, TAN['lips'], y=27)
+    return image
+
+
 RACES = {
     'Gnome': (gnome_male_1, gnome_male_2, gnome_male_3, gnome_female_1, gnome_female_2, gnome_female_3),
     'Goblin': (goblin_male_1, goblin_male_2, goblin_male_3, goblin_female_1, goblin_female_2, goblin_female_3),
     'Orc': (orc_male_1, orc_male_2, orc_male_3, orc_female_1, orc_female_2, orc_female_3),
     'Elf': (elf_male_1, elf_male_2, elf_male_3, elf_female_1, elf_female_2, elf_female_3),
     'Tengu': (tengu_male_1, tengu_male_2, tengu_male_3, tengu_female_1, tengu_female_2, tengu_female_3),
+    'Dwarf': (dwarf_male_1, dwarf_male_2, dwarf_male_3, dwarf_female_1, dwarf_female_2, dwarf_female_3),
     'Dragonborn': (dragon_male_1, dragon_male_2, dragon_male_3, dragon_female_1, dragon_female_2, dragon_female_3),
 }
 NAMES = ('Male_1', 'Male_2', 'Male_3', 'Female_1', 'Female_2', 'Female_3')
