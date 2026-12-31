@@ -47,15 +47,6 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 : classId;
         }
 
-        /// <summary>Null for a character older than names.</summary>
-        public string GetCharacterName(RoguelikeCharacterState character)
-        {
-            // Characters hired before the localization keep the name itself and not its key.
-            bool isKey = _definitions.Races.TryGetValue(character.RaceId ?? string.Empty, out RoguelikeRaceDef race)
-                && race.Names.Contains(character.Name);
-            return isKey ? _localization.Get(character.Name) : character.Name;
-        }
-
         /// <summary>The four stats in one line.</summary>
         public string DescribeStats(RoguelikeStatsDef stats)
         {

@@ -147,6 +147,14 @@ namespace Modules.Roguelike.Scripts.Implementation.State
                 ApplyAndTrySave(action, true);
         }
 
+        /// <summary>A profile may be older than portraits and names without keys. Saved at once: the next start must show the same people.</summary>
+        public void CompleteLooks(RoguelikeLookLogic logic)
+        {
+            CompleteRoguelikeLooksStateAction action = new CompleteRoguelikeLooksStateAction(logic);
+            if (action.HasWork(State))
+                ApplyAndTrySave(action, true);
+        }
+
         public bool TakeOffItem(string characterId, string itemUid)
         {
             if (!ApplyAndTrySave(new TakeOffRoguelikeItemStateAction(characterId, itemUid), true))

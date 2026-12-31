@@ -4,10 +4,8 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using Modules.Localization.Scripts.Implementation;
-using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.Localization;
-using Modules.Roguelike.Scripts.Implementation.State;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using TMPro;
@@ -116,26 +114,12 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             CollectionAssert.IsEmpty(found);
         }
 
-        [Test]
-        public void CharacterOlderThanTheLocalizationKeepsTheName()
-        {
-            RoguelikeItemDescriber describer = new RoguelikeItemDescriber(_definitions, RoguelikeTestLevels.CreateLocalization(_definitions));
-            RoguelikeCharacterState character = new RoguelikeCharacterState { RaceId = "Human", Name = "Олаф" };
-            Assert.AreEqual("Олаф", describer.GetCharacterName(character));
-
-            character.Name = "character_name.bran";
-            Assert.AreEqual("Бран", describer.GetCharacterName(character));
-
-            character.Name = null;
-            Assert.IsNull(describer.GetCharacterName(character));
-        }
-
         private IEnumerable<string> FindDefinitionKeys()
         {
             return _definitions.Classes.Values.Select(definition => definition.Name)
                 .Concat(_definitions.Enemies.Values.Select(definition => definition.Name))
                 .Concat(_definitions.Items.Values.Select(definition => definition.Name))
-                .Concat(_definitions.Races.Values.SelectMany(definition => definition.Names))
+                .Concat(_definitions.Races.Values.SelectMany(definition => definition.Male.Names.Concat(definition.Female.Names)))
                 .Concat(_definitions.Perks.Values.SelectMany(definition => new[] { definition.Name, definition.Description }))
                 .Concat(_definitions.Skills.Values.SelectMany(definition => new[] { definition.Name, definition.Description }))
                 .Concat(_definitions.Statuses.Values.SelectMany(definition => new[] { definition.Name, definition.Description }));

@@ -19,7 +19,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeLocalization localization)
         {
             string hero = localization.Get(RoguelikeTextKeys.DEATH_HERO, describer.GetClassName(report.ClassId), report.CharacterLevel);
-            string name = character == null ? null : describer.GetCharacterName(character);
+            string name = character?.Name;
             RoguelikeDeathInfo info = new RoguelikeDeathInfo
             {
                 Hero = string.IsNullOrEmpty(name) ? hero : $"{name}, {hero}",

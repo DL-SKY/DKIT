@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 
 namespace Modules.Roguelike.Scripts.Implementation.State
 {
@@ -10,8 +12,15 @@ namespace Modules.Roguelike.Scripts.Implementation.State
     {
         public string Id;
 
-        /// <summary>Localization key. Null for a character older than names, the name itself for one older than the localization.</summary>
+        /// <summary>The name itself and not a localization key. It stays the same in every language.</summary>
         public string Name;
+
+        [JsonConverter(typeof(StringEnumConverter))]
+        public RoguelikeSex Sex;
+
+        /// <summary>Path of the sprite in Resources. The picture may be lost after an update of the game.</summary>
+        public string Portrait;
+
         public string ClassId;
         public string RaceId;
         public int Level = 1;

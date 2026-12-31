@@ -15,22 +15,40 @@
       "Type": "Body"
     }
   ],
-  "Names": [
-    "character_name.bran",
-    "character_name.vera",
-    "character_name.garth",
-    "character_name.dana",
-    "character_name.irma",
-    "character_name.kai",
-    "character_name.lada",
-    "character_name.mark",
-    "character_name.nora",
-    "character_name.olaf",
-    "character_name.rada",
-    "character_name.rick",
-    "character_name.siga",
-    "character_name.tora",
-    "character_name.ulf",
-    "character_name.yara"
-  ]
+  "Male": {
+    "Names": [
+      "character_name.bran",
+      "character_name.finn",
+      "character_name.garth",
+      "character_name.kai",
+      "character_name.leif",
+      "character_name.mark",
+      "character_name.olaf",
+      "character_name.rick",
+      "character_name.ulf"
+    ],
+    "Portraits": [
+      "Portraits/Roguelike/Human/Male_1",
+      "Portraits/Roguelike/Human/Male_2",
+      "Portraits/Roguelike/Human/Male_3"
+    ]
+  },
+  "Female": {
+    "Names": [
+      "character_name.dana",
+      "character_name.irma",
+      "character_name.lada",
+      "character_name.nora",
+      "character_name.rada",
+      "character_name.siga",
+      "character_name.tora",
+      "character_name.vera",
+      "character_name.yara"
+    ],
+    "Portraits": [
+      "Portraits/Roguelike/Human/Female_1",
+      "Portraits/Roguelike/Human/Female_2",
+      "Portraits/Roguelike/Human/Female_3"
+    ]
+  }
 }

@@ -270,23 +270,20 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         {
             RoguelikeCharacterStats stats = _calculator.Calculate(character);
             string health = stats == null ? _localization.Get(RoguelikeTextKeys.MENU_BROKEN) : _localization.Get(RoguelikeTextKeys.MENU_HEALTH, stats.MaxHealth);
-            RoguelikeItemState item = _definitions.Races.TryGetValue(character.RaceId ?? string.Empty, out RoguelikeRaceDef race)
-                ? race.Slots.Select(slot => character.FindEquipped(slot.Id)).FirstOrDefault(worn => worn != null)
-                : null;
-            string name = _describer.GetCharacterName(character);
-            string className = _describer.GetClassName(character.ClassId);
-            string title = name == null ? className : $"{name}\n<size=80%>{className}</size>";
-            string level = _localization.Get(RoguelikeTextKeys.COMMON_LEVEL, character.Level);
-            return new RoguelikeCharacterInfo(
-                character.Id, $"{title}\n<size=80%>{level}\n{health}</size>", _describer.Find(item?.ItemId)?.Sprite);
+            string text = "<size=80%>"
+                + _localization.Get(RoguelikeTextKeys.MENU_CLASS_LEVEL, _describer.GetClassName(character.ClassId), character.Level)
+                + $"\n{health}</size>";
+            if (!string.IsNullOrEmpty(character.Name))
+                text = $"{character.Name}\n{text}";
+
+            return new RoguelikeCharacterInfo(character.Id, text, character.Portrait);
         }
 
         private string Describe(RoguelikeCharacterState character)
         {
             RoguelikeCharacterStats stats = _calculator.Calculate(character);
-            string name = _describer.GetCharacterName(character);
             string className = _describer.GetClassName(character.ClassId);
-            string title = name == null ? className : $"{name}, {className}";
+            string title = string.IsNullOrEmpty(character.Name) ? className : $"{character.Name}, {className}";
             if (stats == null)
                 return title + "\n" + _localization.Get(RoguelikeTextKeys.MENU_BROKEN_TEXT);
 

@@ -51,7 +51,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
         private void DrawCharacter(RoguelikeStateManager stateManager, RoguelikeCharacterState character)
         {
             bool isInRaid = stateManager.State.Raid?.CharacterId == character.Id;
-            DrawSectionHeader(character.RaceId + " " + character.ClassId + ", level " + character.Level + (isInRaid ? ", in the raid" : ""));
+            DrawSectionHeader((string.IsNullOrEmpty(character.Name) ? "No name" : character.Name) + ", " + character.Sex + " " + character.RaceId + " " + character.ClassId + ", level " + character.Level + (isInRaid ? ", in the raid" : ""));
             EditorGUI.indentLevel++;
             DrawStats(character, isInRaid ? stateManager.State.Raid.Hero?.Health : null);
             // In a raid equipping takes a turn, so it is done from the raid inventory.
@@ -106,7 +106,11 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats.Sections
             string oldId = stateManager.State.Characters.FirstOrDefault()?.Id;
             // The old one is lost only when the new one is ready.
             string raceId = Resolve<RoguelikeDefinitionsManager>().Races.Keys.First();
-            if (stateManager.AddCharacter(Resolve<RoguelikeCharacterFactory>().Create(classId, raceId)) && oldId != null)
+            RoguelikeCharacterState character = Resolve<RoguelikeCharacterFactory>().Create(classId, raceId);
+            if (character != null)
+                Resolve<RoguelikeLookLogic>().Complete(character, stateManager.State.Characters);
+
+            if (stateManager.AddCharacter(character) && oldId != null)
                 stateManager.RemoveCharacter(oldId);
         }
 

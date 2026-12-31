@@ -51,8 +51,8 @@
 ## Чего не хватает
 
 - Шрифта. На картинках временный Bahnschrift из Windows, в игру его брать нельзя.
-- Портретов наёмников: шлем — заглушка, в Unity не перенесён.
+- Портретов на макетах: там стоит шлем-заглушка. В игре портреты есть, их рисует `portrait_art.py`.
 
 ## Как пересобрать
 
-`python make_kit.py`, нужен Pillow. Рисунки — в `kit_art.py`, макеты — в `make_kit.py`. Экран загрузки отдельно: `python make_load.py`. Иконки способностей: `python perk_art.py`, сохраняет сразу в `Resources/Perks` игры. Новые спрайты затем скопировать из `sprites` в `Art/UI`.
+`python make_kit.py`, нужен Pillow. Рисунки — в `kit_art.py`, макеты — в `make_kit.py`. Экран загрузки отдельно: `python make_load.py`. Иконки способностей: `python perk_art.py`, сохраняет сразу в `Resources/Perks` игры. Портреты наёмников: `python portrait_art.py`, сохраняет в `Resources/Portraits`. Новые спрайты затем скопировать из `sprites` в `Art/UI`.

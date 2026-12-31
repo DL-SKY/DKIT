@@ -257,9 +257,16 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [Test]
         public void OpenMenuFollowsTheLanguageUntilItIsClosed()
         {
+            // Names keep the language they were given in, everything else is translated.
+            Assert.IsTrue(_localization.TrySelect(SystemLanguage.English));
+            CreateMenu().Dispose();
+            string name = _stateManager.State.Candidates[0].Name;
+            StringAssert.IsMatch("^[A-Za-z]+$", name);
             Assert.IsTrue(_localization.TrySelect(SystemLanguage.Russian));
             int subscribers = CountSubscribers(_manager);
             MainMenuViewModel menu = CreateMenu();
+            StringAssert.StartsWith(name, menu.Candidates[0].Text);
+            StringAssert.StartsWith(name, menu.SelectedText);
             int changes = 0;
             menu.OnChange += () => changes++;
             List<string> russian = GetTexts(menu);
@@ -284,7 +291,13 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             return new MainMenuViewModel(
                 new RoguelikeGameplayLauncher(),
                 _stateManager,
-                new RoguelikeHiring(_definitions, _stateManager, new RoguelikeCharacterFactory(_definitions), calculator, stashLogic),
+                new RoguelikeHiring(
+                    _definitions,
+                    _stateManager,
+                    new RoguelikeCharacterFactory(_definitions),
+                    calculator,
+                    stashLogic,
+                    new RoguelikeLookLogic(_definitions, _localization)),
                 new RoguelikeRaidPreparation(_stateManager, null),
                 calculator,
                 _definitions,

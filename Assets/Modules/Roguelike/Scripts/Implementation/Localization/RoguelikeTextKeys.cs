@@ -192,6 +192,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string MENU_STASH_SMALL = "menu.stash_small";
         public const string MENU_BROKEN = "menu.broken";
         public const string MENU_BROKEN_TEXT = "menu.broken_text";
+        public const string MENU_CLASS_LEVEL = "menu.class_level";
         public const string MENU_HEALTH = "menu.health";
         public const string MENU_HERO = "menu.hero";
         public const string MENU_SKILLS = "menu.skills";

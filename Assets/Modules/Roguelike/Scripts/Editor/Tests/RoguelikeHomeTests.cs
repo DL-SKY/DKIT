@@ -230,6 +230,14 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
+        public void OutfitTitleShowsTheName()
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            warrior.Name = "Гость";
+            StringAssert.StartsWith("Гость", OpenOutfit(warrior).Title);
+        }
+
+        [Test]
         public void QuickTapsStoreAThingAndDoNotDeleteIt()
         {
             RoguelikeCharacterState warrior = AddWarrior();
@@ -500,7 +508,9 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             _stateManager.Load();
             RoguelikeCharacterCalculator calculator = new RoguelikeCharacterCalculator(_definitions);
             _stashLogic = new RoguelikeStashLogic(_definitions, new RoguelikeBackpackLogic(_definitions, calculator));
-            _hiring = new RoguelikeHiring(_definitions, _stateManager, new RoguelikeCharacterFactory(_definitions), calculator, _stashLogic);
+            RoguelikeLookLogic lookLogic = new RoguelikeLookLogic(_definitions, RoguelikeTestLevels.CreateLocalization(_definitions));
+            _hiring = new RoguelikeHiring(
+                _definitions, _stateManager, new RoguelikeCharacterFactory(_definitions), calculator, _stashLogic, lookLogic);
             _heroLogic = RoguelikeTestLevels.CreateLogic(_definitions, _stateManager);
             _travel = new RoguelikeRaidTravel(
                 _stateManager, RoguelikeTestLevels.CreateLevelFactory(_definitions), new RoguelikeLevelMapCache(), calculator, _definitions);

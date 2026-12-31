@@ -31,7 +31,7 @@ ul { margin:6px 0; padding-left:20px; } li { max-width:72ch; }
 <body>
 <main>
 <h1>Roguelike: ход работ</h1>
-<p class="soft">Обновлено 30 декабря 2026. Новые шаги сверху. Подробности и вопросы: <a href="../design/autonomous-log.md">журнал</a>.</p>
+<p class="soft">Обновлено 31 декабря 2026. Новые шаги сверху. Подробности и вопросы: <a href="../design/autonomous-log.md">журнал</a>.</p>
 
 <section>
 <h2>Где мы сейчас</h2>
@@ -50,11 +50,29 @@ ul { margin:6px 0; padding-left:20px; } li { max-width:72ch; }
 <tr><td>—</td><td>Полоска света на скрытой стене</td><td class="done">Готово</td></tr>
 <tr><td>—</td><td>Вещи, которые применяют умение</td><td class="done">Готово</td></tr>
 <tr><td>—</td><td>Проверка QA: перевод и механики</td><td class="done">Проведена</td></tr>
+<tr><td>—</td><td>Имена и портреты наёмников</td><td class="done">Готово</td></tr>
 </table></div>
 <p class="soft">На телефоне пока ничего не проверено. Шаги 1–8 и полоса над целью записаны в git.</p>
 </section>
 
 <!-- STEPS -->
+<section>
+<h2>Имена и портреты наёмников</h2>
+<p class="status done">Готово</p>
+<p>У наёмника есть имя, пол и портрет. Они видны на карточке в меню, у нанятых и у кандидатов. Списки имён и портретов заданы в дефе расы отдельно для мужчин и женщин: по 9 имён и по 3 портрета.</p>
+<ul>
+<li>Имя выдаётся на языке игры и хранится текстом. При смене языка оно остаётся прежним.</li>
+<li>Персонажи из старых сохранений получают пол и портрет один раз, при запуске. Пол берётся по имени: Вера — женщина, Олаф — мужчина.</li>
+<li>Портретов меньше, чем мест в меню, поэтому лица иногда повторяются. Игра выбирает самый редкий портрет.</li>
+</ul>
+<div class="shots">
+<figure><img src="shots/portraits_menu.png" alt="Меню с портретами"><figcaption>Новый профиль: трое нанятых и три кандидата</figcaption></figure>
+<figure class="wide"><img src="shots/portraits_all.png" alt="Шесть портретов"><figcaption>Все шесть портретов Человека</figcaption></figure>
+<figure><img src="shots/portraits_menu_english.png" alt="Меню на английском"><figcaption>После смены языка имена остались русскими. Снимок сделан до правки: теперь текст на карточке чуть выше</figcaption></figure>
+<figure><img src="shots/portraits_outfit.png" alt="Окно «Снаряжение»"><figcaption>Имя в окне «Снаряжение»</figcaption></figure>
+</div>
+</section>
+
 <!-- QA 2026-12-30 -->
 <section>
 <h2>Проверка QA: перевод и механики</h2>

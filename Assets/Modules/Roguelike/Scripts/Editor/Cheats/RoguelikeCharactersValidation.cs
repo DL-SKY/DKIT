@@ -40,9 +40,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
         public static void CheckRace(RoguelikeRaceDef race, List<string> issues)
         {
             string prefix = "Race '" + race.Id + "': ";
-            if (race.Names.Count == 0 || race.Names.Exists(string.IsNullOrWhiteSpace))
-                issues.Add(prefix + "Names must have at least one name and no empty ones.");
-
+            CheckLooks(race, prefix, issues);
             if (race.Slots.Count == 0)
                 issues.Add(prefix + "Slots is empty.");
 
@@ -66,6 +64,39 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                     issues.Add(slotPrefix + "a hand needs Side, Right or Left.");
                 else if (slot.Type != RoguelikeSlotType.Hand && slot.Side != RoguelikeSlotSide.None)
                     issues.Add(slotPrefix + "only a hand may have Side.");
+            }
+        }
+
+        // Repeats are looked for in both sexes together.
+        private static void CheckLooks(RoguelikeRaceDef race, string prefix, List<string> issues)
+        {
+            HashSet<string> foundNames = new HashSet<string>();
+            HashSet<string> foundPortraits = new HashSet<string>();
+            foreach (RoguelikeSex sex in new[] { RoguelikeSex.Male, RoguelikeSex.Female })
+            {
+                RoguelikeLookDef look = race.FindLook(sex);
+                string lookPrefix = prefix + sex + " ";
+                CheckLookValues(look.Names, foundNames, lookPrefix + "Names", issues);
+                CheckLookValues(look.Portraits, foundPortraits, lookPrefix + "Portraits", issues);
+                foreach (string portrait in look.Portraits)
+                {
+                    if (!string.IsNullOrWhiteSpace(portrait))
+                        CheckSprite(portrait, lookPrefix + "portrait", issues);
+                }
+            }
+        }
+
+        private static void CheckLookValues(List<string> values, HashSet<string> found, string field, List<string> issues)
+        {
+            if (values.Count == 0)
+                issues.Add(field + " is empty.");
+
+            foreach (string value in values)
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                    issues.Add(field + " has an empty value.");
+                else if (!found.Add(value))
+                    issues.Add(field + ": '" + value + "' is used more than once.");
             }
         }
 

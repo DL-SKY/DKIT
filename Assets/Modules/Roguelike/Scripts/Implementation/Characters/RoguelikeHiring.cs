@@ -15,6 +15,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         private readonly RoguelikeCharacterFactory _characterFactory;
         private readonly RoguelikeCharacterCalculator _calculator;
         private readonly RoguelikeStashLogic _stashLogic;
+        private readonly RoguelikeLookLogic _lookLogic;
 
         public int MaxCharacters => _definitions.Rules.CharacterSlots;
 
@@ -23,13 +24,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             RoguelikeStateManager stateManager,
             RoguelikeCharacterFactory characterFactory,
             RoguelikeCharacterCalculator calculator,
-            RoguelikeStashLogic stashLogic)
+            RoguelikeStashLogic stashLogic,
+            RoguelikeLookLogic lookLogic)
         {
             _definitions = definitions;
             _stateManager = stateManager;
             _characterFactory = characterFactory;
             _calculator = calculator;
             _stashLogic = stashLogic;
+            _lookLogic = lookLogic;
         }
 
         /// <summary>
@@ -80,7 +83,6 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         private List<RoguelikeCharacterState> Create(IEnumerable<RoguelikeCharacterState> characters)
         {
             List<RoguelikeCharacterState> candidates = new List<RoguelikeCharacterState>();
-            HashSet<string> names = new HashSet<string>(characters.Select(character => character.Name));
             List<string> classIds = Shuffle(_definitions.Classes.Keys);
             List<string> raceIds = _definitions.Races.Keys.ToList();
             for (int i = 0; i < _definitions.Rules.CandidateCount && classIds.Count > 0 && raceIds.Count > 0; i++)
@@ -90,9 +92,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 if (candidate == null)
                     continue;
 
-                List<string> free = Shuffle(_definitions.Races[raceId].Names);
-                candidate.Name = free.Find(name => !names.Contains(name)) ?? free.FirstOrDefault();
-                names.Add(candidate.Name);
+                _lookLogic.Complete(candidate, characters.Concat(candidates).ToList());
                 candidates.Add(candidate);
             }
 

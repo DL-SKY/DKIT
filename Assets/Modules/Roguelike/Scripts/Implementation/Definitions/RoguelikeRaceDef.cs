@@ -5,7 +5,7 @@ using Newtonsoft.Json;
 namespace Modules.Roguelike.Scripts.Implementation.Definitions
 {
     /// <summary>
-    /// Race of a character. It decides which equipment slots exist.
+    /// Race of a character. It decides which equipment slots exist and how a new character is named and looks.
     /// </summary>
     public sealed class RoguelikeRaceDef : AbstractDefinition
     {
@@ -13,9 +13,22 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         [JsonProperty(Required = Required.Always)]
         public List<RoguelikeSlotDef> Slots;
 
-        /// <summary>Localization keys. A new character gets one of them.</summary>
         [JsonProperty(Required = Required.Always)]
-        public List<string> Names;
+        public RoguelikeLookDef Male;
+
+        [JsonProperty(Required = Required.Always)]
+        public RoguelikeLookDef Female;
+
+        /// <summary>Null when the sex is not known.</summary>
+        public RoguelikeLookDef FindLook(RoguelikeSex sex)
+        {
+            return sex switch
+            {
+                RoguelikeSex.Male => Male,
+                RoguelikeSex.Female => Female,
+                _ => null,
+            };
+        }
 
         /// <summary>
         /// Ids of the first free slots for the item, or null when there are not enough of them.

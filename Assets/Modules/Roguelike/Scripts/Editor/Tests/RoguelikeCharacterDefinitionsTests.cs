@@ -105,6 +105,8 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             AssertFieldIsRequired<RoguelikeRulesDef>("{}", "BackpackSlots");
             AssertFieldIsRequired<RoguelikeRaceDef>("{ }", "Slots");
             AssertFieldIsRequired<RoguelikeRaceDef>("{ \"Slots\": [ { \"Id\": \"Body\" } ] }", "Type");
+            AssertFieldIsRequired<RoguelikeRaceDef>("{ \"Slots\": [], \"Male\": { \"Names\": [] } }", "Portraits");
+            AssertFieldIsRequired<RoguelikeRaceDef>("{ \"Slots\": [], \"Male\": { \"Names\": [], \"Portraits\": [] } }", "Female");
             AssertFieldIsRequired<RoguelikeClassDef>("{ \"Stats\": { \"Strength\": 1, \"Dexterity\": 1, \"Magic\": 1 } }", "Luck");
             AssertFieldIsRequired<RoguelikeItemDef>("{ \"Type\": \"Weapon\", \"Weapon\": { \"Damage\": \"d4\", \"Range\": 1 } }", "AttackStats");
         }
@@ -115,6 +117,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             List<Sprite> sprites = _definitions.Items.Values.Select(item => Resources.Load<Sprite>(item.Sprite)).ToList();
             sprites.AddRange(_definitions.Items.Values.Where(item => item.HandPrefab != null).Select(item => RoguelikeHandsView.LoadPrefab(item).Sprite));
             sprites.AddRange(_definitions.Perks.Values.Select(perk => Resources.Load<Sprite>(perk.Sprite)));
+            sprites.AddRange(_definitions.Races.Values.SelectMany(race => race.Male.Portraits.Concat(race.Female.Portraits)).Select(Resources.Load<Sprite>));
             foreach (Sprite sprite in sprites)
             {
                 string path = sprite.name;
@@ -203,6 +206,19 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             AssertCatalogIssues(() => human.Slots[1] = null, "slot 2 has no Id");
             AssertCatalogIssues(() => human.Slots[2].Type = (RoguelikeSlotType)99, "Type is missing or unknown");
             AssertCatalogIssues(() => human.Slots.Clear(), "Slots is empty");
+        }
+
+        [Test]
+        public void BrokenLooksAreReported()
+        {
+            RoguelikeRaceDef human = _definitions.Races["Human"];
+            AssertCatalogIssues(() => human.Male.Names.Clear(), "Male Names is empty");
+            AssertCatalogIssues(() => human.Female.Portraits.Clear(), "Female Portraits is empty");
+            AssertCatalogIssues(() => human.Female.Names[0] = " ", "Female Names has an empty value");
+            AssertCatalogIssues(() => human.Male.Portraits[0] = null, "Male Portraits has an empty value");
+            AssertCatalogIssues(() => human.Female.Names[0] = human.Male.Names[0], "is used more than once");
+            AssertCatalogIssues(() => human.Male.Portraits[1] = human.Male.Portraits[0], "is used more than once");
+            AssertCatalogIssues(() => human.Male.Portraits[0] = "Portraits/Nope", "portrait 'Portraits/Nope' was not found");
         }
 
         [Test]

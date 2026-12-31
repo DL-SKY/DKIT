@@ -128,7 +128,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             Size = stats.BackpackSize;
             Title = _localization.Get(
                 RoguelikeTextKeys.OUTFIT_TITLE,
-                _describer.GetCharacterName(character) ?? _localization.Get(RoguelikeTextKeys.OUTFIT_NO_NAME),
+                string.IsNullOrEmpty(character.Name) ? _localization.Get(RoguelikeTextKeys.OUTFIT_NO_NAME) : character.Name,
                 stats.BackpackUsed,
                 stats.BackpackSize);
             StashTitle = _localization.Get(RoguelikeTextKeys.OUTFIT_STASH, profile.Stash.Items.Count, StashSize);
