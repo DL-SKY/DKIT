@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 using Modules.Roguelike.Scripts.Implementation.Characters;
+using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State.Actions;
 using Modules.Save.Scripts.Interfaces;
@@ -147,6 +148,14 @@ namespace Modules.Roguelike.Scripts.Implementation.State
         public void TakeOffLostItems(RoguelikeEquipmentRules rules)
         {
             TakeOffLostRoguelikeItemsStateAction action = new TakeOffLostRoguelikeItemsStateAction(rules);
+            if (action.HasWork(State))
+                ApplyAndTrySave(action, true);
+        }
+
+        /// <summary>See <see cref="CompleteRoguelikeSkillsStateAction"/>.</summary>
+        public void CompleteSkills(RoguelikeDefinitionsManager definitions)
+        {
+            CompleteRoguelikeSkillsStateAction action = new CompleteRoguelikeSkillsStateAction(definitions.Classes);
             if (action.HasWork(State))
                 ApplyAndTrySave(action, true);
         }

@@ -42,7 +42,10 @@
     {
       "Experience": 120,
       "Reward": "Skill",
-      "RewardId": "FrostWave"
+      "RewardId": "FrostWave",
+      "ExtraSkills": [
+        "Teleport"
+      ]
     }
   ]
 }

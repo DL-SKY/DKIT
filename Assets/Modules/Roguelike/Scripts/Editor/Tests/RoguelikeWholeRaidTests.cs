@@ -385,9 +385,11 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeItemDef definition = _definitions.Items[item.ItemId];
             if (definition.Weapon == null)
             {
-                RoguelikeItemState worn = hero.FindEquipped("Body");
-                return definition.SlotTypes.Contains(RoguelikeSlotType.Body)
-                    && definition.ArmorClass > (worn == null ? 0 : _definitions.Items[worn.ItemId].ArmorClass);
+                // The worst of the fitting slots: an empty one, or a ring that may be changed.
+                return definition.Type != RoguelikeItemType.Shield && _definitions.Races[hero.RaceId].Slots
+                    .Where(slot => definition.SlotTypes.Contains(slot.Type))
+                    .Select(slot => hero.FindEquipped(slot.Id))
+                    .Any(worn => GetWorth(definition) > (worn == null ? 0 : GetWorth(_definitions.Items[worn.ItemId])));
             }
 
             RoguelikeWeaponStats held = stats.Weapons[0];
@@ -396,6 +398,12 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 && definition.Weapon.AttackStats.Max(stat => stats.Stats.Get(stat)) >= held.AttackBonus
                 && RoguelikeDamage.TryParse(definition.Weapon.Damage, out RoguelikeDamage damage, out _)
                 && damage.Max > held.Damage.Max;
+        }
+
+        // A property is worth as much as a point of armor.
+        private static int GetWorth(RoguelikeItemDef definition)
+        {
+            return definition.ArmorClass + definition.Properties.Count;
         }
 
         // A bonus is spent only in a fight.

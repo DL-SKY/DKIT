@@ -15,7 +15,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Three cells side by side right in front of the hero.</summary>
         FrontRow = 3,
 
-        /// <summary>Every enemy in the four cells beside the hero.</summary>
+        /// <summary>Every enemy in the eight cells around the hero, except for a diagonal closed by a corner.</summary>
         Around = 4,
 
         /// <summary>Hits nobody: the hero moves to the farthest free cell straight ahead, enemies do not stop it.</summary>

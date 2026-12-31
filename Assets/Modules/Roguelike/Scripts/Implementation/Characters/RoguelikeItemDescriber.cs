@@ -115,6 +115,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             if (RoguelikeTargeting.HasChosenTarget(definition) || definition.Shape == RoguelikeSkillShape.Line)
                 parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_RANGE, definition.Range));
 
+            if (definition.Retreat > 0)
+                parts.Add(_localization.Get(RoguelikeTextKeys.SKILL_RETREAT, definition.Retreat));
+
             if (definition.AmmoPerShot > 0)
                 parts.Add(_localization.Get(RoguelikeTextKeys.SKILL_AMMO, definition.AmmoPerShot));
 
@@ -147,14 +150,18 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         {
             List<string> properties = new List<string>();
             foreach (RoguelikeItemProperty property in RoguelikeItemProperties.Find(item, _definitions).Where(property => property.State.IsKnown))
-                properties.Add(_localization.Get(
-                    RoguelikeTextKeys.ITEM_PROPERTY, _localization.Get(property.Definition.Name), DescribeProperty(property.Definition)));
+                properties.Add(DescribeNamedProperty(property.Definition));
 
             if (HasUnknown(item))
                 properties.Add(_localization.Get(RoguelikeTextKeys.ITEM_HAS_UNKNOWN));
 
             string text = Describe(item.ItemId);
             return properties.Count == 0 ? text : text + "\n" + string.Join(" ", properties);
+        }
+
+        private string DescribeNamedProperty(RoguelikePropertyDef property)
+        {
+            return _localization.Get(RoguelikeTextKeys.ITEM_PROPERTY, _localization.Get(property.Name), DescribeProperty(property));
         }
 
         private string DescribeProperty(RoguelikePropertyDef property)
@@ -211,6 +218,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             if (item.ArmorClass != 0)
                 parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_ARMOR, item.ArmorClass));
 
+            parts.AddRange(RoguelikeItemProperties.FindConstant(item, _definitions).Select(DescribeNamedProperty));
             if (item.Activation?.Kind == RoguelikeActivationKind.Guard)
                 parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_GUARD, item.Activation.ArmorClass));
 
@@ -363,10 +371,19 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
 
         public string GetSlotName(RoguelikeSlotDef slot)
         {
-            if (slot.Type == RoguelikeSlotType.Body)
-                return _localization.Get(RoguelikeTextKeys.SLOT_BODY);
-
-            return _localization.Get(slot.Side == RoguelikeSlotSide.Left ? RoguelikeTextKeys.SLOT_LEFT_HAND : RoguelikeTextKeys.SLOT_RIGHT_HAND);
+            switch (slot.Type)
+            {
+                case RoguelikeSlotType.Body:
+                    return _localization.Get(RoguelikeTextKeys.SLOT_BODY);
+                case RoguelikeSlotType.Head:
+                    return _localization.Get(RoguelikeTextKeys.SLOT_HEAD);
+                case RoguelikeSlotType.Feet:
+                    return _localization.Get(RoguelikeTextKeys.SLOT_FEET);
+                case RoguelikeSlotType.Ring:
+                    return _localization.Get(RoguelikeTextKeys.SLOT_RING);
+                default:
+                    return _localization.Get(slot.Side == RoguelikeSlotSide.Left ? RoguelikeTextKeys.SLOT_LEFT_HAND : RoguelikeTextKeys.SLOT_RIGHT_HAND);
+            }
         }
     }
 }

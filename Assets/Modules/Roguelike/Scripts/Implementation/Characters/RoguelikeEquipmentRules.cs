@@ -24,7 +24,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         }
 
         /// <summary>Slots for the item. Null when it is not worn, is not for this character or the backpack has no place for what it replaces or a curse holds the slots.</summary>
-        /// <param name="slotId">Null to choose by itself: a second weapon goes to a free slot, other things replace the same type, then free slots, then the first one.</param>
+        /// <param name="slotId">Null to choose by itself: a second weapon or ring goes to a free slot, other things replace the same type, then free slots, then the first one.</param>
         public List<string> FindSlots(RoguelikeCharacterState character, string itemUid, string slotId = null)
         {
             RoguelikeItemState item = character?.FindItem(itemUid);
@@ -204,11 +204,11 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 return null;
 
             List<string> free = race.FindFreeSlots(item, character.Equipment.Keys);
-            // A second weapon has its own button, so it takes a free slot. A second shield would only add up the armor.
+            // A second weapon has its own button and there are as many rings as hands, so they take a free slot. A second shield would only add up the armor.
             // What a curse holds cannot be replaced.
             List<string> open = FindOpen(character, race, item);
             string sameType = open.Find(slotId => FindWornType(character, slotId) == item.Type);
-            if (sameType != null && (item.Type != RoguelikeItemType.Weapon || free == null))
+            if (sameType != null && (!IsWornInPairs(item) || free == null))
                 return SelectSlots(open, item, sameType);
 
             return free ?? SelectSlots(open, item, open.FirstOrDefault());
@@ -241,10 +241,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             return new HashSet<string>(slotIds.Select(character.FindEquipped).Where(item => item != null).Select(item => item.Uid));
         }
 
-        // Only weapons may be worn in pairs, so a cursed shield does not let another one on even with a free hand.
+        private static bool IsWornInPairs(RoguelikeItemDef item)
+        {
+            return item.Type == RoguelikeItemType.Weapon || item.Type == RoguelikeItemType.Ring;
+        }
+
+        // Other things are not worn in pairs, so a cursed shield does not let another one on even with a free hand.
         private bool HasHeldTwin(RoguelikeCharacterState character, RoguelikeRaceDef race, RoguelikeItemDef item)
         {
-            return item.Type != RoguelikeItemType.Weapon
+            return !IsWornInPairs(item)
                 && FindFitting(race, item).Exists(slotId => FindWornType(character, slotId) == item.Type
                     && RoguelikeItemProperties.IsCursed(character.FindEquipped(slotId), _definitions));
         }

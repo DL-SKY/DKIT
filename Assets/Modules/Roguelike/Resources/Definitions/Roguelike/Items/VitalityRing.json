@@ -1,0 +1,15 @@
+{
+  "Type": "Ring",
+  "Name": "item.vitality_ring.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Ring"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Properties": [
+    "Vitality"
+  ],
+  "Sprite": "Items/Roguelike/VitalityRing",
+  "Price": 30
+}

@@ -429,13 +429,41 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
-        public void WhirlwindHitsEveryNeighbor()
+        public void WhirlwindHitsEveryEnemyAround()
         {
-            Start("Warrior", HALL, RoguelikeTestLevels.CreateEnemy(1, 1, 1), RoguelikeTestLevels.CreateEnemy(2, 2, 2), RoguelikeTestLevels.CreateEnemy(3, 2, 1));
+            string[] room = { "#####", "#...#", "#.<.#", "#...#", "#...#", "#####" };
+            RoguelikeEnemyState[] enemies =
+            {
+                RoguelikeTestLevels.CreateEnemy(1, 1, 1),
+                RoguelikeTestLevels.CreateEnemy(2, 2, 1),
+                RoguelikeTestLevels.CreateEnemy(3, 3, 1),
+                RoguelikeTestLevels.CreateEnemy(4, 1, 2),
+                RoguelikeTestLevels.CreateEnemy(5, 3, 2),
+                RoguelikeTestLevels.CreateEnemy(6, 1, 3),
+                RoguelikeTestLevels.CreateEnemy(7, 2, 3),
+                RoguelikeTestLevels.CreateEnemy(8, 3, 3),
+                RoguelikeTestLevels.CreateEnemy(9, 2, 4),
+            };
+            Start("Warrior", room, enemies);
             Hero.Skills.Add("Whirlwind");
-            _definitions.Enemies["Slime"].ArmorClass = -100;
+            // A roll of 1 misses any armor, so the hit is made sure.
+            Raid.MissCount = _definitions.Rules.MissesBeforeSureHit;
             CollectionAssert.AreEquivalent(
-                new[] { 1, 2 },
+                new[] { 1, 2, 3, 4, 5, 6, 7, 8 },
+                Skill("Whirlwind").Events.Where(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.EnemyDamaged).Select(turnEvent => turnEvent.EnemyId));
+        }
+
+        [Test]
+        public void WhirlwindDoesNotGoThroughACorner()
+        {
+            // Two walls close the upper diagonal, one wall leaves the lower one open.
+            string[] room = { "#####", "##..#", "#<#.#", "#...#", "#####" };
+            Start("Warrior", room, RoguelikeTestLevels.CreateEnemy(1, 2, 1), RoguelikeTestLevels.CreateEnemy(2, 2, 3));
+            Hero.Skills.Add("Whirlwind");
+            // A roll of 1 misses any armor, so the hit is made sure.
+            Raid.MissCount = _definitions.Rules.MissesBeforeSureHit;
+            CollectionAssert.AreEqual(
+                new[] { 2 },
                 Skill("Whirlwind").Events.Where(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.EnemyDamaged).Select(turnEvent => turnEvent.EnemyId));
         }
 
@@ -528,13 +556,17 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             _definitions.Perks["Fortune"].Sprite = "Nope";
             _definitions.Classes["Warrior"].Levels[1].Experience = 1;
             _definitions.Classes["Pyromancer"].Levels[3].RewardId = "Nothing";
+            _definitions.Classes["Cleric"].Levels[3].ExtraSkills[0] = "Lost";
+            _definitions.Classes["Runeblade"].Levels[3].ExtraSkills[0] = "FrostWave";
+            _definitions.Skills["Teleport"].Retreat = 1;
             _definitions.Items["HealingPotion"].Potion = null;
 
             List<string> issues = new List<string>();
             RoguelikeLootValidation.CheckCatalog(_definitions, issues);
             RoguelikeProgressValidation.CheckCatalog(_definitions, issues);
             RoguelikeCharactersValidation.CheckCatalog(_definitions, issues);
-            foreach (string part in new[] { "sure item 'Nothing'", "Gold 'abc'", "the perk does nothing", "Sprite 'Nope'", "level 3: Experience", "Skill 'Nothing'", "Potion block" })
+            RoguelikeSkillsValidation.CheckCatalog(_definitions, issues);
+            foreach (string part in new[] { "extra skill 'Lost' does not exist", "extra skill 'FrostWave' is given twice", "Retreat must not be", "sure item 'Nothing'", "Gold 'abc'", "the perk does nothing", "Sprite 'Nope'", "level 3: Experience", "Skill 'Nothing'", "Potion block" })
                 Assert.IsTrue(issues.Exists(issue => issue.Contains(part)), part);
         }
 

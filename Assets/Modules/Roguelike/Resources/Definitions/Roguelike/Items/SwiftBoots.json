@@ -1,0 +1,15 @@
+{
+  "Type": "Boots",
+  "Name": "item.swift_boots.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Feet"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Properties": [
+    "Agility"
+  ],
+  "Sprite": "Items/Roguelike/SwiftBoots",
+  "Price": 80
+}

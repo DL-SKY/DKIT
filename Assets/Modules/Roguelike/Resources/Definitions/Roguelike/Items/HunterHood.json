@@ -1,0 +1,15 @@
+{
+  "Type": "Helmet",
+  "Name": "item.hunter_hood.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Head"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 1,
+  "Properties": [
+    "Keenness"
+  ],
+  "Sprite": "Items/Roguelike/HunterHood",
+  "Price": 80
+}

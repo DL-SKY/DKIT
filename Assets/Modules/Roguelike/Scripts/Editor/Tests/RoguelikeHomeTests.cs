@@ -270,7 +270,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             warrior.Items.RemoveAll(item => item != great && !warrior.IsEquipped(item.Uid));
             outfit.Select(great.Uid);
             Assert.IsFalse(outfit.CanAct);
-            StringAssert.EndsWith("Эту вещь некуда надеть.", outfit.SelectedText);
+            StringAssert.EndsWith("У этого наёмника нет слота для такой вещи.", outfit.SelectedText);
         }
 
         [TestCase("Classes")]

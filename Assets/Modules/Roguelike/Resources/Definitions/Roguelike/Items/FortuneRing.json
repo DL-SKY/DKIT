@@ -1,0 +1,15 @@
+{
+  "Type": "Ring",
+  "Name": "item.fortune_ring.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Ring"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Properties": [
+    "Fortune"
+  ],
+  "Sprite": "Items/Roguelike/FortuneRing",
+  "Price": 80
+}

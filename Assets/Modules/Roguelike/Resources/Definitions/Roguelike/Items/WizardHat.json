@@ -1,0 +1,15 @@
+{
+  "Type": "Helmet",
+  "Name": "item.wizard_hat.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Head"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Properties": [
+    "Sorcery"
+  ],
+  "Sprite": "Items/Roguelike/WizardHat",
+  "Price": 30
+}

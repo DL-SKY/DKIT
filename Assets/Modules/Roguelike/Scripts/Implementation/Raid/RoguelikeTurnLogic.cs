@@ -57,6 +57,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             RoguelikeTurn turn = new RoguelikeTurn(move);
             List<RoguelikeEnemyState> visibleBefore = FindVisibleEnemies(raid);
             bool hasMoved = raid.Hero.Cell.ToVector() != move.Cell;
+            RoguelikeCellState oldCell = raid.Hero.Cell;
             raid.Hero.Cell = RoguelikeCellState.From(move.Cell);
             raid.Hero.Facing = move.Facing;
             if (!move.SpendsTurn)
@@ -79,8 +80,14 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                     break;
                 case RoguelikeHeroMoveKind.UseSkill:
                     RoguelikeSkillStats skill = context.Stats.FindSkill(move.SkillId, move.ItemUid);
-                    turn.WeaponUid = hasMoved || skill.Definition.Shape == RoguelikeSkillShape.Self ? null : skill.WeaponUid;
+                    bool isAttack = skill.Definition.Shape != RoguelikeSkillShape.Leap && skill.Definition.Shape != RoguelikeSkillShape.Self;
+                    turn.WeaponUid = isAttack ? skill.WeaponUid : null;
+                    // The hero attacks from the old cell and jumps back only then. A leap has no attack.
+                    if (isAttack)
+                        raid.Hero.Cell = oldCell;
+
                     _attackLogic.UseSkill(context, skill, move.TargetId);
+                    raid.Hero.Cell = RoguelikeCellState.From(move.Cell);
                     break;
                 case RoguelikeHeroMoveKind.Wait:
                     _statusLogic.TrySkipAction(raid.Hero);

@@ -12,8 +12,20 @@
       "Side": "Left"
     },
     {
+      "Id": "RightRing",
+      "Type": "Ring"
+    },
+    {
+      "Id": "LeftRing",
+      "Type": "Ring"
+    },
+    {
       "Id": "Body",
       "Type": "Body"
+    },
+    {
+      "Id": "Feet",
+      "Type": "Feet"
     }
   ],
   "Perks": [

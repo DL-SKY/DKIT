@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from kit_art import BROWN, GOLD, IRON, OUTLINE, new, outline, pen
+from kit_art import BROWN, CLEAR, GOLD, IRON, OUTLINE, new, outline, pen
 from perk_art import GREEN, HEART, add_plus
 
 GAME = Path(__file__).resolve().parents[4] / 'Assets/Modules/Roguelike/Resources'
@@ -280,6 +280,141 @@ def curse_mark():
     return image
 
 
+# ---------- Helmets, boots and rings ----------
+
+LEATHER = {'light': '#C98A4E', 'base': '#99602F', 'dark': '#643A1E'}
+PLATE = {'light': IRON['light'], 'base': IRON['base'], 'dark': IRON['shade']}
+FOREST = {'light': '#7DB55E', 'base': '#4A8040', 'dark': '#2B5230'}
+
+
+def helmet(c, rim, is_iron):
+    """A dome with a rim. The iron one covers the face and has a crest."""
+    image = new(32)
+    if is_iron:
+        layer(image, lambda d: (d.polygon([(14, 1), (18, 1), (20, 6), (12, 6)], fill=BLOOD['base']), d.line((14, 1, 13, 5), fill=BLOOD['light'])))
+    bottom = 29 if is_iron else 23
+
+    def dome(d):
+        d.polygon([(4, 17), (6, 10), (11, 5), (20, 5), (25, 10), (27, 17), (27, bottom - 3), (24, bottom), (7, bottom), (4, bottom - 3)], fill=c['base'])
+        d.polygon([(4, 17), (6, 10), (11, 5), (14, 5), (10, 11), (8, 18), (8, bottom), (7, bottom), (4, bottom - 3)], fill=c['light'])
+        d.polygon([(21, 6), (25, 10), (27, 17), (27, bottom - 3), (24, bottom), (22, bottom), (23, 16)], fill=c['dark'])
+        if is_iron:
+            d.rectangle((6, 15, 25, 18), fill=OUTLINE)
+            d.rectangle((14, 6, 17, 26), fill=rim['base'])
+            d.line((14, 6, 14, 26), fill=rim['light'])
+            for x in (10, 20):
+                for y in (22, 25):
+                    d.rectangle((x, y, x + 1, y), fill=OUTLINE)
+        else:
+            d.line((15, 5, 15, 19), fill=c['dark'])
+            d.line((16, 5, 16, 19), fill=c['light'])
+
+    layer(image, dome)
+    if not is_iron:
+        layer(image, lambda d: (d.rectangle((3, 19, 28, 23), fill=rim['base']), d.line((3, 19, 28, 19), fill=rim['light']), d.line((3, 23, 28, 23), fill=rim['dark'])))
+        layer(image, lambda d: (d.rectangle((4, 24, 8, 29), fill=c['base']), d.rectangle((23, 24, 27, 29), fill=c['dark'])))
+        for x in (6, 12, 19, 25):
+            pen(image).rectangle((x, 21, x + 1, 21), fill=GOLD['light'])
+    return image
+
+
+def wizard_hat():
+    image = new(32)
+    layer(image, lambda d: (
+        d.polygon([(9, 23), (12, 11), (17, 4), (26, 2), (28, 6), (22, 8), (21, 13), (23, 23)], fill=DARK['base']),
+        d.polygon([(9, 23), (12, 11), (17, 4), (26, 2), (18, 7), (15, 13), (13, 23)], fill=DARK['light']),
+        d.polygon([(20, 13), (21, 13), (23, 23), (20, 23)], fill=DARK['dark'])))
+    layer(image, lambda d: (d.ellipse((1, 21, 30, 29), fill=DARK['base']), d.arc((1, 21, 30, 29), 20, 160, fill=DARK['dark'], width=2)))
+    layer(image, lambda d: (d.rectangle((9, 19, 23, 23), fill=GOLD['base']), d.line((9, 19, 23, 19), fill=GOLD['light']), d.rectangle((14, 18, 18, 23), fill=RUNE['base']),
+                            d.rectangle((15, 19, 16, 21), fill=RUNE['light'])))
+    return image
+
+
+def hunter_hood():
+    image = new(32)
+    layer(image, lambda d: (
+        d.polygon([(15, 1), (23, 6), (27, 15), (27, 23), (30, 29), (1, 29), (4, 23), (4, 15), (8, 6)], fill=FOREST['base']),
+        d.polygon([(15, 1), (8, 6), (4, 15), (4, 23), (1, 29), (6, 29), (8, 16), (12, 8)], fill=FOREST['light']),
+        d.polygon([(20, 6), (23, 6), (27, 15), (27, 23), (30, 29), (25, 29), (24, 16)], fill=FOREST['dark'])))
+    d = pen(image)
+    d.polygon([(15, 8), (16, 8), (22, 14), (22, 21), (18, 25), (13, 25), (9, 21), (9, 14)], fill=OUTLINE)
+    for x in (11, 18):
+        d.rectangle((x, 16, x + 2, 17), fill=FIRE['light'])
+    layer(image, lambda p: (p.rectangle((13, 25, 18, 28), fill=GOLD['base']), p.line((13, 25, 18, 25), fill=GOLD['light'])))
+    return image
+
+
+def boots(c, trim, draw=None):
+    """A pair, the far one is behind and darker."""
+    image = new(32)
+    shape = [(0, 0), (9, 0), (9, 13), (17, 17), (17, 23), (0, 23)]
+    for x, y, tone in ((12, 2, 'dark'), (3, 5, 'base')):
+        place = [(x + px, y + py) for px, py in shape]
+        layer(image, lambda d, p=place, x=x, y=y, tone=tone: (
+            d.polygon(p, fill=c[tone]), d.rectangle((x, y, x + 2, y + 22), fill=c['base' if tone == 'dark' else 'light']),
+            d.rectangle((x, y + 22, x + 17, y + 23), fill=OUTLINE if tone == 'dark' else c['dark']),
+            d.rectangle((x - 1, y, x + 10, y + 3), fill=trim['dark' if tone == 'dark' else 'base']),
+            None if tone == 'dark' else d.line((x - 1, y, x + 10, y), fill=trim['light'])))
+    if draw:
+        draw(image)
+    return image
+
+
+def boot_strap(image):
+    """A pocket on the side."""
+    layer(image, lambda d: (d.rectangle((5, 14, 10, 20), fill=BARK['base']), d.rectangle((5, 14, 10, 16), fill=BARK['light']), d.rectangle((7, 16, 8, 17), fill=GOLD['light'])))
+
+
+def boot_wing(image):
+    layer(image, lambda d: (d.polygon([(7, 21), (4, 14), (6, 15), (7, 10), (10, 14), (13, 12), (12, 19)], fill=BONE['base']), d.line((6, 15, 9, 19), fill=BONE['light'])))
+
+
+def boot_plates(image):
+    d = pen(image)
+    for y in (13, 18):
+        d.line((3, y, 12, y), fill=PLATE['dark'])
+        d.line((3, y + 1, 12, y + 1), fill=PLATE['light'])
+    d.line((15, 21, 15, 26), fill=PLATE['dark'])
+
+
+def ring(metal, gem, draw=None):
+    image = new(32)
+
+    def band(d):
+        d.ellipse((5, 9, 26, 30), fill=metal['base'])
+        d.arc((5, 9, 26, 30), 130, 280, fill=metal['light'], width=2)
+        d.arc((5, 9, 26, 30), -20, 110, fill=metal['dark'], width=2)
+        d.ellipse((10, 14, 21, 25), fill=CLEAR)
+
+    layer(image, band)
+    if draw:
+        layer(image, draw)
+    else:
+        layer(image, lambda d: (d.polygon([(11, 2), (20, 2), (24, 7), (16, 14), (15, 14), (7, 7)], fill=gem['base']),
+                                d.polygon([(11, 2), (15, 2), (13, 7), (15, 14), (7, 7)], fill=gem['light']), d.polygon([(19, 7), (24, 7), (16, 14)], fill=gem['dark'])))
+    return image
+
+
+def ring_heart(d):
+    d.polygon([(8, 5), (10, 2), (13, 2), (15, 4), (16, 4), (18, 2), (21, 2), (23, 5), (23, 8), (16, 15), (15, 15), (8, 8)], fill=BLOOD['base'])
+    d.rectangle((10, 4, 12, 6), fill=BLOOD['light'])
+    d.polygon([(23, 6), (23, 8), (16, 15), (16, 12)], fill=BLOOD['dark'])
+
+
+def ring_clover(d):
+    for x, y in ((12, 5), (19, 5), (12, 11), (19, 11)):
+        ball(d, x, y, 3, FOREST | {'light': '#A9E07F'})
+    d.rectangle((15, 7, 16, 9), fill=GOLD['light'])
+
+
+def ring_fist(d):
+    """A bull head for strength."""
+    d.polygon([(6, 1), (9, 5), (22, 5), (25, 1), (25, 7), (21, 9), (18, 15), (13, 15), (10, 9), (6, 7)], fill=STEEL['base'])
+    d.polygon([(6, 1), (9, 5), (15, 5), (15, 15), (13, 15), (10, 9), (6, 7)], fill=STEEL['light'])
+    for x in (12, 18):
+        d.rectangle((x, 8, x + 1, 9), fill=BLOOD['base'])
+
+
 # ---------- Motifs of icons ----------
 
 def note(d, x, y, c, size=1):
@@ -445,7 +580,27 @@ def cup(d):
     d.polygon([(21, 11), (24, 11), (22, 19), (18, 22)], fill=GOLD['dark'])
 
 
+def portal(d):
+    d.ellipse((5, 1, 26, 30), fill=DARK['dark'])
+    d.ellipse((7, 3, 24, 28), fill=DARK['base'])
+    d.ellipse((10, 6, 21, 25), fill=RUNE['base'])
+    d.ellipse((13, 10, 18, 21), fill=RUNE['light'])
+
+
+def shot_forward(d):
+    d.line((14, 9, 26, 9), fill=BONE['base'], width=2)
+    d.polygon([(24, 4), (31, 9), (24, 14)], fill=STEEL['base'])
+    d.polygon([(10, 5), (15, 9), (10, 13), (14, 13), (18, 9), (14, 5)], fill=BLOOD['base'])
+
+
+def jump_back(d):
+    d.arc((8, 14, 27, 34), 185, 350, fill=GREEN['base'], width=4)
+    d.polygon([(2, 21), (15, 21), (8, 30)], fill=GREEN['base'])
+
+
 SKILLS = {
+    'Teleport': lambda: icon(portal, lambda d: d.polygon(star(25, 7, 6, 2, 4), fill=HOLY['light']), lambda d: d.polygon(star(6, 25, 5, 2, 4), fill=HOLY['light'])),
+    'RetreatShot': lambda: icon(shot_forward, jump_back),
     'Inspire': lambda: icon(lambda d: note(d, 3, 3, HOLY, 1), lambda d: arrow_up(d, 19, 15, GREEN), lambda d: note(d, 15, 1, HOLY, .6)),
     'Discord': lambda: icon(lambda d: note(d, 1, 4, DARK, 1), lambda d: d.line([(18, 3), (23, 10), (17, 15), (25, 21), (20, 29)], fill=BLOOD['base'], width=3)),
     'StunningChord': lambda: icon(lambda d: waves(d, HOLY), lambda d: d.polygon(star(24, 16, 7, 3), fill=HOLY['base'])),
@@ -571,6 +726,18 @@ def main():
     save('Items', 'Gunpowder', gunpowder())
     save('Items', 'Shard', shard())
     save('Items', 'IdentifyScroll', identify_scroll())
+    save('Items', 'LeatherCap', helmet(LEATHER, BARK, False))
+    save('Items', 'WizardHat', wizard_hat())
+    save('Items', 'HunterHood', hunter_hood())
+    save('Items', 'IronHelm', helmet(PLATE, GOLD, True))
+    save('Items', 'LeatherBoots', boots(LEATHER, BARK))
+    save('Items', 'TravelBoots', boots(BARK, FOREST, boot_strap))
+    save('Items', 'SwiftBoots', boots(RUNE, GOLD, boot_wing))
+    save('Items', 'IronBoots', boots(PLATE, GOLD, boot_plates))
+    save('Items', 'VitalityRing', ring(PLATE, BLOOD, ring_heart))
+    save('Items', 'MightRing', ring(LEATHER, STEEL, ring_fist))
+    save('Items', 'FortuneRing', ring(GOLD, FOREST, ring_clover))
+    save('Items', 'RenewalRing', ring(GOLD, RUNE))
     save('Icons', 'Curse', curse_mark())
     save('Items', 'AimPotion', potion(GOLD, 'sword'))
     save('Items', 'BarkPotion', potion(VENOM, 'shield'))

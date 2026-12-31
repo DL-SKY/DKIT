@@ -81,6 +81,10 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                     issues.Add(prefix + "the shape Self needs Heal or SelfStatus.");
             }
 
+            bool isAttack = skill.Shape != RoguelikeSkillShape.Self && skill.Shape != RoguelikeSkillShape.Leap;
+            if (skill.Retreat < 0 || (skill.Retreat > 0 && !isAttack))
+                issues.Add(prefix + "Retreat must not be negative, and only an attack may have it.");
+
             if (skill.Shot != null && Resources.Load<Texture2D>(skill.Shot) == null)
                 issues.Add(prefix + "Shot '" + skill.Shot + "' was not found in Resources.");
         }

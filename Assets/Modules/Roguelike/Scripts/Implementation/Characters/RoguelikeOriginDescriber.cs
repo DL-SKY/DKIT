@@ -51,6 +51,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             if (skills.Count > 0)
                 lines.Add(_localization.Get(RoguelikeTextKeys.MENU_SKILLS, JoinNames(skills.Select(skill => skill.Name))));
 
+            lines.AddRange(FindMissingSlots(race).Select(slot => _localization.Get(RoguelikeTextKeys.ORIGIN_RACE_NO_SLOT, _describer.GetSlotName(slot))));
             if (lines.Count == 0)
                 lines.Add(_localization.Get(RoguelikeTextKeys.ORIGIN_RACE_PLAIN));
 
@@ -77,20 +78,17 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             for (int i = 0; i < definition.Levels.Count; i++)
             {
                 RoguelikeClassLevelDef level = definition.Levels[i];
-                string reward = null;
-                if (level.Reward == RoguelikeRewardKind.Skill && _definitions.Skills.TryGetValue(level.RewardId ?? string.Empty, out RoguelikeSkillDef skill))
-                {
-                    skills.Add(skill);
-                    reward = skill.Name;
-                }
-                else if (level.Reward == RoguelikeRewardKind.Perk && _definitions.Perks.TryGetValue(level.RewardId ?? string.Empty, out RoguelikePerkDef perk))
+                List<RoguelikeSkillDef> levelSkills = Find(_definitions.Skills, level.GetSkills());
+                skills.AddRange(levelSkills);
+                string reward = levelSkills.Count > 0 ? JoinNames(levelSkills.Select(skill => skill.Name)) : null;
+                if (level.Reward == RoguelikeRewardKind.Perk && _definitions.Perks.TryGetValue(level.RewardId ?? string.Empty, out RoguelikePerkDef perk))
                 {
                     perks.Add(perk);
-                    reward = perk.Name;
+                    reward = _localization.Get(perk.Name);
                 }
 
                 if (reward != null)
-                    lines.Add(_localization.Get(RoguelikeTextKeys.ORIGIN_CLASS_LEVEL, i + FIRST_LISTED_LEVEL, _localization.Get(reward)));
+                    lines.Add(_localization.Get(RoguelikeTextKeys.ORIGIN_CLASS_LEVEL, i + FIRST_LISTED_LEVEL, reward));
             }
 
             // The same perks as in the choice of a new level.
@@ -107,6 +105,17 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 lines.Add(_localization.Get(key, JoinNames(found.Select(perk => perk.Name))));
                 perks.AddRange(found);
             }
+        }
+
+        // One slot of every type that other races have and this one does not.
+        private IEnumerable<RoguelikeSlotDef> FindMissingSlots(RoguelikeRaceDef race)
+        {
+            return _definitions.Races.Values
+                .SelectMany(other => other.Slots)
+                .Where(slot => slot != null && !race.Slots.Exists(own => own?.Type == slot.Type))
+                .GroupBy(slot => slot.Type)
+                .OrderBy(slots => slots.Key)
+                .Select(slots => slots.First());
         }
 
         private RoguelikeOriginInfo Create(string nameKey, List<string> lines, List<RoguelikeSkillDef> skills, List<RoguelikePerkDef> perks)

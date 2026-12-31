@@ -39,6 +39,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         public int ArmorClass;
 
         /// <summary>
+        /// Ids of the properties that every such item has. They are always known, and a found item gets no other property of their groups.
+        /// </summary>
+        [JsonProperty(Required = Required.DisallowNull)]
+        public List<string> Properties = new List<string>();
+
+        /// <summary>
         /// Percent for a spent piece to stay near the target, where it can be picked up. Only for ammo.
         /// Zero for what is gone for good, like gunpowder: perks do not change it.
         /// </summary>

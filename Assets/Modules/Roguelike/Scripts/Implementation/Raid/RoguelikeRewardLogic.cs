@@ -97,6 +97,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
         private static void GiveReward(RoguelikeCharacterState character, RoguelikeClassLevelDef level)
         {
+            character.Skills.AddRange(level.GetSkills());
             switch (level.Reward)
             {
                 case RoguelikeRewardKind.Perk:
@@ -110,9 +111,6 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                     character.Perks.Add(level.RewardId);
                     // A choice made ready before may offer it. An empty one gets new options.
                     character.Rewards.ForEach(reward => reward.Options.Remove(level.RewardId));
-                    break;
-                case RoguelikeRewardKind.Skill:
-                    character.Skills.Add(level.RewardId);
                     break;
                 case RoguelikeRewardKind.PerkChoice:
                 case RoguelikeRewardKind.StatChoice:

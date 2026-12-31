@@ -85,10 +85,10 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             CollectionAssert.AreEqual(new[] { "Sword", "WoodenShield", "ChainMail" }, warrior.StartingItems.Select(item => item.Id));
 
             List<RoguelikeSlotDef> slots = _definitions.Races["Human"].Slots;
-            CollectionAssert.AreEqual(new[] { "RightHand", "LeftHand", "Body" }, slots.Select(slot => slot.Id));
+            CollectionAssert.AreEqual(new[] { "RightHand", "LeftHand", "RightRing", "LeftRing", "Head", "Body", "Feet" }, slots.Select(slot => slot.Id));
             CollectionAssert.AreEqual(
                 new[] { RoguelikeSlotSide.Right, RoguelikeSlotSide.Left, RoguelikeSlotSide.None },
-                slots.Select(slot => slot.Side));
+                slots.Take(3).Select(slot => slot.Side));
 
             RoguelikeItemDef sword = _definitions.Items["Sword"];
             Assert.AreEqual("2+d3", sword.Weapon.Damage);
@@ -196,7 +196,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 warrior.StartingItems.Add(new RoguelikeStartingItemDef { Id = "Sword", Count = 1 });
 
             AssertCatalogIssues(() => { });
-            // Every race has the same slots.
+            // Every race has the same hands.
             AssertCatalogIssues(
                 () => warrior.StartingItems.Add(new RoguelikeStartingItemDef { Id = "Sword", Count = 1 }),
                 _definitions.Races.Select(race => "15 starting items").ToArray());

@@ -12,8 +12,24 @@
       "Side": "Left"
     },
     {
+      "Id": "RightRing",
+      "Type": "Ring"
+    },
+    {
+      "Id": "LeftRing",
+      "Type": "Ring"
+    },
+    {
+      "Id": "Head",
+      "Type": "Head"
+    },
+    {
       "Id": "Body",
       "Type": "Body"
+    },
+    {
+      "Id": "Feet",
+      "Type": "Feet"
     }
   ],
   "Male": {

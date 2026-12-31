@@ -1,0 +1,15 @@
+{
+  "Type": "Ring",
+  "Name": "item.might_ring.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Ring"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Properties": [
+    "Might"
+  ],
+  "Sprite": "Items/Roguelike/MightRing",
+  "Price": 30
+}

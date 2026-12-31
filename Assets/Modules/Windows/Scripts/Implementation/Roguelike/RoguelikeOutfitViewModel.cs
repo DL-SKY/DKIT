@@ -170,6 +170,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             // For a thing in the backpack that is worn the button tells the same.
             if (definition != null && (own == null || !canBeWorn) && !_equipmentRules.IsFor(character, item.ItemId))
                 SelectedText += " " + _localization.Get(RoguelikeTextKeys.COMMON_NOT_FOR_YOU);
+            else if (own == null && canBeWorn && !_equipmentRules.HasSlotsFor(character, item.ItemId))
+                SelectedText += " " + _localization.Get(RoguelikeTextKeys.COMMON_NO_SLOT);
 
             if (own == null)
             {

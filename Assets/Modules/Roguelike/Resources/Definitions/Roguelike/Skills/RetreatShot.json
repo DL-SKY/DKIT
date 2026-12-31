@@ -1,0 +1,18 @@
+{
+  "Name": "skill.retreat_shot.name",
+  "Description": "skill.retreat_shot.description",
+  "Sprite": "Skills/Roguelike/RetreatShot",
+  "Cooldown": 8,
+  "Shape": "Target",
+  "Range": 5,
+  "Shots": 1,
+  "Damage": null,
+  "AttackStats": [],
+  "IsSureHit": false,
+  "WeaponKinds": [
+    "Bow"
+  ],
+  "Status": null,
+  "Retreat": 2,
+  "Shot": "Effects/Roguelike/ArrowShot"
+}

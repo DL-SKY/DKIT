@@ -19,5 +19,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         /// <summary>Is read from the backpack.</summary>
         Scroll = 7,
+        Helmet = 8,
+        Boots = 9,
+        Ring = 10,
     }
 }

@@ -58,6 +58,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                     .SelectMany(item => RoguelikeItemProperties.Find(item, _definitions))
                     .Where(property => property.State.IsKnown || !isOnlyKnown)
                     .Select(property => property.Definition))
+                .Concat(equipped.SelectMany(FindConstantProperties))
                 .ToList();
             RoguelikeStatsDef stats = GetStats(character, characterClass, bonuses);
             RoguelikeCharacterStats result = new RoguelikeCharacterStats
@@ -112,6 +113,14 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 stats.Add(chosen.Key, chosen.Value);
 
             return stats;
+        }
+
+        // Empty when the item is lost.
+        private IEnumerable<RoguelikePropertyDef> FindConstantProperties(RoguelikeItemState item)
+        {
+            return TryGet(_definitions.Items, item.ItemId, out RoguelikeItemDef definition)
+                ? RoguelikeItemProperties.FindConstant(definition, _definitions)
+                : Enumerable.Empty<RoguelikePropertyDef>();
         }
 
         // Null when the item has no skill.

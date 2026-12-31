@@ -68,6 +68,13 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
 
                 previous = level.Experience;
                 CheckReward(level, definitions, given, levelPrefix, issues);
+                foreach (string skillId in level.ExtraSkills ?? new List<string>())
+                {
+                    if (skillId == null || !definitions.Skills.ContainsKey(skillId))
+                        issues.Add(levelPrefix + "extra skill '" + skillId + "' does not exist.");
+                    else if (!given.Add(skillId))
+                        issues.Add(levelPrefix + "extra skill '" + skillId + "' is given twice.");
+                }
             }
         }
 

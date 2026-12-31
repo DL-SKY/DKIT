@@ -14,7 +14,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
     {
         // The cell right on the diagonal is closed: it is almost out of the frame.
         private const int FIRST_SIDE_CELL = 2;
-        private const int FRONT_ROW_SIGHT = 2;
+        private const int NEIGHBOUR_SIGHT = 2;
 
         /// <summary>
         /// Enemies on the own line of the hero and on two lines beside it, the nearest first.
@@ -50,10 +50,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 case RoguelikeSkillShape.FrontRow:
                     return FindInFrontRow(raid, map);
                 case RoguelikeSkillShape.Around:
-                    return RoguelikeGridPaths.DIRECTIONS
-                        .Select(direction => raid.FindEnemyAt(raid.Hero.Cell.ToVector() + direction))
-                        .Where(enemy => enemy != null)
-                        .ToList();
+                    return FindAround(raid, map);
                 case RoguelikeSkillShape.Leap:
                 case RoguelikeSkillShape.Self:
                     return new List<RoguelikeEnemyState>();
@@ -88,6 +85,22 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             }
 
             return result;
+        }
+
+        /// <summary>Where the hero lands after a jump back. The own cell when there is no place.</summary>
+        public static Vector2Int FindRetreatCell(RoguelikeRaidState raid, RoguelikeLevelMap map, int range)
+        {
+            Vector2Int cell = raid.Hero.Cell.ToVector();
+            for (int i = 0; i < range; i++)
+            {
+                Vector2Int next = cell - raid.Hero.Facing.ToOffset();
+                if (map.IsOpaque(raid, next) || raid.IsTaken(next))
+                    break;
+
+                cell = next;
+            }
+
+            return cell;
         }
 
         /// <summary>
@@ -181,13 +194,26 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
         private static List<RoguelikeEnemyState> FindInFrontRow(RoguelikeRaidState raid, RoguelikeLevelMap map)
         {
-            Vector2Int cell = raid.Hero.Cell.ToVector();
-            Vector2Int center = cell + raid.Hero.Facing.ToOffset();
+            Vector2Int center = raid.Hero.Cell.ToVector() + raid.Hero.Facing.ToOffset();
             Vector2Int right = raid.Hero.Facing.Turn(1).ToOffset();
-            return new[] { center - right, center, center + right }
+            return FindInNeighbours(raid, map, new[] { center - right, center, center + right });
+        }
+
+        // Eight cells: the four beside the hero first, then the diagonals.
+        private static List<RoguelikeEnemyState> FindAround(RoguelikeRaidState raid, RoguelikeLevelMap map)
+        {
+            Vector2Int cell = raid.Hero.Cell.ToVector();
+            IEnumerable<Vector2Int> diagonals = RoguelikeGridPaths.DIRECTIONS.Select(direction => direction + new Vector2Int(-direction.y, direction.x));
+            return FindInNeighbours(raid, map, RoguelikeGridPaths.DIRECTIONS.Concat(diagonals).Select(offset => cell + offset));
+        }
+
+        // Cells next to the hero, the diagonal ones too, but not through the corner between two walls.
+        private static List<RoguelikeEnemyState> FindInNeighbours(RoguelikeRaidState raid, RoguelikeLevelMap map, IEnumerable<Vector2Int> cells)
+        {
+            Vector2Int hero = raid.Hero.Cell.ToVector();
+            return cells
                 .Select(raid.FindEnemyAt)
-                // Not through the corner between two walls.
-                .Where(enemy => enemy != null && map.CanSee(raid, cell, enemy.Cell.ToVector(), FRONT_ROW_SIGHT))
+                .Where(enemy => enemy != null && map.CanSee(raid, hero, enemy.Cell.ToVector(), NEIGHBOUR_SIGHT))
                 .ToList();
         }
 

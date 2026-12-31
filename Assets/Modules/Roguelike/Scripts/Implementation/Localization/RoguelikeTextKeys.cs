@@ -32,10 +32,14 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string STAT_LUCK_TEXT = "stat.luck.description";
 
         public const string SLOT_BODY = "slot.body";
+        public const string SLOT_FEET = "slot.feet";
+        public const string SLOT_HEAD = "slot.head";
         public const string SLOT_LEFT_HAND = "slot.left_hand";
         public const string SLOT_RIGHT_HAND = "slot.right_hand";
+        public const string SLOT_RING = "slot.ring";
 
         public const string SKILL_LEAP_RANGE = "skill.info.leap_range";
+        public const string SKILL_RETREAT = "skill.info.retreat";
         public const string SKILL_DAMAGE = "skill.info.damage";
         public const string SKILL_WEAPON_DAMAGE = "skill.info.weapon_damage";
         public const string SKILL_AMMO = "skill.info.ammo";
@@ -249,6 +253,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string ORIGIN_CLASS_LEVEL = "origin.class_level";
         public const string ORIGIN_CLASS_PERKS = "origin.class_perks";
         public const string ORIGIN_COMMON_PERKS = "origin.common_perks";
+        public const string ORIGIN_RACE_NO_SLOT = "origin.race_no_slot";
         public const string ORIGIN_RACE_PERK = "origin.race_perk";
         public const string ORIGIN_RACE_PLAIN = "origin.race_plain";
     }

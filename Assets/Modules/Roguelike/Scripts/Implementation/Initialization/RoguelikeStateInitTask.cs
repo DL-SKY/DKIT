@@ -1,6 +1,7 @@
 using System;
 using Modules.Initializer.Scripts.Tasks;
 using Modules.Roguelike.Scripts.Implementation.Characters;
+using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.State;
 
 namespace Modules.Roguelike.Scripts.Implementation.Initialization
@@ -9,11 +10,14 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
     {
         private readonly RoguelikeStateManager _stateManager;
         private readonly RoguelikeEquipmentRules _equipmentRules;
+        private readonly RoguelikeDefinitionsManager _definitions;
 
-        public RoguelikeStateInitTask(int weight, RoguelikeStateManager stateManager, RoguelikeEquipmentRules equipmentRules) : base(weight)
+        public RoguelikeStateInitTask(
+            int weight, RoguelikeStateManager stateManager, RoguelikeEquipmentRules equipmentRules, RoguelikeDefinitionsManager definitions) : base(weight)
         {
             _stateManager = stateManager;
             _equipmentRules = equipmentRules;
+            _definitions = definitions;
         }
 
         public override void Run()
@@ -23,7 +27,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
                 _stateManager.Init();
                 _stateManager.Load();
                 if (_stateManager.IsReady)
+                {
                     _stateManager.TakeOffLostItems(_equipmentRules);
+                    _stateManager.CompleteSkills(_definitions);
+                }
             }
             catch (Exception exception)
             {

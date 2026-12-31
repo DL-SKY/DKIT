@@ -1,0 +1,15 @@
+{
+  "Type": "Ring",
+  "Name": "item.renewal_ring.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Ring"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Properties": [
+    "Renewal"
+  ],
+  "Sprite": "Items/Roguelike/RenewalRing",
+  "Price": 80
+}

@@ -270,6 +270,39 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             StringAssert.DoesNotContain("\"Mage\"", saves.Json);
         }
 
+        [TestCase("Pyromancer", 5, "Leap", "Teleport")]
+        [TestCase("Cleric", 5, "Judgement", "Judgement,Teleport")]
+        [TestCase("Runeblade", 5, "FrostWave", "FrostWave,Teleport")]
+        [TestCase("Cleric", 4, null, "")]
+        [TestCase("Warrior", 5, "Whirlwind", "Whirlwind")]
+        public void OldProfileGetsTheSkillsOfItsLevels(string classId, int level, string oldSkill, string expected)
+        {
+            Start(classId);
+            Hero.Level = level;
+            Hero.Skills = oldSkill == null ? new List<string>() : new List<string> { oldSkill };
+            if (oldSkill != null)
+                Raid.Cooldowns[oldSkill] = 7;
+
+            _stateManager.CompleteSkills(_definitions);
+            _stateManager.CompleteSkills(_definitions);
+            Assert.AreEqual(expected, string.Join(",", Hero.Skills));
+            if (oldSkill != null)
+                Assert.AreEqual(7, Raid.GetCooldown(oldSkill == "Leap" ? "Teleport" : oldSkill));
+        }
+
+        [TestCase("Pyromancer", true)]
+        [TestCase("Cleric", true)]
+        [TestCase("Runeblade", true)]
+        [TestCase("Bard", false)]
+        [TestCase("Druid", false)]
+        [TestCase("Hexer", false)]
+        public void TeleportComesWithTheFifthLevel(string classId, bool isGiven)
+        {
+            List<RoguelikeClassLevelDef> levels = _definitions.Classes[classId].Levels;
+            Assert.AreEqual(isGiven, levels[3].GetSkills().Contains("Teleport"));
+            Assert.AreEqual(isGiven ? 1 : 0, levels.SelectMany(item => item.GetSkills()).Count(id => id == "Teleport"));
+        }
+
         [Test]
         public void ProfileWithoutReportsIsLoaded()
         {

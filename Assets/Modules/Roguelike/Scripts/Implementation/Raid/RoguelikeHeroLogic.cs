@@ -321,10 +321,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 case RoguelikeHeroCommand.UseSkill:
                     RoguelikeSkillStats skill = _turnLogic.GetHeroStats(_stateManager.State)?.FindSkill(action.SkillId, action.ItemUid);
                     bool canUse = skill != null && FindReason(raid, skill, action.TargetId) == RoguelikeBlockReason.None;
-                    Vector2Int? leapCell = canUse ? FindLeapCell(raid, skill) : null;
+                    Vector2Int? newCell = canUse ? FindCellAfter(raid, skill) : null;
                     return new RoguelikeHeroMove(
                         canUse ? RoguelikeHeroMoveKind.UseSkill : RoguelikeHeroMoveKind.Blocked,
-                        leapCell ?? cell, facing, facing, action.TargetId, action.SkillId, action.ItemUid);
+                        newCell ?? cell, facing, facing, action.TargetId, action.SkillId, action.ItemUid);
                 case RoguelikeHeroCommand.Guard:
                     return ResolveItem(
                         RoguelikeHeroMoveKind.Guard,
@@ -392,6 +392,14 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         {
             return skill.SelfStatus == null
                 && raid.Hero.Health >= skill.GetHealLimit(_turnLogic.GetHeroStats(_stateManager.State).MaxHealth);
+        }
+
+        // Where the skill moves the hero. Bound legs do not stop the attack of a skill with a jump back, only the jump.
+        private Vector2Int? FindCellAfter(RoguelikeRaidState raid, RoguelikeSkillStats skill)
+        {
+            return skill.Definition.Retreat > 0 && _turnLogic.CanHeroMove(raid)
+                ? RoguelikeTargeting.FindRetreatCell(raid, _maps.Get(raid.Level), skill.Definition.Retreat)
+                : FindLeapCell(raid, skill);
         }
 
         private Vector2Int? FindLeapCell(RoguelikeRaidState raid, RoguelikeSkillStats skill)

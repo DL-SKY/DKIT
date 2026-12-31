@@ -42,7 +42,7 @@
     {
       "Experience": 120,
       "Reward": "Skill",
-      "RewardId": "Leap"
+      "RewardId": "Teleport"
     }
   ]
 }

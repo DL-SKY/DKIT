@@ -18,8 +18,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         // Units of the canvas in one pixel of the art.
         private const int PIXEL_SIZE = 4;
 
-        // Three full rows: worn items, the backpack and the perk with more slots.
-        private const int CELL_COUNT = 18;
+        // Four full rows: seven worn items, the backpack, the perks and the things that make it bigger.
+        private const int CELL_COUNT = 32;
 
         [Tooltip("It blocks the controls of the raid at once, even while it is not seen.")]
         [SerializeField] private CanvasGroup _group;

@@ -25,6 +25,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             }
         }
 
+        /// <summary>What every item of the kind has, always known. A property without a definition does not exist for the game.</summary>
+        public static IEnumerable<RoguelikePropertyDef> FindConstant(RoguelikeItemDef item, RoguelikeDefinitionsManager definitions)
+        {
+            return item.Properties.Where(id => id != null && definitions.Properties.ContainsKey(id)).Select(id => definitions.Properties[id]);
+        }
+
         public static bool HasUnknown(RoguelikeItemState item, RoguelikeDefinitionsManager definitions)
         {
             return Find(item, definitions).Any(property => !property.State.IsKnown);
@@ -61,17 +67,21 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             if (set == null)
                 return null;
 
+            HashSet<string> usedGroups = new HashSet<string>(FindConstant(item, definitions).Select(property => property.Group));
             List<RoguelikePropertyDef> chosen = new List<RoguelikePropertyDef>();
             foreach (RoguelikePropertyKind kind in set.Kinds)
             {
                 // Sorted: the order of files must not change the result.
                 List<RoguelikePropertyDef> choices = definitions.Properties.Values
-                    .Where(property => property.Kind == kind && IsFor(property, item) && !chosen.Exists(other => other.Group == property.Group))
+                    .Where(property => property.Kind == kind && IsFor(property, item) && !usedGroups.Contains(property.Group))
                     .OrderBy(property => property.Id, StringComparer.Ordinal)
                     .ToList();
                 RoguelikePropertyDef choice = Choose(choices, property => property.Weight, random);
-                if (choice != null)
-                    chosen.Add(choice);
+                if (choice == null)
+                    continue;
+
+                chosen.Add(choice);
+                usedGroups.Add(choice.Group);
             }
 
             // The order of learning must not tell which kind comes next.

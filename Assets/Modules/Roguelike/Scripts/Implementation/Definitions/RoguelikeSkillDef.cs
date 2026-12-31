@@ -71,6 +71,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
             return maxHealth * HealLimit / 100;
         }
 
+        /// <summary>
+        /// How many cells the hero jumps back after the attack, whether it hits or not. A wall, a closed door or an enemy makes the jump shorter.
+        /// Zero when the hero stays.
+        /// </summary>
+        [JsonProperty(Required = Required.Default)]
+        public int Retreat;
+
         /// <summary>Texture of the flying shot, a path from a Resources folder. Null for a blow.</summary>
         [JsonProperty(Required = Required.AllowNull)]
         public string Shot;

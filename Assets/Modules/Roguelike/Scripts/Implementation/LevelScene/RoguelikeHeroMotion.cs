@@ -138,16 +138,15 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                     _bump = RoguelikeLevelGeometry.GetDirection(move.Way.ToOffset()) * ATTACK_DISTANCE;
                     break;
                 case RoguelikeHeroMoveKind.UseSkill:
-                    // A leap is the only skill that moves the hero.
-                    if (move.Cell != _cell)
-                    {
-                        _duration = STEP_SECONDS;
-                        LeaveCell(move.Cell);
-                        break;
-                    }
+                    // A leap moves the hero without a weapon, a shot with a jump back does both.
+                    bool isMoved = move.Cell != _cell;
+                    _duration = isMoved ? STEP_SECONDS : WAIT_SECONDS;
+                    if (!isMoved || turn.WeaponUid != null)
+                        _hands.PlayAttack(turn.WeaponUid);
 
-                    _duration = WAIT_SECONDS;
-                    _hands.PlayAttack(turn.WeaponUid);
+                    if (isMoved)
+                        LeaveCell(move.Cell);
+
                     break;
                 case RoguelikeHeroMoveKind.Guard:
                 case RoguelikeHeroMoveKind.UseItem:

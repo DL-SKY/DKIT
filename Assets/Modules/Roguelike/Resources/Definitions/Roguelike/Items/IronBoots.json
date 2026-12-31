@@ -1,0 +1,12 @@
+{
+  "Type": "Boots",
+  "Name": "item.iron_boots.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Feet"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 2,
+  "Sprite": "Items/Roguelike/IronBoots",
+  "Price": 80
+}

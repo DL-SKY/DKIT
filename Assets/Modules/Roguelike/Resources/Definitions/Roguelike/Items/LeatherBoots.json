@@ -1,0 +1,12 @@
+{
+  "Type": "Boots",
+  "Name": "item.leather_boots.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Feet"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 1,
+  "Sprite": "Items/Roguelike/LeatherBoots",
+  "Price": 25
+}

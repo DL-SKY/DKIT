@@ -1,0 +1,12 @@
+{
+  "Type": "Helmet",
+  "Name": "item.iron_helm.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Head"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 2,
+  "Sprite": "Items/Roguelike/IronHelm",
+  "Price": 80
+}

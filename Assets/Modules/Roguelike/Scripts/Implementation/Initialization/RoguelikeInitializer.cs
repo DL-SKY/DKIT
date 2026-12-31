@@ -47,7 +47,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Initialization
             var tasks = new List<TaskBase>
             {
                 new RoguelikeDefinitionsInitTask(TASK_WEIGHT, definitions),
-                new RoguelikeStateInitTask(TASK_WEIGHT, state, container.Resolve<RoguelikeEquipmentRules>()),
+                new RoguelikeStateInitTask(TASK_WEIGHT, state, container.Resolve<RoguelikeEquipmentRules>(), definitions),
                 new RoguelikeLocalizationInitTask(TASK_WEIGHT, _localization),
                 new RoguelikeLooksInitTask(0, state, container.Resolve<RoguelikeLookLogic>()),
                 new RoguelikeLoadSceneTask(TASK_WEIGHT, RoguelikeSceneNames.MAIN_MENU, coroutineHolder),

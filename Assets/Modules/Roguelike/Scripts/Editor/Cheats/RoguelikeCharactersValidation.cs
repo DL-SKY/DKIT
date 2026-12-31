@@ -50,6 +50,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (race.Slots.Count == 0)
                 issues.Add(prefix + "Slots is empty.");
 
+            int oldIssueCount = issues.Count;
             HashSet<string> foundIds = new HashSet<string>();
             for (int i = 0; i < race.Slots.Count; i++)
             {
@@ -71,6 +72,15 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                 else if (slot.Type != RoguelikeSlotType.Hand && slot.Side != RoguelikeSlotSide.None)
                     issues.Add(slotPrefix + "only a hand may have Side.");
             }
+
+            // Broken slots cannot be counted.
+            if (issues.Count != oldIssueCount)
+                return;
+
+            int handCount = race.Slots.Count(slot => slot?.Type == RoguelikeSlotType.Hand);
+            int ringCount = race.Slots.Count(slot => slot?.Type == RoguelikeSlotType.Ring);
+            if (handCount != ringCount)
+                issues.Add(prefix + "there must be as many slots for rings as hands: hands " + handCount + ", rings " + ringCount + ".");
         }
 
         public static void CheckRaceGifts(RoguelikeRaceDef race, RoguelikeDefinitionsManager definitions, List<string> issues)
@@ -134,6 +144,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             CheckOwners(item.Races, definitions.Races.Keys, prefix + "Races", issues);
             CheckWeapon(item, definitions.Items, prefix, issues);
             CheckPotion(item, definitions.Statuses, prefix, issues);
+            CheckConstantProperties(item, definitions.Properties, prefix, issues);
             CheckActivation(item, definitions.Skills, prefix, issues);
             CheckPictures(item, prefix, issues);
 
@@ -349,6 +360,34 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
 
             if (item.SlotTypes.Count == 0 || item.Weapon != null || item.Potion != null)
                 issues.Add(prefix + "only a worn item without the Weapon and Potion blocks may have Activation Skill.");
+        }
+
+        private static void CheckConstantProperties(
+            RoguelikeItemDef item, IReadOnlyDictionary<string, RoguelikePropertyDef> properties, string prefix, List<string> issues)
+        {
+            if (item.Properties.Count > 0 && item.SlotTypes.Count == 0)
+                issues.Add(prefix + "only a worn item may have Properties.");
+
+            HashSet<string> foundGroups = new HashSet<string>();
+            foreach (string id in item.Properties)
+            {
+                if (id == null || !properties.TryGetValue(id, out RoguelikePropertyDef property))
+                {
+                    issues.Add(prefix + "property '" + id + "' does not exist.");
+                    continue;
+                }
+
+                // A curse of the item itself could never be removed.
+                if (property.Kind == RoguelikePropertyKind.Curse)
+                    issues.Add(prefix + "a curse must not be in Properties.");
+
+                if (!foundGroups.Add(property.Group))
+                    issues.Add(prefix + "Properties has more than one property of the group '" + property.Group + "'.");
+            }
+
+            // Without armor, a skill or a property nobody would wear it.
+            if (item.Type == RoguelikeItemType.Ring && item.Properties.Count == 0 && item.Activation == null)
+                issues.Add(prefix + "a ring needs Properties or Activation.");
         }
 
         private static void CheckPotion(RoguelikeItemDef item, IReadOnlyDictionary<string, RoguelikeStatusDef> statuses, string prefix, List<string> issues)

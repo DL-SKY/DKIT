@@ -405,6 +405,79 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.AreEqual(RoguelikeEnemyMood.Chasing, Enemy.Mood);
         }
 
+        // The hero shoots to the east from the given cell.
+        [TestCase(5, 3)]
+        [TestCase(2, 1)]
+        [TestCase(1, 1)]
+        public void RetreatShotMovesTheHeroBackUpToTwoCells(int from, int to)
+        {
+            Start("Ranger", HALL, Sleeper(1, 8, 2));
+            Raid.Hero.Cell = new RoguelikeCellState { X = from, Y = 2 };
+            Enemy.Cell = new RoguelikeCellState { X = from + 1, Y = 2 };
+            Raid.MissCount = 2;
+            int arrowCount = Hero.CountItems("Arrow");
+            RoguelikeTurn turn = Skill("RetreatShot");
+
+            Assert.AreEqual(new Vector2Int(to, 2), Raid.Hero.Cell.ToVector());
+            Assert.AreEqual(RoguelikeDirection.East, Raid.Hero.Facing);
+            Assert.AreEqual(Hero.Items.Find(item => item.ItemId == "Bow").Uid, turn.WeaponUid);
+            Assert.IsTrue(turn.Events.Exists(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.EnemyDamaged && turnEvent.EnemyId == 1));
+            Assert.AreEqual(arrowCount - 1, Hero.CountItems("Arrow"));
+            Assert.AreEqual(8, Raid.GetCooldown("RetreatShot"));
+        }
+
+        [Test]
+        public void RetreatShotReachesTheEdgeOfTheRangeFromTheOldCell()
+        {
+            Start("Ranger", HALL, Sleeper(1, 8, 2));
+            Raid.Hero.Cell = new RoguelikeCellState { X = 3, Y = 2 };
+            Assert.IsTrue(Skill("RetreatShot").Events.Exists(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.HeroShot));
+            Assert.AreEqual(new Vector2Int(1, 2), Raid.Hero.Cell.ToVector());
+        }
+
+        [Test]
+        public void RetreatShotMovesTheHeroEvenAfterAMiss()
+        {
+            Start("Ranger", HALL, Sleeper(1, 7, 2));
+            _definitions.Enemies[Enemy.EnemyId].ArmorClass = 1000;
+            Raid.Hero.Cell = new RoguelikeCellState { X = 4, Y = 2 };
+            // Even a hopeless attack has a small chance, so a few seeds are enough to see a miss.
+            for (int i = 0; i < 20; i++)
+            {
+                Raid.Cooldowns.Clear();
+                Raid.MissCount = 0;
+                Raid.Hero.Health = 20;
+                Enemy.Cell = new RoguelikeCellState { X = 7, Y = 2 };
+                Raid.Hero.Cell = new RoguelikeCellState { X = 4, Y = 2 };
+                RoguelikeTurn turn = Skill("RetreatShot");
+                Assert.AreEqual(new Vector2Int(2, 2), Raid.Hero.Cell.ToVector());
+                if (turn.Events.Exists(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.HeroMissed))
+                    return;
+            }
+
+            Assert.Fail("Every shot has hit.");
+        }
+
+        [Test]
+        public void EnemyBehindShortensTheJumpBack()
+        {
+            Start("Ranger", HALL, Sleeper(1, 7, 2), Sleeper(2, 3, 2));
+            Raid.Hero.Cell = new RoguelikeCellState { X = 5, Y = 2 };
+            Skill("RetreatShot");
+            Assert.AreEqual(new Vector2Int(4, 2), Raid.Hero.Cell.ToVector());
+        }
+
+        [Test]
+        public void HobbledHeroShootsWithoutTheJumpBack()
+        {
+            Start("Ranger", HALL, Sleeper(1, 7, 2));
+            Raid.Hero.Cell = new RoguelikeCellState { X = 5, Y = 2 };
+            Put(Raid.Hero, "Hobbled");
+            RoguelikeTurn turn = Skill("RetreatShot");
+            Assert.IsTrue(turn.Events.Exists(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.HeroShot));
+            Assert.AreEqual(new Vector2Int(5, 2), Raid.Hero.Cell.ToVector());
+        }
+
         [Test]
         public void HobbledHeroTurnsAndAttacksButDoesNotStepOrLeap()
         {

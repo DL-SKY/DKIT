@@ -1,0 +1,15 @@
+{
+  "Type": "Boots",
+  "Name": "item.travel_boots.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Feet"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 0,
+  "Properties": [
+    "Pockets"
+  ],
+  "Sprite": "Items/Roguelike/TravelBoots",
+  "Price": 30
+}

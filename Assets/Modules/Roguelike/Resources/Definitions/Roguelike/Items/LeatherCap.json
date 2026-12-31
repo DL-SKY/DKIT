@@ -1,0 +1,12 @@
+{
+  "Type": "Helmet",
+  "Name": "item.leather_cap.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Head"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 1,
+  "Sprite": "Items/Roguelike/LeatherCap",
+  "Price": 25
+}

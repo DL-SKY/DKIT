@@ -53,42 +53,42 @@
     "Items": [
       {
         "Id": "HealingPotion",
-        "Weight": 18,
+        "Weight": 23,
         "IsRare": false,
         "MinCount": 1,
         "MaxCount": 1
       },
       {
         "Id": "CooldownPotion",
-        "Weight": 6,
+        "Weight": 8,
         "IsRare": false,
         "MinCount": 1,
         "MaxCount": 1
       },
       {
         "Id": "IdentifyScroll",
-        "Weight": 10,
+        "Weight": 13,
         "IsRare": false,
         "MinCount": 1,
         "MaxCount": 1
       },
       {
         "Id": "Arrow",
-        "Weight": 18,
+        "Weight": 23,
         "IsRare": false,
         "MinCount": 15,
         "MaxCount": 30
       },
       {
         "Id": "Gunpowder",
-        "Weight": 8,
+        "Weight": 10,
         "IsRare": false,
         "MinCount": 15,
         "MaxCount": 30
       },
       {
         "Id": "Shard",
-        "Weight": 8,
+        "Weight": 10,
         "IsRare": false,
         "MinCount": 15,
         "MaxCount": 30
@@ -159,6 +159,48 @@
       {
         "Id": "Wand",
         "Weight": 3,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "LeatherCap",
+        "Weight": 3,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "WizardHat",
+        "Weight": 2,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "LeatherBoots",
+        "Weight": 3,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "TravelBoots",
+        "Weight": 2,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "VitalityRing",
+        "Weight": 2,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "MightRing",
+        "Weight": 2,
         "IsRare": false,
         "MinCount": 1,
         "MaxCount": 1
@@ -249,6 +291,48 @@
       },
       {
         "Id": "HolyVestment",
+        "Weight": 2,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "HunterHood",
+        "Weight": 2,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "IronHelm",
+        "Weight": 2,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "SwiftBoots",
+        "Weight": 2,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "IronBoots",
+        "Weight": 2,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "FortuneRing",
+        "Weight": 2,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "RenewalRing",
         "Weight": 2,
         "IsRare": true,
         "MinCount": 1,
