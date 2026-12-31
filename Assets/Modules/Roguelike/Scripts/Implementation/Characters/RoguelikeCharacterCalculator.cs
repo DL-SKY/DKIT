@@ -48,6 +48,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 ArmorClass = characterClass.BaseArmorClass + stats.Dexterity + perks.Sum(perk => perk.ArmorClass),
                 BackpackSize = _definitions.Rules.GetBackpackSize(stats.Strength) + perks.Sum(perk => perk.BackpackSlots),
                 BackpackUsed = character.Items.Count - equipped.Count,
+                AmmoLeftChance = _definitions.Rules.AmmoLeftChance + perks.Sum(perk => perk.AmmoLeftChance),
                 Equipped = equipped,
                 Weapons = new List<RoguelikeWeaponStats>(),
             };

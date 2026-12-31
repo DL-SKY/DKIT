@@ -222,6 +222,8 @@
     "perk.regeneration.description": "+1 к здоровью каждые 10 ходов, до половины запаса",
     "perk.thick_skin.name": "Толстая кожа",
     "perk.thick_skin.description": "+1 к защите",
+    "perk.thrift.name": "Бережливость",
+    "perk.thrift.description": "+10% к шансу, что стрела уцелеет и её можно подобрать",
     "perk.toughness.name": "Крепкое здоровье",
     "perk.toughness.description": "+5 к здоровью",
     "skill.fire_bolt.name": "Огненная стрела",

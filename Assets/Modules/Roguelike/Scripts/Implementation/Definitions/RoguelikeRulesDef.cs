@@ -32,7 +32,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         [JsonProperty(Required = Required.Always)]
         public int SightRange;
 
-        /// <summary>Percent for a shot arrow to stay in the cell of the target.</summary>
+        /// <summary>Percent for a spent piece of ammo to stay in the cell of the target. Perks add to it.</summary>
         [JsonProperty(Required = Required.Always)]
         public int AmmoLeftChance;
 

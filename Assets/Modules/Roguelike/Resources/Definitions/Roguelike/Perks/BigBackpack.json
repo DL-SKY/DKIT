@@ -15,6 +15,7 @@
   "ArmorClass": 0,
   "BackpackSlots": 3,
   "CooldownCut": 0,
+  "AmmoLeftChance": 0,
   "HealEvery": 0,
   "HealAmount": 0,
   "HealLimit": 0

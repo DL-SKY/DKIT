@@ -137,7 +137,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             int leftCount = 0;
             for (int i = 0; i < spentCount; i++)
             {
-                if (context.Random.Next(PERCENT) < _definitions.Rules.AmmoLeftChance)
+                if (context.Random.Next(PERCENT) < context.Stats.AmmoLeftChance)
                     leftCount++;
             }
 

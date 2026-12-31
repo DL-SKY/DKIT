@@ -34,6 +34,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Turns taken from the cooldown of every skill. See <see cref="RoguelikeRulesDef.GetCooldown"/>.</summary>
         public int CooldownCut;
 
+        /// <summary>Percents added to <see cref="RoguelikeRulesDef.AmmoLeftChance"/>.</summary>
+        public int AmmoLeftChance;
+
         /// <summary>Heals once in this number of turns. Zero for no healing.</summary>
         public int HealEvery;
 

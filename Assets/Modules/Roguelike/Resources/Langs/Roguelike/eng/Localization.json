@@ -222,6 +222,8 @@
     "perk.regeneration.description": "+1 health every 10 turns, up to half of the maximum",
     "perk.thick_skin.name": "Thick Skin",
     "perk.thick_skin.description": "+1 armor",
+    "perk.thrift.name": "Thrift",
+    "perk.thrift.description": "+10% chance that an arrow survives and can be picked up",
     "perk.toughness.name": "Toughness",
     "perk.toughness.description": "+5 health",
     "skill.fire_bolt.name": "Fire Bolt",

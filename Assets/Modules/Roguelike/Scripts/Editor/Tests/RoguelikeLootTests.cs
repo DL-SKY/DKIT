@@ -425,6 +425,31 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
+        public void ThriftAddsToTheChanceOfAnArrowToStay()
+        {
+            Start("Ranger", HALL, RoguelikeTestLevels.CreateEnemy(1, 4, 2));
+            int bonus = _definitions.Perks["Thrift"].AmmoLeftChance;
+            Assert.AreEqual(_definitions.Rules.AmmoLeftChance, Calculate().AmmoLeftChance);
+            Hero.Perks.Add("Thrift");
+            Assert.AreEqual(_definitions.Rules.AmmoLeftChance + bonus, Calculate().AmmoLeftChance);
+
+            // The shot takes the chance with the perk: with the rules alone some arrows would be lost.
+            _definitions.Rules.AmmoLeftChance = 100 - bonus;
+            Raid.Enemies[0].Health = 1000;
+            Raid.Hero.Health = 1000;
+            for (int i = 0; i < 20; i++)
+                Execute(RoguelikeHeroCommand.Attack);
+
+            Assert.AreEqual(20, Raid.FloorItems.Sum(floorItem => floorItem.Item.Count));
+        }
+
+        [Test]
+        public void ThriftIsOnlyForARanger()
+        {
+            CollectionAssert.AreEqual(new[] { "Ranger" }, _definitions.Perks["Thrift"].Classes);
+        }
+
+        [Test]
         public void LuckMakesRareThingsMoreFrequent()
         {
             Assert.Greater(CountRare(10), CountRare(0) * 3 / 2);

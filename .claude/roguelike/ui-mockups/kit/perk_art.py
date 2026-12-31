@@ -136,12 +136,21 @@ def mastery():
     return outline(image)
 
 
+def thrift():
+    """Arrow that is not lost."""
+    image = new(32)
+    arrow = Image.open(GAME / 'Items/Roguelike/Arrow.png').convert('RGBA')
+    image.paste(arrow, (-1, -1), arrow)
+    return add_plus(image, 20, 19)
+
+
 PERKS = {
     'BigBackpack': big_backpack,
     'Fortune': fortune,
     'Mastery': mastery,
     'Regeneration': regeneration,
     'ThickSkin': thick_skin,
+    'Thrift': thrift,
     'Toughness': toughness,
 }
 

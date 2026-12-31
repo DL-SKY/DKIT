@@ -15,6 +15,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         public int BackpackSize;
         public int BackpackUsed;
 
+        /// <summary>Percent for a spent piece of ammo to stay near the target: the rules and the perks together.</summary>
+        public int AmmoLeftChance;
+
         /// <summary>Worn items in the order of the race slots, each one once.</summary>
         public List<RoguelikeItemState> Equipped;
 
