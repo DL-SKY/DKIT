@@ -77,7 +77,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             if (action.Command != RoguelikeHeroCommand.UseSkill)
                 return false;
 
-            RoguelikeSkillDef skill = _turnLogic.GetHeroStats(_stateManager.State)?.FindSkill(action.SkillId)?.Definition;
+            RoguelikeSkillDef skill = _turnLogic.GetHeroStats(_stateManager.State)?.FindSkill(action.SkillId, action.ItemUid)?.Definition;
             return skill != null
                 && skill.Shape == RoguelikeSkillShape.Target
                 && !RoguelikeTargeting.FindSkillTargets(raid, _maps.Get(raid.Level), skill, action.TargetId).Exists(enemy => enemy.Id == action.TargetId);
@@ -141,8 +141,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             foreach (RoguelikeItemState item in stats.Equipped)
             {
                 RoguelikeItemDef definition = _itemLogic.FindDefinition(item.ItemId);
-                if (definition?.Activation != null)
-                    result.Add(CreateActivation(character, stats, item, definition, targetId));
+                if (definition?.Activation == null)
+                    continue;
+
+                RoguelikeActivationInfo? info = CreateActivation(character, stats, item, definition, targetId);
+                if (info.HasValue)
+                    result.Add(info.Value);
             }
 
             return result;
@@ -157,35 +161,55 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 if (info.ItemUid != itemUid)
                     continue;
 
-                RoguelikeHeroCommand command = info.Kind == RoguelikeActivationKind.Attack ? RoguelikeHeroCommand.Attack : RoguelikeHeroCommand.Guard;
-                action = new RoguelikeHeroAction(command, command == RoguelikeHeroCommand.Attack ? targetId : 0, itemUid: itemUid);
-                return true;
+                switch (info.Kind)
+                {
+                    case RoguelikeActivationKind.Attack:
+                        action = new RoguelikeHeroAction(RoguelikeHeroCommand.Attack, targetId, itemUid: itemUid);
+                        return true;
+                    case RoguelikeActivationKind.Skill:
+                        action = new RoguelikeHeroAction(RoguelikeHeroCommand.UseSkill, targetId, info.SkillId, itemUid);
+                        return true;
+                    default:
+                        action = new RoguelikeHeroAction(RoguelikeHeroCommand.Guard, itemUid: itemUid);
+                        return true;
+                }
             }
 
             return false;
         }
 
-        private RoguelikeActivationInfo CreateActivation(
+        // Null when the skill of the item does not exist.
+        private RoguelikeActivationInfo? CreateActivation(
             RoguelikeCharacterState character, RoguelikeCharacterStats stats, RoguelikeItemState item, RoguelikeItemDef definition, int targetId)
         {
-            int? count = null;
-            RoguelikeBlockReason reason = RoguelikeBlockReason.None;
-            switch (definition.Activation.Kind)
+            RoguelikeActivationKind kind = definition.Activation.Kind;
+            switch (kind)
             {
                 case RoguelikeActivationKind.Attack:
                     string ammo = definition.Weapon?.Ammo;
-                    if (ammo != null)
-                        count = character.Items.Where(stack => stack.ItemId == ammo).Sum(stack => stack.Count);
+                    int? count = ammo == null
+                        ? (int?)null
+                        : character.Items.Where(stack => stack.ItemId == ammo).Sum(stack => stack.Count);
+                    RoguelikeBlockReason reason = stats.FindWeapon(item.Uid) == null
+                        ? RoguelikeBlockReason.NoAmmo
+                        : FindTargetReason(FindTargets(item.Uid), targetId);
+                    return new RoguelikeActivationInfo(item.Uid, item.ItemId, kind, reason, count);
+                case RoguelikeActivationKind.Skill:
+                    RoguelikeSkillStats skill = stats.FindSkill(definition.Activation.Skill, item.Uid);
+                    if (skill == null)
+                        return null;
 
-                    if (stats.FindWeapon(item.Uid) == null)
-                        reason = RoguelikeBlockReason.NoAmmo;
-                    else
-                        reason = FindTargetReason(FindTargets(item.Uid), targetId);
-
-                    break;
+                    RoguelikeRaidState raid = FindRaid();
+                    return new RoguelikeActivationInfo(
+                        item.Uid,
+                        item.ItemId,
+                        kind,
+                        FindReason(raid, skill, targetId),
+                        skillId: skill.Definition.Id,
+                        turnsLeft: raid.GetItemCooldown(item.Uid));
+                default:
+                    return new RoguelikeActivationInfo(item.Uid, item.ItemId, kind, RoguelikeBlockReason.None);
             }
-
-            return new RoguelikeActivationInfo(item.Uid, item.ItemId, definition.Activation.Kind, count, reason);
         }
 
         /// <summary>It is a potion and it would do something now.</summary>
@@ -269,12 +293,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                             : RoguelikeHeroMoveKind.Blocked,
                         cell, facing, facing, action.TargetId, itemUid: action.ItemUid);
                 case RoguelikeHeroCommand.UseSkill:
-                    RoguelikeSkillStats skill = _turnLogic.GetHeroStats(_stateManager.State)?.FindSkill(action.SkillId);
+                    RoguelikeSkillStats skill = _turnLogic.GetHeroStats(_stateManager.State)?.FindSkill(action.SkillId, action.ItemUid);
                     bool canUse = skill != null && FindReason(raid, skill, action.TargetId) == RoguelikeBlockReason.None;
                     Vector2Int? leapCell = canUse ? FindLeapCell(raid, skill) : null;
                     return new RoguelikeHeroMove(
                         canUse ? RoguelikeHeroMoveKind.UseSkill : RoguelikeHeroMoveKind.Blocked,
-                        leapCell ?? cell, facing, facing, action.TargetId, action.SkillId);
+                        leapCell ?? cell, facing, facing, action.TargetId, action.SkillId, action.ItemUid);
                 case RoguelikeHeroCommand.Guard:
                     return ResolveItem(
                         RoguelikeHeroMoveKind.Guard,
@@ -307,7 +331,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
         private RoguelikeBlockReason FindReason(RoguelikeRaidState raid, RoguelikeSkillStats skill, int targetId)
         {
-            if (raid.GetCooldown(skill.Definition.Id) > 0)
+            int turnsLeft = skill.ItemUid == null ? raid.GetCooldown(skill.Definition.Id) : raid.GetItemCooldown(skill.ItemUid);
+            if (turnsLeft > 0)
                 return RoguelikeBlockReason.Cooldown;
 
             if (!skill.IsWeaponRight)

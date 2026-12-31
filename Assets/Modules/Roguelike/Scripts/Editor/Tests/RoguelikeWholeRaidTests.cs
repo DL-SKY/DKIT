@@ -30,6 +30,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         private Game _restarted;
         private int _throwCount;
         private int _outfitCount;
+        private int _itemSkillCount;
 
         [SetUp]
         public void SetUp()
@@ -38,6 +39,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             _definitions.Init();
             _throwCount = 0;
             _outfitCount = 0;
+            _itemSkillCount = 0;
         }
 
         [TearDown]
@@ -57,7 +59,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             DateTime now = RoguelikeTestClock.START;
             RoguelikeStatisticsLogic.Now = () => now;
             _game = new Game(_definitions, new RoguelikeMemorySaveManager());
-            _game.Start(classId, seed, isStrong ? STRONG_HEALTH : 0);
+            _game.Start(classId, seed, isStrong ? STRONG_HEALTH : 0, isStrong ? "FireMantle" : null);
             HashSet<Vector2Int> visited = new HashSet<Vector2Int>();
             System.Random random = new System.Random(seed);
             int depth = 1;
@@ -96,6 +98,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 Assert.AreEqual(4, report.Statistics.Choices.Count(choice => !choice.IsHome));
                 Assert.IsTrue(report.Statistics.Choices.Last().IsLastLevel);
                 Assert.Greater(_outfitCount, 0);
+                Assert.Greater(_itemSkillCount, 0);
                 Assert.Greater(report.Statistics.KillCount, 0);
             }
         }
@@ -188,6 +191,16 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeSkillInfo skill = _game.Logic.GetSkills().Find(info => info.CanUse && info.Id != "Leap");
             if (skill.Id != null)
                 return game => game.Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.UseSkill, 0, skill.Id));
+
+            string wornUid = _game.Logic.GetActivations()
+                .Find(info => info.CanUse && info.Kind == RoguelikeActivationKind.Skill && info.SkillId != "Leap").ItemUid;
+            if (wornUid != null)
+            {
+                _itemSkillCount++;
+                int worn = _game.State.Characters[0].Items.FindIndex(item => item.Uid == wornUid);
+                return game => game.Logic.TryCreateActivation(game.State.Characters[0].Items[worn].Uid, 0, out RoguelikeHeroAction action)
+                    && game.Execute(action);
+            }
 
             if (_game.Logic.TryGetTarget(out RoguelikeTarget target) && target.CanAttack)
                 return game => game.Execute(RoguelikeHeroCommand.Attack);
@@ -321,6 +334,10 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             // The order of records in a dictionary has no meaning and may change after loading.
             List<JToken> dictionaries = profile.SelectTokens("Characters[*].Equipment").ToList();
             dictionaries.Add(profile.SelectToken("Raid.Cooldowns"));
+            // The numbers of new things differ in the two games, so only the turns are compared.
+            if (profile.SelectToken("Raid.ItemCooldowns") is JObject itemCooldowns)
+                itemCooldowns.Replace(new JArray(itemCooldowns.Properties().Select(property => (int)property.Value).OrderBy(turns => turns)));
+
             foreach (JObject dictionary in dictionaries.OfType<JObject>())
                 dictionary.Replace(new JObject(dictionary.Properties().OrderBy(property => property.Name)));
 
@@ -362,9 +379,13 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 Travel = new RoguelikeRaidTravel(_stateManager, RoguelikeTestLevels.CreateLevelFactory(definitions), Maps, Calculator, definitions);
             }
 
-            public void Start(string classId, int seed, int health)
+            /// <param name="bodyItemId">Worn instead of the first thing on the body. Null keeps it.</param>
+            public void Start(string classId, int seed, int health, string bodyItemId = null)
             {
                 RoguelikeCharacterState character = new RoguelikeCharacterFactory(_definitions).Create(classId, "Human");
+                if (bodyItemId != null)
+                    character.FindEquipped("Body").ItemId = bodyItemId;
+
                 _stateManager.AddCharacter(character);
                 StartRaid(character.Id, seed);
                 if (health > 0)

@@ -37,6 +37,9 @@ namespace Modules.Roguelike.Scripts.Implementation.State
         /// <summary>Skill id to the number of turns till it is ready. Ready skills are not here.</summary>
         public Dictionary<string, int> Cooldowns = new Dictionary<string, int>();
 
+        /// <summary>Uid of the item to the number of turns till its skill is ready. It goes on wherever the item is.</summary>
+        public Dictionary<string, int> ItemCooldowns = new Dictionary<string, int>();
+
         /// <summary>Null in a raid older than the statistics.</summary>
         public RoguelikeRaidStatistics Statistics;
 
@@ -49,6 +52,11 @@ namespace Modules.Roguelike.Scripts.Implementation.State
         public int GetCooldown(string skillId)
         {
             return Cooldowns.TryGetValue(skillId, out int turns) ? turns : 0;
+        }
+
+        public int GetItemCooldown(string itemUid)
+        {
+            return ItemCooldowns.TryGetValue(itemUid, out int turns) ? turns : 0;
         }
 
         public RoguelikeFloorItemState FindItemAt(Vector2Int cell)

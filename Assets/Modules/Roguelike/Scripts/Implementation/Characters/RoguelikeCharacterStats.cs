@@ -24,6 +24,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         /// <summary>Active skills in the order they were learned.</summary>
         public List<RoguelikeSkillStats> Skills;
 
+        /// <summary>Skills of worn items in the order of the race slots. Two items may have the same skill.</summary>
+        public List<RoguelikeSkillStats> ItemSkills;
+
         /// <summary>Perks with a known definition.</summary>
         public List<RoguelikePerkDef> Perks;
 
@@ -36,10 +39,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             return itemUid == null ? Weapons[0] : Weapons.Find(weapon => weapon.ItemUid == itemUid);
         }
 
-        /// <summary>Null when the character does not know the skill.</summary>
-        public RoguelikeSkillStats FindSkill(string skillId)
+        /// <summary>Null when the character does not know the skill or does not wear the item.</summary>
+        /// <param name="itemUid">Set for the skill of a worn item.</param>
+        public RoguelikeSkillStats FindSkill(string skillId, string itemUid = null)
         {
-            return Skills.Find(skill => skill.Definition.Id == skillId);
+            return (itemUid == null ? Skills : ItemSkills)
+                .Find(skill => skill.Definition.Id == skillId && skill.ItemUid == itemUid);
         }
     }
 }

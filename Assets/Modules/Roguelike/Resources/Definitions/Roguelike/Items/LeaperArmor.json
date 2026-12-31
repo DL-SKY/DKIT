@@ -1,0 +1,17 @@
+{
+  "Type": "Armor",
+  "Name": "item.leaper_armor.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Body"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 3,
+  "Activation": {
+    "Kind": "Skill",
+    "Skill": "Leap",
+    "Cooldown": 20
+  },
+  "Sprite": "Items/Roguelike/LeaperArmor",
+  "Price": 80
+}

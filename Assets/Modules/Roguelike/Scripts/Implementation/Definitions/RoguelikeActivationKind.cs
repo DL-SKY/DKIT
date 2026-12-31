@@ -16,5 +16,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         /// <summary>Drinks a potion with the numbers of the Potion block.</summary>
         Drink = 3,
+
+        /// <summary>Uses a skill of the worn item, whoever wears it.</summary>
+        Skill = 4,
     }
 }

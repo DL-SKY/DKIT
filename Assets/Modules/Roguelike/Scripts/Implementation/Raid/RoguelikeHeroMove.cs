@@ -24,7 +24,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>Only for <see cref="RoguelikeHeroMoveKind.UseSkill"/>.</summary>
         public readonly string SkillId;
 
-        /// <summary>Only for actions with an item. Null for an attack with the first weapon.</summary>
+        /// <summary>Only for actions with an item. Null for an attack with the first weapon and for a skill of the hero.</summary>
         public readonly string ItemUid;
 
         public bool SpendsTurn => Kind != RoguelikeHeroMoveKind.Blocked && Kind != RoguelikeHeroMoveKind.Turn;

@@ -1,0 +1,17 @@
+{
+  "Type": "Armor",
+  "Name": "item.fire_mantle.name",
+  "StackSize": 1,
+  "SlotTypes": [
+    "Body"
+  ],
+  "SlotCount": 1,
+  "ArmorClass": 2,
+  "Activation": {
+    "Kind": "Skill",
+    "Skill": "FireBolt",
+    "Cooldown": 10
+  },
+  "Sprite": "Items/Roguelike/FireMantle",
+  "Price": 80
+}

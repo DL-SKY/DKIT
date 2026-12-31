@@ -31,7 +31,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             }
 
             foreach (RoguelikeItemDef item in definitions.Items.Values)
-                CheckItem(item, validRaces, definitions.Items, issues);
+                CheckItem(item, validRaces, definitions, issues);
 
             foreach (RoguelikeClassDef definition in definitions.Classes.Values)
                 CheckClass(definition, definitions, validRaces, issues);
@@ -72,7 +72,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
         public static void CheckItem(
             RoguelikeItemDef item,
             IReadOnlyCollection<RoguelikeRaceDef> validRaces,
-            IReadOnlyDictionary<string, RoguelikeItemDef> items,
+            RoguelikeDefinitionsManager definitions,
             List<string> issues)
         {
             string prefix = "Item '" + item.Id + "': ";
@@ -83,9 +83,9 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                 issues.Add(prefix + "Name is empty.");
 
             CheckItemSlots(item, validRaces, prefix, issues);
-            CheckWeapon(item, items, prefix, issues);
+            CheckWeapon(item, definitions.Items, prefix, issues);
             CheckPotion(item, prefix, issues);
-            CheckActivation(item, prefix, issues);
+            CheckActivation(item, definitions.Skills, prefix, issues);
             CheckPictures(item, prefix, issues);
 
             if (item.Price < 0)
@@ -225,7 +225,8 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                 issues.Add(prefix + "Ammo '" + weapon.Ammo + "' is not an item of the type Ammo.");
         }
 
-        private static void CheckActivation(RoguelikeItemDef item, string prefix, List<string> issues)
+        private static void CheckActivation(
+            RoguelikeItemDef item, IReadOnlyDictionary<string, RoguelikeSkillDef> skills, string prefix, List<string> issues)
         {
             RoguelikeActivationDef activation = item.Activation;
             if (activation == null)
@@ -251,6 +252,23 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             bool isGuard = activation.Kind == RoguelikeActivationKind.Guard;
             if (isGuard ? activation.ArmorClass < 1 : activation.ArmorClass != 0)
                 issues.Add(prefix + "Activation Guard needs ArmorClass of at least 1, other kinds must not have it.");
+
+            if (activation.Kind != RoguelikeActivationKind.Skill)
+            {
+                if (activation.Skill != null || activation.Cooldown != 0)
+                    issues.Add(prefix + "only Activation Skill may have Skill and Cooldown.");
+
+                return;
+            }
+
+            if (activation.Skill == null || !skills.ContainsKey(activation.Skill))
+                issues.Add(prefix + "skill '" + activation.Skill + "' of Activation does not exist.");
+
+            if (activation.Cooldown < 1)
+                issues.Add(prefix + "Activation Skill needs Cooldown of at least 1.");
+
+            if (item.SlotTypes.Count == 0 || item.Weapon != null || item.Potion != null)
+                issues.Add(prefix + "only a worn item without the Weapon and Potion blocks may have Activation Skill.");
         }
 
         private static void CheckPotion(RoguelikeItemDef item, string prefix, List<string> issues)

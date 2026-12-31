@@ -3,14 +3,17 @@ using Modules.Roguelike.Scripts.Implementation.Definitions;
 namespace Modules.Roguelike.Scripts.Implementation.Characters
 {
     /// <summary>
-    /// Active skill with the numbers of its owner.
+    /// Active skill with the numbers of its owner. The owner knows it or wears an item with it.
     /// </summary>
     public sealed class RoguelikeSkillStats
     {
         public RoguelikeSkillDef Definition;
         public int AttackBonus;
 
-        /// <summary>Turns to wait after the use, with the bonuses of the owner.</summary>
+        /// <summary>Uid of the worn item that gives the skill. Null when the owner knows it.</summary>
+        public string ItemUid;
+
+        /// <summary>Turns to wait after the use. The bonuses of the owner do not change the cooldown of an item.</summary>
         public int Cooldown;
 
         /// <summary>Damage of the skill itself or of the weapon it is used with.</summary>

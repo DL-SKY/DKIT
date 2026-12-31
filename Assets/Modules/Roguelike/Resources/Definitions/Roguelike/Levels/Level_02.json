@@ -137,6 +137,20 @@
         "IsRare": true,
         "MinCount": 1,
         "MaxCount": 1
+      },
+      {
+        "Id": "FireMantle",
+        "Weight": 1,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "LeaperArmor",
+        "Weight": 1,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
       }
     ],
     "ChestCount": 1,

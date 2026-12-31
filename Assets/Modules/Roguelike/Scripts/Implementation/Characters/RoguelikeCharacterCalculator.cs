@@ -71,6 +71,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 .Select(skillId => TryGet(_definitions.Skills, skillId, out RoguelikeSkillDef skill) ? CreateSkill(result, skill) : null)
                 .Where(skill => skill != null)
                 .ToList();
+            result.ItemSkills = equipped.Select(item => CreateItemSkill(result, item)).Where(skill => skill != null).ToList();
             return result;
         }
 
@@ -84,6 +85,23 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             foreach (KeyValuePair<RoguelikeStat, int> bonus in character.StatBonuses)
                 stats.Add(bonus.Key, bonus.Value);
 
+            return stats;
+        }
+
+        // Null when the item has no skill.
+        private RoguelikeSkillStats CreateItemSkill(RoguelikeCharacterStats result, RoguelikeItemState item)
+        {
+            if (!TryGet(_definitions.Items, item.ItemId, out RoguelikeItemDef definition)
+                || definition.Activation?.Kind != RoguelikeActivationKind.Skill
+                || !TryGet(_definitions.Skills, definition.Activation.Skill, out RoguelikeSkillDef skill))
+                return null;
+
+            RoguelikeSkillStats stats = CreateSkill(result, skill);
+            if (stats == null)
+                return null;
+
+            stats.ItemUid = item.Uid;
+            stats.Cooldown = definition.Activation.Cooldown;
             return stats;
         }
 

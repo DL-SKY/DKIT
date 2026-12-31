@@ -13,7 +13,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>Only for <see cref="RoguelikeHeroCommand.UseSkill"/>.</summary>
         public readonly string SkillId;
 
-        /// <summary>Only for commands with an item.</summary>
+        /// <summary>Only for commands with an item. For a skill it is the worn item that gives it.</summary>
         public readonly string ItemUid;
 
         public RoguelikeHeroAction(RoguelikeHeroCommand command, int targetId = 0, string skillId = null, string itemUid = null)

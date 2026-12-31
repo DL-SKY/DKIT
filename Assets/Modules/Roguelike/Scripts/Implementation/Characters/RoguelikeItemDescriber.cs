@@ -62,9 +62,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             return _localization.Get(RoguelikeTextKeys.COMMON_STATS, stats.Strength, stats.Dexterity, stats.Magic, stats.Luck);
         }
 
-        public string DescribeSkill(RoguelikeSkillStats skill)
+        /// <param name="cooldown">It depends on who uses the skill, a character or an item.</param>
+        public string DescribeSkill(RoguelikeSkillDef definition, int cooldown)
         {
-            RoguelikeSkillDef definition = skill.Definition;
             List<string> parts = new List<string> { _localization.Get(definition.Description) };
             if (definition.Shape == RoguelikeSkillShape.Leap)
                 parts.Add(_localization.Get(RoguelikeTextKeys.SKILL_LEAP_RANGE, definition.Range));
@@ -76,7 +76,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             if (definition.Shape == RoguelikeSkillShape.Target || definition.Shape == RoguelikeSkillShape.Line)
                 parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_RANGE, definition.Range));
 
-            parts.Add(_localization.Get(RoguelikeTextKeys.SKILL_COOLDOWN, skill.Cooldown));
+            parts.Add(_localization.Get(RoguelikeTextKeys.SKILL_COOLDOWN, cooldown));
             return string.Join(" ", parts);
         }
 
@@ -108,6 +108,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             if (item.Activation?.Kind == RoguelikeActivationKind.Guard)
                 parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_GUARD, item.Activation.ArmorClass));
 
+            if (item.Activation?.Kind == RoguelikeActivationKind.Skill
+                && _definitions.Skills.TryGetValue(item.Activation.Skill ?? string.Empty, out RoguelikeSkillDef skill))
+            {
+                parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_SKILL, _localization.Get(skill.Name)));
+                parts.Add(DescribeSkill(skill, item.Activation.Cooldown));
+            }
+
             if (item.SlotCount > 1)
                 parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_TWO_HANDS));
 
@@ -127,12 +134,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         }
 
         /// <summary>Empty when the thing can be used.</summary>
-        public string GetReason(RoguelikeBlockReason reason)
+        /// <param name="turnsLeft">Turns till it is ready.</param>
+        public string GetReason(RoguelikeBlockReason reason, int turnsLeft)
         {
             switch (reason)
             {
                 case RoguelikeBlockReason.Cooldown:
-                    return _localization.Get(RoguelikeTextKeys.BLOCK_COOLDOWN);
+                    return _localization.Get(RoguelikeTextKeys.SKILL_TURNS_LEFT, turnsLeft);
                 case RoguelikeBlockReason.WrongWeapon:
                     return _localization.Get(RoguelikeTextKeys.BLOCK_WRONG_WEAPON);
                 case RoguelikeBlockReason.NoAmmo:

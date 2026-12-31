@@ -48,6 +48,7 @@ ul { margin:6px 0; padding-left:20px; } li { max-width:72ch; }
 <tr><td>—</td><td>Новый экран вылазки, выбор цели</td><td class="done">Готов</td></tr>
 <tr><td>—</td><td>Здоровье и шанс над головой цели</td><td class="done">Готово</td></tr>
 <tr><td>—</td><td>Полоска света на скрытой стене</td><td class="done">Готово</td></tr>
+<tr><td>—</td><td>Вещи, которые применяют умение</td><td class="done">Готово</td></tr>
 <tr><td>—</td><td>Проверка QA: перевод и механики</td><td class="done">Проведена</td></tr>
 </table></div>
 <p class="soft">На телефоне пока ничего не проверено. Шаги 1–8 и полоса над целью записаны в git.</p>
@@ -164,6 +165,25 @@ ul { margin:6px 0; padding-left:20px; } li { max-width:72ch; }
 </section>
 
 <!-- /QA -->
+<section>
+<h2>Вещи, которые применяют умение</h2>
+<p class="status done">Готово</p>
+<p>Надетая вещь может применять умение по кнопке в ряду предметов. Для пробы добавлены две редкие брони:</p>
+<ul>
+<li><b>Огненная мантия:</b> защита +2, «Огненная стрела» раз в 10 ходов.</li>
+<li><b>Доспех прыгуна:</b> защита +3, «Скачок» раз в 20 ходов.</li>
+</ul>
+<p>Перезарядка у каждой вещи своя: снять, выбросить или перезапустить игру не поможет, зелья и способности её не сокращают. В текстах зелий теперь сказано «умения наёмника». Попадание зависит от характеристик наёмника, поэтому Маг в мантии попадает чаще Воина.</p>
+<div class="shots">
+<figure><img src="shots/item_skill_ready.png" alt="Мантия готова"><figcaption>Мантия готова. Меч до врага не достаёт, но враг уже выбран целью. 100% — гарантированное попадание после промахов, подставлено для проверки</figcaption></figure>
+<figure><img src="shots/item_skill_cooldown.png" alt="Мантия на перезарядке"><figcaption>После выстрела: враг горит, на кнопке счётчик</figcaption></figure>
+<figure><img src="shots/item_skill_info.png" alt="Долгое нажатие"><figcaption>Долгое нажатие на кнопку</figcaption></figure>
+<figure><img src="shots/item_skill_bag.png" alt="Огненная мантия в рюкзаке"><figcaption>Огненная мантия в рюкзаке. Подписи слотов больше не закрыты рисунком</figcaption></figure>
+<figure><img src="shots/item_caption_outfit.png" alt="Окно «Снаряжение»"><figcaption>Те же ячейки в окне «Снаряжение»</figcaption></figure>
+<figure><img src="shots/item_skill_leaper_ready.png" alt="Доспех прыгуна готов"><figcaption>Доспех прыгуна готов</figcaption></figure>
+<figure><img src="shots/item_skill_leaper.png" alt="Доспех прыгуна на перезарядке"><figcaption>Доспех прыгуна после скачка и перезапуска игры</figcaption></figure>
+</div>
+</section>
 <section>
 <h2>Полоска света на скрытой стене</h2>
 <p class="status done">Готово, ты выбрал яркость 35%</p>

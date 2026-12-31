@@ -178,7 +178,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (IsCovered || !_heroLogic.TryCreateActivation(uid, GetTargetId(), out RoguelikeHeroAction action))
                 return;
 
-            // A second tap during the turn must not guard once more.
+            // A second tap during the turn must not guard or use the skill once more.
             if (action.Command != RoguelikeHeroCommand.Attack && _presenter.IsTurnPlaying && _usedItemUid == uid)
                 return;
 
@@ -196,10 +196,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 return;
 
             RoguelikeSkillInfo info = _heroLogic.GetSkills(GetTargetId()).Find(item => item.Id == id);
-            string reason = info.Reason == RoguelikeBlockReason.Cooldown
-                ? _localization.Get(RoguelikeTextKeys.SKILL_TURNS_LEFT, info.TurnsLeft)
-                : _describer.GetReason(info.Reason);
-            ShowInfo(_localization.Get(info.Name), $"{_describer.DescribeSkill(skill)}\n\n{reason}", skill.Definition.Sprite);
+            ShowInfo(
+                _localization.Get(info.Name),
+                $"{_describer.DescribeSkill(skill.Definition, skill.Cooldown)}\n\n{_describer.GetReason(info.Reason, info.TurnsLeft)}",
+                skill.Definition.Sprite);
         }
 
         public void ShowItemInfo(string uid)
@@ -211,7 +211,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (info.ItemUid != null)
                 ShowInfo(
                     _describer.GetName(info.ItemId),
-                    $"{_describer.Describe(info.ItemId)}\n\n{_describer.GetReason(info.Reason)}",
+                    $"{_describer.Describe(info.ItemId)}\n\n{_describer.GetReason(info.Reason, info.TurnsLeft)}",
                     _describer.Find(info.ItemId).Sprite);
         }
 
@@ -454,7 +454,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                         skill.Id, _definitions.Skills[skill.Id].Sprite, null, skill.TurnsLeft, skill.CanUse))
                     .ToList();
                 Items = _heroLogic.GetActivations(GetTargetId())
-                    .Select(item => new RoguelikeActionInfo(item.ItemUid, _describer.Find(item.ItemId).Sprite, item.Count, 0, item.CanUse))
+                    .Select(item => new RoguelikeActionInfo(item.ItemUid, _describer.Find(item.ItemId).Sprite, item.Count, item.TurnsLeft, item.CanUse))
                     .ToList();
                 UpdateProgress(raid);
                 if (raid?.Hero != null)

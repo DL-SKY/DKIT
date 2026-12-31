@@ -44,13 +44,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string ITEM_AMMO = "item.info.ammo";
         public const string ITEM_ARMOR = "item.info.armor";
         public const string ITEM_GUARD = "item.info.guard";
+        public const string ITEM_SKILL = "item.info.skill";
         public const string ITEM_TWO_HANDS = "item.info.two_hands";
         public const string ITEM_HEAL = "item.info.heal";
         public const string ITEM_COOLDOWN_FULL = "item.info.cooldown_full";
         public const string ITEM_COOLDOWN_CUT = "item.info.cooldown_cut";
         public const string ITEM_STACK = "item.info.stack";
 
-        public const string BLOCK_COOLDOWN = "block.cooldown";
         public const string BLOCK_WRONG_WEAPON = "block.wrong_weapon";
         public const string BLOCK_NO_AMMO = "block.no_ammo";
         public const string BLOCK_NO_TARGET = "block.no_target";

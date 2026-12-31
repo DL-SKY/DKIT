@@ -76,8 +76,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                     _attackLogic.Attack(context, weapon, move.TargetId);
                     break;
                 case RoguelikeHeroMoveKind.UseSkill:
-                    turn.WeaponUid = hasMoved ? null : context.Stats.FindSkill(move.SkillId).WeaponUid;
-                    _attackLogic.UseSkill(context, move.SkillId, move.TargetId);
+                    RoguelikeSkillStats skill = context.Stats.FindSkill(move.SkillId, move.ItemUid);
+                    turn.WeaponUid = hasMoved ? null : skill.WeaponUid;
+                    _attackLogic.UseSkill(context, skill, move.TargetId);
                     break;
                 case RoguelikeHeroMoveKind.Wait:
                     _statusLogic.TrySkipAction(raid.Hero);
@@ -225,7 +226,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             RoguelikeCharacterStats stats = GetHeroStats(profile);
             return stats == null
                 ? Enumerable.Empty<RoguelikeSkillStats>()
-                : stats.Skills.Where(skill => skill.IsWeaponRight
+                : stats.Skills.Concat(stats.ItemSkills).Where(skill => skill.IsWeaponRight
                     && skill.Definition.Shape == RoguelikeSkillShape.Target);
         }
 
@@ -310,10 +311,16 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>One turn has passed. Called only by state-actions.</summary>
         public static void TickCooldowns(RoguelikeRaidState raid)
         {
-            foreach (string skillId in new List<string>(raid.Cooldowns.Keys))
+            Tick(raid.Cooldowns);
+            Tick(raid.ItemCooldowns);
+        }
+
+        private static void Tick(Dictionary<string, int> cooldowns)
+        {
+            foreach (string id in new List<string>(cooldowns.Keys))
             {
-                if (--raid.Cooldowns[skillId] <= 0)
-                    raid.Cooldowns.Remove(skillId);
+                if (--cooldowns[id] <= 0)
+                    cooldowns.Remove(id);
             }
         }
 

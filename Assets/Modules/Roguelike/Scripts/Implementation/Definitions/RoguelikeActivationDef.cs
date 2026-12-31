@@ -12,5 +12,14 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         /// <summary>Only for <see cref="RoguelikeActivationKind.Guard"/>.</summary>
         public int ArmorClass;
+
+        /// <summary>Id of the skill. Only for <see cref="RoguelikeActivationKind.Skill"/>.</summary>
+        public string Skill;
+
+        /// <summary>
+        /// Turns to wait after the use, instead of the cooldown of the skill itself.
+        /// Only for <see cref="RoguelikeActivationKind.Skill"/>.
+        /// </summary>
+        public int Cooldown;
     }
 }

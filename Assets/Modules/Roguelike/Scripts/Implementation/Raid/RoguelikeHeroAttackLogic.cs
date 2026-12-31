@@ -30,12 +30,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             CountMiss(context.Raid, Shoot(context, targets, weapon.Ammo, weapon.AttackBonus, weapon.Damage, isSure, null, weapon.Shot));
         }
 
-        public void UseSkill(RoguelikeTurnContext context, string skillId, int targetId)
+        public void UseSkill(RoguelikeTurnContext context, RoguelikeSkillStats skill, int targetId)
         {
-            RoguelikeSkillStats skill = context.Stats.FindSkill(skillId);
             RoguelikeSkillDef definition = skill.Definition;
             // The end of this turn takes one of them at once.
-            context.Raid.Cooldowns[skillId] = skill.Cooldown + 1;
+            if (skill.ItemUid == null)
+                context.Raid.Cooldowns[definition.Id] = skill.Cooldown + 1;
+            else
+                context.Raid.ItemCooldowns[skill.ItemUid] = skill.Cooldown + 1;
+
             // The hero is already in the new cell.
             if (definition.Shape == RoguelikeSkillShape.Leap)
                 return;
