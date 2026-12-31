@@ -1,0 +1,23 @@
+{
+  "Name": "enemy.ghoul.name",
+  "Level": 4,
+  "MaxHealth": 13,
+  "ArmorClass": 9,
+  "AttackBonus": 1,
+  "Damage": "d6",
+  "AttackRange": 1,
+  "Shot": null,
+  "KeepsDistance": false,
+  "StrongDamage": null,
+  "StrongEvery": 0,
+  "ExtraActionEvery": 4,
+  "StartMood": "OnGuard",
+  "WakeChance": 0,
+  "SightRange": 5,
+  "SearchTurns": 6,
+  "Experience": 19,
+  "DropChance": 20,
+  "Gold": "d8",
+  "Sprite": "Enemies/Roguelike/Ghoul",
+  "SignHeight": 41
+}

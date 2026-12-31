@@ -1,0 +1,23 @@
+{
+  "Name": "enemy.kobold.name",
+  "Level": 1,
+  "MaxHealth": 7,
+  "ArmorClass": 8,
+  "AttackBonus": 1,
+  "Damage": "d4",
+  "AttackRange": 2,
+  "Shot": null,
+  "KeepsDistance": false,
+  "StrongDamage": null,
+  "StrongEvery": 0,
+  "ExtraActionEvery": 0,
+  "StartMood": "OnGuard",
+  "WakeChance": 0,
+  "SightRange": 5,
+  "SearchTurns": 4,
+  "Experience": 6,
+  "DropChance": 10,
+  "Gold": "d6",
+  "Sprite": "Enemies/Roguelike/Kobold",
+  "SignHeight": 40
+}

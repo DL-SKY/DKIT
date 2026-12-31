@@ -25,11 +25,23 @@
     "Start_01",
     "Start_02"
   ],
-  "EnemyCount": 6,
+  "EnemyCount": 7,
   "Enemies": [
     {
       "Id": "Slime",
-      "Weight": 3
+      "Weight": 1
+    },
+    {
+      "Id": "Rat",
+      "Weight": 1
+    },
+    {
+      "Id": "Kobold",
+      "Weight": 2
+    },
+    {
+      "Id": "Skeleton",
+      "Weight": 2
     },
     {
       "Id": "Wolf",
@@ -37,7 +49,15 @@
     },
     {
       "Id": "Archer",
-      "Weight": 1
+      "Weight": 2
+    },
+    {
+      "Id": "Zombie",
+      "Weight": 2
+    },
+    {
+      "Id": "Spider",
+      "Weight": 2
     }
   ],
   "Loot": {

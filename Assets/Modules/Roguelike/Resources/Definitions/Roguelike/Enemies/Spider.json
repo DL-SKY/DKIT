@@ -1,0 +1,23 @@
+{
+  "Name": "enemy.spider.name",
+  "Level": 2,
+  "MaxHealth": 8,
+  "ArmorClass": 8,
+  "AttackBonus": 1,
+  "Damage": "d4",
+  "AttackRange": 1,
+  "Shot": null,
+  "KeepsDistance": false,
+  "StrongDamage": null,
+  "StrongEvery": 0,
+  "ExtraActionEvery": 4,
+  "StartMood": "Asleep",
+  "WakeChance": 30,
+  "SightRange": 5,
+  "SearchTurns": 4,
+  "Experience": 10,
+  "DropChance": 5,
+  "Gold": null,
+  "Sprite": "Enemies/Roguelike/Spider",
+  "SignHeight": 32
+}

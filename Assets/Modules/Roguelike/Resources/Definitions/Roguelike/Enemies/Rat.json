@@ -1,0 +1,23 @@
+{
+  "Name": "enemy.rat.name",
+  "Level": 1,
+  "MaxHealth": 5,
+  "ArmorClass": 7,
+  "AttackBonus": 1,
+  "Damage": "d3",
+  "AttackRange": 1,
+  "Shot": null,
+  "KeepsDistance": false,
+  "StrongDamage": null,
+  "StrongEvery": 0,
+  "ExtraActionEvery": 4,
+  "StartMood": "Asleep",
+  "WakeChance": 25,
+  "SightRange": 4,
+  "SearchTurns": 3,
+  "Experience": 4,
+  "DropChance": 5,
+  "Gold": null,
+  "Sprite": "Enemies/Roguelike/Rat",
+  "SignHeight": 27
+}

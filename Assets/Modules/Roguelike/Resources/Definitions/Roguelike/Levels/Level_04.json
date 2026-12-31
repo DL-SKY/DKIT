@@ -25,23 +25,43 @@
     "Start_01",
     "Start_02"
   ],
-  "EnemyCount": 7,
+  "EnemyCount": 8,
   "Enemies": [
     {
-      "Id": "Slime",
-      "Weight": 1
-    },
-    {
       "Id": "Wolf",
-      "Weight": 2
+      "Weight": 1
     },
     {
       "Id": "Archer",
       "Weight": 2
     },
     {
-      "Id": "Brute",
+      "Id": "Zombie",
       "Weight": 2
+    },
+    {
+      "Id": "Spider",
+      "Weight": 2
+    },
+    {
+      "Id": "Brute",
+      "Weight": 1
+    },
+    {
+      "Id": "Orc",
+      "Weight": 2
+    },
+    {
+      "Id": "Cultist",
+      "Weight": 1
+    },
+    {
+      "Id": "Ghoul",
+      "Weight": 1
+    },
+    {
+      "Id": "Gargoyle",
+      "Weight": 1
     }
   ],
   "Loot": {

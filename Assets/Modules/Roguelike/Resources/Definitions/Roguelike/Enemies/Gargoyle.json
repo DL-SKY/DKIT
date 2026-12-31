@@ -1,0 +1,23 @@
+{
+  "Name": "enemy.gargoyle.name",
+  "Level": 4,
+  "MaxHealth": 14,
+  "ArmorClass": 10,
+  "AttackBonus": 2,
+  "Damage": "1+d4",
+  "AttackRange": 1,
+  "Shot": null,
+  "KeepsDistance": false,
+  "StrongDamage": null,
+  "StrongEvery": 0,
+  "ExtraActionEvery": 0,
+  "StartMood": "Asleep",
+  "WakeChance": 20,
+  "SightRange": 4,
+  "SearchTurns": 4,
+  "Experience": 20,
+  "DropChance": 25,
+  "Gold": "2+2d6",
+  "Sprite": "Enemies/Roguelike/Gargoyle",
+  "SignHeight": 47
+}

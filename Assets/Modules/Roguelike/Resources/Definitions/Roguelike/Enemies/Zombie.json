@@ -1,0 +1,23 @@
+{
+  "Name": "enemy.zombie.name",
+  "Level": 2,
+  "MaxHealth": 12,
+  "ArmorClass": 6,
+  "AttackBonus": 1,
+  "Damage": "d4",
+  "AttackRange": 1,
+  "Shot": null,
+  "KeepsDistance": false,
+  "StrongDamage": "1+d4",
+  "StrongEvery": 4,
+  "ExtraActionEvery": 0,
+  "StartMood": "Asleep",
+  "WakeChance": 20,
+  "SightRange": 3,
+  "SearchTurns": 6,
+  "Experience": 9,
+  "DropChance": 10,
+  "Gold": "d6",
+  "Sprite": "Enemies/Roguelike/Zombie",
+  "SignHeight": 46
+}

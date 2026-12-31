@@ -1,0 +1,23 @@
+{
+  "Name": "enemy.skeleton.name",
+  "Level": 1,
+  "MaxHealth": 8,
+  "ArmorClass": 9,
+  "AttackBonus": 1,
+  "Damage": "d4",
+  "AttackRange": 1,
+  "Shot": null,
+  "KeepsDistance": false,
+  "StrongDamage": null,
+  "StrongEvery": 0,
+  "ExtraActionEvery": 0,
+  "StartMood": "OnGuard",
+  "WakeChance": 0,
+  "SightRange": 4,
+  "SearchTurns": 3,
+  "Experience": 6,
+  "DropChance": 10,
+  "Gold": "d4",
+  "Sprite": "Enemies/Roguelike/Skeleton",
+  "SignHeight": 46
+}

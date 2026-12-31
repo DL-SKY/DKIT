@@ -24,11 +24,23 @@
     "Start_01",
     "Start_02"
   ],
-  "EnemyCount": 5,
+  "EnemyCount": 6,
   "Enemies": [
     {
       "Id": "Slime",
       "Weight": 3
+    },
+    {
+      "Id": "Rat",
+      "Weight": 3
+    },
+    {
+      "Id": "Kobold",
+      "Weight": 2
+    },
+    {
+      "Id": "Skeleton",
+      "Weight": 2
     },
     {
       "Id": "Wolf",

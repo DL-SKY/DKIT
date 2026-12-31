@@ -1,0 +1,23 @@
+{
+  "Name": "enemy.golem.name",
+  "Level": 7,
+  "MaxHealth": 26,
+  "ArmorClass": 10,
+  "AttackBonus": 2,
+  "Damage": "2+d6",
+  "AttackRange": 1,
+  "Shot": null,
+  "KeepsDistance": false,
+  "StrongDamage": "4+2d6",
+  "StrongEvery": 3,
+  "ExtraActionEvery": 0,
+  "StartMood": "Asleep",
+  "WakeChance": 20,
+  "SightRange": 4,
+  "SearchTurns": 4,
+  "Experience": 40,
+  "DropChance": 70,
+  "Gold": "8+3d6",
+  "Sprite": "Enemies/Roguelike/Golem",
+  "SignHeight": 47
+}

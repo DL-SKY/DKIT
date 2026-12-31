@@ -1,0 +1,23 @@
+{
+  "Name": "enemy.wraith.name",
+  "Level": 6,
+  "MaxHealth": 14,
+  "ArmorClass": 10,
+  "AttackBonus": 2,
+  "Damage": "1+d6",
+  "AttackRange": 1,
+  "Shot": null,
+  "KeepsDistance": false,
+  "StrongDamage": null,
+  "StrongEvery": 0,
+  "ExtraActionEvery": 3,
+  "StartMood": "OnGuard",
+  "WakeChance": 0,
+  "SightRange": 6,
+  "SearchTurns": 8,
+  "Experience": 31,
+  "DropChance": 40,
+  "Gold": "4+2d6",
+  "Sprite": "Enemies/Roguelike/Wraith",
+  "SignHeight": 47
+}

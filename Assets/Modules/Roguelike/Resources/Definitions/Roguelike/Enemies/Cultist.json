@@ -1,0 +1,23 @@
+{
+  "Name": "enemy.cultist.name",
+  "Level": 3,
+  "MaxHealth": 8,
+  "ArmorClass": 8,
+  "AttackBonus": 1,
+  "Damage": "d4",
+  "AttackRange": 4,
+  "Shot": "Effects/Roguelike/DarkShot",
+  "KeepsDistance": true,
+  "StrongDamage": null,
+  "StrongEvery": 0,
+  "ExtraActionEvery": 0,
+  "StartMood": "OnGuard",
+  "WakeChance": 0,
+  "SightRange": 6,
+  "SearchTurns": 6,
+  "Experience": 14,
+  "DropChance": 25,
+  "Gold": "2+2d6",
+  "Sprite": "Enemies/Roguelike/Cultist",
+  "SignHeight": 47
+}

@@ -1,0 +1,23 @@
+{
+  "Name": "enemy.drake.name",
+  "Level": 6,
+  "MaxHealth": 18,
+  "ArmorClass": 10,
+  "AttackBonus": 2,
+  "Damage": "2+d4",
+  "AttackRange": 5,
+  "Shot": "Effects/Roguelike/FireShot",
+  "KeepsDistance": false,
+  "StrongDamage": null,
+  "StrongEvery": 0,
+  "ExtraActionEvery": 0,
+  "StartMood": "Asleep",
+  "WakeChance": 30,
+  "SightRange": 6,
+  "SearchTurns": 6,
+  "Experience": 32,
+  "DropChance": 60,
+  "Gold": "6+3d6",
+  "Sprite": "Enemies/Roguelike/Drake",
+  "SignHeight": 47
+}

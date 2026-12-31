@@ -189,7 +189,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeEnemyFactory factory = new RoguelikeEnemyFactory(_definitions);
             List<RoguelikeEnemyState> enemies = factory.Create(level, "Level_01", new RoguelikeRandom(1));
 
-            Assert.AreEqual(5, enemies.Count);
+            Assert.AreEqual(_definitions.Levels["Level_01"].EnemyCount, enemies.Count);
             CollectionAssert.AllItemsAreUnique(enemies.Select(enemy => enemy.Cell.ToVector()));
             CollectionAssert.AllItemsAreUnique(enemies.Select(enemy => enemy.Id));
             Assert.IsTrue(enemies.All(enemy => level.GetSymbol(enemy.Cell.ToVector()) == RoguelikeRoomSymbols.ENEMY));
@@ -239,6 +239,23 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             issues.Clear();
             RoguelikeEnemiesValidation.CheckLevel(level, _definitions, issues);
             StringAssert.Contains("'Nope' does not exist", issues.Single());
+        }
+
+        [Test]
+        public void DeeperFloorsHaveStrongerEnemiesAndEveryEnemyLivesSomewhere()
+        {
+            double last = 0;
+            HashSet<string> found = new HashSet<string>();
+            foreach (string levelId in _definitions.Raids[RoguelikeRaidDef.DEFAULT_ID].Levels)
+            {
+                List<RoguelikeLevelEnemyDef> enemies = _definitions.Levels[levelId].Enemies;
+                double average = (double)enemies.Sum(enemy => _definitions.Enemies[enemy.Id].Level * enemy.Weight) / enemies.Sum(enemy => enemy.Weight);
+                Assert.Greater(average, last, levelId);
+                last = average;
+                found.UnionWith(enemies.Select(enemy => enemy.Id));
+            }
+
+            CollectionAssert.AreEquivalent(_definitions.Enemies.Keys, found);
         }
 
         private RoguelikeTurn Execute(RoguelikeHeroCommand command)

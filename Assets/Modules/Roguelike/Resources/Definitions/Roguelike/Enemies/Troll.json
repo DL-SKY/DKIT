@@ -1,0 +1,23 @@
+{
+  "Name": "enemy.troll.name",
+  "Level": 5,
+  "MaxHealth": 20,
+  "ArmorClass": 8,
+  "AttackBonus": 1,
+  "Damage": "1+d6",
+  "AttackRange": 1,
+  "Shot": null,
+  "KeepsDistance": false,
+  "StrongDamage": null,
+  "StrongEvery": 0,
+  "ExtraActionEvery": 4,
+  "StartMood": "OnGuard",
+  "WakeChance": 0,
+  "SightRange": 4,
+  "SearchTurns": 5,
+  "Experience": 26,
+  "DropChance": 40,
+  "Gold": "4+2d6",
+  "Sprite": "Enemies/Roguelike/Troll",
+  "SignHeight": 47
+}

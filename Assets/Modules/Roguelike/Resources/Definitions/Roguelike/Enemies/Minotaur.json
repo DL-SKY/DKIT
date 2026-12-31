@@ -1,0 +1,23 @@
+{
+  "Name": "enemy.minotaur.name",
+  "Level": 5,
+  "MaxHealth": 18,
+  "ArmorClass": 9,
+  "AttackBonus": 1,
+  "Damage": "1+d6",
+  "AttackRange": 1,
+  "Shot": null,
+  "KeepsDistance": false,
+  "StrongDamage": "2+2d4",
+  "StrongEvery": 3,
+  "ExtraActionEvery": 0,
+  "StartMood": "OnGuard",
+  "WakeChance": 0,
+  "SightRange": 5,
+  "SearchTurns": 6,
+  "Experience": 26,
+  "DropChance": 40,
+  "Gold": "4+2d6",
+  "Sprite": "Enemies/Roguelike/Minotaur",
+  "SignHeight": 47
+}
