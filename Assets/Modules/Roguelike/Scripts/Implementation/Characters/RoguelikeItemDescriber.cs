@@ -13,7 +13,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
     public sealed class RoguelikeItemDescriber
     {
         private const string STRENGTH_SPRITE = "Items/Roguelike/GreatSword";
-        private const string DEXTERITY_SPRITE = "Items/Roguelike/Bow";
+        private const string DEXTERITY_SPRITE = "Items/Roguelike/LongBow";
         private const string MAGIC_SPRITE = "Items/Roguelike/BattleStaff";
         private const string LUCK_SPRITE = "Perks/Roguelike/Fortune";
 
