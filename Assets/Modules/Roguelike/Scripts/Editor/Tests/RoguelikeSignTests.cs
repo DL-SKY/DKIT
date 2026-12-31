@@ -64,13 +64,22 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
+        public void StunnedWolfDoesNotPromiseTwoActions()
+        {
+            RoguelikeEnemyState wolf = RoguelikeTestLevels.CreateEnemy(1, 2, 2, RoguelikeEnemyMood.Chasing, "Wolf");
+            wolf.ChaseTurns = _definitions.Enemies["Wolf"].ExtraActionEvery - 1;
+            wolf.Statuses.Add(new RoguelikeStatusState { StatusId = "Stun", TurnsLeft = 1 });
+            CollectionAssert.AreEqual(new[] { "Stun", "Chasing" }, _describer.GetEnemySigns(wolf).Select(sign => sign.Id));
+        }
+
+        [Test]
         public void StunCountsActionsAndTellsWhatComesNext()
         {
             RoguelikeEnemyState slime = RoguelikeTestLevels.CreateEnemy(1, 2, 2);
-            slime.Statuses.Add(new RoguelikeStatusState { StatusId = "Stun", TurnsLeft = 1 });
+            slime.Statuses.Add(new RoguelikeStatusState { StatusId = "Stun", TurnsLeft = 2 });
             string text = _describer.GetStatusSigns(slime).Single().Text;
-            StringAssert.Contains("действий: 1.", text);
-            StringAssert.Contains("не оглушить, ходов: 3.", text);
+            StringAssert.Contains("действий: 2.", text);
+            StringAssert.Contains("не оглушить, ходов: 5.", text);
             StringAssert.Contains("+4", _describer.GetGuardSign(4).Text);
         }
 

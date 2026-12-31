@@ -334,6 +334,19 @@ def vine(d):
         d.polygon([(x, y), (x + 6 * s, y - 2), (x, y + 4)], fill=ACID['base'])
 
 
+def boot(d):
+    d.polygon([(9, 2), (19, 2), (19, 17), (28, 21), (28, 27), (9, 27)], fill=BROWN['base'])
+    d.polygon([(9, 2), (12, 2), (12, 27), (9, 27)], fill=BROWN['light'])
+    d.rectangle((9, 27, 28, 29), fill=BROWN['dark'])
+
+
+def rope(d):
+    for y in (9, 14):
+        d.line((5, y + 1, 23, y - 1), fill=VENOM['base'], width=3)
+        d.line((6, y, 22, y - 2), fill=ACID['base'])
+    d.line([(22, 14), (26, 10), (29, 13)], fill=VENOM['dark'], width=2)
+
+
 def shards(d, c, y=30):
     for x, h, w in ((5, 12, 4), (12, 20, 5), (20, 26, 5), (27, 14, 4)):
         d.polygon([(x - w, y), (x - 1, y - h), (x + w, y)], fill=c['base'])
@@ -408,6 +421,7 @@ STATUSES = {
     'Weakened': lambda: icon(lambda d: dagger(d, STEEL, -2), lambda d: arrow_down(d, 20, 16, BLOOD)),
     'Barkskin': lambda: icon(lambda d: shield(d, BARK, VENOM), lambda d: d.polygon([(16, 8), (21, 14), (16, 22), (11, 14)], fill=ACID['base'])),
     'Entangled': lambda: icon(vine),
+    'Hobbled': lambda: icon(boot, rope),
     'Hidden': lambda: icon(lambda d: cloud(d, SMOKE, 1)),
     'Mutated': lambda: icon(flask, lambda d: arrow_up(d, 20, 1, GREEN)),
     'Corroded': lambda: icon(lambda d: shield(d, IRON | {'light': '#D6DCE6', 'dark': IRON['shade']}, STEEL), lambda d: drop(d, 20, 3, 5, ACID), lambda d: drop(d, 11, 12, 4, ACID)),

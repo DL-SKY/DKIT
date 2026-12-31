@@ -21,7 +21,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>Where it has happened: the new cell of an enemy, the cell of a strike, a wall, a thing or a chest.</summary>
         public readonly Vector2Int Cell;
 
-        /// <summary>Status that was put on or that has hurt. Null when it is not about a status.</summary>
+        /// <summary>Status that was put on, that has hurt or that has protected. Null when it is not about a status.</summary>
         public readonly string StatusId;
 
         /// <summary>Id of the item definition.</summary>

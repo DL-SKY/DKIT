@@ -36,8 +36,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// </summary>
         public bool TryApply(RoguelikeCreatureState creature, string statusId)
         {
-            if (!_definitions.Statuses.TryGetValue(statusId, out RoguelikeStatusDef definition)
-                || creature.Statuses.Exists(status => definition.BlockedBy.Contains(status.StatusId)))
+            if (!_definitions.Statuses.TryGetValue(statusId, out RoguelikeStatusDef definition) || FindBlocker(creature, statusId) != null)
                 return false;
 
             RoguelikeStatusState current = creature.Statuses.Find(status => status.StatusId == statusId);
@@ -47,6 +46,14 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 current.TurnsLeft = definition.Turns;
 
             return true;
+        }
+
+        /// <summary>Id of the status that protects the creature from the given one. Null when nothing does.</summary>
+        public string FindBlocker(RoguelikeCreatureState creature, string statusId)
+        {
+            return _definitions.Statuses.TryGetValue(statusId, out RoguelikeStatusDef definition)
+                ? creature.Statuses.Find(status => definition.BlockedBy.Contains(status.StatusId))?.StatusId
+                : null;
         }
 
         /// <summary>From an own skill or a potion.</summary>
@@ -63,6 +70,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         public bool IsStunned(RoguelikeCreatureState creature)
         {
             return creature.Statuses.Exists(status => Find(status)?.SkipsAction == true);
+        }
+
+        /// <summary>False when a status holds the creature in its cell.</summary>
+        public bool CanMove(RoguelikeCreatureState creature)
+        {
+            return !creature.Statuses.Exists(status => Find(status)?.BlocksMovement == true);
         }
 
         /// <summary>Spends one skipped action. False when the creature acts.</summary>
@@ -109,8 +122,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
             creature.Statuses.Remove(status);
             string next = Find(status)?.NextStatus;
-            if (next != null)
-                TryApply(creature, next);
+            // The end of the current turn is not one of its turns, even when the status was already there.
+            if (next != null && TryApply(creature, next))
+                creature.Statuses.Find(item => item.StatusId == next).IsNew = true;
         }
 
         private RoguelikeStatusDef Find(RoguelikeStatusState status)

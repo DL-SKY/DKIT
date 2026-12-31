@@ -606,7 +606,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_STATUS_APPLIED, GetStatusName(turnEvent.StatusId)));
                     break;
                 case RoguelikeTurnEventKind.StatusBlocked:
-                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_STATUS_BLOCKED));
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_STATUS_BLOCKED, GetStatusName(turnEvent.StatusId)));
                     break;
                 case RoguelikeTurnEventKind.HeroGuarded:
                     AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_HERO_GUARDED, turnEvent.Damage));

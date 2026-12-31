@@ -2,7 +2,7 @@
   "Name": "skill.stunning_chord.name",
   "Description": "skill.stunning_chord.description",
   "Sprite": "Skills/Roguelike/StunningChord",
-  "Cooldown": 15,
+  "Cooldown": 12,
   "Shape": "FrontRow",
   "Range": 1,
   "Shots": 1,

@@ -1,0 +1,12 @@
+{
+  "Name": "status.hobbled.name",
+  "Description": "status.hobbled.description",
+  "Sprite": "Statuses/Roguelike/Hobbled",
+  "Turns": 2,
+  "Damage": null,
+  "ArmorClass": 0,
+  "SkipsAction": false,
+  "BlocksMovement": true,
+  "NextStatus": null,
+  "BlockedBy": []
+}

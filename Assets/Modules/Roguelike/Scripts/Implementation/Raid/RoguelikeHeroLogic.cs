@@ -316,7 +316,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 case RoguelikeHeroCommand.TakeOff:
                     return ResolveItem(RoguelikeHeroMoveKind.TakeOff, CanTakeOff(action.ItemUid));
                 default:
-                    return RoguelikeHeroRules.Resolve(_maps.Get(raid.Level).Level, raid, action.Command);
+                    RoguelikeHeroMove move = RoguelikeHeroRules.Resolve(_maps.Get(raid.Level).Level, raid, action.Command);
+                    return move.Kind == RoguelikeHeroMoveKind.Step && !_turnLogic.CanHeroMove(raid)
+                        ? new RoguelikeHeroMove(RoguelikeHeroMoveKind.Blocked, cell, facing, move.Way)
+                        : move;
             }
 
             RoguelikeHeroMove ResolveItem(RoguelikeHeroMoveKind kind, bool isPossible)
@@ -346,6 +349,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
             if (!skill.IsWeaponRight)
                 return RoguelikeBlockReason.WrongWeapon;
+
+            if (skill.Definition.Shape == RoguelikeSkillShape.Leap && !_turnLogic.CanHeroMove(raid))
+                return RoguelikeBlockReason.CannotMove;
 
             if (skill.Definition.Shape == RoguelikeSkillShape.Leap)
                 return FindLeapCell(raid, skill).HasValue ? RoguelikeBlockReason.None : RoguelikeBlockReason.NoWay;

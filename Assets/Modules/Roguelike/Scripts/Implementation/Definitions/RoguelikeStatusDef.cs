@@ -35,6 +35,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         public bool SkipsAction;
 
+        /// <summary>The creature stays in its cell, but may turn, attack and use skills that do not move it.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public bool BlocksMovement;
+
         /// <summary>Status that comes after this one has run out. Null when there is none.</summary>
         [JsonProperty(Required = Required.AllowNull)]
         public string NextStatus;

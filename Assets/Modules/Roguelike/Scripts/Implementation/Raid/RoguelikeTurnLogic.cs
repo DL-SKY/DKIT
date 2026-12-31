@@ -174,6 +174,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             return _statusLogic.IsStunned(raid.Hero);
         }
 
+        /// <summary>False when a status does not let the hero step or leap.</summary>
+        public bool CanHeroMove(RoguelikeRaidState raid)
+        {
+            return _statusLogic.CanMove(raid.Hero);
+        }
+
         /// <summary>Null when the character of the raid cannot be calculated.</summary>
         public RoguelikeCharacterStats GetHeroStats(RoguelikeProfile profile)
         {

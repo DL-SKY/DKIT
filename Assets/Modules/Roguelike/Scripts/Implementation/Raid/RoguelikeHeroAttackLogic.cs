@@ -140,10 +140,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
                 if (statusId != null)
                 {
-                    RoguelikeTurnEventKind kind = _statusLogic.TryApply(enemy, statusId)
-                        ? RoguelikeTurnEventKind.StatusApplied
-                        : RoguelikeTurnEventKind.StatusBlocked;
-                    context.Events.Add(new RoguelikeTurnEvent(kind, enemy.Id, statusId: statusId));
+                    context.Events.Add(_statusLogic.TryApply(enemy, statusId)
+                        ? new RoguelikeTurnEvent(RoguelikeTurnEventKind.StatusApplied, enemy.Id, statusId: statusId)
+                        : new RoguelikeTurnEvent(RoguelikeTurnEventKind.StatusBlocked, enemy.Id, statusId: _statusLogic.FindBlocker(enemy, statusId)));
                 }
 
                 if (enemy.Mood != RoguelikeEnemyMood.Chasing)

@@ -42,8 +42,14 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             _fightLogic.Strike(context, enemy, _definitions.Enemies[enemy.EnemyId]);
         }
 
-        /// <summary>The next turn brings an extra action.</summary>
-        public bool IsExtraActionNext(RoguelikeEnemyState enemy)
+        /// <summary>The enemy will act twice in the next turn. A stunned one loses at least one of the two actions.</summary>
+        public bool ActsTwiceNext(RoguelikeEnemyState enemy)
+        {
+            return IsExtraActionNext(enemy) && !_statusLogic.IsStunned(enemy);
+        }
+
+        /// <summary>The next turn brings an extra action. It may be skipped.</summary>
+        private bool IsExtraActionNext(RoguelikeEnemyState enemy)
         {
             int period = _definitions.Enemies[enemy.EnemyId].ExtraActionEvery;
             return enemy.Mood == RoguelikeEnemyMood.Chasing && period > 0 && (enemy.ChaseTurns + 1) % period == 0;
@@ -53,12 +59,11 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         {
             RoguelikeEnemyDef definition = _definitions.Enemies[enemy.EnemyId];
             bool hasExtraAction = IsExtraActionNext(enemy);
-            if (_statusLogic.TrySkipAction(enemy))
+            if (TrySkipAction(context, enemy))
             {
                 enemy.ChaseTurns++;
-                context.Events.Add(new RoguelikeTurnEvent(RoguelikeTurnEventKind.EnemySkipped, enemy.Id));
-                // The stun takes one action, not the whole turn.
-                if (hasExtraAction)
+                // Every action is skipped apart: the stun may end between two actions of one turn.
+                if (hasExtraAction && !TrySkipAction(context, enemy))
                     Chase(context, enemy, definition);
 
                 return;
@@ -88,18 +93,31 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 Chase(context, enemy, definition);
         }
 
+        private bool TrySkipAction(RoguelikeTurnContext context, RoguelikeEnemyState enemy)
+        {
+            if (!_statusLogic.TrySkipAction(enemy))
+                return false;
+
+            context.Events.Add(new RoguelikeTurnEvent(RoguelikeTurnEventKind.EnemySkipped, enemy.Id));
+            return true;
+        }
+
         private void Chase(RoguelikeTurnContext context, RoguelikeEnemyState enemy, RoguelikeEnemyDef definition)
         {
+            bool canMove = _statusLogic.CanMove(enemy);
             if (!SeesHero(context, enemy, definition))
             {
-                Search(context, enemy, definition);
+                // The search waits: an enemy that cannot walk must not give it up.
+                if (canMove)
+                    Search(context, enemy, definition);
+
                 return;
             }
 
             enemy.LastSeen = context.Raid.Hero.Cell;
             enemy.SearchCount = 0;
             enemy.QueueCount = 0;
-            if (!_fightLogic.TryFight(context, enemy, definition))
+            if (!_fightLogic.TryFight(context, enemy, definition) && canMove)
                 TryMoveTo(context, enemy, FindPlaceToFight(context, enemy, definition));
         }
 

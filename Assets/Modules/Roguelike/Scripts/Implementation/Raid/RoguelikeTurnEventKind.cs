@@ -33,7 +33,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>The enemy has got a status.</summary>
         StatusApplied,
 
-        /// <summary>The enemy is protected from the status.</summary>
+        /// <summary>The enemy is protected from the status. The status id is of what protects it.</summary>
         StatusBlocked,
 
         /// <summary>The enemy skips its action.</summary>

@@ -285,7 +285,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                         break;
                     case RoguelikeTurnEventKind.StatusBlocked:
                         // The icon of what protects the enemy.
-                        enemy.ShowText(string.Empty, NOTICE_COLOR, FindStatus(FindStatus(turnEvent.StatusId)?.BlockedBy.FirstOrDefault())?.Sprite);
+                        enemy.ShowText(string.Empty, NOTICE_COLOR, FindStatus(turnEvent.StatusId)?.Sprite);
                         break;
                     case RoguelikeTurnEventKind.EnemyDied:
                         enemy.ShowMarks(new List<RoguelikeSign>(), false);

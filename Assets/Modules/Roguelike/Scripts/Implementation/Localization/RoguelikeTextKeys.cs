@@ -40,6 +40,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string SKILL_COOLDOWN = "skill.info.cooldown";
         public const string SKILL_HEAL = "skill.info.heal";
         public const string SKILL_HEAL_FULL = "skill.info.heal_full";
+        public const string SKILL_ENEMY_STATUS = "skill.info.enemy_status";
+        public const string SKILL_ENEMY_STATUS_SKIP = "skill.info.enemy_status_skip";
         public const string SKILL_SELF_STATUS = "skill.info.self_status";
         public const string SKILL_TURNS_LEFT = "skill.info.turns_left";
 
@@ -63,6 +65,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string BLOCK_NO_TARGET = "block.no_target";
         public const string BLOCK_TARGET_FAR = "block.target_far";
         public const string BLOCK_NO_WAY = "block.no_way";
+        public const string BLOCK_CANNOT_MOVE = "block.cannot_move";
         public const string BLOCK_HEALTHY = "block.healthy";
 
         public const string ENEMY_HEALTH = "enemy.info.health";

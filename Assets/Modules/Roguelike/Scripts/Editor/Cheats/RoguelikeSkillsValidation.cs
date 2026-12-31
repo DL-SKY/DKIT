@@ -109,6 +109,16 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                     issues.Add(prefix + "status '" + id + "' in BlockedBy does not exist.");
             }
 
+            if (status.SkipsAction && status.BlocksMovement)
+                issues.Add(prefix + "BlocksMovement does nothing together with SkipsAction.");
+
+            // Two such statuses at once would hold the creature for too long.
+            foreach (RoguelikeStatusDef other in statuses.Values)
+            {
+                if (status.SkipsAction && other.SkipsAction && other.Id != status.Id && !status.BlockedBy.Contains(other.Id))
+                    issues.Add(prefix + "it skips actions, so BlockedBy must have '" + other.Id + "', which skips them too.");
+            }
+
             // A circle of statuses would never end.
             HashSet<string> passed = new HashSet<string> { status.Id };
             string next = status.NextStatus;

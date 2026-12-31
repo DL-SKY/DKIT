@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Modules.Roguelike.Scripts.Editor.Cheats;
 using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.Raid;
@@ -208,7 +209,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
-        public void StunTakesOneActionThenProtectsForThreeTurns()
+        public void StunTakesTwoActionsThenProtectsForFiveTurns()
         {
             Start("Warrior", HALL, Fighter(1, 2, 2, "Slime"));
             Enemy.Health = 1000;
@@ -216,16 +217,20 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             CollectionAssert.AreEqual(
                 new[] { RoguelikeTurnEventKind.EnemyDamaged, RoguelikeTurnEventKind.StatusApplied, RoguelikeTurnEventKind.EnemySkipped },
                 Skill("StunningBlow").Events.Select(turnEvent => turnEvent.Kind));
+            Assert.AreEqual("Stun", Enemy.Statuses.Single().StatusId);
+            Assert.AreEqual(RoguelikeTurnEventKind.EnemySkipped, Execute(RoguelikeHeroCommand.Wait).Events.Single().Kind);
             Assert.AreEqual("StunImmunity", Enemy.Statuses.Single().StatusId);
 
-            for (int i = 0; i < 2; i++)
+            Raid.Hero.Health = 1000;
+            for (int i = 0; i < 5; i++)
             {
                 Raid.Cooldowns.Clear();
                 Raid.MissCount = 2;
-                Assert.IsTrue(Skill("StunningBlow").Events.Exists(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.StatusBlocked));
+                Assert.AreEqual(
+                    "StunImmunity",
+                    Skill("StunningBlow").Events.Single(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.StatusBlocked).StatusId);
             }
 
-            Execute(RoguelikeHeroCommand.Wait);
             Raid.Cooldowns.Clear();
             Raid.MissCount = 2;
             Assert.IsTrue(Skill("StunningBlow").Events.Exists(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.StatusApplied));
@@ -342,6 +347,132 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             CollectionAssert.AreEqual(
                 new[] { RoguelikeTurnEventKind.EnemySkipped, RoguelikeTurnEventKind.EnemyMoved },
                 Execute(RoguelikeHeroCommand.Wait).Events.Select(turnEvent => turnEvent.Kind));
+        }
+
+        [Test]
+        public void EveryActionOfOneTurnIsSkippedApart()
+        {
+            Start("Warrior", HALL, Fighter(1, 6, 2, "Wolf"));
+            Enemy.ChaseTurns = 2;
+            Put(Enemy, "Stun");
+            CollectionAssert.AreEqual(
+                new[] { RoguelikeTurnEventKind.EnemySkipped, RoguelikeTurnEventKind.EnemySkipped },
+                Execute(RoguelikeHeroCommand.Wait).Events.Select(turnEvent => turnEvent.Kind));
+            Assert.AreEqual("StunImmunity", Enemy.Statuses.Single().StatusId);
+        }
+
+        [Test]
+        public void HobbledEnemyStaysInItsCellForTwoTurnsAfterTheRoots()
+        {
+            Start("Warrior", HALL, Fighter(1, 6, 2, "Wolf"));
+            Put(Enemy, "Entangled");
+            // Two skipped actions, then two turns without steps. The third turn of the wolf brings an extra action.
+            for (int i = 0; i < 4; i++)
+            {
+                Execute(RoguelikeHeroCommand.Wait);
+                Assert.AreEqual(new Vector2Int(6, 2), Enemy.Cell.ToVector());
+            }
+
+            Assert.IsEmpty(Enemy.Statuses);
+            Execute(RoguelikeHeroCommand.Wait);
+            Assert.AreEqual(new Vector2Int(5, 2), Enemy.Cell.ToVector());
+        }
+
+        [TestCase("Brute", 2)]
+        [TestCase("Archer", 2)]
+        [TestCase("Archer", 4)]
+        public void HobbledEnemyAttacksWhomItReaches(string enemyId, int x)
+        {
+            Start("Warrior", HALL, Fighter(1, x, 2, enemyId));
+            Raid.Hero.Health = 1000;
+            Put(Enemy, "Hobbled");
+            Assert.IsTrue(Execute(RoguelikeHeroCommand.Wait).Events.Exists(turnEvent =>
+                turnEvent.Kind == RoguelikeTurnEventKind.HeroDamaged || turnEvent.Kind == RoguelikeTurnEventKind.EnemyMissed));
+            Assert.AreEqual(new Vector2Int(x, 2), Enemy.Cell.ToVector());
+        }
+
+        [Test]
+        public void HobbledEnemyDoesNotGiveUpTheSearch()
+        {
+            Start("Warrior", HALL, Fighter(1, 6, 2, "Slime"));
+            _definitions.Enemies["Slime"].SightRange = 1;
+            Enemy.LastSeen = Raid.Hero.Cell;
+            Put(Enemy, "Hobbled");
+            Execute(RoguelikeHeroCommand.Wait);
+            Assert.AreEqual(new Vector2Int(6, 2), Enemy.Cell.ToVector());
+            Assert.AreEqual(0, Enemy.SearchCount + Enemy.QueueCount);
+            Assert.AreEqual(RoguelikeEnemyMood.Chasing, Enemy.Mood);
+        }
+
+        [Test]
+        public void HobbledHeroTurnsAndAttacksButDoesNotStepOrLeap()
+        {
+            Start("Pyromancer", HALL, Sleeper(1, 3, 2));
+            Hero.Skills.Add("Leap");
+            Put(Raid.Hero, "Hobbled");
+            Assert.AreEqual(RoguelikeHeroMoveKind.Blocked, Execute(RoguelikeHeroCommand.StepLeft).Move.Kind);
+            Assert.AreEqual(0, Raid.TurnCount);
+            Assert.AreEqual(RoguelikeBlockReason.CannotMove, _logic.GetSkills().Find(skill => skill.Id == "Leap").Reason);
+            Assert.AreEqual(RoguelikeHeroMoveKind.Turn, Execute(RoguelikeHeroCommand.TurnLeft).Move.Kind);
+            Execute(RoguelikeHeroCommand.TurnRight);
+            Assert.AreEqual(RoguelikeHeroMoveKind.Attack, Execute(RoguelikeHeroCommand.Attack).Move.Kind);
+        }
+
+        [TestCase("Stun", "Frozen")]
+        [TestCase("Stun", "Entangled")]
+        [TestCase("Frozen", "Stun")]
+        [TestCase("Frozen", "Entangled")]
+        [TestCase("Entangled", "Stun")]
+        [TestCase("Entangled", "Frozen")]
+        public void StatusesThatSkipActionsAreNotPutTogether(string first, string second)
+        {
+            Start("Warrior", HALL, Fighter(1, 6, 2, "Slime"));
+            RoguelikeStatusLogic logic = new RoguelikeStatusLogic(_definitions);
+            Assert.IsTrue(logic.TryApply(Enemy, first));
+            Assert.IsFalse(logic.TryApply(Enemy, second));
+            Assert.AreEqual(first, logic.FindBlocker(Enemy, second));
+
+            // The same one again only brings the longer time back.
+            Enemy.Statuses[0].TurnsLeft = 1;
+            Assert.IsTrue(logic.TryApply(Enemy, first));
+            Assert.AreEqual(2, Enemy.Statuses.Single().TurnsLeft);
+
+            logic.TrySkipAction(Enemy);
+            logic.TrySkipAction(Enemy);
+            Assert.IsTrue(logic.TryApply(Enemy, second));
+        }
+
+        [TestCase("Frozen", "Weakened")]
+        [TestCase("Entangled", "Hobbled")]
+        public void RenewedNextStatusLastsAllItsTurns(string statusId, string nextId)
+        {
+            Start("Warrior", HALL, Fighter(1, 6, 2, "Slime"));
+            Raid.Hero.Health = 1000;
+            Put(Enemy, statusId);
+            Enemy.Statuses.Add(new RoguelikeStatusState { StatusId = nextId, TurnsLeft = 2 });
+            Execute(RoguelikeHeroCommand.Wait);
+            Execute(RoguelikeHeroCommand.Wait);
+            Assert.AreEqual(_definitions.Statuses[nextId].Turns, Enemy.Statuses.Single(status => status.StatusId == nextId).TurnsLeft);
+        }
+
+        [Test]
+        public void DescriptionOfASkillTellsItsStatusAndWhatComesNext()
+        {
+            RoguelikeItemDescriber describer = new RoguelikeItemDescriber(_definitions, RoguelikeTestLevels.CreateLocalization(_definitions));
+            string text = describer.DescribeSkill(_definitions.Skills["Entangle"], 15);
+            StringAssert.Contains("опутан, пропустит действий: 2.", text);
+            StringAssert.Contains("стреножен, ходов: 2.", text);
+        }
+
+        [Test]
+        public void MissingBanOfTwoSkippingStatusesIsReported()
+        {
+            List<string> issues = new List<string>();
+            _definitions.Statuses["Frozen"].BlockedBy.Remove("Stun");
+            _definitions.Statuses["Stun"].BlocksMovement = true;
+            RoguelikeSkillsValidation.CheckCatalog(_definitions, issues);
+            Assert.AreEqual(2, issues.Count, string.Join("\n", issues));
+            Assert.IsTrue(issues.Exists(issue => issue.Contains("'Frozen'") && issue.Contains("'Stun'")));
         }
 
         [Test]
@@ -493,6 +624,11 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         private static RoguelikeEnemyState Fighter(int id, int x, int y, string enemyId)
         {
             return RoguelikeTestLevels.CreateEnemy(id, x, y, RoguelikeEnemyMood.Chasing, enemyId);
+        }
+
+        private void Put(RoguelikeCreatureState creature, string statusId)
+        {
+            Assert.IsTrue(new RoguelikeStatusLogic(_definitions).TryApply(creature, statusId));
         }
 
         private RoguelikeTurn Skill(string skillId)

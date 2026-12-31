@@ -2,7 +2,7 @@
   "Name": "status.stun_immunity.name",
   "Description": "status.stun_immunity.description",
   "Sprite": "Statuses/Roguelike/StunImmunity",
-  "Turns": 3,
+  "Turns": 5,
   "Damage": null,
   "ArmorClass": 0,
   "SkipsAction": false,

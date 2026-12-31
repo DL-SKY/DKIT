@@ -82,6 +82,16 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                     ? _localization.Get(RoguelikeTextKeys.SKILL_HEAL_FULL, definition.Heal)
                     : _localization.Get(RoguelikeTextKeys.SKILL_HEAL, definition.Heal, definition.HealLimit));
 
+            if (definition.Status != null && _definitions.Statuses.TryGetValue(definition.Status, out RoguelikeStatusDef status))
+            {
+                parts.Add(_localization.Get(
+                    status.SkipsAction ? RoguelikeTextKeys.SKILL_ENEMY_STATUS_SKIP : RoguelikeTextKeys.SKILL_ENEMY_STATUS,
+                    _localization.Get(status.Name),
+                    status.Turns));
+                if (status.NextStatus != null && _definitions.Statuses.TryGetValue(status.NextStatus, out RoguelikeStatusDef next))
+                    parts.Add(_localization.Get(RoguelikeTextKeys.STATUS_NEXT, _localization.Get(next.Name), next.Turns));
+            }
+
             if (definition.SelfStatus != null)
                 parts.Add(DescribeStatus(definition.SelfStatus));
 
@@ -194,6 +204,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                     return _localization.Get(RoguelikeTextKeys.BLOCK_TARGET_FAR);
                 case RoguelikeBlockReason.NoWay:
                     return _localization.Get(RoguelikeTextKeys.BLOCK_NO_WAY);
+                case RoguelikeBlockReason.CannotMove:
+                    return _localization.Get(RoguelikeTextKeys.BLOCK_CANNOT_MOVE);
                 case RoguelikeBlockReason.Healthy:
                     return _localization.Get(RoguelikeTextKeys.BLOCK_HEALTHY);
                 default:

@@ -21,7 +21,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         public bool TryFight(RoguelikeTurnContext context, RoguelikeEnemyState enemy, RoguelikeEnemyDef definition)
         {
             bool isNear = (context.HeroCell - enemy.Cell.ToVector()).sqrMagnitude == 1;
-            if (isNear && definition.KeepsDistance && !enemy.HasRetreated && TryRetreat(context, enemy))
+            if (isNear && definition.KeepsDistance && !enemy.HasRetreated && _statusLogic.CanMove(enemy) && TryRetreat(context, enemy))
             {
                 // Not twice in a row, or nobody could ever catch it.
                 enemy.HasRetreated = true;

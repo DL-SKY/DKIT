@@ -45,7 +45,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                     STRIKE_SPRITE));
 
             // A strike is the whole turn.
-            if (!enemy.StrikeCell.HasValue && _enemyLogic.IsExtraActionNext(enemy))
+            if (!enemy.StrikeCell.HasValue && _enemyLogic.ActsTwiceNext(enemy))
                 signs.Add(new RoguelikeSign(
                     "DoubleAction",
                     _localization.Get(RoguelikeTextKeys.SIGN_DOUBLE_ACTION),
