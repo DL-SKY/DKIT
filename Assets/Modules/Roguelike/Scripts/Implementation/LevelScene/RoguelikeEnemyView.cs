@@ -190,18 +190,10 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             _signs.gameObject.SetActive(!_note.HasValue && !IsTarget);
         }
 
-        /// <param name="minSize">The least size of the touch zone in pixels: a far enemy is smaller than a finger. Zero for the picture itself.</param>
-        /// <param name="distance">From the point to the middle of the picture, in pixels.</param>
+        /// <inheritdoc cref="RoguelikeFigureView.IsUnder"/>
         public bool IsUnder(Vector2 screenPoint, Camera camera, float minSize, out float distance)
         {
-            Vector3 side = transform.right * (_figure.Size.x * 0.5f);
-            Vector3 low = camera.WorldToScreenPoint(transform.position - side);
-            Vector3 high = camera.WorldToScreenPoint(transform.position + side + Vector3.up * _figure.Size.y);
-            Vector2 offset = screenPoint - (Vector2)(low + high) * 0.5f;
-            distance = offset.magnitude;
-            return low.z > 0f
-                && Mathf.Abs(offset.x) <= Mathf.Max(high.x - low.x, minSize) * 0.5f
-                && Mathf.Abs(offset.y) <= Mathf.Max(high.y - low.y, minSize) * 0.5f;
+            return _figure.IsUnder(screenPoint, camera, minSize, out distance);
         }
 
         public void Stop()

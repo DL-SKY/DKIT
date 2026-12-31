@@ -35,7 +35,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private const int MAX_SIGNS = 3;
 
         // Part of the screen width.
-        private const float TOUCH_SIZE = 0.16f;
+        public const float TOUCH_SIZE = 0.16f;
 
         private static readonly Color DAMAGE_COLOR = new Color(1f, 0.9f, 0.5f);
         private static readonly Color CRITICAL_COLOR = new Color(1f, 0.45f, 0.2f);
@@ -187,6 +187,12 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
 
                 return found.OrderBy(item => item.Value).Select(item => item.Key).ToList();
             }
+        }
+
+        /// <summary>True when the point is on the picture itself, not in the wider zone around it.</summary>
+        public bool IsOnPicture(int enemyId, Vector2 screenPoint, Camera camera)
+        {
+            return _enemies.TryGetValue(enemyId, out RoguelikeEnemyView view) && view.IsUnder(screenPoint, camera, 0f, out _);
         }
 
         private void ShowDanger(int enemyId, Vector2Int cell)

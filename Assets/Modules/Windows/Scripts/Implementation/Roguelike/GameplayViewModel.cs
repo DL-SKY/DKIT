@@ -230,12 +230,23 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 ShowInfo(sign.Name, sign.Text, sign.Sprite);
         }
 
-        /// <summary>A long press on the 3D window.</summary>
-        public void ShowEnemyInfo(Vector2 screenPoint)
+        /// <summary>A long press on the 3D window: a thing on the floor or an enemy.</summary>
+        public void ShowSceneInfo(Vector2 screenPoint)
         {
-            RoguelikeEnemyState enemy = _presenter.FindEnemyAt(screenPoint);
+            RoguelikeFloorItemState floorItem = _presenter.FindFloorItemAt(screenPoint);
+            // The enemy that stands on the thing matters more.
+            RoguelikeEnemyState enemy = floorItem == null
+                ? _presenter.FindEnemyAt(screenPoint)
+                : _heroLogic.FindVisibleEnemies().Find(item => item.Cell.ToVector() == floorItem.Cell.ToVector());
             if (enemy != null)
                 ShowEnemyInfo(enemy.Id);
+            else if (floorItem != null)
+                ShowFloorItemInfo(floorItem.Item);
+        }
+
+        private void ShowFloorItemInfo(RoguelikeItemState item)
+        {
+            ShowInfo(_describer.GetName(item.ItemId, item.Count), _describer.Describe(item.ItemId), _describer.Find(item.ItemId)?.Sprite);
         }
 
         private void ShowEnemyInfo(int enemyId)

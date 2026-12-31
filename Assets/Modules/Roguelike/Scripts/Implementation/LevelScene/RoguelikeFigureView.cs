@@ -50,6 +50,23 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 transform.rotation = Quaternion.LookRotation(cameraForward);
         }
 
+        /// <summary>True when the point of the screen is on the figure.</summary>
+        /// <param name="minSize">The least size of the touch zone in pixels: a far figure is smaller than a finger. Zero for the picture itself.</param>
+        /// <param name="distance">From the point to the middle of the picture, in pixels.</param>
+        public bool IsUnder(Vector2 screenPoint, Camera camera, float minSize, out float distance)
+        {
+            // The figure of a thing may be made smaller.
+            Vector2 size = Vector2.Scale(Size, transform.lossyScale);
+            Vector3 side = transform.right * (size.x * 0.5f);
+            Vector3 low = camera.WorldToScreenPoint(transform.position - side);
+            Vector3 high = camera.WorldToScreenPoint(transform.position + side + Vector3.up * size.y);
+            Vector2 offset = screenPoint - (Vector2)(low + high) * 0.5f;
+            distance = offset.magnitude;
+            return low.z > 0f
+                && Mathf.Abs(offset.x) <= Mathf.Max(high.x - low.x, minSize) * 0.5f
+                && Mathf.Abs(offset.y) <= Mathf.Max(high.y - low.y, minSize) * 0.5f;
+        }
+
         private void Build(Texture2D texture, Texture2D shadow, Mesh mesh, Material material, Material shadowMaterial, float pixelsPerUnit)
         {
             Size = new Vector2(texture.width, texture.height) / pixelsPerUnit;

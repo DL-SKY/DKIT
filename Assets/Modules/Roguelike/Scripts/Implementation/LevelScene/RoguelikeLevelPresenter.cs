@@ -244,6 +244,36 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             return visible.Find(enemy => enemy.Id == enemyId);
         }
 
+        /// <summary>
+        /// Visible thing on the floor under the point of the screen. Null when there is none or a nearer enemy is touched. An enemy may stand on the thing.
+        /// </summary>
+        public RoguelikeFloorItemState FindFloorItemAt(Vector2 screenPoint)
+        {
+            RoguelikeRaidState raid = _stateManager.State?.Raid;
+            if (_floor == null || raid?.Hero == null)
+                return null;
+
+            Vector2Int hero = raid.Hero.Cell.ToVector();
+            Vector2Int? cell = _floor.FindItemAt(screenPoint, Camera.main, 0f, CanSee);
+            RoguelikeEnemyState enemy = FindEnemyAt(screenPoint);
+            if (enemy != null)
+            {
+                // The nearer one is taken. The picture of a thing also wins over the zone around an enemy.
+                bool isThing = cell.HasValue
+                    && ((cell.Value - hero).sqrMagnitude <= (enemy.Cell.ToVector() - hero).sqrMagnitude
+                        || !_enemies.IsOnPicture(enemy.Id, screenPoint, Camera.main));
+                return isThing ? raid.FindItemAt(cell.Value) : null;
+            }
+
+            cell = cell ?? _floor.FindItemAt(screenPoint, Camera.main, Screen.width * RoguelikeEnemiesView.TOUCH_SIZE, CanSee);
+            return cell.HasValue ? raid.FindItemAt(cell.Value) : null;
+
+            bool CanSee(Vector2Int itemCell)
+            {
+                return _maps.Get(raid.Level).CanSee(raid, hero, itemCell, _definitions.Rules.SightRange);
+            }
+        }
+
         /// <summary>Throws a stack from the backpack. It takes no turn. False during a turn and when there is no place.</summary>
         public bool TryThrow(string itemUid)
         {

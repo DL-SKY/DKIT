@@ -114,7 +114,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _lookArea.Dragged += DragLook;
             _lookArea.Released += ReleaseLook;
             _lookArea.Tapped += Interact;
-            _lookArea.LongPressed += ShowEnemyInfo;
+            _lookArea.LongPressed += ShowSceneInfo;
             _stepForwardButton.Tapped += StepForward;
             _stepForwardButton.LongPressed += ShowStepInfo;
             _stepRightButton.Tapped += StepRight;
@@ -154,7 +154,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _lookArea.Dragged -= DragLook;
             _lookArea.Released -= ReleaseLook;
             _lookArea.Tapped -= Interact;
-            _lookArea.LongPressed -= ShowEnemyInfo;
+            _lookArea.LongPressed -= ShowSceneInfo;
             _stepForwardButton.Tapped -= StepForward;
             _stepForwardButton.LongPressed -= ShowStepInfo;
             _stepRightButton.Tapped -= StepRight;
@@ -271,10 +271,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 _viewModel.Interact(screenPoint);
         }
 
-        private void ShowEnemyInfo(Vector2 screenPoint)
+        private void ShowSceneInfo(Vector2 screenPoint)
         {
             if (Camera.main != null && Camera.main.pixelRect.Contains(screenPoint))
-                _viewModel.ShowEnemyInfo(screenPoint);
+                _viewModel.ShowSceneInfo(screenPoint);
         }
 
         private void Descend()

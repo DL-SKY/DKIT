@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
@@ -95,6 +96,33 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                     ShowChest(turnEvent.Cell, true);
                     break;
             }
+        }
+
+        /// <summary>
+        /// Cell of the thing under the point of the screen. The picture nearest to the camera wins,
+        /// with a touch zone of <paramref name="minSize"/> pixels the one nearest to the point. Null when there is none.
+        /// </summary>
+        /// <param name="minSize">Zero for the pictures themselves.</param>
+        /// <param name="canSee">Only things in these cells count.</param>
+        public Vector2Int? FindItemAt(Vector2 screenPoint, Camera camera, float minSize, Func<Vector2Int, bool> canSee)
+        {
+            Vector2Int? found = null;
+            float best = float.MaxValue;
+            foreach (KeyValuePair<Vector2Int, Thing> pair in _items)
+            {
+                RoguelikeFigureView figure = pair.Value.Figure;
+                if (!figure.IsUnder(screenPoint, camera, minSize, out float distance) || !canSee(pair.Key))
+                    continue;
+
+                float order = minSize > 0f ? distance : (figure.transform.position - camera.transform.position).sqrMagnitude;
+                if (order >= best)
+                    continue;
+
+                best = order;
+                found = pair.Key;
+            }
+
+            return found;
         }
 
         private void Update()
