@@ -90,7 +90,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                     parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_RANGE, weapon.Range));
 
                 if (weapon.Ammo != null)
-                    parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_AMMO, GetName(weapon.Ammo)));
+                    parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_AMMO, GetName(weapon.Ammo), weapon.AmmoPerShot));
             }
 
             if (item.ArmorClass != 0)

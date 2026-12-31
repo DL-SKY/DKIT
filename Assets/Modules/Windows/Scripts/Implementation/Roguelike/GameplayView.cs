@@ -36,7 +36,6 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private RoguelikeActionRowView _items;
         [SerializeField] private PressButton _backpackButton;
         [SerializeField] private RoguelikeBarView _experienceBar;
-        [SerializeField] private Button _menuButton;
         [SerializeField] private DragArea _lookArea;
         [SerializeField] private TMP_Text _turnText;
         [SerializeField] private RoguelikeBarView _healthBar;
@@ -60,6 +59,16 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private AspectRatioFitter _fullMapFitter;
         [SerializeField] private LocalizationText _mapHintText;
 
+        [Header("Menu")]
+        [SerializeField] private PressButton _menuButton;
+        [SerializeField] private GameObject _menuPanel;
+        [SerializeField] private LocalizationText _menuTitle;
+        [SerializeField] private LocalizationText _menuText;
+        [SerializeField] private Button _continueButton;
+        [SerializeField] private LocalizationText _continueText;
+        [SerializeField] private Button _exitButton;
+        [SerializeField] private LocalizationText _exitText;
+
         [Header("Enemies out of the frame")]
         [SerializeField] private GameObject _leftMarker;
         [SerializeField] private GameObject _rightMarker;
@@ -70,6 +79,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [Tooltip("The way home alive.")]
         [SerializeField] private GameObject _endPanel;
         [SerializeField] private TMP_Text _endText;
+        [SerializeField] private Button _endMenuButton;
         [SerializeField] private LocalizationText _endMenuText;
 
         [Tooltip("Black cover with the number of the floor, shown for a moment on a new floor.")]
@@ -87,6 +97,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         {
             _mapHintText.SetText(RoguelikeTextKeys.RAID_MAP_HINT);
             _endMenuText.SetText(RoguelikeTextKeys.COMMON_TO_MENU);
+            _menuTitle.SetText(RoguelikeTextKeys.RAID_MENU_TITLE);
+            _menuText.SetText(RoguelikeTextKeys.RAID_MENU_TEXT);
+            _continueText.SetText(RoguelikeTextKeys.RAID_MENU_CONTINUE);
+            _exitText.SetText(RoguelikeTextKeys.RAID_MENU_EXIT);
             _hitCover.alpha = 0f;
             _levelCover.alpha = 0f;
             _shownDepth = _viewModel.Depth;
@@ -124,7 +138,11 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _backpackButton.Tapped += _viewModel.OpenBackpack;
             _backpackButton.LongPressed += ShowBackpackInfo;
             _deathPanel.MenuClicked += ReturnToMenu;
-            _menuButton.onClick.AddListener(ReturnToMenu);
+            _endMenuButton.onClick.AddListener(ReturnToMenu);
+            _menuButton.Tapped += _viewModel.OpenMenu;
+            _menuButton.LongPressed += ShowMenuInfo;
+            _continueButton.onClick.AddListener(_viewModel.CloseMenu);
+            _exitButton.onClick.AddListener(_viewModel.ExitFromMenu);
             _descentButton.onClick.AddListener(Descend);
             _miniMapButton.onClick.AddListener(OpenMap);
             _mapPanelButton.onClick.AddListener(CloseMap);
@@ -160,7 +178,11 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _backpackButton.Tapped -= _viewModel.OpenBackpack;
             _backpackButton.LongPressed -= ShowBackpackInfo;
             _deathPanel.MenuClicked -= ReturnToMenu;
-            _menuButton.onClick.RemoveListener(ReturnToMenu);
+            _endMenuButton.onClick.RemoveListener(ReturnToMenu);
+            _menuButton.Tapped -= _viewModel.OpenMenu;
+            _menuButton.LongPressed -= ShowMenuInfo;
+            _continueButton.onClick.RemoveListener(_viewModel.CloseMenu);
+            _exitButton.onClick.RemoveListener(_viewModel.ExitFromMenu);
             _descentButton.onClick.RemoveListener(Descend);
             _miniMapButton.onClick.RemoveListener(OpenMap);
             _mapPanelButton.onClick.RemoveListener(CloseMap);
@@ -207,6 +229,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _leftMarker.SetActive(_viewModel.Markers.IsLeft);
             _rightMarker.SetActive(_viewModel.Markers.IsRight);
             _backMarker.SetActive(_viewModel.Markers.IsBehind);
+            _menuPanel.SetActive(_viewModel.IsMenuOpen);
             _deathPanel.Show(_viewModel.Death);
             _endPanel.SetActive(_viewModel.IsRaidOver && _viewModel.Death == null);
             _endText.text = _viewModel.EndTitle;
@@ -282,6 +305,11 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private void ShowWaitInfo()
         {
             _viewModel.ShowHelp(RoguelikeTextKeys.HELP_WAIT, RoguelikeTextKeys.HELP_WAIT_TEXT);
+        }
+
+        private void ShowMenuInfo()
+        {
+            _viewModel.ShowHelp(RoguelikeTextKeys.HELP_MENU, RoguelikeTextKeys.HELP_MENU_TEXT);
         }
 
         private void ShowBackpackInfo()

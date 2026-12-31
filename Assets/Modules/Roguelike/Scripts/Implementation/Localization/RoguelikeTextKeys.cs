@@ -96,6 +96,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string RAID_LEAVE = "raid.leave";
         public const string RAID_LEAVE_SURE = "raid.leave_sure";
         public const string RAID_DESCEND = "raid.descend";
+        public const string RAID_MENU_TITLE = "raid.menu_title";
+        public const string RAID_MENU_TEXT = "raid.menu_text";
+        public const string RAID_MENU_CONTINUE = "raid.menu_continue";
+        public const string RAID_MENU_EXIT = "raid.menu_exit";
         public const string RAID_MAP_HINT = "raid.map_hint";
 
         public const string END_LAST_LEVEL = "end.last_level";
@@ -109,6 +113,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string HELP_TURN_TEXT = "help.turn.text";
         public const string HELP_WAIT = "help.wait.title";
         public const string HELP_WAIT_TEXT = "help.wait.text";
+        public const string HELP_MENU = "help.menu.title";
+        public const string HELP_MENU_TEXT = "help.menu.text";
         public const string HELP_BACKPACK = "help.backpack.title";
         public const string HELP_BACKPACK_TEXT = "help.backpack.text";
 

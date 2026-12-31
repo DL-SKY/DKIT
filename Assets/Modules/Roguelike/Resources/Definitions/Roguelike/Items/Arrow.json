@@ -1,7 +1,7 @@
 {
   "Type": "Ammo",
   "Name": "item.arrow.name",
-  "StackSize": 20,
+  "StackSize": 99,
   "SlotTypes": [],
   "SlotCount": 0,
   "ArmorClass": 0,

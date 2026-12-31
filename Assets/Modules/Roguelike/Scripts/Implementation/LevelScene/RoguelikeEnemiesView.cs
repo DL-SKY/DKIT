@@ -16,6 +16,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
     {
         // They are in Resources, so the shader gets into a build.
         private const string MATERIAL_PATH = "Styles/Roguelike/Creature";
+        private const string SHADOW_MATERIAL_PATH = "Styles/Roguelike/CreatureShadow";
         private const string SHADOW_PATH = "Enemies/Roguelike/Shadow";
 
         private const string DANGER_PATH = "Effects/Roguelike/DangerCell";
@@ -67,6 +68,8 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
 
         public Texture2D Shadow { get; private set; }
 
+        public Material ShadowMaterial { get; private set; }
+
         public void Init(
             IReadOnlyList<RoguelikeEnemyState> enemies,
             RoguelikeDefinitionsManager definitions,
@@ -83,6 +86,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             _material = Resources.Load<Material>(MATERIAL_PATH);
             _shot = RoguelikeShotView.Create(transform, _mesh, _material);
             Shadow = Resources.Load<Texture2D>(SHADOW_PATH);
+            ShadowMaterial = Resources.Load<Material>(SHADOW_MATERIAL_PATH);
             foreach (RoguelikeEnemyState enemy in enemies)
             {
                 RoguelikeEnemyDef definition = definitions.Enemies[enemy.EnemyId];
@@ -95,7 +99,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 }
 
                 RoguelikeEnemyView view = RoguelikeEnemyView.Create(
-                    transform, $"Enemy {enemy.Id} {enemy.EnemyId}", texture, definition.SignHeight, Shadow, _mesh, _material);
+                    transform, $"Enemy {enemy.Id} {enemy.EnemyId}", texture, definition.SignHeight, Shadow, _mesh, _material, ShadowMaterial);
                 view.PlaceAt(enemy.Cell.ToVector());
                 _root.SetDoorOpen(view.Cell, true);
                 view.Mood = enemy.Mood;

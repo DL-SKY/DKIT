@@ -15,6 +15,7 @@
     "Range": 1,
     "Kind": "Melee",
     "Ammo": null,
+    "AmmoPerShot": 0,
     "Shot": null
   },
   "Activation": {

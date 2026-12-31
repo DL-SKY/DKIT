@@ -3,6 +3,7 @@ using System.Linq;
 using Modules.Roguelike.Scripts.Editor.Cheats;
 using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using NUnit.Framework;
@@ -74,6 +75,57 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Hero.Items.Add(Create(arrows, 2));
             Assert.AreEqual(9, _logic.GetActivations().Single().Count);
             Assert.AreEqual(RoguelikeBlockReason.NoTarget, _logic.GetActivations().Single().Reason);
+        }
+
+        [Test]
+        public void WeaponSpendsAsMuchAmmoPerShotAsItsDefinitionSays()
+        {
+            Start("Ranger", RoguelikeTestLevels.CreateEnemy(1, 4, 2));
+            Clear();
+            Raid.Enemies[0].Health = 1000;
+            _definitions.Rules.AmmoLeftChance = 100;
+            RoguelikeWeaponDef weapon = _definitions.Items["Bow"].Weapon;
+            weapon.AmmoPerShot = 3;
+            string bow = Wear("Bow", "RightHand");
+            Hero.Equipment["LeftHand"] = bow;
+            // One shot takes from both stacks.
+            Hero.Items.Add(Create(weapon.Ammo, 2));
+            Hero.Items.Add(Create(weapon.Ammo, 3));
+
+            Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.Attack, 1, itemUid: bow));
+            Assert.AreEqual(2, Hero.CountItems(weapon.Ammo));
+            Assert.AreEqual(3, Raid.FloorItems.Single().Item.Count);
+            Assert.AreEqual(RoguelikeBlockReason.NoAmmo, _logic.GetActivations().Single().Reason);
+        }
+
+        [Test]
+        public void SkillStopsWhenAmmoIsNotEnoughForTheNextShot()
+        {
+            Start("Ranger", RoguelikeTestLevels.CreateEnemy(1, 4, 2));
+            Clear();
+            Raid.Enemies[0].Health = 1000;
+            _definitions.Rules.AmmoLeftChance = 0;
+            RoguelikeWeaponDef weapon = _definitions.Items["Bow"].Weapon;
+            weapon.AmmoPerShot = 2;
+            Hero.Equipment["LeftHand"] = Wear("Bow", "RightHand");
+            Hero.Skills.Add("Volley");
+            Hero.Items.Add(Create(weapon.Ammo, 5));
+
+            // Three shots need six arrows.
+            RoguelikeTurn turn = Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.UseSkill, 1, "Volley"));
+            Assert.AreEqual(2, turn.Events.Count(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.HeroShot));
+            Assert.AreEqual(1, Hero.CountItems(weapon.Ammo));
+        }
+
+        [Test]
+        public void DescriptionOfAWeaponTellsItsAmmoAndHowMuchAShotSpends()
+        {
+            RoguelikeLocalization localization = RoguelikeTestLevels.CreateLocalization(_definitions);
+            RoguelikeItemDescriber describer = new RoguelikeItemDescriber(_definitions, localization);
+            _definitions.Items["Bow"].Weapon.AmmoPerShot = 4;
+            string expected = localization.Get(RoguelikeTextKeys.ITEM_AMMO, describer.GetName("Arrow"), 4);
+            StringAssert.Contains("4", expected);
+            StringAssert.Contains(expected, describer.Describe("Bow"));
         }
 
         [Test]
@@ -242,6 +294,8 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             _definitions.Items["WoodenShield"].Activation.ArmorClass = 0;
             _definitions.Items["HealingPotion"].Activation.Kind = RoguelikeActivationKind.Attack;
             _definitions.Items["LeatherArmor"].Activation = new RoguelikeActivationDef();
+            _definitions.Items["Bow"].Weapon.AmmoPerShot = 0;
+            _definitions.Items["Dagger"].Weapon.AmmoPerShot = 1;
             _definitions.Skills["Leap"].Sprite = "Nothing";
             _definitions.Skills["Leap"].Description = " ";
 
@@ -255,6 +309,8 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 "'HealingPotion': Activation Attack needs the Weapon block",
                 "'HealingPotion': Activation Drink needs the Potion block",
                 "'LeatherArmor': Activation has a missing",
+                "'Bow': AmmoPerShot must be at least 1",
+                "'Dagger': AmmoPerShot must be 0",
                 "Sprite 'Nothing'",
                 "Description is empty",
             })

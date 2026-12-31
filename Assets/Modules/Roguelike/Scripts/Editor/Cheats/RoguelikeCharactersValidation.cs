@@ -254,6 +254,12 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             CheckAttack(weapon, prefix, issues);
             if (weapon.Ammo != null && (!items.TryGetValue(weapon.Ammo, out RoguelikeItemDef ammo) || ammo.Type != RoguelikeItemType.Ammo))
                 issues.Add(prefix + "Ammo '" + weapon.Ammo + "' is not an item of the type Ammo.");
+
+            if (weapon.Ammo != null && weapon.AmmoPerShot < 1)
+                issues.Add(prefix + "AmmoPerShot must be at least 1 with Ammo.");
+
+            if (weapon.Ammo == null && weapon.AmmoPerShot != 0)
+                issues.Add(prefix + "AmmoPerShot must be 0 without Ammo.");
         }
 
         private static void CheckActivation(

@@ -63,10 +63,10 @@
       },
       {
         "Id": "Arrow",
-        "Weight": 6,
+        "Weight": 12,
         "IsRare": false,
-        "MinCount": 5,
-        "MaxCount": 10
+        "MinCount": 15,
+        "MaxCount": 30
       },
       {
         "Id": "Dagger",

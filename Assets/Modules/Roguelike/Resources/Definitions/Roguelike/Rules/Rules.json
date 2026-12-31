@@ -5,7 +5,7 @@
   "MaxCritChance": 20,
   "MissesBeforeSureHit": 2,
   "SightRange": 7,
-  "AmmoLeftChance": 50,
+  "AmmoLeftChance": 25,
   "RareChancePerLuck": 10,
   "MinCooldown": 2,
   "PerkChoiceCount": 3,
@@ -22,6 +22,7 @@
     "Range": 1,
     "Kind": "Melee",
     "Ammo": null,
+    "AmmoPerShot": 0,
     "Shot": null
   }
 }

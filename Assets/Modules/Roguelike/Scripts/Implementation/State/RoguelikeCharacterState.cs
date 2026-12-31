@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
@@ -47,6 +48,12 @@ namespace Modules.Roguelike.Scripts.Implementation.State
         public RoguelikeItemState FindItem(string uid)
         {
             return Items.Find(item => item.Uid == uid);
+        }
+
+        /// <summary>Pieces in all stacks of the item.</summary>
+        public int CountItems(string itemId)
+        {
+            return Items.Where(item => item.ItemId == itemId).Sum(item => item.Count);
         }
 
         /// <summary>Null when the slot is empty.</summary>

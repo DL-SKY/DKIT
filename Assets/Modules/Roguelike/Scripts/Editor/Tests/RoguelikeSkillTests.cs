@@ -104,10 +104,11 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         {
             Start("Ranger", HALL, Sleeper(1, 3, 2), Sleeper(2, 5, 2), Sleeper(3, 4, 1));
             Raid.MissCount = 2;
+            int arrowCount = Hero.CountItems("Arrow");
             RoguelikeTurn turn = Skill("PiercingShot");
 
             CollectionAssert.AreEqual(new[] { 1, 2 }, Ids(turn, RoguelikeTurnEventKind.EnemyDamaged));
-            Assert.AreEqual(19, Hero.Items.Find(item => item.ItemId == "Arrow").Count);
+            Assert.AreEqual(arrowCount - 1, Hero.CountItems("Arrow"));
         }
 
         [Test]

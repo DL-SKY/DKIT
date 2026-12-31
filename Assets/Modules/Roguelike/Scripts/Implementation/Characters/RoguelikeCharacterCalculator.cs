@@ -66,7 +66,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 AddWeapon(result, character, _definitions.Rules.Unarmed, null, null);
 
             string ammo = result.Weapons[0].Ammo;
-            result.AmmoLeft = ammo == null ? (int?)null : CountItems(character, ammo);
+            result.AmmoLeft = ammo == null ? (int?)null : character.CountItems(ammo);
             result.Skills = characterClass.Skills.Union(character.Skills)
                 .Select(skillId => TryGet(_definitions.Skills, skillId, out RoguelikeSkillDef skill) ? CreateSkill(result, skill) : null)
                 .Where(skill => skill != null)
@@ -117,6 +117,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 AttackBonus = weapon.AttackBonus,
                 Damage = weapon.Damage,
                 Ammo = weapon.Ammo,
+                AmmoPerShot = weapon.AmmoPerShot,
                 WeaponUid = weapon.ItemUid,
                 IsWeaponRight = fittingWeapon != null,
             };
@@ -132,12 +133,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             stats.Damage = damage;
             stats.AttackBonus = GetBestStat(result, skill.AttackStats);
             stats.Ammo = null;
+            stats.AmmoPerShot = 0;
             return stats;
-        }
-
-        private static int CountItems(RoguelikeCharacterState character, string itemId)
-        {
-            return character.Items.Where(item => item.ItemId == itemId).Sum(item => item.Count);
         }
 
         private static int GetBestStat(RoguelikeCharacterStats result, List<RoguelikeStat> stats)
@@ -154,7 +151,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 return;
             }
 
-            if (weapon.Ammo != null && CountItems(character, weapon.Ammo) == 0)
+            if (weapon.Ammo != null && character.CountItems(weapon.Ammo) < weapon.AmmoPerShot)
                 return;
 
             result.Weapons.Add(new RoguelikeWeaponStats
@@ -164,6 +161,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 AttackBonus = GetBestStat(result, weapon.AttackStats),
                 Kind = weapon.Kind,
                 Ammo = weapon.Ammo,
+                AmmoPerShot = weapon.AmmoPerShot,
                 Shot = weapon.Shot,
                 Range = weapon.Range,
                 Damage = damage,

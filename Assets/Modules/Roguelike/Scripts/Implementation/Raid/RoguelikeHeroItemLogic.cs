@@ -131,11 +131,25 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 TryDrop(context, enemy.Cell.ToVector(), item);
         }
 
-        /// <summary>Some of the shot arrows stay near the target.</summary>
-        public void LeaveAmmo(RoguelikeTurnContext context, string itemId, Vector2Int cell)
+        /// <summary>Some of the spent ammo stays near the target. Every piece has its own chance.</summary>
+        public void LeaveAmmo(RoguelikeTurnContext context, string itemId, int spentCount, Vector2Int cell)
         {
-            if (context.Random.Next(PERCENT) < _definitions.Rules.AmmoLeftChance)
-                TryDrop(context, cell, new RoguelikeItemState { Uid = RoguelikeItemState.CreateUid(), ItemId = itemId });
+            int leftCount = 0;
+            for (int i = 0; i < spentCount; i++)
+            {
+                if (context.Random.Next(PERCENT) < _definitions.Rules.AmmoLeftChance)
+                    leftCount++;
+            }
+
+            if (leftCount > 0)
+                TryDrop(context, cell, new RoguelikeItemState { Uid = RoguelikeItemState.CreateUid(), ItemId = itemId, Count = leftCount });
+        }
+
+        /// <summary>Takes pieces from one or several stacks. The character must have enough of them.</summary>
+        public static void RemoveItems(RoguelikeCharacterState character, string itemId, int count)
+        {
+            for (int i = 0; i < count; i++)
+                RemoveOne(character, character.Items.Find(item => item.ItemId == itemId));
         }
 
         public static void RemoveOne(RoguelikeCharacterState character, RoguelikeItemState item)

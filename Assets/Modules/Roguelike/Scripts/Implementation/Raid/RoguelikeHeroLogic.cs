@@ -189,7 +189,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                     string ammo = definition.Weapon?.Ammo;
                     int? count = ammo == null
                         ? (int?)null
-                        : character.Items.Where(stack => stack.ItemId == ammo).Sum(stack => stack.Count);
+                        : character.CountItems(ammo);
                     RoguelikeBlockReason reason = stats.FindWeapon(item.Uid) == null
                         ? RoguelikeBlockReason.NoAmmo
                         : FindTargetReason(FindTargets(item.Uid), targetId);

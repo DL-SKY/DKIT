@@ -42,6 +42,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private Action _delayedInfo;
         private bool _isLeaveAsked;
 
+        // The way to the main menu waits for the end of the turn: the hero may die in it.
+        private bool _isExitAsked;
+
         // Calculated after every change, but not during a turn: the search for enemies in sight is too slow for every frame.
         private bool _canChooseReward;
 
@@ -49,7 +52,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private RoguelikeCharacterState _character;
 
         // The 3D window gets a finger lifted over another window or over the loader of the menu. Nothing may change in the raid behind them.
-        private bool IsCovered => _isWindowOpen || _mainMenuLauncher.IsLaunching;
+        private bool IsCovered => _isWindowOpen || IsMenuOpen || _mainMenuLauncher.IsLaunching;
 
         public int TurnCount { get; private set; }
 
@@ -91,6 +94,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         /// <summary>The raid is over: only the way to the menu is left.</summary>
         public bool IsRaidOver { get; private set; }
+
+        /// <summary>The panel of the menu button is open. Nothing changes in the raid behind it.</summary>
+        public bool IsMenuOpen { get; private set; }
 
         /// <summary>Null while the hero is alive.</summary>
         public RoguelikeDeathInfo Death { get; private set; }
@@ -292,9 +298,48 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     RoguelikeBackpackView.Path, _viewModelFactory.Create<RoguelikeBackpackViewModel>());
         }
 
+        /// <summary>Works during a turn too: its end is shown behind the panel.</summary>
+        public void OpenMenu()
+        {
+            if (IsRaidOver || IsCovered)
+                return;
+
+            IsMenuOpen = true;
+            _presenter.StopWalking();
+            SendOnChange();
+        }
+
+        public void CloseMenu()
+        {
+            // The loader of the main menu is already on its way.
+            if (_mainMenuLauncher.IsLaunching)
+                return;
+
+            _isExitAsked = false;
+            IsMenuOpen = false;
+            SendOnChange();
+        }
+
+        /// <summary>To the main menu from the open panel. The raid stays saved.</summary>
+        public void ExitFromMenu()
+        {
+            _isExitAsked = IsMenuOpen;
+            ExitIfAsked();
+        }
+
+        private void ExitIfAsked()
+        {
+            if (!_isExitAsked || _presenter.IsTurnPlaying)
+                return;
+
+            _isExitAsked = false;
+            ReturnToMenu();
+        }
+
         /// <summary>A chest or a new level may wait for the player. The choice for a level also waits after a restart of the game.</summary>
         public void OpenWaitingWindow()
         {
+            ExitIfAsked();
             if (!CanOpenWindow())
                 return;
 
@@ -494,6 +539,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private void ShowEnd(string title)
         {
             IsRaidOver = true;
+            IsMenuOpen = false;
+            _isExitAsked = false;
             EndTitle = title;
             DescentTitle = null;
             Markers = default;

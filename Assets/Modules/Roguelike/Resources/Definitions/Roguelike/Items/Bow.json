@@ -8,13 +8,14 @@
   "SlotCount": 2,
   "ArmorClass": 0,
   "Weapon": {
-    "Damage": "d4",
+    "Damage": "1+d4",
     "AttackStats": [
       "Dexterity"
     ],
     "Range": 5,
     "Kind": "Bow",
     "Ammo": "Arrow",
+    "AmmoPerShot": 1,
     "Shot": "Effects/Roguelike/ArrowShot"
   },
   "Activation": {

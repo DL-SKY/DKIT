@@ -91,6 +91,24 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             TapDescentTwice();
         }
 
+        [Test]
+        public void NothingHappensBehindTheOpenMenu()
+        {
+            _window.OpenMenu();
+            Assert.IsTrue(_window.IsMenuOpen);
+            TapDescentTwice();
+
+            _window.CloseMenu();
+            Assert.IsFalse(_window.IsMenuOpen);
+            _window.Descend();
+            _window.Descend();
+            Assert.IsTrue(_window.IsRaidOver);
+
+            // The final panel has its own way to the main menu.
+            _window.OpenMenu();
+            Assert.IsFalse(_window.IsMenuOpen);
+        }
+
         private void TapDescentTwice()
         {
             string title = _window.DescentTitle;

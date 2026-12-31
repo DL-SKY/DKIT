@@ -72,9 +72,9 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
 
         /// <param name="signHeight">From the feet to the lowest sign, in pixels of the picture.</param>
         public static RoguelikeEnemyView Create(
-            Transform parent, string viewName, Texture2D texture, int signHeight, Texture2D shadow, Mesh mesh, Material material)
+            Transform parent, string viewName, Texture2D texture, int signHeight, Texture2D shadow, Mesh mesh, Material material, Material shadowMaterial)
         {
-            RoguelikeFigureView figure = RoguelikeFigureView.Create(parent, viewName, texture, shadow, mesh, material, PIXELS_PER_UNIT);
+            RoguelikeFigureView figure = RoguelikeFigureView.Create(parent, viewName, texture, shadow, mesh, material, shadowMaterial, PIXELS_PER_UNIT);
             RoguelikeEnemyView view = figure.gameObject.AddComponent<RoguelikeEnemyView>();
             view._signHeight = signHeight / PIXELS_PER_UNIT;
             view.Build(figure);

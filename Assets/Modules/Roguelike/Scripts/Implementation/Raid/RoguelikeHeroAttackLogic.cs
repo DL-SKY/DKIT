@@ -27,7 +27,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             bool isSure = IsSureHit(context.Raid);
             List<RoguelikeEnemyState> targets = RoguelikeTargeting.FindTargets(context.Raid, context.Map, weapon.Range);
             targets = new List<RoguelikeEnemyState> { RoguelikeTargeting.Choose(targets, targetId) };
-            CountMiss(context.Raid, Shoot(context, targets, weapon.Ammo, weapon.AttackBonus, weapon.Damage, isSure, null, weapon.Shot));
+            CountMiss(context.Raid, Shoot(context, targets, weapon.Ammo, weapon.AmmoPerShot, weapon.AttackBonus, weapon.Damage, isSure, null, weapon.Shot));
         }
 
         public void UseSkill(RoguelikeTurnContext context, RoguelikeSkillStats skill, int targetId)
@@ -49,10 +49,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             for (int i = 0; i < shots; i++)
             {
                 List<RoguelikeEnemyState> targets = RoguelikeTargeting.FindSkillTargets(context.Raid, context.Map, definition, targetId);
-                if (targets.Count == 0 || (skill.Ammo != null && FindAmmo(context, skill.Ammo) == null))
+                if (targets.Count == 0 || (skill.Ammo != null && context.Character.CountItems(skill.Ammo) < skill.AmmoPerShot))
                     break;
 
-                isAnyHit |= Shoot(context, targets, skill.Ammo, skill.AttackBonus, skill.Damage, isSure, definition.Status, definition.Shot);
+                isAnyHit |= Shoot(context, targets, skill.Ammo, skill.AmmoPerShot, skill.AttackBonus, skill.Damage, isSure, definition.Status, definition.Shot);
             }
 
             // A skill that always hits says nothing about the luck of the player, so it does not take the sure hit away.
@@ -64,6 +64,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             RoguelikeTurnContext context,
             List<RoguelikeEnemyState> targets,
             string ammoId,
+            int ammoCount,
             int attackBonus,
             RoguelikeDamage damage,
             bool isSure,
@@ -73,11 +74,11 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             // One arrow flies through all of them, so it falls near the last one.
             Vector2Int lastCell = targets[targets.Count - 1].Cell.ToVector();
             if (ammoId != null)
-                RoguelikeHeroItemLogic.RemoveOne(context.Character, FindAmmo(context, ammoId));
+                RoguelikeHeroItemLogic.RemoveItems(context.Character, ammoId, ammoCount);
 
             bool isAnyHit = Hit(context, targets, attackBonus, damage, isSure, statusId, shot);
             if (ammoId != null)
-                _itemLogic.LeaveAmmo(context, ammoId, lastCell);
+                _itemLogic.LeaveAmmo(context, ammoId, ammoCount, lastCell);
 
             return isAnyHit;
         }
@@ -147,11 +148,6 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             }
 
             return isAnyHit;
-        }
-
-        private static RoguelikeItemState FindAmmo(RoguelikeTurnContext context, string itemId)
-        {
-            return context.Character.Items.Find(item => item.ItemId == itemId);
         }
 
         private int GetArmorClass(RoguelikeEnemyState enemy)

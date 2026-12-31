@@ -38,6 +38,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private Transform _camera;
         private Mesh _mesh;
         private Material _material;
+        private Material _shadowMaterial;
         private Texture2D _shadow;
 
         public void Init(RoguelikeRaidState raid, RoguelikeDefinitionsManager definitions, Transform cameraTransform, RoguelikeEnemiesView enemies)
@@ -46,6 +47,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             _camera = cameraTransform;
             _mesh = enemies.Quad;
             _material = enemies.Material;
+            _shadowMaterial = enemies.ShadowMaterial;
             _shadow = enemies.Shadow;
             Sync(raid);
         }
@@ -183,7 +185,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private RoguelikeFigureView CreateFigure(string figureName, string path, Vector2Int cell, float pixelsPerUnit)
         {
             RoguelikeFigureView figure = RoguelikeFigureView.Create(
-                transform, figureName, LoadTexture(path), _shadow, _mesh, _material, pixelsPerUnit);
+                transform, figureName, LoadTexture(path), _shadow, _mesh, _material, _shadowMaterial, pixelsPerUnit);
             figure.transform.localPosition = RoguelikeLevelGeometry.GetFloorCenter(cell);
             figure.Body.localPosition = Vector3.back * FRONT_SHIFT;
             return figure;

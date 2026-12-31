@@ -25,11 +25,12 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             Texture2D shadow,
             Mesh mesh,
             Material material,
+            Material shadowMaterial,
             float pixelsPerUnit)
         {
             RoguelikeFigureView figure = new GameObject(figureName).AddComponent<RoguelikeFigureView>();
             figure.transform.SetParent(parent, false);
-            figure.Build(texture, shadow, mesh, material, pixelsPerUnit);
+            figure.Build(texture, shadow, mesh, material, shadowMaterial, pixelsPerUnit);
             return figure;
         }
 
@@ -49,7 +50,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 transform.rotation = Quaternion.LookRotation(cameraForward);
         }
 
-        private void Build(Texture2D texture, Texture2D shadow, Mesh mesh, Material material, float pixelsPerUnit)
+        private void Build(Texture2D texture, Texture2D shadow, Mesh mesh, Material material, Material shadowMaterial, float pixelsPerUnit)
         {
             Size = new Vector2(texture.width, texture.height) / pixelsPerUnit;
             _picture = CreateQuad("Body", texture, mesh, material);
@@ -57,7 +58,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             if (shadow == null)
                 return;
 
-            Transform shadowQuad = CreateQuad("Shadow", shadow, mesh, material).transform;
+            Transform shadowQuad = CreateQuad("Shadow", shadow, mesh, shadowMaterial).transform;
             shadowQuad.localRotation = Quaternion.Euler(90f, 0f, 0f);
             shadowQuad.localScale = new Vector3(Size.x, Size.x * 0.5f, 1f);
             shadowQuad.localPosition = new Vector3(0f, SHADOW_HEIGHT, -Size.x * 0.25f);

@@ -11,6 +11,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         public string ItemId;
         public RoguelikeWeaponKind Kind;
         public string Ammo;
+        public int AmmoPerShot;
         public string Shot;
         public int AttackBonus;
         public int Range;

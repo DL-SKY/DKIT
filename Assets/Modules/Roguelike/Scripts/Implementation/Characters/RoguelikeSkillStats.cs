@@ -19,8 +19,11 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         /// <summary>Damage of the skill itself or of the weapon it is used with.</summary>
         public RoguelikeDamage Damage;
 
-        /// <summary>Id of the item spent by one use. Null when nothing is spent.</summary>
+        /// <summary>Id of the item spent by every shot. Null when nothing is spent.</summary>
         public string Ammo;
+
+        /// <summary>How many pieces of <see cref="Ammo"/> one shot spends.</summary>
+        public int AmmoPerShot;
 
         /// <summary>Uid of the weapon it is used with. Null for bare hands.</summary>
         public string WeaponUid;

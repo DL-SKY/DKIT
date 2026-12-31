@@ -271,6 +271,12 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         public void Pause()
         {
             ChestItems = null;
+            StopWalking();
+        }
+
+        /// <summary>Forgets the action remembered during the turn. A found chest still waits for its window.</summary>
+        public void StopWalking()
+        {
             if (_heroMotion != null)
                 _heroMotion.Pause();
         }

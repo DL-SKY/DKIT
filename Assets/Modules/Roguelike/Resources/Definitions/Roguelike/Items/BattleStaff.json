@@ -15,6 +15,7 @@
     "Range": 4,
     "Kind": "Staff",
     "Ammo": null,
+    "AmmoPerShot": 0,
     "Shot": "Effects/Roguelike/MagicShot"
   },
   "Activation": {

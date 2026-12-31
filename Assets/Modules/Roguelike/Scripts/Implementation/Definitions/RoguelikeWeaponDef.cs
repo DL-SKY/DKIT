@@ -20,9 +20,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         public RoguelikeWeaponKind Kind;
 
-        /// <summary>Id of the item spent by every attack. Null when nothing is spent.</summary>
+        /// <summary>Id of the item spent by every shot. Null when nothing is spent. The damage depends only on the weapon.</summary>
         [JsonProperty(Required = Required.AllowNull)]
         public string Ammo;
+
+        /// <summary>How many pieces of <see cref="Ammo"/> one shot spends. Zero without ammo.</summary>
+        public int AmmoPerShot;
 
         /// <summary>Texture of the flying shot, a path from a Resources folder. Null for a blow.</summary>
         [JsonProperty(Required = Required.AllowNull)]

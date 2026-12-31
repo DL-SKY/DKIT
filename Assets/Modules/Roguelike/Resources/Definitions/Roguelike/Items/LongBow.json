@@ -15,6 +15,7 @@
     "Range": 6,
     "Kind": "Bow",
     "Ammo": "Arrow",
+    "AmmoPerShot": 1,
     "Shot": "Effects/Roguelike/ArrowShot"
   },
   "Activation": {

@@ -380,10 +380,11 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Hero.Skills.Add("Volley");
             Raid.Enemies[0].Health = 1;
             _definitions.Enemies["Slime"].ArmorClass = -100;
+            int arrowCount = Hero.CountItems("Arrow");
             RoguelikeTurn turn = Skill("Volley");
 
             Assert.AreEqual(3, turn.Events.Count(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.HeroShot));
-            Assert.AreEqual(17, Hero.Items.Find(item => item.ItemId == "Arrow").Count);
+            Assert.AreEqual(arrowCount - 3, Hero.CountItems("Arrow"));
             Assert.IsTrue(turn.Events.Exists(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.EnemyDamaged && turnEvent.EnemyId == 2));
         }
 
