@@ -632,6 +632,8 @@ SKILLS = {
 }
 
 STATUSES = {
+    'Rage': lambda: icon(lambda d: (ball(d, 15, 16, 13, BLOOD), d.polygon([(6, 9), (13, 13), (13, 17), (8, 16)], fill=HOLY['light']), d.polygon([(24, 9), (17, 13), (17, 17), (22, 16)], fill=HOLY['light']),
+                                    d.rectangle((9, 21, 21, 25), fill=OUTLINE), d.rectangle((10, 21, 12, 22), fill=BONE['light']), d.rectangle((18, 21, 20, 22), fill=BONE['light']))),
     'Bleeding': lambda: icon(*[lambda d, x=x: d.polygon([(x + 8, 2), (x + 5, 14), (x, 24), (x + 2, 12)], fill=BLOOD['base']) for x in (2, 10, 18)], lambda d: drop(d, 23, 13, 5, BLOOD)),
     'Poison': lambda: icon(lambda d: drop(d, 11, 2, 7, VENOM), lambda d: drop(d, 23, 13, 5, VENOM)),
     'Inspired': lambda: icon(lambda d: note(d, 4, 2, HOLY, 1), lambda d: arrow_up(d, 19, 15, GREEN)),

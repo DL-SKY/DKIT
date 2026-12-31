@@ -90,7 +90,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                     raid.Hero.Cell = RoguelikeCellState.From(move.Cell);
                     break;
                 case RoguelikeHeroMoveKind.Wait:
-                    _statusLogic.TrySkipAction(raid.Hero);
+                    if (_statusLogic.TrySkipAction(raid.Hero))
+                        context.Events.Add(new RoguelikeTurnEvent(RoguelikeTurnEventKind.HeroSkipped, 0));
+
                     break;
                 case RoguelikeHeroMoveKind.Guard:
                     context.GuardArmorClass = _definitions.Items[context.Character.FindItem(move.ItemUid).ItemId].Activation.ArmorClass;
@@ -347,7 +349,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
             // The dead leave the list.
             foreach (RoguelikeEnemyState enemy in new List<RoguelikeEnemyState>(context.Raid.Enemies))
+            {
+                RoguelikeEnemyDef definition = _definitions.Enemies[enemy.EnemyId];
+                // Before the tick: the last turn of a fire stops the healing too.
+                bool isHealing = definition.HealPerTurn > 0
+                    && !enemy.Statuses.Exists(status => definition.HealStoppedBy?.Contains(status.StatusId) == true);
                 TickStatuses(context, enemy, (damage, statusId) => context.DamageEnemy(enemy, damage, false, statusId));
+                if (isHealing && enemy.Health > 0)
+                    context.HealEnemy(enemy, definition.HealPerTurn, definition.MaxHealth);
+            }
         }
 
         private void TickStatuses(RoguelikeTurnContext context, RoguelikeCreatureState creature, Action<int, string> hurt)

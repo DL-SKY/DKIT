@@ -64,7 +64,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 && _definitions.Enemies.TryGetValue(enemyId, out RoguelikeEnemyDef definition)
                 && definition.MaxHealth > 0
                 && RoguelikeDamage.TryParse(definition.Damage, out _, out _)
-                && (definition.StrongDamage == null || RoguelikeDamage.TryParse(definition.StrongDamage, out _, out _));
+                && (definition.StrongDamage == null || RoguelikeDamage.TryParse(definition.StrongDamage, out _, out _))
+                && (definition.RageDamage == null || RoguelikeDamage.TryParse(definition.RageDamage, out _, out _));
         }
 
         private static string Choose(List<RoguelikeLevelEnemyDef> choices, RoguelikeRandom random)

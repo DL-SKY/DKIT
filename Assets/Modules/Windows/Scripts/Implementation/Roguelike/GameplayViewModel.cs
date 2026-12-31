@@ -564,6 +564,15 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             SendOnChange();
         }
 
+        private void ChangeTargetHealth(RoguelikeTurnEvent turnEvent)
+        {
+            if (Target?.Id != turnEvent.EnemyId)
+                return;
+
+            RoguelikeTarget old = Target.Value;
+            Target = new RoguelikeTarget(old.Id, turnEvent.HealthLeft, old.MaxHealth, old.HitPercent, old.IsHitUnsure, old.CanAttack);
+        }
+
         private void ShowEvent(RoguelikeTurnEvent turnEvent)
         {
             switch (turnEvent.Kind)
@@ -575,12 +584,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     AddMessage(turnEvent.StatusId != null
                         ? _localization.Get(RoguelikeTextKeys.MESSAGE_ENEMY_STATUS_DAMAGE, GetStatusName(turnEvent.StatusId), turnEvent.Damage)
                         : _localization.Get(turnEvent.IsCritical ? RoguelikeTextKeys.MESSAGE_HERO_CRITICAL : RoguelikeTextKeys.MESSAGE_HERO_HIT, turnEvent.Damage));
-                    if (Target?.Id == turnEvent.EnemyId)
-                    {
-                        RoguelikeTarget old = Target.Value;
-                        Target = new RoguelikeTarget(old.Id, turnEvent.HealthLeft, old.MaxHealth, old.HitPercent, old.IsHitUnsure, old.CanAttack);
-                    }
-
+                    ChangeTargetHealth(turnEvent);
                     break;
                 case RoguelikeTurnEventKind.EnemyDied:
                     AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_ENEMY_DIED, turnEvent.Damage));
@@ -611,7 +615,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_ENEMY_NOTICED));
                     break;
                 case RoguelikeTurnEventKind.StrikePrepared:
-                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_STRIKE_PREPARED));
+                    // The state is already after the turn, so it tells about the next action.
+                    AddMessage(_localization.Get(_heroLogic.CanLeaveCell()
+                        ? RoguelikeTextKeys.MESSAGE_STRIKE_PREPARED
+                        : RoguelikeTextKeys.MESSAGE_STRIKE_PREPARED_HELD));
                     break;
                 case RoguelikeTurnEventKind.StrikeMissed:
                     AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_STRIKE_MISSED));
@@ -624,6 +631,15 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     break;
                 case RoguelikeTurnEventKind.StatusBlocked:
                     AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_STATUS_BLOCKED, GetStatusName(turnEvent.StatusId)));
+                    break;
+                case RoguelikeTurnEventKind.HeroSkipped:
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_HERO_SKIPPED));
+                    break;
+                case RoguelikeTurnEventKind.EnemyHealed:
+                    if (_heroLogic.FindVisibleEnemies().Exists(enemy => enemy.Id == turnEvent.EnemyId))
+                        AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_ENEMY_HEALED, turnEvent.Damage));
+
+                    ChangeTargetHealth(turnEvent);
                     break;
                 case RoguelikeTurnEventKind.HeroGuarded:
                     AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_HERO_GUARDED, turnEvent.Damage));

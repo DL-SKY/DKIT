@@ -10,6 +10,8 @@
   "KeepsDistance": false,
   "StrongDamage": null,
   "StrongEvery": 0,
+  "HitStatus": "Burning",
+  "HitStatusChance": 35,
   "ExtraActionEvery": 0,
   "StartMood": "Asleep",
   "WakeChance": 30,

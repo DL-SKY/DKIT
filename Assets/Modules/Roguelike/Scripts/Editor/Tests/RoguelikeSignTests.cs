@@ -100,6 +100,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [TestCase(RoguelikeSignDescriber.DOUBLE_ACTION_SPRITE)]
         [TestCase(RoguelikeSignDescriber.GUARD_SPRITE)]
         [TestCase(RoguelikeSignDescriber.SKIP_SPRITE)]
+        [TestCase(RoguelikeSignDescriber.RAGE_SPRITE)]
         public void IconExists(string path)
         {
             Assert.IsNotNull(Resources.Load<Sprite>(path));

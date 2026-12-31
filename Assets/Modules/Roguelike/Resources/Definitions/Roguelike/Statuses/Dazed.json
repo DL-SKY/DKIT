@@ -1,0 +1,16 @@
+{
+  "Name": "status.dazed.name",
+  "Description": "status.dazed.description",
+  "Sprite": "Statuses/Roguelike/Stun",
+  "Turns": 1,
+  "Damage": null,
+  "ArmorClass": 0,
+  "SkipsAction": true,
+  "NextStatus": "StunImmunity",
+  "BlockedBy": [
+    "StunImmunity",
+    "Stun",
+    "Frozen",
+    "Entangled"
+  ]
+}

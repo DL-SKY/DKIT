@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.State;
@@ -41,6 +42,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             if (FindStatus(definition.StrongStatus) is RoguelikeStatusDef strongStatus)
                 lines.Add(_localization.Get(RoguelikeTextKeys.ENEMY_STRONG_STATUS, _localization.Get(strongStatus.Name)));
 
+            if (definition.RageDamage != null)
+                lines.Add(_localization.Get(RoguelikeTextKeys.ENEMY_RAGE, definition.RageHealth, definition.RageDamage));
+
+            if (definition.HealPerTurn > 0)
+                lines.Add(DescribeHealing(definition));
+
+            if (definition.AsleepDamage > 0)
+                lines.Add(_localization.Get(RoguelikeTextKeys.ENEMY_ASLEEP_DAMAGE, definition.AsleepDamage));
+
             if (definition.ExtraActionEvery > 0)
                 lines.Add(_localization.Get(RoguelikeTextKeys.ENEMY_DOUBLE_ACTION));
 
@@ -48,6 +58,17 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 ? _localization.Get(isHitUnsure ? RoguelikeTextKeys.ENEMY_HIT_CHANCE_UNSURE : RoguelikeTextKeys.ENEMY_HIT_CHANCE, hitPercent)
                 : _localization.Get(RoguelikeTextKeys.ENEMY_OUT_OF_REACH)));
             return string.Join("\n", lines);
+        }
+
+        private string DescribeHealing(RoguelikeEnemyDef definition)
+        {
+            string text = _localization.Get(RoguelikeTextKeys.ENEMY_HEAL, definition.HealPerTurn);
+            List<string> names = (definition.HealStoppedBy ?? new List<string>())
+                .Select(FindStatus)
+                .Where(status => status != null)
+                .Select(status => _localization.Get(status.Name))
+                .ToList();
+            return names.Count == 0 ? text : text + " " + _localization.Get(RoguelikeTextKeys.ENEMY_HEAL_STOP, string.Join(", ", names));
         }
 
         private RoguelikeStatusDef FindStatus(string statusId)

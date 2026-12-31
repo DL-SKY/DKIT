@@ -39,14 +39,20 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>The enemy skips its action.</summary>
         EnemySkipped,
 
+        /// <summary>The enemy has restored health by itself.</summary>
+        EnemyHealed,
+
         /// <summary>The enemy has missed the hero.</summary>
         EnemyMissed,
         HeroDamaged,
 
+        /// <summary>A status has taken the action of the hero.</summary>
+        HeroSkipped,
+
         /// <summary>The hero has more armor class while the enemies answer.</summary>
         HeroGuarded,
 
-        /// <summary>The hero has got a status from the own skill or a potion.</summary>
+        /// <summary>The hero has got a status from the own skill, a potion or an enemy.</summary>
         HeroStatusApplied,
 
         /// <summary>By a potion, a skill or a perk.</summary>

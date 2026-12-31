@@ -10,6 +10,8 @@
   "KeepsDistance": false,
   "StrongDamage": null,
   "StrongEvery": 0,
+  "RageDamage": "2+d6",
+  "RageHealth": 50,
   "ExtraActionEvery": 0,
   "StartMood": "OnGuard",
   "WakeChance": 0,

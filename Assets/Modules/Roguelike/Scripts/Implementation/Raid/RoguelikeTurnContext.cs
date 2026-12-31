@@ -81,6 +81,17 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             _onEnemyDied(this, enemy);
         }
 
+        public void HealEnemy(RoguelikeEnemyState enemy, int amount, int maxHealth)
+        {
+            int health = Mathf.Min(enemy.Health + amount, maxHealth);
+            if (health <= enemy.Health)
+                return;
+
+            amount = health - enemy.Health;
+            enemy.Health = health;
+            Events.Add(new RoguelikeTurnEvent(RoguelikeTurnEventKind.EnemyHealed, enemy.Id, amount, healthLeft: health));
+        }
+
         /// <param name="limit">Health above it is not restored.</param>
         public void HealHero(int amount, int limit)
         {

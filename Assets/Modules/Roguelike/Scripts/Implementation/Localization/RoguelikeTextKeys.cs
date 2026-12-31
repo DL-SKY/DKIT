@@ -97,6 +97,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string ENEMY_STRONG_DAMAGE = "enemy.info.strong_damage";
         public const string ENEMY_HIT_STATUS = "enemy.info.hit_status";
         public const string ENEMY_STRONG_STATUS = "enemy.info.strong_status";
+        public const string ENEMY_RAGE = "enemy.info.rage";
+        public const string ENEMY_HEAL = "enemy.info.heal";
+        public const string ENEMY_HEAL_STOP = "enemy.info.heal_stop";
+        public const string ENEMY_ASLEEP_DAMAGE = "enemy.info.asleep_damage";
         public const string ENEMY_DOUBLE_ACTION = "enemy.info.double_action";
         public const string ENEMY_HIT_CHANCE = "enemy.info.hit_chance";
         public const string ENEMY_HIT_CHANCE_UNSURE = "enemy.info.hit_chance_unsure";
@@ -110,6 +114,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string SIGN_STRIKE_TEXT = "sign.strike.description";
         public const string SIGN_DOUBLE_ACTION = "sign.double_action.name";
         public const string SIGN_DOUBLE_ACTION_TEXT = "sign.double_action.description";
+        public const string SIGN_RAGE = "sign.rage.name";
+        public const string SIGN_RAGE_TEXT = "sign.rage.description";
         public const string SIGN_ASLEEP = "sign.asleep.name";
         public const string SIGN_ASLEEP_TEXT = "sign.asleep.description";
         public const string SIGN_ON_GUARD = "sign.on_guard.name";
@@ -174,6 +180,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string MESSAGE_STATUS_BLOCKED = "message.status_blocked";
         public const string MESSAGE_HERO_GUARDED = "message.hero_guarded";
         public const string MESSAGE_HERO_STATUS = "message.hero_status";
+        public const string MESSAGE_STRIKE_PREPARED_HELD = "message.strike_prepared_held";
+        public const string MESSAGE_HERO_SKIPPED = "message.hero_skipped";
+        public const string MESSAGE_ENEMY_HEALED = "message.enemy_healed";
         public const string MESSAGE_HERO_HEALED = "message.hero_healed";
         public const string MESSAGE_COOLDOWNS_CUT = "message.cooldowns_cut";
         public const string MESSAGE_ITEM_TAKEN = "message.item_taken";

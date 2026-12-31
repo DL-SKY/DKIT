@@ -18,6 +18,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         public const string CHASING_SPRITE = "Statuses/Roguelike/Chasing";
         public const string STRIKE_SPRITE = "Statuses/Roguelike/Strike";
         public const string DOUBLE_ACTION_SPRITE = "Statuses/Roguelike/DoubleAction";
+        public const string RAGE_SPRITE = "Statuses/Roguelike/Rage";
         public const string GUARD_SPRITE = "Statuses/Roguelike/Guard";
         public const string SKIP_SPRITE = "Statuses/Roguelike/Skip";
 
@@ -51,6 +52,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                     _localization.Get(RoguelikeTextKeys.SIGN_DOUBLE_ACTION),
                     _localization.Get(RoguelikeTextKeys.SIGN_DOUBLE_ACTION_TEXT),
                     DOUBLE_ACTION_SPRITE));
+
+            if (RoguelikeEnemyFightLogic.IsEnraged(enemy, definition))
+                signs.Add(new RoguelikeSign(
+                    "Rage",
+                    _localization.Get(RoguelikeTextKeys.SIGN_RAGE),
+                    _localization.Get(RoguelikeTextKeys.SIGN_RAGE_TEXT, definition.RageDamage),
+                    RAGE_SPRITE));
 
             signs.AddRange(GetStatusSigns(enemy));
             switch (enemy.Mood)

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Modules.Definitions.Scripts.Defs;
 using Newtonsoft.Json;
 
@@ -53,6 +54,26 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Status the hero always gets from the strong strike. Null for none.</summary>
         [JsonProperty(Required = Required.Default)]
         public string StrongStatus;
+
+        /// <summary>Damage of a common attack while the enemy is enraged. Null when it has no rage.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public string RageDamage;
+
+        /// <summary>The enemy is enraged while its health is below this percent.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public int RageHealth;
+
+        /// <summary>Health it restores at the end of every turn. Zero for none.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public int HealPerTurn;
+
+        /// <summary>Statuses that stop <see cref="HealPerTurn"/>. Null when nothing stops it.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public List<string> HealStoppedBy;
+
+        /// <summary>Percent of the damage that a hit does to the sleeping enemy. Zero when the sleep does not protect.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public int AsleepDamage;
 
         /// <summary>Every this turn of a chase gives an extra action. Zero for none.</summary>
         public int ExtraActionEvery;

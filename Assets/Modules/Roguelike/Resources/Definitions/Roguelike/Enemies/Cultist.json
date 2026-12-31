@@ -10,6 +10,8 @@
   "KeepsDistance": true,
   "StrongDamage": null,
   "StrongEvery": 0,
+  "HitStatus": "Cursed",
+  "HitStatusChance": 35,
   "ExtraActionEvery": 0,
   "StartMood": "OnGuard",
   "WakeChance": 0,

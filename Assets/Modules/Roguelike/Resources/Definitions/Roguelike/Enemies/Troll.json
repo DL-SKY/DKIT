@@ -10,6 +10,8 @@
   "KeepsDistance": false,
   "StrongDamage": null,
   "StrongEvery": 0,
+  "HealPerTurn": 1,
+  "HealStoppedBy": ["Burning", "Corroded"],
   "ExtraActionEvery": 4,
   "StartMood": "OnGuard",
   "WakeChance": 0,

@@ -10,6 +10,7 @@
   "KeepsDistance": false,
   "StrongDamage": "2+2d4",
   "StrongEvery": 3,
+  "StrongStatus": "Dazed",
   "ExtraActionEvery": 0,
   "StartMood": "OnGuard",
   "WakeChance": 0,

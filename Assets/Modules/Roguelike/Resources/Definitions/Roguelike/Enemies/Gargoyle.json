@@ -10,6 +10,7 @@
   "KeepsDistance": false,
   "StrongDamage": null,
   "StrongEvery": 0,
+  "AsleepDamage": 50,
   "ExtraActionEvery": 0,
   "StartMood": "Asleep",
   "WakeChance": 20,

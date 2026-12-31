@@ -134,7 +134,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 }
 
                 isAnyHit = true;
-                context.DamageEnemy(enemy, attack.Damage, attack.IsCritical);
+                context.DamageEnemy(enemy, ReduceAsleep(enemy, attack.Damage), attack.IsCritical);
                 if (enemy.Health == 0)
                     continue;
 
@@ -158,6 +158,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             }
 
             return isAnyHit;
+        }
+
+        // Rounded up, so a hit always hurts.
+        private int ReduceAsleep(RoguelikeEnemyState enemy, int damage)
+        {
+            int percent = _definitions.Enemies[enemy.EnemyId].AsleepDamage;
+            return percent > 0 && enemy.Mood == RoguelikeEnemyMood.Asleep ? Mathf.CeilToInt(damage * percent / 100f) : damage;
         }
 
         private int GetArmorClass(RoguelikeEnemyState enemy)

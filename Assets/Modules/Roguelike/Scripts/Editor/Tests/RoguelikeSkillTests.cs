@@ -288,7 +288,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.AreEqual(RoguelikeTurnEventKind.StrikePrepared, Execute(RoguelikeHeroCommand.Wait).Events.Single().Kind);
             LoadGame();
 
-            RoguelikeTurnEvent strike = Execute(RoguelikeHeroCommand.Wait).Events.Single();
+            RoguelikeTurnEvent strike = Execute(RoguelikeHeroCommand.Wait).Events.First();
             Assert.AreEqual(RoguelikeTurnEventKind.HeroDamaged, strike.Kind);
             Assert.IsTrue(strike.IsCritical);
             Assert.That(strike.Damage, Is.InRange(4, 10));

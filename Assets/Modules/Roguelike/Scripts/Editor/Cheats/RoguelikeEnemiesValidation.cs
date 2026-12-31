@@ -66,6 +66,21 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (enemy.StrongStatus != null && enemy.StrongDamage == null)
                 issues.Add(prefix + "StrongStatus does nothing without StrongDamage.");
 
+            if (enemy.RageDamage != null && !RoguelikeDamage.TryParse(enemy.RageDamage, out _, out string rageError))
+                issues.Add(prefix + "RageDamage '" + enemy.RageDamage + "' is wrong: " + rageError + ".");
+
+            if (enemy.RageDamage == null ? enemy.RageHealth != 0 : enemy.RageHealth < 1 || enemy.RageHealth > PERCENT)
+                issues.Add(prefix + "RageHealth must be from 1 to 100 with RageDamage and 0 without it.");
+
+            if (enemy.HealPerTurn < 0)
+                issues.Add(prefix + "HealPerTurn must not be negative.");
+
+            foreach (string id in enemy.HealStoppedBy ?? new List<string>())
+                CheckStatus(id ?? string.Empty, "HealStoppedBy", definitions, prefix, issues);
+
+            if (enemy.AsleepDamage < 0 || enemy.AsleepDamage >= PERCENT)
+                issues.Add(prefix + "AsleepDamage must be from 0 to 99.");
+
             if (enemy.StartMood == RoguelikeEnemyMood.None || !Enum.IsDefined(typeof(RoguelikeEnemyMood), enemy.StartMood))
                 issues.Add(prefix + "StartMood is missing or unknown.");
 

@@ -40,6 +40,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private static readonly Color DAMAGE_COLOR = new Color(1f, 0.9f, 0.5f);
         private static readonly Color CRITICAL_COLOR = new Color(1f, 0.45f, 0.2f);
         private static readonly Color NOTICE_COLOR = new Color(1f, 0.3f, 0.3f);
+        private static readonly Color HEAL_COLOR = new Color(0.45f, 1f, 0.45f);
 
         private readonly Dictionary<int, RoguelikeEnemyView> _enemies = new Dictionary<int, RoguelikeEnemyView>();
         private readonly Queue<RoguelikeTurnEvent> _events = new Queue<RoguelikeTurnEvent>();
@@ -276,6 +277,9 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                             turnEvent.IsCritical ? CRITICAL_COLOR : DAMAGE_COLOR,
                             FindStatus(turnEvent.StatusId)?.Sprite);
                         break;
+                    case RoguelikeTurnEventKind.EnemyHealed:
+                        enemy.ShowText("+" + turnEvent.Damage, HEAL_COLOR);
+                        break;
                     case RoguelikeTurnEventKind.HeroShot:
                         _shot.Fly(turnEvent.Shot, GetHandPoint(), enemy.Middle, SHOT_SECONDS);
                         break;
@@ -356,6 +360,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 case RoguelikeTurnEventKind.ItemTaken:
                 case RoguelikeTurnEventKind.ItemDropped:
                 case RoguelikeTurnEventKind.HeroHealed:
+                case RoguelikeTurnEventKind.EnemyHealed:
                 case RoguelikeTurnEventKind.PropertyLearned:
                 case RoguelikeTurnEventKind.CurseFound:
                 case RoguelikeTurnEventKind.ItemIdentified:

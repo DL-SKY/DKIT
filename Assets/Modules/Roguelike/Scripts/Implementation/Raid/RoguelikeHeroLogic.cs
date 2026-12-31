@@ -56,6 +56,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             return true;
         }
 
+        /// <summary>False when a status takes the next action of the hero or holds him in the cell.</summary>
+        public bool CanLeaveCell()
+        {
+            RoguelikeRaidState raid = FindRaid();
+            return raid != null && !_turnLogic.IsHeroStunned(raid) && _turnLogic.CanHeroMove(raid);
+        }
+
         /// <summary>The hero looks at a secret wall and can open it.</summary>
         public bool CanOpenWall()
         {

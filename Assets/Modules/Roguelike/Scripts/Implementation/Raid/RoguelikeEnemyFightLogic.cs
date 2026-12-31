@@ -19,6 +19,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             _statusLogic = statusLogic;
         }
 
+        /// <summary>A wounded enemy with a rage hits harder.</summary>
+        public static bool IsEnraged(RoguelikeEnemyState enemy, RoguelikeEnemyDef definition)
+        {
+            return definition.RageDamage != null && enemy.Health * PERCENT < definition.MaxHealth * definition.RageHealth;
+        }
+
         /// <summary>False when the enemy has to come closer first.</summary>
         public bool TryFight(RoguelikeTurnContext context, RoguelikeEnemyState enemy, RoguelikeEnemyDef definition)
         {
@@ -68,7 +74,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 context.Events.Add(new RoguelikeTurnEvent(RoguelikeTurnEventKind.EnemyShot, enemy.Id, shot: definition.Shot));
 
             // The text was checked when the raid was started or continued.
-            RoguelikeDamage.TryParse(definition.Damage, out RoguelikeDamage damage, out _);
+            RoguelikeDamage.TryParse(IsEnraged(enemy, definition) ? definition.RageDamage : definition.Damage, out RoguelikeDamage damage, out _);
             int armorClass = context.Stats.ArmorClass + _statusLogic.GetArmorClass(context.Raid.Hero) + context.GuardArmorClass;
             int attackBonus = definition.AttackBonus + _statusLogic.GetAttackBonus(enemy);
             RoguelikeAttack attack = RoguelikeAttack.Roll(context.Random, attackBonus, armorClass, damage, 0, false);
