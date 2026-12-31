@@ -237,7 +237,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeEnemyDescriber describer = new RoguelikeEnemyDescriber(_definitions, RoguelikeTestLevels.CreateLocalization(_definitions));
             RoguelikeEnemyState brute = RoguelikeTestLevels.CreateEnemy(1, 2, 2, RoguelikeEnemyMood.Asleep, "Brute");
             string near = describer.Describe(brute, 80);
-            foreach (string part in new[] { "10/18", "Спит", "1+d4", "2+2d4", "80%" })
+            foreach (string part in new[] { "Уровень 3.", "10/18", "Спит", "1+d4", "2+2d4", "80%" })
                 StringAssert.Contains(part, near);
 
             StringAssert.Contains("не достать", describer.Describe(brute, null));

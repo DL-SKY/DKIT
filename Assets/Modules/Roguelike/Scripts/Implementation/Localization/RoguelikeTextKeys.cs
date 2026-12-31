@@ -90,6 +90,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string BLOCK_CANNOT_MOVE = "block.cannot_move";
         public const string BLOCK_HEALTHY = "block.healthy";
 
+        public const string ENEMY_LEVEL = "enemy.info.level";
         public const string ENEMY_HEALTH = "enemy.info.health";
         public const string ENEMY_DAMAGE = "enemy.info.damage";
         public const string ENEMY_DAMAGE_RANGE = "enemy.info.damage_range";

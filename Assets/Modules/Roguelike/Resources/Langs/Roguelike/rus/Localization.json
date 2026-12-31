@@ -80,6 +80,7 @@
     "block.no_way": "Впереди нет свободного места.",
     "block.cannot_move": "Ноги связаны: сдвинуться нельзя.",
     "block.healthy": "Здоровья и так достаточно.",
+    "enemy.info.level": "Уровень {0}.",
     "enemy.info.health": "Здоровье {0}/{1}. Защита {2}.",
     "enemy.info.damage": "Урон {0}.",
     "enemy.info.damage_range": "Урон {0}, дальность {1}.",

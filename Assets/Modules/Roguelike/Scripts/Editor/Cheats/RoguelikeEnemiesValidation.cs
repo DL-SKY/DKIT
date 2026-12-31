@@ -23,6 +23,9 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
         public static void CheckEnemy(RoguelikeEnemyDef enemy, List<string> issues)
         {
             string prefix = "Enemy '" + enemy.Id + "': ";
+            if (enemy.Level < 1)
+                issues.Add(prefix + "Level must be at least 1.");
+
             if (enemy.MaxHealth <= 0)
                 issues.Add(prefix + "MaxHealth must be greater than zero.");
 

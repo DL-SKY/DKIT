@@ -1,5 +1,6 @@
 {
   "Name": "enemy.slime.name",
+  "Level": 1,
   "MaxHealth": 10,
   "ArmorClass": 7,
   "AttackBonus": 1,

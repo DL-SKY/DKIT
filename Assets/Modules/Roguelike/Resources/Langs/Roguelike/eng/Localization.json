@@ -80,6 +80,7 @@
     "block.no_way": "There is no free place ahead.",
     "block.cannot_move": "The legs are bound: no moving.",
     "block.healthy": "There is enough health already.",
+    "enemy.info.level": "Level {0}.",
     "enemy.info.health": "Health {0}/{1}. Armor {2}.",
     "enemy.info.damage": "Damage {0}.",
     "enemy.info.damage_range": "Damage {0}, range {1}.",

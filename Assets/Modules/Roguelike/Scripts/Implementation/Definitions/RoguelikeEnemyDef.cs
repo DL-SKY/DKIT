@@ -12,6 +12,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Localization key of what the player calls it.</summary>
         public string Name;
 
+        /// <summary>
+        /// How dangerous it is: an even opponent for a hero of the same level. It is not the floor where the enemy lives.
+        /// Only shown to the player, the rules do not use it.
+        /// </summary>
+        public int Level;
+
         public int MaxHealth;
         public int ArmorClass;
         public int AttackBonus;

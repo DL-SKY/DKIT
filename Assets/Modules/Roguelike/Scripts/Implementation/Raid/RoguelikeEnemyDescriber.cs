@@ -26,6 +26,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             RoguelikeEnemyDef definition = _definitions.Enemies[enemy.EnemyId];
             List<string> lines = new List<string>
             {
+                _localization.Get(RoguelikeTextKeys.ENEMY_LEVEL, definition.Level),
                 _localization.Get(RoguelikeTextKeys.ENEMY_HEALTH, enemy.Health, definition.MaxHealth, definition.ArmorClass) + " " + GetMood(enemy.Mood),
                 definition.AttackRange > 1
                     ? _localization.Get(RoguelikeTextKeys.ENEMY_DAMAGE_RANGE, definition.Damage, definition.AttackRange)

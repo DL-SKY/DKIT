@@ -223,6 +223,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         public void BrokenEnemyAndLevelAreReported()
         {
             RoguelikeEnemyDef slime = _definitions.Enemies["Slime"];
+            slime.Level = 0;
             slime.MaxHealth = 0;
             slime.Damage = "d5";
             slime.StartMood = RoguelikeEnemyMood.None;
@@ -231,7 +232,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             slime.SignHeight = 0;
             List<string> issues = new List<string>();
             RoguelikeEnemiesValidation.CheckEnemy(slime, issues);
-            Assert.AreEqual(6, issues.Count, string.Join("\n", issues));
+            Assert.AreEqual(7, issues.Count, string.Join("\n", issues));
 
             RoguelikeLevelDef level = _definitions.Levels["Level_01"];
             level.Enemies = new List<RoguelikeLevelEnemyDef> { new RoguelikeLevelEnemyDef { Id = "Nope", Weight = 1 } };

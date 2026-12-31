@@ -1,5 +1,6 @@
 {
   "Name": "enemy.brute.name",
+  "Level": 3,
   "MaxHealth": 18,
   "ArmorClass": 8,
   "AttackBonus": 1,

@@ -1,5 +1,6 @@
 {
   "Name": "enemy.archer.name",
+  "Level": 2,
   "MaxHealth": 7,
   "ArmorClass": 8,
   "AttackBonus": 1,
