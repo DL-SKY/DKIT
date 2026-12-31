@@ -114,6 +114,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         {
             List<Sprite> sprites = _definitions.Items.Values.Select(item => Resources.Load<Sprite>(item.Sprite)).ToList();
             sprites.AddRange(_definitions.Items.Values.Where(item => item.HandPrefab != null).Select(item => RoguelikeHandsView.LoadPrefab(item).Sprite));
+            sprites.AddRange(_definitions.Perks.Values.Select(perk => Resources.Load<Sprite>(perk.Sprite)));
             foreach (Sprite sprite in sprites)
             {
                 string path = sprite.name;

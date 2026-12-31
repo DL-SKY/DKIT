@@ -14,6 +14,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         public string Name;
         public string Description;
 
+        /// <summary>Icon, a path from a Resources folder without an extension.</summary>
+        public string Sprite;
+
         /// <summary>How often it is offered compared to the others.</summary>
         public int Weight;
 

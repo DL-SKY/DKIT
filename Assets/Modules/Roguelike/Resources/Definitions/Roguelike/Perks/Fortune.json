@@ -1,6 +1,7 @@
 {
   "Name": "perk.fortune.name",
   "Description": "perk.fortune.description",
+  "Sprite": "Perks/Roguelike/Fortune",
   "Weight": 1,
   "MinLevel": 1,
   "Classes": [],

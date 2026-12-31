@@ -459,6 +459,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             _definitions.Levels["Level_01"].Loot.SureItems.Add("Nothing");
             _definitions.Levels["Level_01"].Loot.Gold = "abc";
             _definitions.Perks["Toughness"].MaxHealth = 0;
+            _definitions.Perks["Fortune"].Sprite = "Nope";
             _definitions.Classes["Warrior"].Levels[1].Experience = 1;
             _definitions.Classes["Mage"].Levels[3].RewardId = "Nothing";
             _definitions.Items["HealingPotion"].Potion = null;
@@ -467,8 +468,17 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeLootValidation.CheckCatalog(_definitions, issues);
             RoguelikeProgressValidation.CheckCatalog(_definitions, issues);
             RoguelikeCharactersValidation.CheckCatalog(_definitions, issues);
-            foreach (string part in new[] { "sure item 'Nothing'", "Gold 'abc'", "the perk does nothing", "level 3: Experience", "Skill 'Nothing'", "Potion block" })
+            foreach (string part in new[] { "sure item 'Nothing'", "Gold 'abc'", "the perk does nothing", "Sprite 'Nope'", "level 3: Experience", "Skill 'Nothing'", "Potion block" })
                 Assert.IsTrue(issues.Exists(issue => issue.Contains(part)), part);
+        }
+
+        [TestCase(RoguelikeStat.Strength)]
+        [TestCase(RoguelikeStat.Dexterity)]
+        [TestCase(RoguelikeStat.Magic)]
+        [TestCase(RoguelikeStat.Luck)]
+        public void StatHasPicture(RoguelikeStat stat)
+        {
+            Assert.IsNotNull(Resources.Load<Sprite>(new RoguelikeItemDescriber(_definitions, null).GetStatSprite(stat)));
         }
 
         private int CountRare(int luck)

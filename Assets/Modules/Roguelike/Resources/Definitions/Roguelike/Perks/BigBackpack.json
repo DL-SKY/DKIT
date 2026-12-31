@@ -1,6 +1,7 @@
 {
   "Name": "perk.big_backpack.name",
   "Description": "perk.big_backpack.description",
+  "Sprite": "Perks/Roguelike/BigBackpack",
   "Weight": 1,
   "MinLevel": 1,
   "Classes": [],

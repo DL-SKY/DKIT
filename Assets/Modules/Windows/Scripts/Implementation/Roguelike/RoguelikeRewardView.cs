@@ -15,6 +15,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [Tooltip("Extra buttons are hidden.")]
         [SerializeField] private Button[] _buttons;
         [SerializeField] private TMP_Text[] _texts;
+        [SerializeField] private Image[] _icons;
         [SerializeField] private ButtonTimerView _timer;
 
         protected override void InitImplementation()
@@ -47,8 +48,14 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             {
                 bool isShown = i < _viewModel.Choices.Count;
                 _buttons[i].gameObject.SetActive(isShown);
-                if (isShown)
-                    _texts[i].text = _viewModel.Choices[i];
+                if (!isShown)
+                    continue;
+
+                RoguelikeChoiceInfo choice = _viewModel.Choices[i];
+                _texts[i].text = choice.Text;
+                Sprite sprite = string.IsNullOrEmpty(choice.Sprite) ? null : Resources.Load<Sprite>(choice.Sprite);
+                _icons[i].sprite = sprite;
+                _icons[i].enabled = sprite != null;
             }
         }
     }

@@ -1,6 +1,7 @@
 {
   "Name": "perk.mastery.name",
   "Description": "perk.mastery.description",
+  "Sprite": "Perks/Roguelike/Mastery",
   "Weight": 1,
   "MinLevel": 1,
   "Classes": [],

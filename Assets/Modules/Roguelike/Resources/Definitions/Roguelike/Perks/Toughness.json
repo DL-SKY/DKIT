@@ -1,6 +1,7 @@
 {
   "Name": "perk.toughness.name",
   "Description": "perk.toughness.description",
+  "Sprite": "Perks/Roguelike/Toughness",
   "Weight": 1,
   "MinLevel": 1,
   "Classes": [],

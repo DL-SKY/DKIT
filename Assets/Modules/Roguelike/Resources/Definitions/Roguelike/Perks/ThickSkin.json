@@ -1,6 +1,7 @@
 {
   "Name": "perk.thick_skin.name",
   "Description": "perk.thick_skin.description",
+  "Sprite": "Perks/Roguelike/ThickSkin",
   "Weight": 1,
   "MinLevel": 1,
   "Classes": [],

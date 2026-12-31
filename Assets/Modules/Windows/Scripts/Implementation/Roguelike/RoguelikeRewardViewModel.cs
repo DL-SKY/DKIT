@@ -27,8 +27,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         public string Title { get; private set; }
 
-        /// <summary>Texts of the buttons.</summary>
-        public IReadOnlyList<string> Choices { get; private set; }
+        /// <summary>Texts and pictures of the buttons.</summary>
+        public IReadOnlyList<RoguelikeChoiceInfo> Choices { get; private set; }
 
         /// <summary>Runs after the window has opened and after every choice but the last one.</summary>
         public ButtonTimer ChoiceTimer { get; }
@@ -84,21 +84,23 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             Choices = _options.Select(option => isPerk ? DescribePerk(option) : DescribeStat(option)).ToList();
         }
 
-        private string DescribePerk(string id)
+        private RoguelikeChoiceInfo DescribePerk(string id)
         {
-            return _definitions.Perks.TryGetValue(id, out RoguelikePerkDef perk) ? Format(_localization.Get(perk.Name), _localization.Get(perk.Description)) : id;
+            return _definitions.Perks.TryGetValue(id, out RoguelikePerkDef perk)
+                ? new RoguelikeChoiceInfo(Format(_localization.Get(perk.Name), _localization.Get(perk.Description)), perk.Sprite)
+                : new RoguelikeChoiceInfo(id, null);
         }
 
-        private string DescribeStat(string name)
+        private RoguelikeChoiceInfo DescribeStat(string name)
         {
             return Enum.TryParse(name, out RoguelikeStat stat)
-                ? Format(_describer.GetStatName(stat), _describer.GetStatDescription(stat))
-                : name;
+                ? new RoguelikeChoiceInfo(Format(_describer.GetStatName(stat), _describer.GetStatDescription(stat)), _describer.GetStatSprite(stat))
+                : new RoguelikeChoiceInfo(name, null);
         }
 
         private static string Format(string name, string description)
         {
-            return $"{name}\n<size=65%>{description}</size>";
+            return $"{name}\n<size=75%>{description}</size>";
         }
     }
 }

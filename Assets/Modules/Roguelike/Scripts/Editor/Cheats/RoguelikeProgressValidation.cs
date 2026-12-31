@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using UnityEngine;
 
 namespace Modules.Roguelike.Scripts.Editor.Cheats
 {
@@ -21,6 +22,9 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             string prefix = "Perk '" + perk.Id + "': ";
             if (string.IsNullOrWhiteSpace(perk.Name) || string.IsNullOrWhiteSpace(perk.Description))
                 issues.Add(prefix + "Name or Description is empty.");
+
+            if (string.IsNullOrEmpty(perk.Sprite) || Resources.Load<Sprite>(perk.Sprite) == null)
+                issues.Add(prefix + "Sprite '" + perk.Sprite + "' was not found in Resources.");
 
             if (perk.Weight < 0)
                 issues.Add(prefix + "Weight must not be negative.");

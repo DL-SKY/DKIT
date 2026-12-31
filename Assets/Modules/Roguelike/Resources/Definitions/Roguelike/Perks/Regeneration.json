@@ -1,6 +1,7 @@
 {
   "Name": "perk.regeneration.name",
   "Description": "perk.regeneration.description",
+  "Sprite": "Perks/Roguelike/Regeneration",
   "Weight": 1,
   "MinLevel": 1,
   "Classes": [],

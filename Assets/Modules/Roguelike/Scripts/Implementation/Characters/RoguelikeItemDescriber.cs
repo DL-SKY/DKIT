@@ -12,6 +12,11 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
     /// </summary>
     public sealed class RoguelikeItemDescriber
     {
+        private const string STRENGTH_SPRITE = "Items/Roguelike/GreatSword";
+        private const string DEXTERITY_SPRITE = "Items/Roguelike/Bow";
+        private const string MAGIC_SPRITE = "Items/Roguelike/BattleStaff";
+        private const string LUCK_SPRITE = "Perks/Roguelike/Fortune";
+
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeLocalization _localization;
 
@@ -174,6 +179,26 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                     return _localization.Get(RoguelikeTextKeys.STAT_LUCK_TEXT);
                 default:
                     return string.Empty;
+            }
+        }
+
+        /// <summary>
+        /// Path of the picture in Resources: the weapon that the stat helps to hit with. Null for an unknown stat.
+        /// </summary>
+        public string GetStatSprite(RoguelikeStat stat)
+        {
+            switch (stat)
+            {
+                case RoguelikeStat.Strength:
+                    return STRENGTH_SPRITE;
+                case RoguelikeStat.Dexterity:
+                    return DEXTERITY_SPRITE;
+                case RoguelikeStat.Magic:
+                    return MAGIC_SPRITE;
+                case RoguelikeStat.Luck:
+                    return LUCK_SPRITE;
+                default:
+                    return null;
             }
         }
 
