@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Архитектура — Роуглайк</title>
+  <link rel="stylesheet" href="assets/css/docs.css">
+</head>
+<body>
+  <button class="menu-btn" id="menuBtn">Меню</button>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">DKIT / Роуглайк<small>Техническая документация механик</small></a>
+      <input class="search" id="search" type="search" placeholder="Поиск по разделам">
+      <nav class="nav" id="nav"></nav>
+    </aside>
+    <main class="content">
+      <div class="crumbs"><a href="index.html">Обзор</a> · архитектура</div>
+      <h1>Архитектура и состояние</h1>
+      <p class="lead">Логика вылазки — обычные классы C#, без ECS. Данные отдельно от правил. Состояние пишется в профиль после каждого хода, до показа анимации.</p>
+
+      <h2 id="layers">Слои</h2>
+      <ol>
+        <li>Кнопка создаёт команду <code>RoguelikeHeroCommand</code>.</li>
+        <li>Логика проверяет её, считает весь ход и меняет состояние.</li>
+        <li>Состояние записывается в профиль стейт-экшеном.</li>
+        <li>Логика отдаёт список событий: шаг, промах, урон.</li>
+        <li>Сцена и <code>GameplayView</code> проигрывают события. На правила они не влияют.</li>
+      </ol>
+
+      <h2 id="state">Что хранится</h2>
+      <table>
+        <tr><th>Часть</th><th>Где</th><th>Что хранит</th></tr>
+        <tr><td>Профиль</td><td><code>RoguelikeProfile</code></td><td>Наёмники, кандидаты, склад, золото, текущая вылазка, отчёты</td></tr>
+        <tr><td>Персонаж</td><td><code>RoguelikeCharacterState</code></td><td>Класс, раса, уровень, опыт, вещи, экипировка, перки, умения, награды, имя, пол, портрет</td></tr>
+        <tr><td>Вылазка</td><td><code>RoguelikeRaidState</code></td><td>Id персонажа и рейда, глубина, ход, <code>RandomState</code>, карта, герой, враги, пол, сундуки, золото вылазки, задание</td></tr>
+        <tr><td>Уровень</td><td><code>RoguelikeLevelState</code></td><td>Готовые ряды карты, комнаты, соединения, открытые клетки. Сид нужен для отладки</td></tr>
+        <tr><td>Вещь</td><td><code>RoguelikeItemState</code></td><td><code>Uid</code>, <code>ItemId</code>, <code>Count</code>, список свойств</td></tr>
+      </table>
+      <div class="note">В профиле лежит вся карта, а не только сид. Правка дефа комнаты не меняет уже начатый уровень. Стиль в профиль не пишется: вид берётся из дефа уровня при показе.</div>
+
+      <h2 id="turn">Порядок хода</h2>
+      <p>Один ход — один <code>PlayRoguelikeTurnStateAction</code>. В файле не бывает половины хода.</p>
+      <ol>
+        <li>Действие наёмника: шаг, атака, умение, зелье, ожидание.</li>
+        <li>Подготовленные сильные удары врагов.</li>
+        <li>Остальные враги по одному.</li>
+        <li>Статусы, перезарядка, опознание свойств, уровень.</li>
+        <li>Запись профиля.</li>
+      </ol>
+      <p>Поворот и упор в стену ход не тратят и шаги 2–4 не запускают. Спуск считается ходом для перезарядки и лечения, враги за наёмником не идут.</p>
+
+      <h2 id="random">Случайность</h2>
+      <p>Источник — <code>RoguelikeRandom</code> (SplitMix64). Состояние хранится в вылазке, поэтому перезапуск не меняет следующий бросок. Модуль <code>Dices</code> не используется: его генератор нельзя сохранить.</p>
+      <ul>
+        <li>Карта уровня строится от сида запроса: <code>new RoguelikeRandom(request.Seed)</code>.</li>
+        <li>Лут, враги и цель задания при старте идут от отдельного потока, затем состояние пишется в <code>RandomState</code>.</li>
+        <li>Спуск продолжает тот же поток: новый сид уровня берётся из <code>random.Next</code>.</li>
+        <li>Кандидаты в меню используют <code>UnityEngine.Random</code>: список сохраняется целиком, повторно не крутится.</li>
+      </ul>
+
+      <h2 id="save">Сохранение</h2>
+      <p>У роуглайка свой <code>RoguelikeSaveManager</code>: запись во временный файл, замена и резервная копия. Вылазка лежит в том же файле, что и инвентарь, чтобы сбой между двумя записями не удвоил вещи.</p>
+
+      <h2 id="start">Запуск</h2>
+      <p><code>RoguelikeInitializer</code> выполняет задачи по порядку: дефы, профиль, язык, внешность старых персонажей, сцена меню, камера, пауза, окно меню, закрытие загрузчика. Ошибка задачи останавливает очередь и показывает код на вывеске.</p>
+      <p>Вход в вылазку: <code>RoguelikeGameplayLauncher</code> → подготовка рейда → <code>GameplayScene</code> → показ уровня из профиля → <code>GameplayView</code>.</p>
+
+      <figure>
+        <img src="assets/img/shots/monsters_play_1.png" alt="Экран вылазки">
+        <figcaption>Вылазка: 3D-уровень строится только из сохранённого профиля.</figcaption>
+      </figure>
+
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+  <script src="assets/js/docs.js"></script>
+</body>
+</html>

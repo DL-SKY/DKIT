@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Роуглайк — техническая документация</title>
+  <link rel="stylesheet" href="assets/css/docs.css">
+</head>
+<body>
+  <button class="menu-btn" id="menuBtn">Меню</button>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">DKIT / Роуглайк<small>Техническая документация механик</small></a>
+      <input class="search" id="search" type="search" placeholder="Поиск по разделам">
+      <nav class="nav" id="nav"></nav>
+    </aside>
+    <main class="content">
+      <div class="crumbs">Роуглайк · обзор</div>
+      <h1>Техническая документация механик Роуглайка</h1>
+      <p class="lead">Как устроены дефы, правила мира, генерация наёмников, лута и подземелий, перки, бой и задания. Документ описывает код и JSON ветки <code>ROGUELIKE_PROJECT_MAIN</code> на 2027-01-01.</p>
+
+      <figure>
+        <img src="assets/img/shots/content_menu.png" alt="Главное меню роуглайка">
+        <figcaption>Главное меню: нанятые наёмники, кандидаты, золото и склад.</figcaption>
+      </figure>
+
+      <div class="toc">
+        <a href="#what">Что описано</a>
+        <a href="#map">Карта механик</a>
+        <a href="#where">Где лежит код и данные</a>
+        <a href="#how">Как читать</a>
+      </div>
+
+      <h2 id="what">Что описано</h2>
+      <div class="cards">
+        <div class="card"><h3><a href="defs.html">Дефы</a></h3><p>JSON-записи, id, обязательные поля, загрузка и Test definitions.</p></div>
+        <div class="card"><h3><a href="rules.html">Правила мира</a></h3><p>Файл Rules.json: крит, обзор, лут, найм, опознание, парное оружие.</p></div>
+        <div class="card"><h3><a href="mercenaries.html">Наёмники</a></h3><p>Кандидаты, фабрика персонажа, имена, портреты, найм и отпуск.</p></div>
+        <div class="card"><h3><a href="loot.html">Лут</a></h3><p>Таблица уровня, Удача, сундуки, свойства, проклятия, опознание.</p></div>
+        <div class="card"><h3><a href="dungeons.html">Подземелья</a></h3><p>Комнаты-шаблоны, сборка уровня, сид, враги и места находок.</p></div>
+        <div class="card"><h3><a href="perks.html">Перки</a></h3><p>Способности за уровень, расовые бонусы, опыт и выбор награды.</p></div>
+        <div class="card"><h3><a href="combat.html">Бой</a></h3><p>Попадание, крит, умения, статусы, парное оружие.</p></div>
+        <div class="card"><h3><a href="adding.html">Практика</a></h3><p>Как добавить класс, вещь, комнату, врага или свойство.</p></div>
+      </div>
+
+      <h2 id="map">Карта механик</h2>
+      <p>Игра собирается из дефов. Новая запись сама в мире не появляется: на неё должен кто-то ссылаться. Исключения — классы, расы, способности с весом больше нуля и свойства: они сразу участвуют в случайном выборе.</p>
+      <pre>Raid → Level → Room
+             → Enemy
+             → Item (находки)
+             → Style
+Class → Item (стартовые вещи)
+      → Skill (с 1-го уровня и в награду)
+      → Perk (в награду)
+Skill → Status → Status (следующий)
+Item (лук) → Item (стрелы)
+Race → слоты, в которые надеваются Item
+Rules → общие числа всех этих систем</pre>
+
+      <div class="flow">
+        <span>Дефы</span><i>→</i>
+        <span>Найм</span><i>→</i>
+        <span>Вылазка</span><i>→</i>
+        <span>Уровень</span><i>→</i>
+        <span>Бой и лут</span><i>→</i>
+        <span>Опыт и перки</span>
+      </div>
+
+      <h2 id="where">Где лежит код и данные</h2>
+      <table>
+        <tr><th>Что</th><th>Путь</th></tr>
+        <tr><td>Дефы JSON</td><td><code>Assets/Modules/Roguelike/Resources/Definitions/Roguelike</code></td></tr>
+        <tr><td>Код механик</td><td><code>Assets/Modules/Roguelike/Scripts/Implementation</code></td></tr>
+        <tr><td>Классы дефов</td><td><code>Assets/Modules/Roguelike/Scripts/Implementation/Definitions</code></td></tr>
+        <tr><td>Генерация уровня</td><td><code>Assets/Modules/Roguelike/Scripts/Implementation/Generation</code></td></tr>
+        <tr><td>Персонажи и вещи</td><td><code>Assets/Modules/Roguelike/Scripts/Implementation/Characters</code></td></tr>
+        <tr><td>Вылазка, бой, лут</td><td><code>Assets/Modules/Roguelike/Scripts/Implementation/Raid</code></td></tr>
+        <tr><td>Окна</td><td><code>Assets/Modules/Windows/Scripts/Implementation/Roguelike</code></td></tr>
+        <tr><td>Локализация</td><td><code>Assets/Modules/Roguelike/Resources/Langs/Roguelike/{rus,eng}/Localization.json</code></td></tr>
+        <tr><td>Проверка дефов</td><td>меню <code>Tools/Roguelike/Cheats</code>, кнопка <b>Test definitions</b></td></tr>
+        <tr><td>Редактор комнат</td><td><code>Tools/Roguelike/Rooms</code></td></tr>
+        <tr><td>Редактор уровней</td><td><code>Tools/Roguelike/Level</code></td></tr>
+      </table>
+
+      <h2 id="how">Как читать</h2>
+      <ul>
+        <li>Слева — оглавление. Поиск фильтрует названия разделов.</li>
+        <li>Таблицы полей соответствуют классам C# и JSON. Id записи — имя файла без <code>.json</code>.</li>
+        <li>Фрагменты кода взяты из текущих исходников. Числа в примерах JSON — из живых файлов проекта.</li>
+        <li>После правки дефа нужен перезапуск Play: каталог читается при запуске игры.</li>
+      </ul>
+      <div class="note">Кнопка <b>Test definitions</b> — отчёт. Она не блокирует запуск. Без годных <code>Rules</code> и <code>CameraSettings</code> игра не стартует: <code>RoguelikeDefinitionsManager.IsReady</code>.</div>
+
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+  <script src="assets/js/docs.js"></script>
+</body>
+</html>

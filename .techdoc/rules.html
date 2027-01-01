@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Правила мира — Роуглайк</title>
+  <link rel="stylesheet" href="assets/css/docs.css">
+</head>
+<body>
+  <button class="menu-btn" id="menuBtn">Меню</button>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">DKIT / Роуглайк<small>Техническая документация механик</small></a>
+      <input class="search" id="search" type="search" placeholder="Поиск по разделам">
+      <nav class="nav" id="nav"></nav>
+    </aside>
+    <main class="content">
+      <div class="crumbs"><a href="index.html">Обзор</a> · правила</div>
+      <h1>Правила игрового мира</h1>
+      <p class="lead">Общие числа игры задаются одним сингл-дефом <code>Rules/Rules.json</code>. Класс C# — <code>RoguelikeRulesDef</code>. Без годных правил игра не запускается.</p>
+
+      <h2 id="file">Файл Rules.json</h2>
+      <p>Путь: <code>Assets/Modules/Roguelike/Resources/Definitions/Roguelike/Rules/Rules.json</code>. Загрузка: <code>RoguelikeDefinitionLoader.RULES_PATH</code>.</p>
+      <pre>{
+  "BackpackSlots": 12,
+  "MinCritChance": 1,
+  "CritChancePerLuck": 5,
+  "MaxCritChance": 20,
+  "MissesBeforeSureHit": 2,
+  "SightRange": 7,
+  "RareChancePerLuck": 10,
+  "MinCooldown": 2,
+  "PerkChoiceCount": 3,
+  "CharacterSlots": 3,
+  "CandidateCount": 3,
+  "StashSize": 30,
+  "PropertySets": [ /* 7 наборов видов свойств */ ],
+  "LearnChance": 0,
+  "MinLearnChance": 1,
+  "CurseRemovalPrice": 30,
+  "ButtonTimerMs": 3000,
+  "LongPressMs": 400,
+  "PairedHitPenalties": [0, 4, 6, 8],
+  "Unarmed": {
+    "Damage": "1",
+    "AttackStats": ["Strength"],
+    "Range": 1,
+    "Kind": "Melee",
+    "Ammo": null,
+    "AmmoPerShot": 0,
+    "Shot": null
+  }
+}</pre>
+
+      <h2 id="fields">Поля и кто их читает</h2>
+      <table>
+        <tr><th>Поле</th><th>Сейчас</th><th>Что делает</th><th>Кто использует</th></tr>
+        <tr><td><code>BackpackSlots</code></td><td>12</td><td>Ячейки рюкзака до прибавки Силы</td><td><code>GetBackpackSize(strength) = BackpackSlots + strength</code></td></tr>
+        <tr><td><code>MinCritChance</code></td><td>1</td><td>Шанс крита без Удачи, %</td><td><code>GetCritChance</code></td></tr>
+        <tr><td><code>CritChancePerLuck</code></td><td>5</td><td>Прибавка за каждую +1 Удачи</td><td>то же</td></tr>
+        <tr><td><code>MaxCritChance</code></td><td>20</td><td>Предел шанса от Удачи</td><td>то же; перки с <code>CritChance</code> прибавляются сверху</td></tr>
+        <tr><td><code>MissesBeforeSureHit</code></td><td>2</td><td>После стольких промахов подряд следующая атака наёмника попадает</td><td><code>RoguelikeHeroAttackLogic</code></td></tr>
+        <tr><td><code>SightRange</code></td><td>7</td><td>Дальность обзора наёмника, клетки</td><td>карта, обнаружение врагов</td></tr>
+        <tr><td><code>RareChancePerLuck</code></td><td>10</td><td>На сколько % +1 Удачи увеличивает вес редкой вещи</td><td><code>RoguelikeLootFactory.GetWeight</code></td></tr>
+        <tr><td><code>MinCooldown</code></td><td>2</td><td>Короче этого перк перезарядку не сделает</td><td><code>GetCooldown</code></td></tr>
+        <tr><td><code>PerkChoiceCount</code></td><td>3</td><td>Сколько перков предлагать</td><td><code>RoguelikeRewardLogic.RollPerks</code></td></tr>
+        <tr><td><code>CharacterSlots</code></td><td>3</td><td>Места для нанятых</td><td><code>RoguelikeHiring.MaxCharacters</code></td></tr>
+        <tr><td><code>CandidateCount</code></td><td>3</td><td>Число кандидатов</td><td><code>RoguelikeHiring.Create</code></td></tr>
+        <tr><td><code>StashSize</code></td><td>30</td><td>Ячейки общего склада</td><td>отпуск, склад</td></tr>
+        <tr><td><code>PropertySets</code></td><td>7 наборов</td><td>Какие виды свойств получает находка</td><td><code>RoguelikeItemProperties.Roll</code></td></tr>
+        <tr><td><code>LearnChance</code> / <code>MinLearnChance</code></td><td>0 / 1</td><td>Шанс за ход узнать одно свойство надетой вещи: <code>LearnChance + Магия</code>, не меньше минимума</td><td><code>GetLearnChance</code></td></tr>
+        <tr><td><code>CurseRemovalPrice</code></td><td>30</td><td>Цена снятия проклятия дома</td><td>окно снаряжения</td></tr>
+        <tr><td><code>ButtonTimerMs</code></td><td>3000</td><td>Пауза важных кнопок меню</td><td>UI</td></tr>
+        <tr><td><code>LongPressMs</code></td><td>400</td><td>Долгое нажатие для подсказки</td><td><code>PressButton.LongPressSeconds</code></td></tr>
+        <tr><td><code>PairedHitPenalties</code></td><td>0, 4, 6, 8</td><td>Штраф к попаданию парной атаки по номеру удара</td><td><code>GetPairedHitPenalty</code></td></tr>
+        <tr><td><code>Unarmed</code></td><td>урон 1</td><td>Кулаки, поля как у блока Weapon</td><td>калькулятор, если в руках нет оружия</td></tr>
+      </table>
+
+      <h2 id="sets">Наборы свойств PropertySets</h2>
+      <p>Каждый набор: <code>Weight</code> и список <code>Kinds</code>. На каждое имя вида выбирается одно свойство этого вида.</p>
+      <table>
+        <tr><th>Набор</th><th>Вес</th><th>Доля</th></tr>
+        <tr><td>Обычное <code>Good</code></td><td>50</td><td>50%</td></tr>
+        <tr><td>Два обычных</td><td>17</td><td>17%</td></tr>
+        <tr><td>Обычное и дебафф</td><td>15</td><td>15%</td></tr>
+        <tr><td>Дебафф</td><td>8</td><td>8%</td></tr>
+        <tr><td>Сильное, дебафф и проклятие</td><td>5</td><td>5%</td></tr>
+        <tr><td>Дебафф и проклятие</td><td>3</td><td>3%</td></tr>
+        <tr><td>Два дебаффа и проклятие</td><td>2</td><td>2%</td></tr>
+      </table>
+
+      <h2 id="methods">Методы правил</h2>
+      <pre>GetCritChance(luck) =
+  min(MinCritChance + CritChancePerLuck * max(luck, 0), MaxCritChance)
+
+GetLearnChance(magic) =
+  clamp(LearnChance + magic, MinLearnChance, 100)
+
+GetCooldown(cooldown, cut):
+  limit = max((cooldown + 1) / 2, MinCooldown)
+  result = min(max(cooldown - cut, limit), cooldown)
+
+GetBackpackSize(strength) = BackpackSlots + strength</pre>
+      <p>Перезарядка умения вещи из <code>Activation.Cooldown</code> этими бонусами не сокращается.</p>
+
+      <h2 id="formulas">Формулы мира</h2>
+      <pre>защита наёмника = BaseArmorClass класса + Ловкость + вещи + свойства + перки расы и персонажа + статусы + щит по кнопке
+здоровье        = MaxHealth + HealthPerLevel × (уровень − 1) + перки + свойства, не меньше 1
+рюкзак          = BackpackSlots + Сила + перки + свойства
+шанс крита      = GetCritChance(Удача) + CritChance перков и свойств
+крит            = весь урон × 2
+вес редкой вещи = Weight × (100 + RareChancePerLuck × Удача)
+шанс попадания  = (21 − нужный бросок) × 5%, от 5% до 95%</pre>
+
+      <table>
+        <tr><th>Характеристика</th><th>Что даёт</th></tr>
+        <tr><td>Сила</td><td>Попадание оружием Силы, ячейка рюкзака</td></tr>
+        <tr><td>Ловкость</td><td>Попадание оружием Ловкости, защита</td></tr>
+        <tr><td>Магия</td><td>Попадание посохом, жезлом и магией; опознание</td></tr>
+        <tr><td>Удача</td><td>Криты и редкие находки</td></tr>
+      </table>
+
+      <h2 id="camera">Камера и языки</h2>
+      <p><code>CameraSettings/CameraSettings.json</code> тоже входит в <code>IsReady</code>.</p>
+      <pre>{
+  "FieldOfView": 60,
+  "LookYawLimit": 40,
+  "LookPitchLimit": 25,
+  "LookDegreesPerScreenWidth": 90,
+  "LookReturnMs": 250
+}</pre>
+      <table>
+        <tr><th>Поле</th><th>Что это</th></tr>
+        <tr><td><code>FieldOfView</code></td><td>Угол обзора по вертикали</td></tr>
+        <tr><td><code>LookYawLimit</code> / <code>LookPitchLimit</code></td><td>Пределы осмотра, 0–60°</td></tr>
+        <tr><td><code>LookDegreesPerScreenWidth</code></td><td>Поворот взгляда на ширину экрана</td></tr>
+        <tr><td><code>LookReturnMs</code></td><td>Возврат взгляда после отпускания; 0 — сразу</td></tr>
+      </table>
+      <p><code>LocalizationSettings</code> задаёт <code>DefaultLanguage</code> и папки таблиц. Запуск из-за него не блокируется, но задача локализации без годных настроек падает.</p>
+
+      <div class="warn">После правки <code>Rules.json</code> нажми <b>Test definitions</b>: часть полей (<code>MinCooldown</code>, шансы опознания, <code>PropertySets</code>, почти весь <code>Unarmed</code>) запуск сам не проверяет.</div>
+
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+  <script src="assets/js/docs.js"></script>
+</body>
+</html>

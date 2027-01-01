@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Бой, умения, статусы — Роуглайк</title>
+  <link rel="stylesheet" href="assets/css/docs.css">
+</head>
+<body>
+  <button class="menu-btn" id="menuBtn">Меню</button>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">DKIT / Роуглайк<small>Техническая документация механик</small></a>
+      <input class="search" id="search" type="search" placeholder="Поиск по разделам">
+      <nav class="nav" id="nav"></nav>
+    </aside>
+    <main class="content">
+      <div class="crumbs"><a href="index.html">Обзор</a> · бой</div>
+      <h1>Бой, умения и статусы</h1>
+      <p class="lead">Попадание — d20 плюс бонус против класса защиты. Формула живёт в коде <code>RoguelikeAttack</code>, числа урона и защиты — в дефах оружия, умений, врагов и правил.</p>
+
+      <figure>
+        <img src="assets/img/shots/raid_menu.png" alt="Экран боя">
+        <figcaption>Экран вылазки: умения, надетые вещи с кнопкой, движение, здоровье и опыт.</figcaption>
+      </figure>
+
+      <h2 id="hit">Попадание и крит</h2>
+      <pre>public static RoguelikeAttack Roll(..., int attackBonus, int armorClass, ..., int critChance, bool isSureHit)
+{
+    if (!isSureHit &amp;&amp; random.Range(1, 20) &lt; GetNeededRoll(attackBonus, armorClass))
+        return default; // промах
+
+    bool isCritical = random.Next(100) &lt; critChance;
+    return new RoguelikeAttack(isCritical, damage.Roll(random) * (isCritical ? 2 : 1));
+}
+
+// нужный бросок от 2 до 20: 1 всегда промах, 20 всегда попадание
+needed = max(2, min(armorClass - attackBonus, 20))
+шанс   = (21 - needed) * 5%</pre>
+      <ul>
+        <li>Бонус наёмника — наибольшая характеристика из <code>AttackStats</code> оружия или умения, плюс бонус статусов.</li>
+        <li>Защита врага — <code>ArmorClass</code> дефа плюс статусы.</li>
+        <li>Защита наёмника — расчёт калькулятора плюс статусы и щит по кнопке.</li>
+        <li>Крит есть только у наёмника: отдельный бросок после попадания, весь урон × 2.</li>
+        <li>После <code>MissesBeforeSureHit</code> промахов подряд следующая атака наёмника попадает. Умение с <code>IsSureHit</code> счётчик не меняет.</li>
+      </ul>
+
+      <h2 id="paired">Парное оружие и кулаки</h2>
+      <p>Атака парным оружием бьёт им и каждым другим надетым парным в порядке слотов. У каждого удара свой бросок. Со второго удара из бонуса вычитается штраф <code>Rules.PairedHitPenalties</code>: 0, 4, 6, 8. Умения пару не запускают. Если в руках нет оружия, используется <code>Rules.Unarmed</code>.</p>
+
+      <h2 id="skills">Умения</h2>
+      <p>Папка <code>Skills</code>. Умение тратит ход. Обязательны все поля, кроме <code>Heal</code>, <code>HealLimit</code> и <code>SelfStatus</code>.</p>
+      <table>
+        <tr><th>Поле</th><th>Что делает</th></tr>
+        <tr><td><code>Cooldown</code></td><td>Перезарядка в ходах</td></tr>
+        <tr><td><code>Shape</code></td><td><code>Target</code>, <code>Line</code>, <code>FrontRow</code>, <code>Around</code>, <code>Burst</code>, <code>Self</code>, <code>Leap</code></td></tr>
+        <tr><td><code>Range</code>, <code>Shots</code></td><td>Дальность и число атак. Больше одного выстрела — только у <code>Target</code></td></tr>
+        <tr><td><code>Damage</code></td><td>Свой урон. <code>null</code> — бить оружием</td></tr>
+        <tr><td><code>AttackStats</code></td><td>Характеристики своего урона. Вместе с оружием — <code>[]</code></td></tr>
+        <tr><td><code>IsSureHit</code></td><td>Попадает всегда</td></tr>
+        <tr><td><code>WeaponKinds</code></td><td>С каким оружием работает. Пустой список — с любым</td></tr>
+        <tr><td><code>Status</code> / <code>SelfStatus</code></td><td>Статус врагу при попадании / себе всегда</td></tr>
+        <tr><td><code>Heal</code>, <code>HealLimit</code></td><td>Лечение наёмника</td></tr>
+        <tr><td><code>AmmoPerShot</code></td><td>Боеприпас для умения со своим уроном</td></tr>
+        <tr><td><code>Retreat</code></td><td>Отскок назад после атаки</td></tr>
+        <tr><td><code>Shot</code></td><td>Рисунок снаряда</td></tr>
+      </table>
+      <pre>Target          Line            FrontRow        Around
+один на выбор   все на прямой   три клетки      восемь клеток
+                                перед героем    вокруг</pre>
+      <ul>
+        <li><code>Burst</code> — выбранный враг и четыре соседние клетки.</li>
+        <li><code>Self</code> — никого не бьёт, нужен <code>Heal</code> или <code>SelfStatus</code>.</li>
+        <li><code>Leap</code> — прыжок вперёд на свободную клетку, урона нет.</li>
+      </ul>
+      <pre>{
+  "Name": "skill.fire_bolt.name",
+  "Description": "skill.fire_bolt.description",
+  "Sprite": "Skills/Roguelike/FireBolt",
+  "Cooldown": 3,
+  "Shape": "Target",
+  "Range": 4,
+  "Shots": 1,
+  "Damage": "d6",
+  "AttackStats": ["Magic"],
+  "IsSureHit": false,
+  "WeaponKinds": [],
+  "Status": "Burning",
+  "Shot": "Effects/Roguelike/FireShot"
+}</pre>
+      <p>Перезарядка пишется как <code>Cooldown + 1</code> и каждый ход уменьшается. Эффективный срок считает <code>Rules.GetCooldown</code> с учётом <code>CooldownCut</code>. Умение вещи хранит свою перезарядку по <code>Uid</code>.</p>
+      <p>Дать умение: список <code>Skills</code> класса или расы, награда уровня, <code>Activation: Skill</code> у вещи.</p>
+
+      <h2 id="statuses">Статусы</h2>
+      <table>
+        <tr><th>Поле</th><th>Что делает</th></tr>
+        <tr><td><code>Turns</code></td><td>Срок. У пропуска действия — сколько действий пропустит</td></tr>
+        <tr><td><code>Damage</code></td><td>Урон каждый ход. Защита его не уменьшает</td></tr>
+        <tr><td><code>ArmorClass</code>, <code>AttackBonus</code></td><td>Меняют защиту и меткость, пока длятся</td></tr>
+        <tr><td><code>SkipsAction</code></td><td>Существо пропускает действия</td></tr>
+        <tr><td><code>BlocksMovement</code></td><td>Нельзя ходить и прыгать, бить можно</td></tr>
+        <tr><td><code>NextStatus</code></td><td>Что начнётся после окончания</td></tr>
+        <tr><td><code>BlockedBy</code></td><td>Какие статусы не дают наложить этот</td></tr>
+      </table>
+      <pre>{
+  "Name": "status.stun.name",
+  "Description": "status.stun.description",
+  "Sprite": "Statuses/Roguelike/Stun",
+  "Turns": 2,
+  "Damage": null,
+  "ArmorClass": 0,
+  "SkipsAction": true,
+  "NextStatus": "StunImmunity",
+  "BlockedBy": ["Dazed", "StunImmunity", "Frozen", "Entangled"]
+}</pre>
+      <ul>
+        <li>Первый тик урона — на следующий ход после наложения.</li>
+        <li>Повтор того же id не складывается, а возвращает полный срок.</li>
+        <li>Разные статусы действуют вместе, их защита складывается.</li>
+        <li>У статуса с <code>SkipsAction</code> поле <code>Damage</code> не сработает: урон ставят следующему статусу.</li>
+        <li>Цепочка <code>NextStatus</code> не должна замыкаться.</li>
+      </ul>
+      <figure>
+        <img src="assets/img/shots/status_entangle_info.png" alt="Статус опутан">
+        <figcaption>Окно статуса берёт имя и описание из локализации, числа — из дефа.</figcaption>
+      </figure>
+
+      <h2 id="target">Цели</h2>
+      <p><code>RoguelikeTargeting</code> ищет цели. Оружие с дальностью больше 1 достаёт свою линию и две соседние. Враги и стены загораживают. Касание врага только выбирает цель. Атакует кнопка оружия или умения.</p>
+
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+  <script src="assets/js/docs.js"></script>
+</body>
+</html>

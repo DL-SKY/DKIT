@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Перки и прокачка — Роуглайк</title>
+  <link rel="stylesheet" href="assets/css/docs.css">
+</head>
+<body>
+  <button class="menu-btn" id="menuBtn">Меню</button>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">DKIT / Роуглайк<small>Техническая документация механик</small></a>
+      <input class="search" id="search" type="search" placeholder="Поиск по разделам">
+      <nav class="nav" id="nav"></nav>
+    </aside>
+    <main class="content">
+      <div class="crumbs"><a href="index.html">Обзор</a> · перки</div>
+      <h1>Перки, особенности и прокачка</h1>
+      <p class="lead">Перк — постоянный бонус. Его даёт уровень класса, выбор награды или раса. Свойства вещей используют те же числовые поля через общего предка <code>RoguelikeBonusDef</code>.</p>
+
+      <figure>
+        <img src="assets/img/shots/experience_reward.png" alt="Выбор награды">
+        <figcaption>Окно награды: выбор обязателен, варианты сохраняются у первой награды в очереди.</figcaption>
+      </figure>
+
+      <div class="gallery">
+        <figure><img src="assets/img/perks/Toughness.png" alt=""><figcaption>Toughness</figcaption></figure>
+        <figure><img src="assets/img/perks/Thrift.png" alt=""><figcaption>Thrift</figcaption></figure>
+        <figure><img src="assets/img/perks/BigBackpack.png" alt=""><figcaption>BigBackpack</figcaption></figure>
+        <figure><img src="assets/img/perks/Fortune.png" alt=""><figcaption>Fortune</figcaption></figure>
+        <figure><img src="assets/img/perks/DwarfBlood.png" alt=""><figcaption>DwarfBlood</figcaption></figure>
+        <figure><img src="assets/img/perks/DragonBlood.png" alt=""><figcaption>DragonBlood</figcaption></figure>
+      </div>
+
+      <h2 id="fields">Поля RoguelikePerkDef</h2>
+      <p>Папка <code>Perks</code>. Обязательны все поля, кроме <code>CritChance</code>. Ненужные числа — <code>0</code>, список классов — <code>[]</code>.</p>
+      <table>
+        <tr><th>Поле</th><th>Что делает</th></tr>
+        <tr><td><code>Name</code>, <code>Description</code></td><td>Ключи. Число в описании пишется прямо в тексте обоих языков</td></tr>
+        <tr><td><code>Sprite</code></td><td>Иконка</td></tr>
+        <tr><td><code>Weight</code></td><td>Частота предложения. <code>0</code> — никогда не предлагать (расовые и классовые выдачи)</td></tr>
+        <tr><td><code>MinLevel</code></td><td>С какого уровня наёмника предлагается</td></tr>
+        <tr><td><code>Classes</code></td><td>Id классов. Пустой список — всем</td></tr>
+        <tr><td><code>Stats</code></td><td>Прибавки к четырём характеристикам</td></tr>
+        <tr><td><code>MaxHealth</code></td><td>Прибавка к здоровью. Сразу лечит на столько же</td></tr>
+        <tr><td><code>ArmorClass</code></td><td>Прибавка к защите</td></tr>
+        <tr><td><code>BackpackSlots</code></td><td>Ячейки рюкзака</td></tr>
+        <tr><td><code>CooldownCut</code></td><td>На сколько ходов короче перезарядка умений наёмника</td></tr>
+        <tr><td><code>AmmoLeftChance</code></td><td>Прибавка к шансу, что боеприпас останется на полу</td></tr>
+        <tr><td><code>CritChance</code></td><td>Прибавка к шансу крита, поверх формулы Удачи</td></tr>
+        <tr><td><code>HealEvery</code>, <code>HealAmount</code>, <code>HealLimit</code></td><td>Лечение раз в N ходов до процента запаса. <code>HealEvery: 0</code> — не лечит</td></tr>
+      </table>
+      <p>Каждую способность можно взять один раз. Отрицательными могут быть статы, здоровье, защита и ячейки. <code>CooldownCut</code>, шанс боеприпаса и лечение — нет.</p>
+
+      <h3>Пример: Крепкое здоровье</h3>
+      <pre>{
+  "Name": "perk.toughness.name",
+  "Description": "perk.toughness.description",
+  "Sprite": "Perks/Roguelike/Toughness",
+  "Weight": 1,
+  "MinLevel": 1,
+  "Classes": [],
+  "Stats": { "Strength": 0, "Dexterity": 0, "Magic": 0, "Luck": 0 },
+  "MaxHealth": 5,
+  "ArmorClass": 0,
+  "BackpackSlots": 0,
+  "CooldownCut": 0,
+  "AmmoLeftChance": 0,
+  "HealEvery": 0,
+  "HealAmount": 0,
+  "HealLimit": 0
+}</pre>
+
+      <h3>Расовый перк с весом 0</h3>
+      <pre>{
+  "Name": "perk.dwarf_blood.name",
+  "Weight": 0,
+  "MinLevel": 1,
+  "Classes": [],
+  "Stats": { "Strength": 0, "Dexterity": -1, "Magic": 0, "Luck": 0 },
+  "MaxHealth": 2,
+  "ArmorClass": 2,
+  ...
+}</pre>
+      <p>Такой перк указывают в <code>Races/Dwarf.json</code> → <code>Perks</code>. Калькулятор подмешивает его при каждом расчёте. В рулетку уровня он не попадает.</p>
+
+      <h2 id="xp">Опыт и уровни</h2>
+      <p>Единственная точка прибавки опыта — <code>RoguelikeRewardLogic.AddExperience</code>. Её вызывают убийство врага и зелья с полем <code>Experience</code>.</p>
+      <ul>
+        <li>В вылазке уровень даётся в конце хода.</li>
+        <li>Дома зелье опыта пьют сразу, без хода; награда выбирается сразу.</li>
+        <li>За раз может прийти несколько уровней, награды выбираются по очереди.</li>
+        <li>На последнем уровне зелье опыта выпить нельзя. Лишний опыт остаётся в <code>Experience</code>.</li>
+        <li>Порог уровня в классе — накопительный: 15, 40, 75, 120 у Воина.</li>
+      </ul>
+
+      <h2 id="reward">Выдача награды</h2>
+      <table>
+        <tr><th><code>Reward</code></th><th>Что происходит</th></tr>
+        <tr><td><code>Skill</code></td><td>Умение (и <code>ExtraSkills</code>) пишутся в <code>character.Skills</code></td></tr>
+        <tr><td><code>Perk</code></td><td>Если перка ещё нет — добавляется. Если уже есть — очередь становится выбором перка</td></tr>
+        <tr><td><code>PerkChoice</code></td><td>В очередь кладётся выбор; варианты заполняет <code>RollPerks</code></td></tr>
+        <tr><td><code>StatChoice</code></td><td>Выбор +1 к одной из четырёх характеристик</td></tr>
+      </table>
+      <p><code>RollPerks</code> берёт перки с <code>Weight &gt; 0</code>, подходящим <code>MinLevel</code> и классом, которых ещё нет у персонажа. Список сортируется по id, затем взвешенный выбор без возврата, до <code>Rules.PerkChoiceCount</code>. Если перков не осталось, награда становится выбором характеристики.</p>
+      <pre>List&lt;RoguelikePerkDef&gt; choices = _definitions.Perks.Values
+    .Where(perk =&gt; perk.Weight &gt; 0 &amp;&amp; perk.MinLevel &lt;= character.Level &amp;&amp; !character.Perks.Contains(perk.Id))
+    .Where(perk =&gt; perk.Classes.Count == 0 || perk.Classes.Contains(character.ClassId))
+    .OrderBy(perk =&gt; perk.Id, StringComparer.Ordinal)
+    .ToList();</pre>
+      <p>Варианты хранятся только у первой награды, поэтому перезапуск их не меняет. Окно открывается, когда в поле зрения нет преследователей, и без выбора не закрывается.</p>
+
+      <h2 id="apply">Как бонус применяется</h2>
+      <p>Калькулятор собирает список бонусов: перки расы ∪ перки персонажа ∪ постоянные свойства вещей ∪ известные или все случайные свойства. Числа складываются. Лечение перка срабатывает в конце хода, если <code>TurnCount % HealEvery == 0</code> и здоровье ниже предела.</p>
+      <p>При загрузке профиля <code>CompleteRoguelikeSkillsStateAction</code> выдаёт умения уже полученных уровней. Если умение заменили, туда добавляют пару «старый — новый», как <code>Leap</code> → <code>Teleport</code>.</p>
+
+      <h2 id="list">Способности сейчас</h2>
+      <table>
+        <tr><th>Файл</th><th>Что даёт</th><th>Кому</th></tr>
+        <tr><td><code>BigBackpack</code></td><td>+3 ячейки</td><td>всем</td></tr>
+        <tr><td><code>Fortune</code></td><td>+1 Удача</td><td>всем</td></tr>
+        <tr><td><code>Mastery</code></td><td>перезарядка −1</td><td>всем</td></tr>
+        <tr><td><code>Regeneration</code></td><td>+1 HP каждые 10 ходов до половины</td><td>всем</td></tr>
+        <tr><td><code>ThickSkin</code></td><td>+1 защита</td><td>всем</td></tr>
+        <tr><td><code>Toughness</code></td><td>+5 здоровья</td><td>всем</td></tr>
+        <tr><td><code>Thrift</code></td><td>+10% к шансу уцелеть стреле</td><td>Стрелок</td></tr>
+        <tr><td><code>Veteran</code></td><td>+3 HP, +1 защита</td><td>Воин</td></tr>
+        <tr><td><code>ArcaneFocus</code></td><td>+1 Магия</td><td>Пиромант</td></tr>
+        <tr><td><code>Showman</code></td><td>+1 Удача, +2 HP</td><td>Бард</td></tr>
+        <tr><td><code>WildVigor</code></td><td>лечение раз в 6 ходов до 60%</td><td>Друид</td></tr>
+        <tr><td><code>Faith</code></td><td>+1 Магия, +2 HP</td><td>Жрец</td></tr>
+        <tr><td><code>PreciseBlow</code></td><td>+10% крит</td><td>Плут</td></tr>
+        <tr><td><code>Concoctions</code></td><td>перезарядка −1, +2 ячейки</td><td>Алхимик</td></tr>
+        <tr><td><code>DarkPact</code></td><td>+2 Магия, −4 HP</td><td>Колдун</td></tr>
+        <tr><td><code>RuneArmor</code></td><td>+2 защита</td><td>Рунник</td></tr>
+        <tr><td><code>Recklessness</code></td><td>+10% крит, −1 защита</td><td>всем</td></tr>
+        <tr><td><code>KeenEye</code></td><td>+5% крит</td><td>всем</td></tr>
+        <tr><td><code>HeavyTread</code></td><td>+8 HP, −1 Ловкость</td><td>всем</td></tr>
+      </table>
+      <p>Расовые перки с весом 0: <code>GnomeBlood</code>, <code>GoblinBlood</code>, <code>OrcBlood</code>, <code>DwarfBlood</code>, <code>ElfBlood</code>, <code>TenguBlood</code>, <code>DragonBlood</code>.</p>
+
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+  <script src="assets/js/docs.js"></script>
+</body>
+</html>

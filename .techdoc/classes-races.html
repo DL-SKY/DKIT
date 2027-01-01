@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Классы и расы — Роуглайк</title>
+  <link rel="stylesheet" href="assets/css/docs.css">
+</head>
+<body>
+  <button class="menu-btn" id="menuBtn">Меню</button>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">DKIT / Роуглайк<small>Техническая документация механик</small></a>
+      <input class="search" id="search" type="search" placeholder="Поиск по разделам">
+      <nav class="nav" id="nav"></nav>
+    </aside>
+    <main class="content">
+      <div class="crumbs"><a href="index.html">Обзор</a> · классы и расы</div>
+      <h1>Классы и расы</h1>
+      <p class="lead">Класс задаёт характеристики, здоровье, защиту, стартовые вещи, умения и таблицу уровней. Раса задаёт слоты, имена, портреты и постоянные бонусы.</p>
+
+      <figure>
+        <img src="assets/img/shots/origin_class.png" alt="Описание класса">
+        <figcaption>Окно происхождения собирает текст из дефов: характеристики, умения, награды уровней.</figcaption>
+      </figure>
+
+      <h2 id="class">RoguelikeClassDef</h2>
+      <p>Папка <code>Classes</code>. Все поля обязательны.</p>
+      <table>
+        <tr><th>Поле</th><th>Что делает</th></tr>
+        <tr><td><code>Name</code></td><td>Ключ имени</td></tr>
+        <tr><td><code>Stats</code></td><td><code>Strength</code>, <code>Dexterity</code>, <code>Magic</code>, <code>Luck</code> на 1-м уровне. Могут быть отрицательными</td></tr>
+        <tr><td><code>MaxHealth</code>, <code>HealthPerLevel</code></td><td>Здоровье на 1-м уровне и прибавка за каждый следующий</td></tr>
+        <tr><td><code>BaseArmorClass</code></td><td>Защита без вещей и Ловкости</td></tr>
+        <tr><td><code>StartingItems</code></td><td>Стартовые вещи: <code>Id</code> и <code>Count</code>. Порядок задаёт надевание</td></tr>
+        <tr><td><code>Skills</code></td><td>Умения с 1-го уровня</td></tr>
+        <tr><td><code>Levels</code></td><td>Уровни после первого. Первая строка — 2-й уровень</td></tr>
+      </table>
+
+      <h3>Строка уровня</h3>
+      <table>
+        <tr><th>Поле</th><th>Что делает</th></tr>
+        <tr><td><code>Experience</code></td><td>Сколько опыта нужно всего, с начала. Каждое следующее число больше</td></tr>
+        <tr><td><code>Reward</code></td><td><code>PerkChoice</code>, <code>StatChoice</code>, <code>Skill</code> или <code>Perk</code></td></tr>
+        <tr><td><code>RewardId</code></td><td>Id умения или перка. Для выборов — <code>null</code></td></tr>
+        <tr><td><code>ExtraSkills</code></td><td>Необязательно: ещё умения за тот же уровень</td></tr>
+      </table>
+
+      <h3>Пример: Воин</h3>
+      <pre>{
+  "Name": "class.warrior.name",
+  "Stats": { "Strength": 2, "Dexterity": 0, "Magic": -1, "Luck": 0 },
+  "MaxHealth": 32,
+  "HealthPerLevel": 5,
+  "BaseArmorClass": 6,
+  "StartingItems": [
+    { "Id": "Sword", "Count": 1 },
+    { "Id": "WoodenShield", "Count": 1 },
+    { "Id": "ChainMail", "Count": 1 }
+  ],
+  "Skills": ["StunningBlow"],
+  "Levels": [
+    { "Experience": 15, "Reward": "PerkChoice", "RewardId": null },
+    { "Experience": 40, "Reward": "StatChoice", "RewardId": null },
+    { "Experience": 75, "Reward": "PerkChoice", "RewardId": null },
+    { "Experience": 120, "Reward": "Skill", "RewardId": "Whirlwind" }
+  ]
+}</pre>
+
+      <h3>Классы сейчас</h3>
+      <table>
+        <tr><th>Класс</th><th>Файл</th><th>Сила</th><th>Ловк.</th><th>Магия</th><th>Удача</th><th>HP</th><th>За уровень</th></tr>
+        <tr><td>Воин</td><td><code>Warrior</code></td><td>2</td><td>0</td><td>−1</td><td>0</td><td>32</td><td>5</td></tr>
+        <tr><td>Стрелок</td><td><code>Ranger</code></td><td>−1</td><td>2</td><td>0</td><td>0</td><td>20</td><td>3</td></tr>
+        <tr><td>Пиромант</td><td><code>Pyromancer</code></td><td>−1</td><td>0</td><td>2</td><td>0</td><td>16</td><td>3</td></tr>
+        <tr><td>Бард</td><td><code>Bard</code></td><td>−2</td><td>2</td><td>1</td><td>0</td><td>32</td><td>4</td></tr>
+        <tr><td>Друид</td><td><code>Druid</code></td><td>0</td><td>0</td><td>2</td><td>−1</td><td>24</td><td>4</td></tr>
+        <tr><td>Жрец</td><td><code>Cleric</code></td><td>1</td><td>0</td><td>1</td><td>−1</td><td>32</td><td>4</td></tr>
+        <tr><td>Плут</td><td><code>Rogue</code></td><td>−1</td><td>2</td><td>−1</td><td>1</td><td>32</td><td>4</td></tr>
+        <tr><td>Алхимик</td><td><code>Alchemist</code></td><td>−1</td><td>2</td><td>0</td><td>0</td><td>20</td><td>3</td></tr>
+        <tr><td>Колдун</td><td><code>Hexer</code></td><td>−1</td><td>0</td><td>2</td><td>0</td><td>20</td><td>3</td></tr>
+        <tr><td>Рунник</td><td><code>Runeblade</code></td><td>2</td><td>0</td><td>1</td><td>−1</td><td>32</td><td>5</td></tr>
+      </table>
+      <div class="warn">Смена id класса требует пару в <code>RenameRoguelikeClassesStateAction</code>: сохранения помнят старый id. Так <code>Mage</code> стал <code>Pyromancer</code>. Новый класс нужно дописать в <code>Classes</code> вещей, которые ему положены.</div>
+
+      <h2 id="race">RoguelikeRaceDef</h2>
+      <table>
+        <tr><th>Поле</th><th>Что делает</th></tr>
+        <tr><td><code>Name</code></td><td>Ключ названия</td></tr>
+        <tr><td><code>Slots</code></td><td>Слоты по порядку. Порядок задаёт кнопки, ячейки и первое оружие</td></tr>
+        <tr><td><code>Male</code>, <code>Female</code></td><td>Блоки с <code>Names</code> (ключи) и <code>Portraits</code> (пути)</td></tr>
+        <tr><td><code>Perks</code></td><td>Необязательно. Постоянные способности расы, обычно с <code>Weight: 0</code></td></tr>
+        <tr><td><code>Skills</code></td><td>Необязательно. Умения расы</td></tr>
+      </table>
+      <p>Слот: <code>Id</code>, <code>Type</code> (<code>Hand</code>, <code>Body</code>, <code>Head</code>, <code>Feet</code>, <code>Ring</code>), у руки ещё <code>Side</code> (<code>Right</code> / <code>Left</code>). Колец столько же, сколько рук. Больше восьми слотов в окна не помещается.</p>
+      <p>Бонусы расы в профиль не пишутся: правка дефа меняет уже нанятых. <code>FindFreeSlots</code> ищет первые свободные слоты подходящего типа.</p>
+
+      <h3>Пример: Человек</h3>
+      <pre>{
+  "Name": "race.human.name",
+  "Slots": [
+    { "Id": "RightHand", "Type": "Hand", "Side": "Right" },
+    { "Id": "LeftHand", "Type": "Hand", "Side": "Left" },
+    { "Id": "RightRing", "Type": "Ring" },
+    { "Id": "LeftRing", "Type": "Ring" },
+    { "Id": "Head", "Type": "Head" },
+    { "Id": "Body", "Type": "Body" },
+    { "Id": "Feet", "Type": "Feet" }
+  ],
+  "Male": {
+    "Names": ["character_name.bran", "..."],
+    "Portraits": ["Portraits/Roguelike/Human/Male_1", "..."]
+  },
+  "Female": { "Names": ["..."], "Portraits": ["..."] }
+}</pre>
+
+      <h3>Расы сейчас</h3>
+      <table>
+        <tr><th>Раса</th><th>Файл</th><th>Особенность</th></tr>
+        <tr><td>Человек</td><td><code>Human</code></td><td>Полный набор слотов, без расового перка</td></tr>
+        <tr><td>Гном</td><td><code>Gnome</code></td><td>+1 Удача, +2 здоровья, −1 Сила</td></tr>
+        <tr><td>Гоблин</td><td><code>Goblin</code></td><td>+1 Ловкость, −3 здоровья</td></tr>
+        <tr><td>Орк</td><td><code>Orc</code></td><td>+6 здоровья, −1 Магия</td></tr>
+        <tr><td>Дварф</td><td><code>Dwarf</code></td><td>+2 защита, +2 здоровья, −1 Ловкость</td></tr>
+        <tr><td>Эльф</td><td><code>Elf</code></td><td>+1 Ловкость, +1 Магия, −5 здоровья</td></tr>
+        <tr><td>Тэнгу</td><td><code>Tengu</code></td><td>Нет слота ног; крит +5%, +2 ячейки, −2 здоровья</td></tr>
+        <tr><td>Драконорождённый</td><td><code>Dragonborn</code></td><td>Нет слота головы; перк и умение «Дыхание дракона»</td></tr>
+      </table>
+
+      <figure>
+        <img src="assets/img/shots/slots_race_dragonborn.png" alt="Слоты драконорождённого">
+        <figcaption>У драконорождённого нет слота головы: шлем надеть нельзя.</figcaption>
+      </figure>
+
+      <h3>Фрагмент Dragonborn.json</h3>
+      <pre>"Perks": ["DragonBlood"],
+"Skills": ["DragonBreath"]</pre>
+      <p>Портрет — 44×44, Sprite, Point. Имя попадает в сохранение текстом: смена перевода старых наёмников не переименует. Файл портрета, который уже был в игре, не удаляют.</p>
+
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+  <script src="assets/js/docs.js"></script>
+</body>
+</html>

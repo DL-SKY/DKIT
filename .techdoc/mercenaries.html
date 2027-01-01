@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Генерация наёмников — Роуглайк</title>
+  <link rel="stylesheet" href="assets/css/docs.css">
+</head>
+<body>
+  <button class="menu-btn" id="menuBtn">Меню</button>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">DKIT / Роуглайк<small>Техническая документация механик</small></a>
+      <input class="search" id="search" type="search" placeholder="Поиск по разделам">
+      <nav class="nav" id="nav"></nav>
+    </aside>
+    <main class="content">
+      <div class="crumbs"><a href="index.html">Обзор</a> · наёмники</div>
+      <h1>Генерация наёмников</h1>
+      <p class="lead">Кандидаты в главном меню собираются из всех классов и рас. Наёмник 1-го уровня получает стартовые вещи класса, имя, пол и портрет расы. Характеристики считаются на лету и в профиль не пишутся.</p>
+
+      <figure>
+        <img src="assets/img/shots/candidates_refresh.png" alt="Кандидаты в меню">
+        <figcaption>Кандидаты: разные классы, случайные расы, бесплатное обновление списка.</figcaption>
+      </figure>
+
+      <div class="gallery">
+        <figure><img src="assets/img/portraits/Male_1.png" alt=""><figcaption>Human Male_1</figcaption></figure>
+        <figure><img src="assets/img/portraits/Female_1.png" alt=""><figcaption>Human Female_1</figcaption></figure>
+        <figure><img src="assets/img/portraits/Dwarf_Male_1.png" alt=""><figcaption>Dwarf</figcaption></figure>
+        <figure><img src="assets/img/portraits/Dragonborn_Male_1.png" alt=""><figcaption>Dragonborn</figcaption></figure>
+        <figure><img src="assets/img/portraits/Tengu_Male_1.png" alt=""><figcaption>Tengu</figcaption></figure>
+      </div>
+
+      <h2 id="who">Кто что делает</h2>
+      <table>
+        <tr><th>Класс</th><th>Файл</th><th>Роль</th></tr>
+        <tr><td><code>RoguelikeHiring</code></td><td><code>Characters/RoguelikeHiring.cs</code></td><td>Список кандидатов, найм, отпуск</td></tr>
+        <tr><td><code>RoguelikeCharacterFactory</code></td><td><code>Characters/RoguelikeCharacterFactory.cs</code></td><td>Персонаж 1-го уровня и стартовые вещи</td></tr>
+        <tr><td><code>RoguelikeLookLogic</code></td><td><code>Characters/RoguelikeLookLogic.cs</code></td><td>Пол, имя, портрет</td></tr>
+        <tr><td><code>RoguelikeCharacterCalculator</code></td><td><code>Characters/RoguelikeCharacterCalculator.cs</code></td><td>Итоговые статы, HP, КЗ, рюкзак, умения</td></tr>
+        <tr><td><code>MainMenuViewModel</code></td><td>окна меню</td><td>Кнопки найма, обновления, отпуска</td></tr>
+      </table>
+
+      <h2 id="when">Когда появляется список</h2>
+      <p><code>TryPrepareCandidates()</code> оставляет старый список, если он пригоден: не <code>null</code>, у каждого кандидата считается калькулятор, и есть хотя бы кандидат или живой наёмник. Иначе вызывается полная замена.</p>
+      <p>Список обнуляется после успешной вылазки и после гибели. Меню создаёт новых. Ещё список пересоздаётся, если у кандидата пропал деф или у игрока никого не осталось. Кнопка обновления вызывает <code>TryReplaceCandidates()</code> сразу и бесплатно. Во время вылазки обновление недоступно.</p>
+
+      <h2 id="algo">Алгоритм кандидатов</h2>
+      <pre>classIds = Shuffle(все классы)          // Fisher–Yates, UnityEngine.Random
+raceIds  = все расы                    // без перемешивания
+для i = 0 .. CandidateCount-1:
+    raceId = случайная раса
+    candidate = CharacterFactory.Create(classIds[i % N], raceId)
+    LookLogic.Complete(candidate, уже нанятые + уже созданные)
+    добавить в список</pre>
+      <p>Пока кандидатов не больше, чем классов, классы в списке разные. Раса каждого кандидата выбирается независимо и равновероятно. Нанятые не перегенерируются. Найм не подставляет нового кандидата на освободившееся место.</p>
+      <pre>for (int i = 0; i &lt; _definitions.Rules.CandidateCount &amp;&amp; classIds.Count &gt; 0 &amp;&amp; raceIds.Count &gt; 0; i++)
+{
+    string raceId = raceIds[UnityEngine.Random.Range(0, raceIds.Count)];
+    RoguelikeCharacterState candidate = _characterFactory.Create(classIds[i % classIds.Count], raceId);
+    if (candidate == null)
+        continue;
+    _lookLogic.Complete(candidate, characters.Concat(candidates).ToList());
+    candidates.Add(candidate);
+}</pre>
+
+      <h2 id="factory">Создание персонажа</h2>
+      <p><code>RoguelikeCharacterFactory.Create(classId, raceId)</code>:</p>
+      <ol>
+        <li>Находит дефы класса и расы. Если дефа нет — <code>null</code>.</li>
+        <li>Создаёт состояние: новый <code>Id</code>, класс, раса, уровень 1, пустые списки.</li>
+        <li>Для каждой строки <code>StartingItems</code> по порядку JSON создаёт вещь с новым <code>Uid</code>.</li>
+        <li>Если вещь подходит классу и расе, ищет первые свободные слоты расы. Хватило слотов — надевает, иначе вещь остаётся в рюкзаке.</li>
+      </ol>
+      <p>Фабрика не выдаёт имя, опыт и перки. Умения класса и расы, расовые перки читает калькулятор и в профиль при создании не пишет.</p>
+
+      <h2 id="look">Имя, пол, портрет</h2>
+      <p><code>RoguelikeLookLogic.Complete</code>:</p>
+      <ol>
+        <li>Пол случайный, 50 на 50. На характеристики не влияет.</li>
+        <li>Берёт блок <code>Male</code> или <code>Female</code> расы.</li>
+        <li>Имя — из ключей <code>Names</code>, переведённых на текущий язык. В сохранение пишется готовый текст, не ключ.</li>
+        <li>Портрет — путь от <code>Resources</code>.</li>
+        <li><code>PickRarest</code> выбирает имя и портрет среди наименее занятых у нанятых и кандидатов. Повтор появляется, только когда свободных вариантов нет.</li>
+      </ol>
+      <p>Старый профиль дополняет <code>CompleteRoguelikeLooksStateAction</code> один раз: признак старого персонажа — <code>Sex == None</code>.</p>
+
+      <h2 id="hire">Найм и отпуск</h2>
+      <ul>
+        <li>Найм переносит тот же объект из <code>Candidates</code> в <code>Characters</code>. Мест — <code>Rules.CharacterSlots</code>.</li>
+        <li>Отпустить можно, если наёмник не в вылазке и его вещи (кроме надетых проклятых) помещаются на склад. Проклятые надетые пропадают вместе с ним.</li>
+        <li>«Нанять», «Отпустить» и вопрос «Точно?» держат кнопку <code>ButtonTimerMs</code> миллисекунд.</li>
+      </ul>
+
+      <h2 id="stats">Что считается при показе</h2>
+      <p><code>RoguelikeCharacterCalculator.Calculate</code> собирает:</p>
+      <ul>
+        <li>статы = класс + бонусы уровней + перки расы и персонажа + свойства надетых вещей;</li>
+        <li>здоровье = <code>MaxHealth + HealthPerLevel × (уровень − 1) + бонусы</code>, не меньше 1;</li>
+        <li>защита = <code>BaseArmorClass + Ловкость + вещи + бонусы</code>;</li>
+        <li>рюкзак = <code>BackpackSlots + Сила + бонусы</code>;</li>
+        <li>умения = класс ∪ раса ∪ выученные персонажем, плюс умения надетых вещей;</li>
+        <li>оружие без боеприпаса на выстрел не считается; если оружия нет — <code>Rules.Unarmed</code>.</li>
+      </ul>
+      <p><code>CalculateKnown</code> учитывает только известные свойства: окна показывают «?», бой идёт по полному расчёту.</p>
+      <p>Здоровье дома не хранится. В вылазке герой появляется с полным запасом: <code>raid.Hero.Health = stats.MaxHealth</code>.</p>
+
+      <h2 id="tune">Как настраивать</h2>
+      <ul>
+        <li>Число кандидатов и мест — <a href="rules.html">Rules</a>.</li>
+        <li>Состав класса и расы — <a href="classes-races.html">Классы и расы</a>.</li>
+        <li>Новый класс сразу попадает в перемешивание кандидатов. Новая раса выпадает с равным шансом.</li>
+      </ul>
+
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+  <script src="assets/js/docs.js"></script>
+</body>
+</html>

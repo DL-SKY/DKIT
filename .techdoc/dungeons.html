@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Генерация подземелий — Роуглайк</title>
+  <link rel="stylesheet" href="assets/css/docs.css">
+</head>
+<body>
+  <button class="menu-btn" id="menuBtn">Меню</button>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">DKIT / Роуглайк<small>Техническая документация механик</small></a>
+      <input class="search" id="search" type="search" placeholder="Поиск по разделам">
+      <nav class="nav" id="nav"></nav>
+    </aside>
+    <main class="content">
+      <div class="crumbs"><a href="index.html">Обзор</a> · подземелья</div>
+      <h1>Генерация подземелий</h1>
+      <p class="lead">Уровень собирается из шаблонов комнат. Один и тот же деф и сид всегда дают одну карту. Готовая карта пишется в профиль: правка комнаты начатую вылазку не меняет.</p>
+
+      <figure>
+        <img src="assets/img/shots/ladders.png" alt="Вход и спуск">
+        <figcaption>Вход &lt; и спуск &gt; на готовом уровне. Лестница — часть стиля, не генерации.</figcaption>
+      </figure>
+
+      <h2 id="pipeline">Цепочка</h2>
+      <div class="flow">
+        <span>Raid.Levels[depth]</span><i>→</i>
+        <span>LevelDef</span><i>→</i>
+        <span>LevelRequest + seed</span><i>→</i>
+        <span>LevelGenerator</span><i>→</i>
+        <span>враги, лут, квест</span><i>→</i>
+        <span>профиль</span>
+      </div>
+      <p><code>RoguelikeRaidLevelFactory.Create</code> берёт id уровня из дефа вылазки, генерирует карту, ставит героя на <code>&lt;</code>, вызывает <code>RoguelikeEnemyFactory</code>, <code>RoguelikeLootFactory.Place</code> и <code>RoguelikeQuestLogic.PlaceTarget</code>, открывает обзор. Если сид не дал уровня, фабрика пробует другие, всего 5 попыток (<code>CreateWithAnySeed</code>).</p>
+
+      <h2 id="rooms">Комнаты</h2>
+      <p><code>RoguelikeRoomDef</code>: <code>Type</code>, <code>Rows</code>, необязательные <code>Weight</code> (по умолчанию 1) и <code>IsTransformLocked</code>. Размер от 3×3 до 15×15. Рисовать удобнее в <code>Tools/Roguelike/Rooms</code>.</p>
+      <table>
+        <tr><th>Символ</th><th>Что это</th><th>Символ</th><th>Что это</th></tr>
+        <tr><td><code>#</code></td><td>Стена</td><td><code>e</code></td><td>Место врага</td></tr>
+        <tr><td><code>.</code></td><td>Пол</td><td><code>i</code></td><td>Место вещи</td></tr>
+        <tr><td>пробел</td><td>Пустота</td><td><code>c</code></td><td>Место сундука</td></tr>
+        <tr><td><code>+</code></td><td>Обязательный проход</td><td><code>^</code></td><td>Ловушка, пока не работает</td></tr>
+        <tr><td><code>?</code></td><td>Возможный проход</td><td><code>n</code></td><td>Торговец, пока не работает</td></tr>
+        <tr><td><code>S</code></td><td>Скрытая стена</td><td><code>&lt;</code> / <code>&gt;</code></td><td>Вход и спуск</td></tr>
+        <tr><td><code>q</code></td><td>Точка цели задания</td><td></td><td></td></tr>
+      </table>
+      <p>Буквы — только возможные места. Сколько из них занято, решает уровень. Неиспользованный <code>?</code> становится стеной.</p>
+      <pre>{
+  "Type": "Start",
+  "Rows": [
+    "###?###",
+    "#.....#",
+    "?..&lt;..?",
+    "#.....#",
+    "###?###"
+  ]
+}</pre>
+      <pre>{
+  "Type": "Normal",
+  "Rows": [
+    "####?####",
+    "#.......#",
+    "#.e...i.#",
+    "?...^...?",
+    "#.......#",
+    "#.i...e.#",
+    "####?####"
+  ]
+}</pre>
+      <table>
+        <tr><th>Тип</th><th>Правило</th></tr>
+        <tr><td><code>Start</code></td><td>Ровно один <code>&lt;</code>, без <code>e</code></td></tr>
+        <tr><td><code>Final</code></td><td>Ровно один <code>&gt;</code></td></tr>
+        <tr><td><code>Normal</code></td><td>Обычная комната</td></tr>
+        <tr><td><code>Corridor</code></td><td>Ровно два <code>+</code></td></tr>
+        <tr><td><code>Quest</code></td><td>Хотя бы одна <code>q</code></td></tr>
+        <tr><td><code>Treasure</code>, <code>Trader</code></td><td>Есть в каталоге, сейчас ни на одном уровне не включены</td></tr>
+      </table>
+      <p>Комната может повернуться и отразиться — до 8 вариантов, если не стоит <code>IsTransformLocked</code>. Проходы стоят на краю, не в углу.</p>
+      <p>Сейчас 24 комнаты: <code>Start_01–02</code>, <code>Final_01–02</code>, <code>Normal_01–09</code>, <code>Corridor_01–06</code>, <code>Quest_01–03</code>, <code>Treasure_01</code>, <code>Trader_01</code>.</p>
+
+      <h2 id="level">Деф уровня</h2>
+      <p>Все поля обязательны. Править удобнее в <code>Tools/Roguelike/Level</code>.</p>
+      <table>
+        <tr><th>Поле</th><th>Что делает</th></tr>
+        <tr><td><code>Style</code></td><td>Вид. На генерацию не влияет</td></tr>
+        <tr><td><code>RoomCount</code></td><td>Комнаты вместе со стартом и спуском, без коридоров. Не меньше <code>FinalRoomCount + 2</code></td></tr>
+        <tr><td><code>FinalRoomCount</code></td><td>Комнаты со спуском, от 1</td></tr>
+        <tr><td><code>MaxRoomCopies</code></td><td>Предел повторов одной комнаты</td></tr>
+        <tr><td><code>CorridorRoomChance</code></td><td>Шанс вставить комнату-коридор вместо пустого прохода</td></tr>
+        <tr><td><code>Rooms</code></td><td>Разрешённые id. Сокровищница и торговец возможны, только если перечислены</td></tr>
+        <tr><td><code>EnemyCount</code></td><td>Сколько врагов. Если мест <code>e</code> меньше — врагов тоже меньше</td></tr>
+        <tr><td><code>Enemies</code></td><td>Кто может появиться: <code>Id</code> и <code>Weight</code></td></tr>
+        <tr><td><code>Loot</code></td><td>Находки, см. <a href="loot.html">лут</a></td></tr>
+      </table>
+      <p>Если в <code>Rooms</code> есть комната типа <code>Quest</code>, генератор обязан поставить ровно одну такую комнату. Сида в дефе нет: его передают в <code>RoguelikeLevelRequest</code>.</p>
+      <p>Этажи обычной цепочки: <code>Level_01</code> … <code>Level_05</code>. Квестовые: <code>Level_ShortQuest</code>, <code>Level_LongQuest</code>. От этажа к этажу растут число комнат, врагов и шанс свойств.</p>
+
+      <h2 id="gen">Алгоритм генератора</h2>
+      <p><code>RoguelikeLevelGenerator.Generate</code>:</p>
+      <ol>
+        <li>Создаёт <code>RoguelikeRandom</code> от сида.</li>
+        <li>Берёт разрешённые комнаты, сортирует по id — порядок загрузки не влияет.</li>
+        <li>Если среди них есть Quest, включает требование квестовой комнаты.</li>
+        <li>До 20 раз пытается собрать уровень. Удачный уровень с петлёй возвращается сразу. Удачный без петли запоминается.</li>
+        <li>Если петля так и не вышла, возвращается уровень без петли.</li>
+        <li>Иначе упрощённый fallback: 3 комнаты, 1 спуск, без коридорных комнат и особых комнат, до 100 попыток.</li>
+        <li>Если и это не вышло — <code>Level = null</code>, вылазка не создаётся.</li>
+      </ol>
+      <pre>RoguelikeRandom random = new RoguelikeRandom(request.Seed);
+// до 20 попыток TryBuild, предпочтение уровня с LoopCount &gt; 0
+RoguelikeLevelRequest fallback = request.ToFallback();
+// до 100 попыток TryBuild с fallback</pre>
+
+      <h3>Одна сборка TryBuild</h3>
+      <ol>
+        <li>Ставит случайную стартовую комнату в начало координат.</li>
+        <li>Добавляет средние комнаты, пока их не станет <code>RoomCount − FinalRoomCount</code>. На последнем среднем месте при нужном квесте ставит только Quest.</li>
+        <li>Добавляет финалы как можно дальше от входа.</li>
+        <li>Пытается добавить до 2 петель между комнатами.</li>
+        <li>Если клеток <code>q</code> несколько, оставляет одну случайную.</li>
+        <li>Проверяет карту <code>RoguelikeLevelChecker</code>.</li>
+      </ol>
+      <p>Присоединение комнаты: с шансом <code>CorridorRoomChance</code> через комнату-коридор, иначе прямой или ломаный коридор длиной до 6. Коридор не должен резать чужой пол. Старт не должен соседствовать с финалом по графу связей.</p>
+
+      <h3>Проверка карты</h3>
+      <ul>
+        <li>Число основных комнат совпадает с запросом; один старт; нужное число финалов; квест 0 или 1.</li>
+        <li>Нет символа <code>?</code>; каждый <code>+</code> открыт с двух сторон; пол не касается пустоты.</li>
+        <li>Один вход, все спуски достижимы без скрытых стен; весь пол достижим от входа.</li>
+      </ul>
+
+      <h2 id="enemies-place">Расстановка врагов</h2>
+      <p><code>RoguelikeEnemyFactory</code> собирает клетки <code>e</code>, перемешивает, ставит <code>min(EnemyCount, мест)</code> врагов. Вид выбирается по весу из <code>Level.Enemies</code>. У каждого случайное направление, полное здоровье и стартовое настроение из дефа. Босс задания в этот список не входит: его ставит квест на клетку <code>q</code>.</p>
+
+      <h2 id="style">Стиль</h2>
+      <p><code>Styles/Dungeon.json</code> задаёт текстуры клеток, темноту и свет. Запасной стиль удалять нельзя. Если стиль сломан, уровень показывается как <code>Dungeon</code>. Поля стиля — в модульной документации Roguelike, раздел «Стили».</p>
+
+      <h2 id="add">Как добавить комнату или уровень</h2>
+      <ol>
+        <li>Комната: JSON или окно Rooms, пройти проверки матрицы и типа.</li>
+        <li>Добавить id комнаты в <code>Rooms</code> нужных уровней.</li>
+        <li>Уровень: JSON или окно Level; в списке должны быть Start, Normal и Final.</li>
+        <li>Для квестового этажа — комнаты <code>Quest_*</code> в списке последнего уровня рейда.</li>
+        <li><b>Test definitions</b>, затем превью генерации в окне Level.</li>
+      </ol>
+
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+  <script src="assets/js/docs.js"></script>
+</body>
+</html>

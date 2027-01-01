@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Дефы — Роуглайк</title>
+  <link rel="stylesheet" href="assets/css/docs.css">
+</head>
+<body>
+  <button class="menu-btn" id="menuBtn">Меню</button>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">DKIT / Роуглайк<small>Техническая документация механик</small></a>
+      <input class="search" id="search" type="search" placeholder="Поиск по разделам">
+      <nav class="nav" id="nav"></nav>
+    </aside>
+    <main class="content">
+      <div class="crumbs"><a href="index.html">Обзор</a> · дефы</div>
+      <h1>Дефы: устройство и загрузка</h1>
+      <p class="lead">Деф — JSON-файл с настройками. Один файл — одна запись. Id записи равен имени файла без расширения и внутри JSON не пишется.</p>
+
+      <h2 id="catalog">Каталог</h2>
+      <p>Все папки лежат в <code>Assets/Modules/Roguelike/Resources/Definitions/Roguelike</code>. Число записей на 2027-01-01:</p>
+      <table>
+        <tr><th>Папка</th><th>Класс C#</th><th>Что описывает</th><th>Сейчас</th></tr>
+        <tr><td><code>Items</code></td><td><code>RoguelikeItemDef</code></td><td>Предметы</td><td>58</td></tr>
+        <tr><td><code>Skills</code></td><td><code>RoguelikeSkillDef</code></td><td>Активные умения</td><td>31</td></tr>
+        <tr><td><code>Statuses</code></td><td><code>RoguelikeStatusDef</code></td><td>Временные состояния</td><td>18</td></tr>
+        <tr><td><code>Perks</code></td><td><code>RoguelikePerkDef</code></td><td>Постоянные способности</td><td>26</td></tr>
+        <tr><td><code>Properties</code></td><td><code>RoguelikePropertyDef</code></td><td>Свойства находок</td><td>24</td></tr>
+        <tr><td><code>Classes</code></td><td><code>RoguelikeClassDef</code></td><td>Классы наёмников</td><td>10</td></tr>
+        <tr><td><code>Races</code></td><td><code>RoguelikeRaceDef</code></td><td>Расы, слоты, имена</td><td>8</td></tr>
+        <tr><td><code>Enemies</code></td><td><code>RoguelikeEnemyDef</code></td><td>Враги</td><td>19</td></tr>
+        <tr><td><code>Levels</code></td><td><code>RoguelikeLevelDef</code></td><td>Настройки генерации этажа</td><td>7</td></tr>
+        <tr><td><code>Rooms</code></td><td><code>RoguelikeRoomDef</code></td><td>Шаблоны комнат</td><td>24</td></tr>
+        <tr><td><code>Raids</code></td><td><code>RoguelikeRaidDef</code></td><td>Порядок этажей и задание</td><td>5</td></tr>
+        <tr><td><code>Quests</code></td><td><code>RoguelikeQuestDef</code></td><td>Цель вылазки</td><td>2</td></tr>
+        <tr><td><code>QuestRewards</code></td><td><code>RoguelikeQuestRewardDef</code></td><td>Награда задания</td><td>1</td></tr>
+        <tr><td><code>Styles</code></td><td><code>RoguelikeLevelStyleDef</code></td><td>Текстуры и свет</td><td>1</td></tr>
+        <tr><td><code>Rules</code></td><td><code>RoguelikeRulesDef</code></td><td>Общие числа, один файл</td><td>1</td></tr>
+        <tr><td><code>CameraSettings</code></td><td><code>RoguelikeCameraSettingsDef</code></td><td>Камера и осмотр</td><td>1</td></tr>
+        <tr><td><code>LocalizationSettings</code></td><td><code>LocalizationSettingsDef</code></td><td>Языки</td><td>1</td></tr>
+      </table>
+
+      <h2 id="rules">Общие правила записи</h2>
+      <ul>
+        <li>Ссылки пишутся точно как имя файла, с теми же большими буквами.</li>
+        <li>Файл, который уже был в игре, не переименовывают: сохранения помнят старый id.</li>
+        <li>Обязательное поле нельзя пропустить: пишут <code>0</code>, <code>null</code>, <code>false</code> или <code>[]</code>.</li>
+        <li>Лишнее поле или опечатка в необязательном молча пропускается.</li>
+        <li>Имена и описания — ключи локализации, не сам текст.</li>
+        <li>Пути к рисункам — от папки <code>Resources</code>, без расширения: <code>Items/Roguelike/Sword</code>.</li>
+        <li>Сроки в бою — в ходах. Настоящее время — в миллисекундах, поля кончаются на <code>Ms</code>.</li>
+        <li>Шансы — целые проценты: <code>15</code> значит 15%.</li>
+        <li>Вес <code>Weight</code>: шанс = вес записи ÷ сумма весов списка.</li>
+      </ul>
+
+      <h2 id="damage">Запись урона и золота</h2>
+      <p>Строка разбирается один раз при загрузке в <code>RoguelikeDamage</code>. Это сумма чисел и кубиков без пробелов.</p>
+      <table>
+        <tr><th>Запись</th><th>Разброс</th><th>В среднем</th></tr>
+        <tr><td><code>2</code></td><td>2</td><td>2</td></tr>
+        <tr><td><code>d4</code></td><td>1–4</td><td>2,5</td></tr>
+        <tr><td><code>2+d3</code></td><td>3–5</td><td>4</td></tr>
+        <tr><td><code>2d4</code></td><td>2–8</td><td>5</td></tr>
+        <tr><td><code>1+2d4+d6</code></td><td>4–15</td><td>9,5</td></tr>
+      </table>
+      <p>Кубики: <code>d2</code>, <code>d3</code>, <code>d4</code>, <code>d6</code>, <code>d8</code>, <code>d10</code>, <code>d12</code>, <code>d20</code>, <code>d100</code>. Ноль, минус и умножение писать нельзя.</p>
+
+      <h2 id="load">Загрузка</h2>
+      <p><code>RoguelikeDefinitionsManager.Init()</code> читает каталог в порядке: камера, правила, локализация, комнаты, уровни, стили, классы, расы, предметы, враги, рейды, задания, награды, умения, статусы, перки, свойства.</p>
+      <p>Папки грузит <code>RoguelikeDefinitionLoader.LoadAll</code>. Битая запись пропускается и попадает в <code>LoadIssues</code>. <code>IsReady</code> требует только годные <code>CameraSettings</code> и <code>Rules</code>.</p>
+      <pre>// RoguelikeDefinitionLoader: путь папки классов
+public const string CLASSES_PATH = "Definitions/Roguelike/Classes";</pre>
+
+      <h2 id="validate">Проверка</h2>
+      <p>Кнопка <b>Test definitions</b> в <code>Tools/Roguelike/Cheats</code> вызывает <code>RoguelikeDefinitionsValidation.Test()</code>. Отдельные проверки: комнаты, уровни, персонажи, враги, умения, статусы, перки, лут, свойства, рейды, стили.</p>
+      <p>Часть чисел закреплена в EditMode-тестах. Если поменять характеристики Воина, урон Меча или защиту Кольчуги, тест упадёт — его правят вместе с дефом. Тексты проверяет <code>RoguelikeTextsTests</code>.</p>
+
+      <h2 id="skill-vs-perk">Умение и способность</h2>
+      <table>
+        <tr><th></th><th>Умение, скилл</th><th>Способность, перк</th></tr>
+        <tr><td>Деф</td><td><code>Skills</code></td><td><code>Perks</code></td></tr>
+        <tr><td>Как работает</td><td>Кнопка, тратит ход, уходит на перезарядку</td><td>Постоянная прибавка</td></tr>
+        <tr><td>Кому доступно</td><td>Класс, раса, уровень или надетая вещь</td><td>Всем, если <code>Classes</code> пуст</td></tr>
+        <tr><td>Как получить</td><td>С 1-го уровня, за уровень или от вещи</td><td>Награда уровня или раса</td></tr>
+      </table>
+
+      <h2 id="add">Как добавить запись</h2>
+      <ol>
+        <li>Скопировать самый похожий файл и дать новое имя.</li>
+        <li>Поменять поля.</li>
+        <li>Добавить ключи в обе таблицы локализации.</li>
+        <li>Добавить рисунок; вещи для руки — ещё префаб. Расе нужны портреты и имена обоих полов.</li>
+        <li>Сослаться на запись из класса, уровня, умения или вылазки.</li>
+        <li>Нажать <b>Test definitions</b>.</li>
+        <li>Перезапустить Play.</li>
+      </ol>
+      <p>Подробные рецепты — на странице <a href="adding.html">Как добавлять и настраивать</a>.</p>
+
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+  <script src="assets/js/docs.js"></script>
+</body>
+</html>

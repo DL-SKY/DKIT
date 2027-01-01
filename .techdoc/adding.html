@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Как добавлять и настраивать — Роуглайк</title>
+  <link rel="stylesheet" href="assets/css/docs.css">
+</head>
+<body>
+  <button class="menu-btn" id="menuBtn">Меню</button>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">DKIT / Роуглайк<small>Техническая документация механик</small></a>
+      <input class="search" id="search" type="search" placeholder="Поиск по разделам">
+      <nav class="nav" id="nav"></nav>
+    </aside>
+    <main class="content">
+      <div class="crumbs"><a href="index.html">Обзор</a> · практика</div>
+      <h1>Как добавлять новое и настраивать имеющееся</h1>
+      <p class="lead">Большая часть контента — новый JSON без кода. После любой правки: локализация, ссылка из другого дефа, Test definitions, перезапуск Play.</p>
+
+      <h2 id="common">Общий порядок</h2>
+      <ol>
+        <li>Скопировать ближайший файл в нужной папке <code>Definitions/Roguelike</code>.</li>
+        <li>Дать новое имя. Это и есть id.</li>
+        <li>Заполнить обязательные поля. Неиспользуемые числа — нули, пустые ссылки — <code>null</code> или <code>[]</code>.</li>
+        <li>Ключи имени и описания — в <code>Langs/Roguelike/rus</code> и <code>eng</code>.</li>
+        <li>Рисунок в <code>Resources</code>, путь в дефе без расширения.</li>
+        <li>Сослаться на запись: класс, уровень, умение, рейд.</li>
+        <li><code>Tools/Roguelike/Cheats</code> → <b>Test definitions</b>.</li>
+        <li>Перезапустить Play.</li>
+      </ol>
+      <div class="warn">Не переименовывай id, который уже был в сохранениях. Для класса есть отдельная миграция <code>RenameRoguelikeClassesStateAction</code>. Файлы <code>.meta</code> создаёт Unity.</div>
+
+      <h2 id="class">Новый класс</h2>
+      <ol>
+        <li><code>Classes/MyClass.json</code> со статами, здоровьем, защитой, стартовыми вещами, умениями и таблицей уровней.</li>
+        <li>Стартовые вещи должны существовать и подходить классу.</li>
+        <li>Дописать id класса в <code>Classes</code> вещей, которые ему положены: посохи, щиты, особое оружие.</li>
+        <li>Классовые перки — в <code>Classes</code> этих перков.</li>
+        <li>Класс сразу попадает в кандидатов.</li>
+      </ol>
+      <p>Настройка имеющегося: характеристики и здоровье правят в JSON класса. Новое умение за уже полученные уровни подхватит <code>CompleteRoguelikeSkillsStateAction</code> при загрузке профиля.</p>
+
+      <h2 id="race">Новая раса</h2>
+      <ol>
+        <li><code>Races/MyRace.json</code>: слоты, оба пола, имена и портреты.</li>
+        <li>Колец столько же, сколько рук. Не больше 8 слотов.</li>
+        <li>Портреты 44×44 в <code>Resources/Portraits/Roguelike/&lt;Раса&gt;</code>.</li>
+        <li>Расовый перк — отдельный файл с <code>Weight: 0</code> и ссылка в <code>Perks</code> расы.</li>
+        <li>Раса сразу участвует в выборе кандидатов с равным шансом.</li>
+      </ol>
+
+      <h2 id="item">Новый предмет</h2>
+      <ol>
+        <li>Выбрать <code>Type</code> и заполнить слоты по таблице на странице <a href="items.html">Предметы</a>.</li>
+        <li>Оружию нужны блок <code>Weapon</code>, <code>Activation: Attack</code> и префаб руки.</li>
+        <li>Чтобы вещь находилась в подземелье — строка в <code>Loot.Items</code> уровней.</li>
+        <li>Чтобы вещь была стартовой — строка в <code>StartingItems</code> класса.</li>
+        <li>Постоянное свойство — id в <code>Properties</code> предмета, не проклятие.</li>
+      </ol>
+      <p>Настройка лута этажа: веса, редкость, <code>PropertyChance</code>, число сундуков. Удача меняет только строки с <code>IsRare: true</code>.</p>
+
+      <h2 id="property">Новое свойство</h2>
+      <ol>
+        <li><code>Properties/MyProperty.json</code>: вид, вес, группа, типы вещей, бонусы.</li>
+        <li>Знак чисел должен совпадать с видом: у <code>Bad</code> штрафы, у <code>Curse</code> все числа нули.</li>
+        <li>Вид должен встречаться в каком-нибудь <code>Rules.PropertySets</code>.</li>
+        <li>Черновику ставят <code>Weight: 0</code>.</li>
+      </ol>
+
+      <h2 id="perk">Новый перк</h2>
+      <ol>
+        <li><code>Perks/MyPerk.json</code> с хотя бы одним ненулевым бонусом.</li>
+        <li>Иконка в <code>Resources/Perks/Roguelike</code>.</li>
+        <li>Для случайного выбора — <code>Weight &gt; 0</code>, нужные <code>MinLevel</code> и <code>Classes</code>.</li>
+        <li>Для выдачи без выбора — <code>Weight: 0</code> и ссылка из уровня класса или расы.</li>
+        <li>Число в описании править в обоих языках.</li>
+      </ol>
+
+      <h2 id="skill">Новое умение или статус</h2>
+      <ol>
+        <li>Умение: форма, дальность, урон или <code>null</code>, требования к оружию.</li>
+        <li>Статус: срок, эффекты, для пропуска действия — полный <code>BlockedBy</code>.</li>
+        <li>Сослаться из класса, расы, уровня, вещи или другого статуса.</li>
+      </ol>
+
+      <h2 id="enemy">Новый враг</h2>
+      <ol>
+        <li><code>Enemies/MyEnemy.json</code> со всеми обязательными полями.</li>
+        <li>Спрайт не выше 48 пикселей, <code>SignHeight</code> чуть выше головы.</li>
+        <li>Добавить в <code>Enemies</code> нужных уровней с весом.</li>
+        <li>Босса задания в таблицу уровня не кладут: на него ссылается <code>Quests</code>.</li>
+      </ol>
+
+      <h2 id="dungeon">Новая комната, уровень, рейд</h2>
+      <ol>
+        <li>Комнату нарисовать в <code>Tools/Roguelike/Rooms</code> или скопировать JSON.</li>
+        <li>Вставить id в <code>Rooms</code> уровня.</li>
+        <li>Уровень собрать в <code>Tools/Roguelike/Level</code>: старт, обычные, финал, враги, лут.</li>
+        <li>Рейд — список этажей и необязательный <code>QuestId</code>. На последнем этаже квестового рейда нужна комната Quest.</li>
+      </ol>
+
+      <h2 id="rules">Настройка правил мира</h2>
+      <p>Файл один: <code>Rules/Rules.json</code>. Типичные правки:</p>
+      <ul>
+        <li>сложность боя — крит, гарантированное попадание после промахов, штрафы парного оружия, кулаки;</li>
+        <li>исследование — <code>SightRange</code>;</li>
+        <li>экономика находок — <code>RareChancePerLuck</code>, <code>PropertySets</code>, цена снятия проклятия;</li>
+        <li>мета — места наёмников, кандидаты, склад, размер рюкзака;</li>
+        <li>прокачка — <code>PerkChoiceCount</code>, <code>MinCooldown</code>.</li>
+      </ul>
+      <p>Камера и языки — соседние сингл-дефы. Стиль уровня меняет вид, не правила.</p>
+
+      <h2 id="cannot">Чего дефами не сделать</h2>
+      <p>Для этого нужен код:</p>
+      <ul>
+        <li>статус от обычного удара оружием наёмника;</li>
+        <li>урон, растущий от характеристики;</li>
+        <li>виды урона и сопротивления;</li>
+        <li>новый вид слота, например пояс;</li>
+        <li>заряды у вещи и умение по кнопке у оружия;</li>
+        <li>ловушки, торговец, продажа вещей;</li>
+        <li>уровень предмета.</li>
+      </ul>
+
+      <h2 id="check">Проверка после настройки</h2>
+      <ul>
+        <li>Test definitions без ошибок по затронутым папкам.</li>
+        <li>Окно Level: несколько сидов, карта собирается, есть вход и спуск.</li>
+        <li>Play: кандидат нужного класса, стартовые вещи на месте, новый предмет находится или выдаётся.</li>
+        <li>Если менялись числа, закреплённые тестами, — прогнать EditMode-тесты модуля.</li>
+      </ul>
+
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+  <script src="assets/js/docs.js"></script>
+</body>
+</html>

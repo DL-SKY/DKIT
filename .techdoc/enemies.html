@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Враги — Роуглайк</title>
+  <link rel="stylesheet" href="assets/css/docs.css">
+</head>
+<body>
+  <button class="menu-btn" id="menuBtn">Меню</button>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">DKIT / Роуглайк<small>Техническая документация механик</small></a>
+      <input class="search" id="search" type="search" placeholder="Поиск по разделам">
+      <nav class="nav" id="nav"></nav>
+    </aside>
+    <main class="content">
+      <div class="crumbs"><a href="index.html">Обзор</a> · враги</div>
+      <h1>Враги</h1>
+      <p class="lead">Деф врага задаёт бой, поведение и добычу. Кто появляется на этаже, решает список <code>Enemies</code> уровня. Решения принимает <code>RoguelikeEnemyLogic</code>, удары — <code>RoguelikeEnemyFightLogic</code>.</p>
+
+      <div class="gallery">
+        <figure><img src="assets/img/enemies/Slime.png" alt=""><figcaption>Slime</figcaption></figure>
+        <figure><img src="assets/img/enemies/Rat.png" alt=""><figcaption>Rat</figcaption></figure>
+        <figure><img src="assets/img/enemies/Wolf.png" alt=""><figcaption>Wolf</figcaption></figure>
+        <figure><img src="assets/img/enemies/Archer.png" alt=""><figcaption>Archer</figcaption></figure>
+        <figure><img src="assets/img/enemies/Brute.png" alt=""><figcaption>Brute</figcaption></figure>
+        <figure><img src="assets/img/enemies/Drake.png" alt=""><figcaption>Drake</figcaption></figure>
+        <figure><img src="assets/img/enemies/Golem.png" alt=""><figcaption>Golem</figcaption></figure>
+        <figure><img src="assets/img/enemies/QuestBoss.png" alt=""><figcaption>QuestBoss</figcaption></figure>
+      </div>
+
+      <figure>
+        <img src="assets/img/shots/enemy_traits_1.png" alt="Окно врага">
+        <figcaption>Окно врага: уровень опасности, здоровье, особенности из дефа.</figcaption>
+      </figure>
+
+      <h2 id="fields">Поля RoguelikeEnemyDef</h2>
+      <p>Обязательны все поля. <code>null</code> можно писать в <code>Shot</code>, <code>StrongDamage</code> и <code>Gold</code>. Часть боевых особенностей необязательна.</p>
+      <table>
+        <tr><th>Поле</th><th>Что делает</th></tr>
+        <tr><td><code>Name</code></td><td>Ключ имени</td></tr>
+        <tr><td><code>Level</code></td><td>Уровень опасности для окна. Сам бой не меняет</td></tr>
+        <tr><td><code>MaxHealth</code>, <code>ArmorClass</code>, <code>AttackBonus</code></td><td>Здоровье, защита, бонус попадания</td></tr>
+        <tr><td><code>Damage</code></td><td>Урон обычной атаки. Критов у врагов нет</td></tr>
+        <tr><td><code>AttackRange</code>, <code>Shot</code></td><td>Дальность и рисунок снаряда. Стреляет только по прямой</td></tr>
+        <tr><td><code>KeepsDistance</code></td><td>Отходит и ищет место для выстрела</td></tr>
+        <tr><td><code>StrongDamage</code>, <code>StrongEvery</code>, <code>StrongStatus</code></td><td>Сильный удар: заранее красная клетка, без промаха, защита не спасает</td></tr>
+        <tr><td><code>HitStatus</code>, <code>HitStatusChance</code></td><td>Статус с обычного попадания</td></tr>
+        <tr><td><code>RageDamage</code>, <code>RageHealth</code></td><td>Другой урон, пока здоровья меньше стольких процентов</td></tr>
+        <tr><td><code>HealPerTurn</code>, <code>HealStoppedBy</code></td><td>Регенерация и статусы, которые её останавливают</td></tr>
+        <tr><td><code>AsleepDamage</code></td><td>Сколько процентов урона проходит по спящему</td></tr>
+        <tr><td><code>ExtraActionEvery</code></td><td>Каждый какой ход погони действует дважды. 0 — никогда</td></tr>
+        <tr><td><code>StartMood</code></td><td><code>Asleep</code> или <code>OnGuard</code></td></tr>
+        <tr><td><code>WakeChance</code></td><td>Шанс проснуться, когда наёмник на соседней клетке</td></tr>
+        <tr><td><code>SightRange</code>, <code>SearchTurns</code></td><td>Зрение и сколько ходов искать</td></tr>
+        <tr><td><code>Experience</code></td><td>Опыт за победу</td></tr>
+        <tr><td><code>DropChance</code>, <code>Gold</code></td><td>Шанс вещи из таблицы уровня и золото</td></tr>
+        <tr><td><code>Sprite</code>, <code>SignHeight</code></td><td>Рисунок и высота значков</td></tr>
+      </table>
+
+      <h3>Пример: Лучник</h3>
+      <pre>{
+  "Name": "enemy.archer.name",
+  "Level": 2,
+  "MaxHealth": 7,
+  "ArmorClass": 8,
+  "AttackBonus": 1,
+  "Damage": "d4",
+  "AttackRange": 5,
+  "Shot": "Effects/Roguelike/ArrowShot",
+  "KeepsDistance": true,
+  "StrongDamage": null,
+  "StrongEvery": 0,
+  "ExtraActionEvery": 0,
+  "StartMood": "OnGuard",
+  "WakeChance": 0,
+  "SightRange": 6,
+  "SearchTurns": 6,
+  "Experience": 8,
+  "DropChance": 15,
+  "Gold": "d6",
+  "Sprite": "Enemies/Roguelike/Archer",
+  "SignHeight": 42
+}</pre>
+
+      <h3>Пример: Громила</h3>
+      <pre>{
+  "Name": "enemy.brute.name",
+  "Level": 3,
+  "MaxHealth": 18,
+  "ArmorClass": 8,
+  "AttackBonus": 1,
+  "Damage": "1+d4",
+  "AttackRange": 1,
+  "Shot": null,
+  "KeepsDistance": false,
+  "StrongDamage": "2+2d4",
+  "StrongEvery": 3,
+  "StrongStatus": "Dazed",
+  "ExtraActionEvery": 0,
+  "StartMood": "OnGuard",
+  "WakeChance": 0,
+  "SightRange": 4,
+  "SearchTurns": 4,
+  "Experience": 15,
+  "DropChance": 30,
+  "Gold": "2+2d6",
+  "Sprite": "Enemies/Roguelike/Brute",
+  "SignHeight": 45
+}</pre>
+
+      <h2 id="ai">Поведение</h2>
+      <ol>
+        <li><code>Asleep</code>: если наёмник рядом — бросок <code>WakeChance</code>, иначе спит.</li>
+        <li><code>OnGuard</code>: увидел наёмника (<code>SightRange</code>, линия обзора) — переходит в погоню.</li>
+        <li><code>Chasing</code>: видит — бьёт или идёт кратчайшим путём; потерял из виду — идёт в последнее место, затем <code>SearchTurns</code> ищет и снова встаёт на стражу.</li>
+        <li>Заметил, проснулся или получил урон — этот ход тратит на реакцию.</li>
+        <li>Враги не проходят друг сквозь друга. Обход — если не больше 4 лишних клеток.</li>
+        <li><code>KeepsDistance</code>: шаг назад, затем выстрел по прямой.</li>
+      </ol>
+      <p>Обзор взаимный: стены, скрытые стены и закрытые двери закрывают линию. Дверь открыта, пока в ней кто-то стоит.</p>
+
+      <h2 id="list">Каталог</h2>
+      <table>
+        <tr><th>Враг</th><th>Файл</th><th>Ур.</th><th>HP</th><th>Особенность</th></tr>
+        <tr><td>Слизь</td><td><code>Slime</code></td><td>1</td><td>10</td><td>Спит</td></tr>
+        <tr><td>Крыса</td><td><code>Rat</code></td><td>1</td><td>5</td><td>Спит, иногда два действия</td></tr>
+        <tr><td>Кобольд</td><td><code>Kobold</code></td><td>1</td><td>7</td><td>Копьё на 2 клетки</td></tr>
+        <tr><td>Скелет</td><td><code>Skeleton</code></td><td>1</td><td>8</td><td>Крепкая защита</td></tr>
+        <tr><td>Волк</td><td><code>Wolf</code></td><td>2</td><td>7</td><td>Каждый 3-й ход погони дважды</td></tr>
+        <tr><td>Лучник</td><td><code>Archer</code></td><td>2</td><td>7</td><td>Держит расстояние</td></tr>
+        <tr><td>Зомби</td><td><code>Zombie</code></td><td>2</td><td>12</td><td>Спит, замах</td></tr>
+        <tr><td>Паук</td><td><code>Spider</code></td><td>2</td><td>8</td><td>Яд с шансом</td></tr>
+        <tr><td>Громила</td><td><code>Brute</code></td><td>3</td><td>18</td><td>Замах и ошеломление</td></tr>
+        <tr><td>Орк</td><td><code>Orc</code></td><td>3</td><td>12</td><td>Простой сильный удар</td></tr>
+        <tr><td>Культист</td><td><code>Cultist</code></td><td>3</td><td>8</td><td>Стрелок</td></tr>
+        <tr><td>Упырь</td><td><code>Ghoul</code></td><td>4</td><td>13</td><td>Кровотечение</td></tr>
+        <tr><td>Горгулья</td><td><code>Gargoyle</code></td><td>4</td><td>14</td><td>Спит, высокая защита</td></tr>
+        <tr><td>Минотавр</td><td><code>Minotaur</code></td><td>5</td><td>18</td><td>Замах с кровотечением</td></tr>
+        <tr><td>Тролль</td><td><code>Troll</code></td><td>5</td><td>20</td><td>Живучий</td></tr>
+        <tr><td>Призрак</td><td><code>Wraith</code></td><td>6</td><td>14</td><td>Далеко видит</td></tr>
+        <tr><td>Дрейк</td><td><code>Drake</code></td><td>6</td><td>18</td><td>Огонь на 5 клеток</td></tr>
+        <tr><td>Голем</td><td><code>Golem</code></td><td>7</td><td>26</td><td>Спит, сильный замах</td></tr>
+        <tr><td>Босс задания</td><td><code>QuestBoss</code></td><td>8</td><td>32</td><td>Замах с кровотечением; ставится квестом, не таблицей уровня</td></tr>
+      </table>
+      <p>Кто на каком ярусе живёт, задаёт список уровня. Сильные враги стоят глубже. Чтобы враг появился в обычной расстановке, добавь его в <code>Enemies</code> уровня с весом больше нуля.</p>
+      <div class="warn">Если деф врага пропал или сломан, сохранённая вылазка не продолжается: опечатка не должна удалять врагов с карты.</div>
+
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+  <script src="assets/js/docs.js"></script>
+</body>
+</html>

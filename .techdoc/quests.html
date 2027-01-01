@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вылазки и задания — Роуглайк</title>
+  <link rel="stylesheet" href="assets/css/docs.css">
+</head>
+<body>
+  <button class="menu-btn" id="menuBtn">Меню</button>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">DKIT / Роуглайк<small>Техническая документация механик</small></a>
+      <input class="search" id="search" type="search" placeholder="Поиск по разделам">
+      <nav class="nav" id="nav"></nav>
+    </aside>
+    <main class="content">
+      <div class="crumbs"><a href="index.html">Обзор</a> · вылазки</div>
+      <h1>Вылазки и задания</h1>
+      <p class="lead">Вылазка — цепочка этажей. Игровые рейды несут задание: найти артефакт или убить босса. Награда собирается в начале вылазки и лежит в наградном сундуке после выполнения цели.</p>
+
+      <figure>
+        <img src="assets/img/shots/quest_find_briefing.png" alt="Брифинг задания">
+        <figcaption>Брифинг: цель и иконки награды. Нажатие на иконку открывает описание.</figcaption>
+      </figure>
+
+      <h2 id="raid">Деф вылазки</h2>
+      <p>Папка <code>Raids</code>. <code>Levels</code> — id уровней сверху вниз. Спуск с последнего этажа позволяет вернуться домой. <code>QuestId</code> можно не писать.</p>
+      <pre>{
+  "QuestId": "FindArtifact",
+  "Levels": [
+    "Level_01",
+    "Level_ShortQuest"
+  ]
+}</pre>
+      <table>
+        <tr><th>Файл</th><th>Этажи</th><th>Задание</th></tr>
+        <tr><td><code>Raid_01</code></td><td>Level_01 … Level_05</td><td>нет, для тестов и читов</td></tr>
+        <tr><td><code>Raid_ShortFind</code></td><td>Level_01, Level_ShortQuest</td><td><code>FindArtifact</code></td></tr>
+        <tr><td><code>Raid_ShortKill</code></td><td>Level_01, Level_ShortQuest</td><td><code>KillBoss</code></td></tr>
+        <tr><td><code>Raid_LongFind</code></td><td>Level_01 … Level_04, Level_LongQuest</td><td><code>FindArtifact</code></td></tr>
+        <tr><td><code>Raid_LongKill</code></td><td>Level_01 … Level_04, Level_LongQuest</td><td><code>KillBoss</code></td></tr>
+      </table>
+      <p><code>RoguelikeRaidPreparation.TryPrepare</code>: если вылазка идёт — продолжает её, иначе выбирает случайный игровой рейд. <code>Raid_01</code> в этот выбор не входит. Последний уровень квестового рейда должен содержать комнату Quest — это проверяет валидатор.</p>
+
+      <h2 id="quest">Деф задания</h2>
+      <table>
+        <tr><th>Поле</th><th>Что делает</th></tr>
+        <tr><td><code>Kind</code></td><td><code>FindItem</code> — поднять артефакт, <code>KillEnemy</code> — убить босса</td></tr>
+        <tr><td><code>TargetId</code></td><td>Id предмета типа <code>Artifact</code> или id врага</td></tr>
+        <tr><td><code>RewardId</code></td><td>Id из <code>QuestRewards</code></td></tr>
+      </table>
+      <pre>{
+  "Kind": "KillEnemy",
+  "TargetId": "QuestBoss",
+  "RewardId": "RaidQuestReward"
+}</pre>
+      <p>Сейчас: <code>FindArtifact</code> с целью <code>QuestRelic</code> и <code>KillBoss</code> с целью <code>QuestBoss</code>. Награда одна — <code>RaidQuestReward</code>.</p>
+
+      <h2 id="place">Как цель попадает на карту</h2>
+      <ol>
+        <li>При старте вылазки <code>Prepare</code> запоминает задание и крутит награду.</li>
+        <li><code>PlaceTarget</code> работает только на последнем этаже.</li>
+        <li>Генератор оставляет одну клетку <code>q</code> в квестовой комнате.</li>
+        <li><code>FindItem</code> кладёт артефакт на эту клетку, конфликт с обычным лутом снимается.</li>
+        <li><code>KillEnemy</code> ставит босса на клетку, конфликт с другим врагом снимается.</li>
+        <li>После цели рядом с героем появляется наградный сундук.</li>
+      </ol>
+      <figure>
+        <img src="assets/img/shots/quest_chest.png" alt="Наградный сундук">
+        <figcaption>Наградный сундук открывается как обычный, но вещи берутся из сохранённой награды.</figcaption>
+      </figure>
+
+      <h2 id="reward">Награда</h2>
+      <pre>{
+  "Gold": 100,
+  "SureItems": [
+    { "Id": "LargeExperiencePotion", "Count": 1 },
+    { "Id": "IdentifyScroll", "Count": 1 }
+  ],
+  "MinBonusItems": 1,
+  "MaxBonusItems": 2,
+  "MinProperties": 1,
+  "MaxProperties": 2,
+  "BonusItems": [
+    "LongSword", "LongBow", "BattleStaff", "PlateArmor", "HolyMace",
+    "ShadowBlade", "IronHelm", "SwiftBoots", "FortuneRing"
+  ]
+}</pre>
+      <table>
+        <tr><th>Поле</th><th>Что делает</th></tr>
+        <tr><td><code>Gold</code></td><td>Золото в сундуке, целое число</td></tr>
+        <tr><td><code>SureItems</code></td><td>Вещи, которые всегда там</td></tr>
+        <tr><td><code>MinBonusItems</code>, <code>MaxBonusItems</code></td><td>Сколько случайных вещей добавить</td></tr>
+        <tr><td><code>MinProperties</code>, <code>MaxProperties</code></td><td>Сколько хороших свойств у каждой бонусной вещи</td></tr>
+        <tr><td><code>BonusItems</code></td><td>Из каких предметов выбирать</td></tr>
+      </table>
+      <p>Бонусные свойства сразу известны, проклятий и штрафов нет. Артефакт задания в конце вылазки удаляется. Остальные вещи остаются у наёмника, золото вылазки переходит в профиль.</p>
+
+      <h2 id="end">Конец вылазки</h2>
+      <ul>
+        <li>Домой можно с <code>&lt;</code> любого этажа и с <code>&gt;</code> последнего, вторым нажатием.</li>
+        <li>Успешный выход обнуляет кандидатов.</li>
+        <li>Гибель удаляет вылазку и персонажа в том же ходе.</li>
+        <li>Если вылазка не открылась, меню предлагает «Вернуть домой»: наёмник сохраняет вещи, отчёт помечается сломанным.</li>
+      </ul>
+
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+  <script src="assets/js/docs.js"></script>
+</body>
+</html>

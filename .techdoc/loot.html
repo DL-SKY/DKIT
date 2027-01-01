@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лут и свойства — Роуглайк</title>
+  <link rel="stylesheet" href="assets/css/docs.css">
+</head>
+<body>
+  <button class="menu-btn" id="menuBtn">Меню</button>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">DKIT / Роуглайк<small>Техническая документация механик</small></a>
+      <input class="search" id="search" type="search" placeholder="Поиск по разделам">
+      <nav class="nav" id="nav"></nav>
+    </aside>
+    <main class="content">
+      <div class="crumbs"><a href="index.html">Обзор</a> · лут</div>
+      <h1>Генерация предметов и свойств в луте</h1>
+      <p class="lead">Что лежит на этаже, в сундуке и падает с врага, решает <code>RoguelikeLootFactory</code> по блоку <code>Loot</code> уровня и Удаче наёмника. Свойства бросает <code>RoguelikeItemProperties</code>.</p>
+
+      <figure>
+        <img src="assets/img/shots/floor_item_scene.png" alt="Вещь на полу">
+        <figcaption>На клетке пола одна вещь или стопка. Места задают символы i и c в комнатах.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/shots/property_unknown.png" alt="Неизвестные свойства">
+        <figcaption>Случайные свойства выпадают неизвестными. Описание говорит только «есть неизвестные свойства».</figcaption>
+      </figure>
+
+      <h2 id="loot-block">Блок Loot уровня</h2>
+      <table>
+        <tr><th>Поле</th><th>Что делает</th></tr>
+        <tr><td><code>MinItems</code>, <code>MaxItems</code></td><td>Сколько всего вещей на уровне, включая обязательные и вещи в сундуках. Золото не входит</td></tr>
+        <tr><td><code>SureItems</code></td><td>Вещи, которые будут всегда, на открытом месте, без случайных свойств</td></tr>
+        <tr><td><code>Items</code></td><td>Таблица для пола, сундуков и добычи с врага</td></tr>
+        <tr><td><code>PropertyChance</code></td><td>Шанс, что надеваемая находка получит свойства. Level_01–05: 35, 40, 45, 50, 55. ShortQuest — 40, LongQuest — 55</td></tr>
+        <tr><td><code>ChestCount</code>, <code>ChestItemCount</code></td><td>Сколько сундуков и сколько вещей в каждом при открытии</td></tr>
+        <tr><td><code>ChestGold</code></td><td>Золото в сундуке или <code>null</code></td></tr>
+        <tr><td><code>GoldCount</code>, <code>Gold</code></td><td>Кучки золота на полу</td></tr>
+      </table>
+      <p>Строка таблицы: <code>Id</code>, <code>Weight</code>, <code>IsRare</code>, <code>MinCount</code>, <code>MaxCount</code>. Класс наёмника таблицу не фильтрует: Стрелок может найти щит.</p>
+
+      <h2 id="place">Раскладка при входе на уровень</h2>
+      <p><code>RoguelikeLootFactory.Place</code> вызывается из <code>RoguelikeRaidLevelFactory</code>:</p>
+      <ol>
+        <li>Клетки <code>c</code> перемешиваются, создаётся <code>ChestCount</code> пустых сундуков. Содержимое крутится при открытии.</li>
+        <li>Клетки <code>i</code> перемешиваются.</li>
+        <li>От входа <code>&lt;</code> считается открытая зона. <code>SureItems</code> кладутся туда, без тайников.</li>
+        <li>Число случайных вещей на полу: <code>Random(MinItems..MaxItems) − SureItems − сундуки × ChestItemCount</code>.</li>
+        <li>Каждая случайная вещь — <code>Roll</code> с Удачей и броском свойств.</li>
+        <li>На пол кладётся <code>GoldCount</code> кучек.</li>
+      </ol>
+      <p>Если мест не хватило, фактическое число вещей меньше заданного.</p>
+      <pre>int count = random.Range(loot.MinItems, Math.Max(loot.MinItems, loot.MaxItems))
+    - loot.SureItems.Count
+    - raid.Chests.Count * loot.ChestItemCount;</pre>
+
+      <h2 id="roll">Бросок одной вещи</h2>
+      <ol>
+        <li>Берутся строки с известным id и <code>Weight &gt; 0</code>.</li>
+        <li>Вес обычной вещи: <code>Weight × 100</code>.</li>
+        <li>Вес редкой: <code>Weight × max(100 + RareChancePerLuck × Удача, 0)</code>.</li>
+        <li>Взвешенный выбор, количество <code>Random(MinCount..MaxCount)</code>.</li>
+        <li><code>Properties = RoguelikeItemProperties.Roll(..., loot.PropertyChance, ...)</code>.</li>
+      </ol>
+      <pre>private int GetWeight(RoguelikeLootItemDef choice, int luck)
+{
+    return choice.Weight * (choice.IsRare
+        ? Math.Max(PERCENT + _definitions.Rules.RareChancePerLuck * luck, 0)
+        : PERCENT);
+}</pre>
+      <p>При Удаче 0 редкая вещь с весом 1 конкурирует наравне с обычной того же веса. При Удаче 2 и <code>RareChancePerLuck = 10</code> её вес становится 120 вместо 100.</p>
+
+      <h2 id="chest-drop">Сундук, враг, золото</h2>
+      <ul>
+        <li>Обычный сундук при открытии: <code>ChestItemCount</code> раз <code>Roll</code> и один раз золото <code>ChestGold</code>.</li>
+        <li>Наградный сундук задания копирует заранее собранную <code>QuestReward</code>, таблицу уровня не крутит.</li>
+        <li>Смерть врага: с шансом <code>DropChance</code> одна вещь из таблицы уровня; золото врага бросается всегда, если поле задано.</li>
+        <li>Золото — предмет <code>Gold</code>, количество из строки кубиков. Места в рюкзаке не занимает, копится в <code>Raid.Gold</code>, после вылазки переходит в профиль.</li>
+      </ul>
+
+      <h2 id="properties">Свойства находки</h2>
+      <p>Папка <code>Properties</code>. Свойство живёт на экземпляре: два одинаковых кинжала могут отличаться. Бывают только у надеваемых вещей.</p>
+      <table>
+        <tr><th>Поле</th><th>Что делает</th></tr>
+        <tr><td><code>Name</code></td><td>Ключ имени</td></tr>
+        <tr><td><code>Kind</code></td><td><code>Good</code>, <code>Strong</code>, <code>Bad</code>, <code>Curse</code></td></tr>
+        <tr><td><code>Weight</code></td><td>Частота среди свойств того же вида. 0 — не выпадает</td></tr>
+        <tr><td><code>Group</code></td><td>Два свойства одной группы на вещь не попадут</td></tr>
+        <tr><td><code>ItemTypes</code></td><td>Каким видам подходит. Пустой список — всем надеваемым</td></tr>
+        <tr><td>поля бонуса</td><td>Те же, что у перка. У дебаффа числа отрицательные</td></tr>
+      </table>
+      <pre>{
+  "Name": "property.vitality.name",
+  "Kind": "Good",
+  "Weight": 10,
+  "Group": "Health",
+  "ItemTypes": [],
+  "Stats": { "Strength": 0, "Dexterity": 0, "Magic": 0, "Luck": 0 },
+  "MaxHealth": 4,
+  "ArmorClass": 0,
+  "BackpackSlots": 0,
+  "CooldownCut": 0,
+  "AmmoLeftChance": 0,
+  "CritChance": 0,
+  "HealEvery": 0,
+  "HealAmount": 0,
+  "HealLimit": 0
+}</pre>
+
+      <h3>Алгоритм Roll</h3>
+      <ol>
+        <li>Если <code>PropertyChance ≤ 0</code>, вещь не надевается или бросок d100 не прошёл — свойств нет. При нулевом шансе RNG свойств не трогается.</li>
+        <li>По весу выбирается набор из <code>Rules.PropertySets</code>.</li>
+        <li>Группы постоянных свойств вида сразу считаются занятыми.</li>
+        <li>Для каждого вида из набора выбирается свойство этого вида, подходящее вещи и свободной группе.</li>
+        <li>Порядок свойств перемешивается, чтобы открытое первым не подсказывало остальные.</li>
+        <li>Все случайные свойства неизвестны (<code>IsKnown = false</code>).</li>
+      </ol>
+      <p><code>SureItems</code> и стартовые вещи всегда обычные. <code>CooldownCut</code> у свойства держат равным 0: иначе неизвестное свойство выдало бы себя перезарядкой в окне.</p>
+
+      <h2 id="identify">Опознание и проклятие</h2>
+      <ul>
+        <li>Бой считает все свойства, окна — только известные.</li>
+        <li>Проклятие становится известным при надевании. Надетую проклятую вещь нельзя снять, заменить и выбросить.</li>
+        <li>В конце хода каждая надетая вещь с неизвестными свойствами получает одну попытку опознания: шанс <code>GetLearnChance(Магия)</code>.</li>
+        <li>Свиток открывает все свойства выбранной вещи за ход.</li>
+        <li>Святая вода снимает известное проклятие, остальные свойства остаются.</li>
+        <li>Дома проклятие снимают за <code>CurseRemovalPrice</code>.</li>
+      </ul>
+      <figure>
+        <img src="assets/img/shots/property_known.png" alt="Опознанные свойства">
+        <figcaption>После опознания свойства видны в описании вещи.</figcaption>
+      </figure>
+
+      <h2 id="quest-loot">Награда задания</h2>
+      <p><code>RoguelikeQuestLogic.Prepare</code> собирает награду в начале вылазки и больше не перекручивает. Обязательные вещи без свойств, бонусные — только хорошие и сильные свойства, сразу известные. Подробнее — <a href="quests.html">Вылазки и задания</a>.</p>
+
+      <h2 id="add">Как добавить находку</h2>
+      <ol>
+        <li>Создать предмет в <code>Items</code>.</li>
+        <li>Добавить строку в <code>Loot.Items</code> нужных уровней.</li>
+        <li>Проверить, что <code>SureItems + ChestCount × ChestItemCount ≤ MaxItems</code>.</li>
+        <li>Для нового свойства: JSON, локализация, <code>Weight &gt; 0</code>, вид есть в каком-нибудь <code>PropertySets</code>.</li>
+        <li><b>Test definitions</b> и перезапуск Play.</li>
+      </ol>
+
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+  <script src="assets/js/docs.js"></script>
+</body>
+</html>
