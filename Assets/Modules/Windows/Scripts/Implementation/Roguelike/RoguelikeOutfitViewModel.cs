@@ -51,6 +51,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         public int Size { get; private set; }
         public IReadOnlyList<RoguelikeItemInfo> Stash { get; private set; }
         public int StashSize => _stashLogic.Size;
+
+        /// <summary>At least one unequipped thing of the backpack can go to the common inventory.</summary>
+        public bool CanStoreUnequipped { get; private set; }
+
         public string SelectedUid { get; private set; }
         public string SelectedTitle { get; private set; }
         public string SelectedText { get; private set; }
@@ -150,6 +154,22 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 Refresh();
         }
 
+        /// <summary>Moves every unequipped thing of the backpack to the common inventory. Worn things stay.</summary>
+        public void StoreUnequipped()
+        {
+            if (!CanStoreUnequipped || _isTargetOpen)
+                return;
+
+            RoguelikeCharacterState character = _stateManager.State.FindCharacter(_characterId);
+            bool selectedOwn = SelectedUid != null && character.FindItem(SelectedUid) != null;
+            _stateManager.StoreUnequippedItems(_stashLogic, _characterId);
+            // A thing that has gone to the stash is not selected any more: the same button deletes things of the common inventory.
+            if (selectedOwn && _stateManager.State.FindCharacter(_characterId).FindItem(SelectedUid) == null)
+                SelectedUid = null;
+
+            Refresh();
+        }
+
         /// <summary>The player chooses among things of all characters at home and of the common inventory.</summary>
         public void OpenTargets()
         {
@@ -200,6 +220,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             Items = character.Items.Where(item => !worn.Exists(info => info.Uid == item.Uid)).Select(item => CreateInfo(item)).ToList();
             Stash = profile.Stash.Items.Select(item => CreateInfo(item)).ToList();
             Size = stats.BackpackSize;
+            CanStoreUnequipped = _stashLogic.CanStoreUnequipped(profile, character);
             Title = _localization.Get(
                 RoguelikeTextKeys.OUTFIT_TITLE,
                 string.IsNullOrEmpty(character.Name) ? _localization.Get(RoguelikeTextKeys.OUTFIT_NO_NAME) : character.Name,

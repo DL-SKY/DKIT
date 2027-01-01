@@ -40,6 +40,23 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             return character.IsEquipped(itemUid) && RoguelikeItemProperties.IsCursed(character.FindItem(itemUid), _definitions);
         }
 
+        /// <summary>At least one unequipped thing can go to the common inventory.</summary>
+        public bool CanStoreUnequipped(RoguelikeProfile profile, RoguelikeCharacterState character)
+        {
+            return character.Items.Any(item => !character.IsEquipped(item.Uid) && CanStore(profile, item.ItemId));
+        }
+
+        /// <summary>Moves unequipped things in backpack order. What does not fit stays with the character.</summary>
+        public void StoreUnequipped(RoguelikeProfile profile, RoguelikeCharacterState character)
+        {
+            foreach (string uid in character.Items.Where(item => !character.IsEquipped(item.Uid)).Select(item => item.Uid).ToList())
+            {
+                RoguelikeItemState item = character.FindItem(uid);
+                if (item != null && CanStore(profile, item.ItemId))
+                    Store(profile, character, uid);
+            }
+        }
+
         /// <summary>Everything the character has fits into the common inventory. Worn cursed things do not count: they leave with their owner.</summary>
         public bool CanStoreAll(RoguelikeProfile profile, RoguelikeCharacterState character)
         {

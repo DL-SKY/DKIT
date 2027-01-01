@@ -130,6 +130,11 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             return ApplyAndTrySave(new StoreRoguelikeItemStateAction(logic, characterId, itemUid), true);
         }
 
+        public bool StoreUnequippedItems(RoguelikeStashLogic logic, string characterId)
+        {
+            return ApplyAndTrySave(new StoreRoguelikeUnequippedItemsStateAction(logic, characterId), true);
+        }
+
         public bool TakeItem(RoguelikeStashLogic logic, string characterId, string itemUid)
         {
             return ApplyAndTrySave(new TakeRoguelikeItemStateAction(logic, characterId, itemUid), true);

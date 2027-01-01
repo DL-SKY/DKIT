@@ -55,4 +55,4 @@
 
 ## Как пересобрать
 
-`python make_kit.py`, нужен Pillow. Рисунки — в `kit_art.py`, макеты — в `make_kit.py`. Экран загрузки отдельно: `python make_load.py`. Иконки способностей: `python perk_art.py`, сохраняет сразу в `Resources/Perks` игры. Монстры: `python monster_art.py`, сохраняет в `Resources/Enemies`. Портреты наёмников: `python portrait_art.py`, сохраняет в `Resources/Portraits`. Иконка кнопки «Обновить»: `python button_art.py`, сохраняет в `Resources/Icons/Roguelike`. Новые спрайты затем скопировать из `sprites` в `Art/UI`.
+`python make_kit.py`, нужен Pillow. Рисунки — в `kit_art.py`, макеты — в `make_kit.py`. Экран загрузки отдельно: `python make_load.py`. Иконки способностей: `python perk_art.py`, сохраняет сразу в `Resources/Perks` игры. Монстры: `python monster_art.py`, сохраняет в `Resources/Enemies`. Портреты наёмников: `python portrait_art.py`, сохраняет в `Resources/Portraits`. Иконки кнопок «Обновить» и «всё на склад»: `python button_art.py`, сохраняет в `Resources/Icons/Roguelike`. Новые спрайты затем скопировать из `sprites` в `Art/UI`.

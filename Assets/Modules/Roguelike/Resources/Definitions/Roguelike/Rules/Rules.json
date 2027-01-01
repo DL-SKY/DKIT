@@ -10,7 +10,7 @@
   "PerkChoiceCount": 3,
   "CharacterSlots": 3,
   "CandidateCount": 3,
-  "StashSize": 30,
+  "StashSize": 60,
   "PropertySets": [
     {
       "Weight": 50,

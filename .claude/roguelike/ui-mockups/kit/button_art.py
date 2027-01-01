@@ -50,7 +50,20 @@ def refresh(inner=5.6, outer=8.6, start=190, end=300, length=7, width=5):
     return draw(lambda x, y: is_arrow(x, y) or is_arrow(-x, -y))
 
 
-ALL = {'Refresh': refresh}
+def to_stash():
+    """Three arrows that point down: the backpack goes to the common inventory."""
+    def is_arrow(x, y):
+        for cy in (-7.2, 0.0, 7.2):
+            if abs(x) <= 6.2 and abs(y - cy + 1.4) <= 1.3:
+                return True
+            if y >= cy - 1.6 and y <= cy + 3.4 and abs(x) <= (cy + 3.4 - y) * 1.7:
+                return True
+        return False
+
+    return draw(is_arrow)
+
+
+ALL = {'Refresh': refresh, 'ToStash': to_stash}
 
 
 if __name__ == '__main__':

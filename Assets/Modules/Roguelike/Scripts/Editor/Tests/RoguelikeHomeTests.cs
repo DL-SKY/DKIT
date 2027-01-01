@@ -395,7 +395,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         public void RestOfAStackStaysSelected()
         {
             RoguelikeCharacterState warrior = AddWarrior();
-            FillStash(29);
+            FillStash(_definitions.Rules.StashSize - 1);
             Profile.Stash.Items.Add(Create("HealingPotion", 4));
             RoguelikeItemState potions = Create("HealingPotion", 3);
             warrior.Items.Add(potions);
@@ -411,7 +411,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         public void StacksJoinAndTheRestStaysWhereItWas()
         {
             RoguelikeCharacterState warrior = AddWarrior();
-            FillStash(29);
+            FillStash(_definitions.Rules.StashSize - 1);
             Profile.Stash.Items.Add(Create("HealingPotion", 4));
             RoguelikeItemState potions = Create("HealingPotion", 3);
             warrior.Items.Add(potions);
@@ -420,6 +420,79 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.AreEqual(5, Profile.Stash.Items.Last().Count);
             Assert.AreEqual(2, warrior.FindItem(potions.Uid).Count);
             Assert.IsFalse(_stashLogic.CanStore(Profile, "HealingPotion"));
+        }
+
+        [Test]
+        public void UnequippedThingsGoToTheStashAndWornOnesStay()
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            string sword = warrior.Equipment["RightHand"];
+            RoguelikeItemState dagger = Create("Dagger");
+            RoguelikeItemState potions = Create("HealingPotion", 2);
+            warrior.Items.Add(dagger);
+            warrior.Items.Add(potions);
+            RoguelikeOutfitViewModel outfit = OpenOutfit(warrior);
+            Assert.IsTrue(outfit.CanStoreUnequipped);
+
+            outfit.StoreUnequipped();
+
+            Assert.AreEqual(sword, warrior.Equipment["RightHand"]);
+            Assert.IsNotNull(warrior.FindItem(sword));
+            Assert.IsNull(warrior.FindItem(dagger.Uid));
+            Assert.IsNull(warrior.FindItem(potions.Uid));
+            CollectionAssert.AreEquivalent(new[] { dagger.Uid, potions.Uid }, Profile.Stash.Items.Select(item => item.Uid));
+            Assert.IsFalse(outfit.CanStoreUnequipped);
+        }
+
+        [Test]
+        public void UnequippedThingsFillTheStashInOrder()
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            FillStash(_definitions.Rules.StashSize - 1);
+            RoguelikeItemState first = Create("Dagger");
+            RoguelikeItemState second = Create("LongSword");
+            warrior.Items.Add(first);
+            warrior.Items.Add(second);
+            RoguelikeOutfitViewModel outfit = OpenOutfit(warrior);
+
+            outfit.StoreUnequipped();
+
+            Assert.IsNull(warrior.FindItem(first.Uid));
+            Assert.AreEqual(second.Uid, warrior.FindItem(second.Uid).Uid);
+            Assert.AreEqual(first.Uid, Profile.Stash.Items.Last().Uid);
+            Assert.AreEqual(_definitions.Rules.StashSize, Profile.Stash.Items.Count);
+            Assert.IsFalse(outfit.CanStoreUnequipped);
+        }
+
+        [Test]
+        public void DumpingTheBackpackKeepsAStashThingSelected()
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            FillStash(1);
+            warrior.Items.Add(Create("Dagger"));
+            RoguelikeOutfitViewModel outfit = OpenOutfit(warrior);
+            string stored = Profile.Stash.Items[0].Uid;
+            outfit.Select(stored);
+
+            outfit.StoreUnequipped();
+
+            Assert.AreEqual(stored, outfit.SelectedUid);
+            Assert.AreEqual(2, Profile.Stash.Items.Count);
+        }
+
+        [Test]
+        public void DumpingTheBackpackDropsTheSelectionOfAMovedThing()
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            RoguelikeItemState dagger = Create("Dagger");
+            warrior.Items.Add(dagger);
+            RoguelikeOutfitViewModel outfit = OpenOutfit(warrior);
+            outfit.Select(dagger.Uid);
+
+            outfit.StoreUnequipped();
+
+            Assert.IsNull(outfit.SelectedUid);
+            Assert.AreEqual(dagger.Uid, Profile.Stash.Items.Single().Uid);
         }
 
         [Test]
@@ -440,13 +513,13 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         {
             RoguelikeCharacterState warrior = AddWarrior();
             int count = warrior.Items.Count;
-            FillStash(30 - count + 1);
+            FillStash(_definitions.Rules.StashSize - count + 1);
             Assert.IsFalse(_hiring.CanDismiss(warrior.Id));
 
             Assert.IsTrue(_stateManager.DeleteStashItem(Profile.Stash.Items[0].Uid));
             Assert.IsTrue(_hiring.TryDismiss(warrior.Id));
             Assert.IsEmpty(Profile.Characters);
-            Assert.AreEqual(30, Profile.Stash.Items.Count);
+            Assert.AreEqual(_definitions.Rules.StashSize, Profile.Stash.Items.Count);
         }
 
         [Test]

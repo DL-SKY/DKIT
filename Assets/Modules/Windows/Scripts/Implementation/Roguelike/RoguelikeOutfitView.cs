@@ -18,6 +18,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private TMP_Text _titleText;
         [SerializeField] private TMP_Text _heroText;
         [SerializeField] private TMP_Text _stashTitle;
+        [Tooltip("Moves every unequipped thing of the backpack to the common inventory.")]
+        [SerializeField] private Button _storeAllButton;
         [SerializeField] private RoguelikeItemGridView _worn;
         [SerializeField] private RoguelikeItemGridView _items;
         [SerializeField] private RoguelikeItemGridView _stash;
@@ -44,6 +46,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _worn.Clicked += _viewModel.Select;
             _items.Clicked += _viewModel.Select;
             _stash.Clicked += _viewModel.Select;
+            _storeAllButton.onClick.AddListener(_viewModel.StoreUnequipped);
             _actionButton.onClick.AddListener(_viewModel.Act);
             _moveButton.onClick.AddListener(_viewModel.Move);
             _applyButton.onClick.AddListener(_viewModel.OpenTargets);
@@ -56,6 +59,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _worn.Clicked -= _viewModel.Select;
             _items.Clicked -= _viewModel.Select;
             _stash.Clicked -= _viewModel.Select;
+            _storeAllButton.onClick.RemoveListener(_viewModel.StoreUnequipped);
             _actionButton.onClick.RemoveListener(_viewModel.Act);
             _moveButton.onClick.RemoveListener(_viewModel.Move);
             _applyButton.onClick.RemoveListener(_viewModel.OpenTargets);
@@ -67,6 +71,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _titleText.text = _viewModel.Title;
             _heroText.text = _viewModel.HeroText;
             _stashTitle.text = _viewModel.StashTitle;
+            _storeAllButton.interactable = _viewModel.CanStoreUnequipped;
             _worn.Show(_viewModel.Worn, _viewModel.Worn.Count, _viewModel.SelectedUid);
             _items.Show(_viewModel.Items, _viewModel.Size, _viewModel.SelectedUid);
             _stash.Show(_viewModel.Stash, _viewModel.StashSize, _viewModel.SelectedUid);
