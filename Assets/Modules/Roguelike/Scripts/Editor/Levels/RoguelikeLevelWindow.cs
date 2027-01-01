@@ -550,7 +550,9 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
                 MaxRoomCopies = NEW_LEVEL_ROOM_COPIES,
                 CorridorRoomChance = NEW_LEVEL_CORRIDOR_ROOM_CHANCE,
                 Rooms = _definitions.Rooms.Values
-                    .Where(room => room.Type != RoguelikeRoomType.Treasure && room.Type != RoguelikeRoomType.Trader)
+                    .Where(room => room.Type != RoguelikeRoomType.Treasure
+                        && room.Type != RoguelikeRoomType.Trader
+                        && room.Type != RoguelikeRoomType.Quest)
                     .Select(room => room.Id)
                     .OrderBy(id => id, StringComparer.Ordinal)
                     .ToList(),

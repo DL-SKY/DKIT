@@ -17,6 +17,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         public const string ITEMS_PATH = "Definitions/Roguelike/Items";
         public const string ENEMIES_PATH = "Definitions/Roguelike/Enemies";
         public const string RAIDS_PATH = "Definitions/Roguelike/Raids";
+        public const string QUESTS_PATH = "Definitions/Roguelike/Quests";
+        public const string QUEST_REWARDS_PATH = "Definitions/Roguelike/QuestRewards";
         public const string SKILLS_PATH = "Definitions/Roguelike/Skills";
         public const string STATUSES_PATH = "Definitions/Roguelike/Statuses";
         public const string PERKS_PATH = "Definitions/Roguelike/Perks";

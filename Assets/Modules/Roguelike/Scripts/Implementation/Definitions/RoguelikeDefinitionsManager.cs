@@ -25,6 +25,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         public IReadOnlyDictionary<string, RoguelikeItemDef> Items { get; private set; } = new Dictionary<string, RoguelikeItemDef>();
         public IReadOnlyDictionary<string, RoguelikeEnemyDef> Enemies { get; private set; } = new Dictionary<string, RoguelikeEnemyDef>();
         public IReadOnlyDictionary<string, RoguelikeRaidDef> Raids { get; private set; } = new Dictionary<string, RoguelikeRaidDef>();
+        public IReadOnlyDictionary<string, RoguelikeQuestDef> Quests { get; private set; } = new Dictionary<string, RoguelikeQuestDef>();
+        public IReadOnlyDictionary<string, RoguelikeQuestRewardDef> QuestRewards { get; private set; } = new Dictionary<string, RoguelikeQuestRewardDef>();
         public IReadOnlyDictionary<string, RoguelikeSkillDef> Skills { get; private set; } = new Dictionary<string, RoguelikeSkillDef>();
         public IReadOnlyDictionary<string, RoguelikeStatusDef> Statuses { get; private set; } = new Dictionary<string, RoguelikeStatusDef>();
 
@@ -50,6 +52,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
             Items = RoguelikeDefinitionLoader.Load<RoguelikeItemDef>(RoguelikeDefinitionLoader.ITEMS_PATH, _loadIssues);
             Enemies = RoguelikeDefinitionLoader.Load<RoguelikeEnemyDef>(RoguelikeDefinitionLoader.ENEMIES_PATH, _loadIssues);
             Raids = RoguelikeDefinitionLoader.Load<RoguelikeRaidDef>(RoguelikeDefinitionLoader.RAIDS_PATH, _loadIssues);
+            Quests = RoguelikeDefinitionLoader.Load<RoguelikeQuestDef>(RoguelikeDefinitionLoader.QUESTS_PATH, _loadIssues);
+            QuestRewards = RoguelikeDefinitionLoader.Load<RoguelikeQuestRewardDef>(RoguelikeDefinitionLoader.QUEST_REWARDS_PATH, _loadIssues);
             Skills = RoguelikeDefinitionLoader.Load<RoguelikeSkillDef>(RoguelikeDefinitionLoader.SKILLS_PATH, _loadIssues);
             Statuses = RoguelikeDefinitionLoader.Load<RoguelikeStatusDef>(RoguelikeDefinitionLoader.STATUSES_PATH, _loadIssues);
             Perks = RoguelikeDefinitionLoader.Load<RoguelikePerkDef>(RoguelikeDefinitionLoader.PERKS_PATH, _loadIssues);

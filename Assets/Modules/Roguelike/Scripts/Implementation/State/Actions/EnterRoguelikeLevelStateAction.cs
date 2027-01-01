@@ -49,6 +49,9 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
             raid.FloorItems = _next.FloorItems;
             raid.Chests = _next.Chests;
             raid.RandomState = _next.RandomState;
+            raid.HasQuestTarget = _next.HasQuestTarget;
+            raid.QuestTargetCell = _next.QuestTargetCell;
+            raid.HasRewardChest = false;
             raid.Hero.Cell = _next.Hero.Cell;
             raid.Hero.Facing = _next.Hero.Facing;
             raid.TurnCount++;

@@ -15,5 +15,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Ids of <see cref="RoguelikeLevelDef"/>, one for every depth. The descent of the last one ends the raid.</summary>
         [JsonProperty(Required = Required.Always)]
         public List<string> Levels;
+
+        /// <summary>Id of a <see cref="RoguelikeQuestDef"/>. Null for a raid without a goal, such as the test raid.</summary>
+        public string QuestId;
     }
 }

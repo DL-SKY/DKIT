@@ -93,6 +93,12 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             return ApplyAndTrySave(new SetRoguelikeLanguageStateAction(language), true);
         }
 
+        /// <summary>Saved at once: a restart must not open the briefing again.</summary>
+        public bool ShowQuestBriefing()
+        {
+            return ApplyAndTrySave(new ShowRoguelikeQuestBriefingStateAction(), true);
+        }
+
         public bool AddCharacter(RoguelikeCharacterState character)
         {
             return ApplyAndTrySave(new AddRoguelikeCharacterStateAction(character), true);
@@ -239,9 +245,9 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             return ApplyAndTrySave(new EnterRoguelikeLevelStateAction(next, stats, choice), true);
         }
 
-        public bool FinishRaid(RoguelikeRaidChoice choice)
+        public bool FinishRaid(RoguelikeRaidChoice choice, RoguelikeDefinitionsManager definitions)
         {
-            return ApplyAndTrySave(new FinishRoguelikeRaidStateAction(choice), true);
+            return ApplyAndTrySave(new FinishRoguelikeRaidStateAction(choice, definitions), true);
         }
 
         public bool DropRaid()

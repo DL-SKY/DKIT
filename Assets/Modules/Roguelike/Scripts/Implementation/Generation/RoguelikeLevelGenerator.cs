@@ -35,6 +35,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
         {
             RoguelikeRandom random = new RoguelikeRandom(request.Seed);
             List<RoguelikeRoomDef> rooms = GetAllowedRooms(request);
+            if (!request.IsQuestRequired && rooms.Exists(room => room.Type == RoguelikeRoomType.Quest))
+                request = request.WithQuestRequired(true);
 
             bool canHaveLoop = request.RoomCount - request.FinalRoomCount >= MIN_ROOM_COUNT_FOR_LOOP;
 
@@ -99,6 +101,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
                     return null;
             }
 
+            if (request.IsQuestRequired && !draft.Rooms.Any(room => room.Type == RoguelikeRoomType.Quest))
+                return null;
+
             while (draft.MainRoomCount < request.RoomCount)
             {
                 if (!TryAddFinal(draft, rooms, request, random))
@@ -107,8 +112,35 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
 
             AddLoops(draft, random);
 
-            RoguelikeLevel level = draft.ToLevel();
+            RoguelikeLevel level = KeepOneQuestCell(draft.ToLevel(), random);
             return _checker.Check(level, request).Count == 0 ? level : null;
+        }
+
+        private static bool NeedsQuestRoom(RoguelikeLevelDraft draft, RoguelikeLevelRequest request)
+        {
+            return request.IsQuestRequired && !draft.Rooms.Any(room => room.Type == RoguelikeRoomType.Quest);
+        }
+
+        /// <summary>A quest room may mark several goals. One stays, the others become floor.</summary>
+        private static RoguelikeLevel KeepOneQuestCell(RoguelikeLevel level, RoguelikeRandom random)
+        {
+            List<Vector2Int> cells = level.FindCells(RoguelikeRoomSymbols.QUEST);
+            if (cells.Count <= 1)
+                return level;
+
+            Vector2Int keep = cells[random.Next(cells.Count)];
+            List<string> rows = level.Rows.ToList();
+            foreach (Vector2Int cell in cells)
+            {
+                if (cell == keep)
+                    continue;
+
+                char[] symbols = rows[cell.y].ToCharArray();
+                symbols[cell.x] = RoguelikeRoomSymbols.FLOOR;
+                rows[cell.y] = new string(symbols);
+            }
+
+            return new RoguelikeLevel(rows, level.Rooms, level.Connections);
         }
 
         private static bool TryPlaceStart(RoguelikeLevelDraft draft, List<RoguelikeRoomDef> rooms, RoguelikeRandom random)
@@ -127,7 +159,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
             RoguelikeLevelRequest request,
             RoguelikeRandom random)
         {
-            foreach (RoguelikeRoomDef room in OrderByWeight(rooms.Where(room => IsAllowed(draft, room, request)), random))
+            IEnumerable<RoguelikeRoomDef> choices = rooms.Where(room => IsAllowed(draft, room, request));
+            // The last middle place is kept for the quest room when the level requires one.
+            if (NeedsQuestRoom(draft, request)
+                && draft.MainRoomCount == request.RoomCount - request.FinalRoomCount - 1)
+                choices = choices.Where(room => room.Type == RoguelikeRoomType.Quest);
+
+            foreach (RoguelikeRoomDef room in OrderByWeight(choices, random))
             {
                 if (TryAttach(draft, room, draft.FreePassages, PLACEMENT_TRIES_PER_ROOM, rooms, request, random))
                     return true;
@@ -146,6 +184,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
                 case RoguelikeRoomType.Trader:
                     return request.AreSpecialRoomsAllowed
                         && draft.Rooms.Count(placed => placed.Type == room.Type) < MAX_SPECIAL_ROOMS_OF_TYPE;
+                case RoguelikeRoomType.Quest:
+                    return request.IsQuestRequired
+                        && draft.Rooms.Count(placed => placed.Type == RoguelikeRoomType.Quest) < MAX_SPECIAL_ROOMS_OF_TYPE;
                 default:
                     return false;
             }

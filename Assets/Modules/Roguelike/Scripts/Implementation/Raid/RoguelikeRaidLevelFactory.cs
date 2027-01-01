@@ -17,17 +17,20 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         private readonly RoguelikeLevelGenerator _generator;
         private readonly RoguelikeEnemyFactory _enemyFactory;
         private readonly RoguelikeLootFactory _lootFactory;
+        private readonly RoguelikeQuestLogic _questLogic;
 
         public RoguelikeRaidLevelFactory(
             RoguelikeDefinitionsManager definitions,
             RoguelikeLevelGenerator generator,
             RoguelikeEnemyFactory enemyFactory,
-            RoguelikeLootFactory lootFactory)
+            RoguelikeLootFactory lootFactory,
+            RoguelikeQuestLogic questLogic)
         {
             _definitions = definitions;
             _generator = generator;
             _enemyFactory = enemyFactory;
             _lootFactory = lootFactory;
+            _questLogic = questLogic;
         }
 
         /// <summary>See <see cref="RoguelikeRulesDef.SightRange"/>.</summary>
@@ -82,6 +85,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 Enemies = _enemyFactory.Create(level, levelId, random),
             };
             _lootFactory.Place(result, level, luck, random);
+            _questLogic.PlaceTarget(result, level, random);
             RoguelikeExploration.Explore(result, new RoguelikeLevelMap(level), _definitions.Rules.SightRange);
             result.RandomState = random.State;
             return result;

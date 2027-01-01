@@ -15,6 +15,8 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
     {
         private const string CLOSED_CHEST_PATH = "Effects/Roguelike/ChestClosed";
         private const string OPEN_CHEST_PATH = "Effects/Roguelike/ChestOpen";
+        private const string CLOSED_REWARD_CHEST_PATH = "Effects/Roguelike/RewardChestClosed";
+        private const string OPEN_REWARD_CHEST_PATH = "Effects/Roguelike/RewardChestOpen";
 
         // Smaller than enemies: a sword on the floor is not as big as a wolf.
         private const float ITEM_PIXELS_PER_UNIT = 48f;
@@ -34,6 +36,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
 
         private readonly Dictionary<Vector2Int, Thing> _items = new Dictionary<Vector2Int, Thing>();
         private readonly Dictionary<Vector2Int, RoguelikeFigureView> _chests = new Dictionary<Vector2Int, RoguelikeFigureView>();
+        private readonly HashSet<Vector2Int> _rewardChests = new HashSet<Vector2Int>();
         private readonly List<Flight> _flights = new List<Flight>();
         private RoguelikeDefinitionsManager _definitions;
         private Transform _camera;
@@ -71,7 +74,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             }
 
             foreach (RoguelikeChestState chest in raid.Chests)
-                ShowChest(chest.Cell.ToVector(), chest.IsOpen);
+                ShowChest(chest);
         }
 
         /// <summary>The state already has the end of the turn, so the event itself says what to show.</summary>
@@ -93,7 +96,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                     Drop(_items[turnEvent.Cell].Figure);
                     break;
                 case RoguelikeTurnEventKind.ChestOpened:
-                    ShowChest(turnEvent.Cell, true);
+                    ShowChest(turnEvent.Cell, true, IsRewardChest(turnEvent.Cell));
                     break;
             }
         }
@@ -201,13 +204,29 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             _items.Remove(cell);
         }
 
-        private void ShowChest(Vector2Int cell, bool isOpen)
+        private void ShowChest(RoguelikeChestState chest)
         {
-            string path = isOpen ? OPEN_CHEST_PATH : CLOSED_CHEST_PATH;
+            Vector2Int cell = chest.Cell.ToVector();
+            if (chest.IsReward)
+                _rewardChests.Add(cell);
+
+            ShowChest(cell, chest.IsOpen, chest.IsReward);
+        }
+
+        private void ShowChest(Vector2Int cell, bool isOpen, bool isReward)
+        {
+            string path = isReward
+                ? (isOpen ? OPEN_REWARD_CHEST_PATH : CLOSED_REWARD_CHEST_PATH)
+                : (isOpen ? OPEN_CHEST_PATH : CLOSED_CHEST_PATH);
             if (_chests.TryGetValue(cell, out RoguelikeFigureView chest))
                 chest.Show(LoadTexture(path));
             else
-                _chests.Add(cell, CreateFigure("Chest", path, cell, CHEST_PIXELS_PER_UNIT));
+                _chests.Add(cell, CreateFigure(isReward ? "RewardChest" : "Chest", path, cell, CHEST_PIXELS_PER_UNIT));
+        }
+
+        private bool IsRewardChest(Vector2Int cell)
+        {
+            return _rewardChests.Contains(cell);
         }
 
         private RoguelikeFigureView CreateFigure(string figureName, string path, Vector2Int cell, float pixelsPerUnit)

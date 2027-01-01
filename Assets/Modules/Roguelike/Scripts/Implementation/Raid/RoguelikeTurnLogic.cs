@@ -25,6 +25,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         private readonly RoguelikeEquipmentRules _equipmentRules;
         private readonly RoguelikeRewardLogic _rewardLogic;
         private readonly RoguelikeLevelMapCache _maps;
+        private readonly RoguelikeQuestLogic _questLogic;
 
         public RoguelikeTurnLogic(
             RoguelikeDefinitionsManager definitions,
@@ -35,7 +36,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             RoguelikeHeroItemLogic itemLogic,
             RoguelikeEquipmentRules equipmentRules,
             RoguelikeRewardLogic rewardLogic,
-            RoguelikeLevelMapCache maps)
+            RoguelikeLevelMapCache maps,
+            RoguelikeQuestLogic questLogic)
         {
             _definitions = definitions;
             _calculator = calculator;
@@ -46,6 +48,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             _equipmentRules = equipmentRules;
             _rewardLogic = rewardLogic;
             _maps = maps;
+            _questLogic = questLogic;
         }
 
         /// <summary>
@@ -211,6 +214,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             RoguelikeRewardLogic.AddExperience(context.Character, experience);
             context.Events.Add(new RoguelikeTurnEvent(RoguelikeTurnEventKind.EnemyDied, enemy.Id, experience));
             _itemLogic.DropLoot(context, enemy);
+            _questLogic.TryCompleteKill(context.Raid, enemy);
         }
 
         /// <summary>Enemies the hero can see by turning around.</summary>

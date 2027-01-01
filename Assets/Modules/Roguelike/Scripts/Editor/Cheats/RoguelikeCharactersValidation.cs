@@ -255,7 +255,8 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                 issues.Add(prefix + "StackSize must be at least 1, and exactly 1 for an item that is worn.");
 
             if (item.Type == RoguelikeItemType.Ammo || item.Type == RoguelikeItemType.Gold
-                || item.Type == RoguelikeItemType.Potion || item.Type == RoguelikeItemType.Scroll)
+                || item.Type == RoguelikeItemType.Potion || item.Type == RoguelikeItemType.Scroll
+                || item.Type == RoguelikeItemType.Artifact)
             {
                 if (item.SlotTypes.Count > 0 || item.SlotCount != 0)
                     issues.Add(prefix + "it is not worn, SlotTypes must be empty and SlotCount zero.");

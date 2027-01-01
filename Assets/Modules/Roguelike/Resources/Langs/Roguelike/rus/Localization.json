@@ -624,6 +624,14 @@
     "character_name.issara": "Иссара",
     "character_name.kaidra": "Кайдра",
     "character_name.rhea": "Рхея",
-    "character_name.sifrra": "Сифрра"
+    "character_name.sifrra": "Сифрра",
+    "raid.menu_quest": "Задание",
+    "raid.quest_title": "Задание вылазки",
+    "raid.quest_find": "Найти: {0}.",
+    "raid.quest_kill": "Убить: {0}.",
+    "raid.quest_reward": "Награда:",
+    "raid.quest_done": "Задание выполнено.",
+    "item.quest_relic.name": "Древний артефакт",
+    "enemy.quest_boss.name": "Хозяин глубин"
   }
 }

@@ -561,7 +561,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
 
             public void FinishBroken()
             {
-                Assert.IsTrue(_stateManager.FinishRaid(null));
+                Assert.IsTrue(_stateManager.FinishRaid(null, _definitions));
             }
 
             public void StartRaid(string characterId, int seed)
@@ -572,7 +572,11 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             public bool TryStartRaid(string characterId, int seed)
             {
                 RoguelikeRaidStarter starter = new RoguelikeRaidStarter(
-                    _stateManager, Calculator, new RoguelikeEnemyFactory(_definitions), RoguelikeTestLevels.CreateLevelFactory(_definitions));
+                    _stateManager,
+                    Calculator,
+                    new RoguelikeEnemyFactory(_definitions),
+                    RoguelikeTestLevels.CreateLevelFactory(_definitions),
+                    new RoguelikeQuestLogic(_definitions, new RoguelikeLevelMapCache()));
                 return starter.TryStart(characterId, RoguelikeRaidDef.DEFAULT_ID, seed);
             }
 

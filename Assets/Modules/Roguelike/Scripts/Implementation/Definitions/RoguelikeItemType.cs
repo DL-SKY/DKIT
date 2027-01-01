@@ -22,5 +22,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         Helmet = 8,
         Boots = 9,
         Ring = 10,
+
+        /// <summary>Goal of a raid quest. It goes to the backpack and is not used.</summary>
+        Artifact = 11,
     }
 }

@@ -20,15 +20,36 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             _localization = localization;
         }
 
+        /// <summary>Stats of the enemy definition, without mood, live health or the chance to hit.</summary>
+        public string DescribeDefinition(RoguelikeEnemyDef definition)
+        {
+            return Describe(
+                new RoguelikeEnemyState
+                {
+                    EnemyId = definition.Id,
+                    Health = definition.MaxHealth,
+                },
+                null,
+                false,
+                false,
+                false);
+        }
+
         /// <param name="hitPercent">Null when no weapon and no skill with one target reaches the enemy.</param>
         /// <param name="isHitUnsure">See <see cref="RoguelikeTarget.IsHitUnsure"/>.</param>
         public string Describe(RoguelikeEnemyState enemy, int? hitPercent, bool isHitUnsure = false)
+        {
+            return Describe(enemy, hitPercent, isHitUnsure, true, true);
+        }
+
+        private string Describe(RoguelikeEnemyState enemy, int? hitPercent, bool isHitUnsure, bool showReach, bool showMood)
         {
             RoguelikeEnemyDef definition = _definitions.Enemies[enemy.EnemyId];
             List<string> lines = new List<string>
             {
                 _localization.Get(RoguelikeTextKeys.ENEMY_LEVEL, definition.Level),
-                _localization.Get(RoguelikeTextKeys.ENEMY_HEALTH, enemy.Health, definition.MaxHealth, definition.ArmorClass) + " " + GetMood(enemy.Mood),
+                _localization.Get(RoguelikeTextKeys.ENEMY_HEALTH, enemy.Health, definition.MaxHealth, definition.ArmorClass)
+                    + (showMood ? " " + GetMood(enemy.Mood) : string.Empty),
                 definition.AttackRange > 1
                     ? _localization.Get(RoguelikeTextKeys.ENEMY_DAMAGE_RANGE, definition.Damage, definition.AttackRange)
                     : _localization.Get(RoguelikeTextKeys.ENEMY_DAMAGE, definition.Damage),
@@ -54,9 +75,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             if (definition.ExtraActionEvery > 0)
                 lines.Add(_localization.Get(RoguelikeTextKeys.ENEMY_DOUBLE_ACTION));
 
-            lines.Add("\n" + (hitPercent.HasValue
-                ? _localization.Get(isHitUnsure ? RoguelikeTextKeys.ENEMY_HIT_CHANCE_UNSURE : RoguelikeTextKeys.ENEMY_HIT_CHANCE, hitPercent)
-                : _localization.Get(RoguelikeTextKeys.ENEMY_OUT_OF_REACH)));
+            if (showReach)
+            {
+                lines.Add("\n" + (hitPercent.HasValue
+                    ? _localization.Get(isHitUnsure ? RoguelikeTextKeys.ENEMY_HIT_CHANCE_UNSURE : RoguelikeTextKeys.ENEMY_HIT_CHANCE, hitPercent)
+                    : _localization.Get(RoguelikeTextKeys.ENEMY_OUT_OF_REACH)));
+            }
+
             return string.Join("\n", lines);
         }
 

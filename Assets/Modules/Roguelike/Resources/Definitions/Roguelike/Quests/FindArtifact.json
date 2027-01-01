@@ -1,0 +1,5 @@
+{
+  "Kind": "FindItem",
+  "TargetId": "QuestRelic",
+  "RewardId": "RaidQuestReward"
+}

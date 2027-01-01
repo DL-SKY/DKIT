@@ -322,6 +322,19 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             SendOnChange();
         }
 
+        /// <summary>True when this raid has a goal to show.</summary>
+        public bool HasQuest => !string.IsNullOrEmpty(_stateManager.State?.Raid?.QuestId);
+
+        /// <summary>Opens the briefing from the raid menu.</summary>
+        public void OpenQuest()
+        {
+            if (!HasQuest)
+                return;
+
+            CloseMenu();
+            ShowQuestBriefing();
+        }
+
         public void CloseMenu()
         {
             // The loader of the main menu is already on its way.
@@ -361,6 +374,11 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 RoguelikeChestViewModel chest = _viewModelFactory.Create<RoguelikeChestViewModel>();
                 chest.Init(_presenter.ChestItems);
                 OpenWindow<RoguelikeChestView, RoguelikeChestViewModel>(RoguelikeChestView.Path, chest);
+            }
+            else if (ShouldShowQuestBriefing())
+            {
+                _stateManager.ShowQuestBriefing();
+                ShowQuestBriefing();
             }
             else if (_canChooseReward)
             {
@@ -699,6 +717,26 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private void AddMessage(string text)
         {
             Message = Message.Length == 0 ? text : Message + " " + text;
+        }
+
+        private bool ShouldShowQuestBriefing()
+        {
+            RoguelikeRaidState raid = _stateManager.State?.Raid;
+            return _viewModelFactory != null
+                && raid != null
+                && raid.Depth == 1
+                && !string.IsNullOrEmpty(raid.QuestId)
+                && !raid.IsQuestBriefingShown;
+        }
+
+        private void ShowQuestBriefing()
+        {
+            if (_viewModelFactory == null || !CanOpenWindow() || !HasQuest)
+                return;
+
+            RoguelikeQuestBriefingViewModel model = _viewModelFactory.Create<RoguelikeQuestBriefingViewModel>();
+            model.Init();
+            OpenWindow<RoguelikeQuestBriefingView, RoguelikeQuestBriefingViewModel>(RoguelikeQuestBriefingView.Path, model);
         }
     }
 }

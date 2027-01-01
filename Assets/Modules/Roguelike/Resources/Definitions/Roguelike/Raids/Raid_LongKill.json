@@ -1,0 +1,10 @@
+{
+  "QuestId": "KillBoss",
+  "Levels": [
+    "Level_01",
+    "Level_02",
+    "Level_03",
+    "Level_04",
+    "Level_LongQuest"
+  ]
+}

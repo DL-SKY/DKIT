@@ -24,6 +24,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         private readonly RoguelikeLevelMapCache _maps;
         private readonly RoguelikeStatusLogic _statusLogic;
         private readonly RoguelikeRewardLogic _rewardLogic;
+        private readonly RoguelikeQuestLogic _questLogic;
 
         public RoguelikeHeroItemLogic(
             RoguelikeDefinitionsManager definitions,
@@ -33,7 +34,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             RoguelikeLootFactory lootFactory,
             RoguelikeLevelMapCache maps,
             RoguelikeStatusLogic statusLogic,
-            RoguelikeRewardLogic rewardLogic)
+            RoguelikeRewardLogic rewardLogic,
+            RoguelikeQuestLogic questLogic)
         {
             _definitions = definitions;
             _calculator = calculator;
@@ -43,6 +45,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             _maps = maps;
             _statusLogic = statusLogic;
             _rewardLogic = rewardLogic;
+            _questLogic = questLogic;
         }
 
         /// <summary>Null for an item without a definition.</summary>
@@ -176,6 +179,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
             character.Items.Remove(item);
             TakeUnderFeet(raid, character);
+            _questLogic.TryCompleteFind(raid, character);
             return true;
         }
 
@@ -191,6 +195,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 int count = TakeUnderFeet(context.Raid, context.Character);
                 if (count > 0)
                     AddEvent(context, RoguelikeTurnEventKind.ItemTaken, context.HeroCell, floorItem.Item.ItemId, count, hasUnknown);
+
+                _questLogic.TryCompleteFind(context.Raid, context.Character);
 
                 if (hasMoved && context.Raid.FloorItems.Contains(floorItem))
                     AddEvent(context, RoguelikeTurnEventKind.ItemLeft, context.HeroCell, floorItem.Item.ItemId, floorItem.Item.Count, hasUnknown);
@@ -249,7 +255,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             if (!chest.IsOpen)
             {
                 chest.IsOpen = true;
-                chest.Items = _lootFactory.RollChest(context.Raid, context.Stats.Stats.Luck, context.Random);
+                chest.Items = chest.IsReward
+                    ? CopyReward(context.Raid.QuestReward)
+                    : _lootFactory.RollChest(context.Raid, context.Stats.Stats.Luck, context.Random);
             }
 
             AddEvent(context, RoguelikeTurnEventKind.ChestOpened, context.HeroCell, null, 0);
@@ -268,6 +276,21 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             }
 
             chest.Items = left;
+            return result;
+        }
+
+        private static List<RoguelikeItemState> CopyReward(List<RoguelikeItemState> reward)
+        {
+            List<RoguelikeItemState> result = new List<RoguelikeItemState>();
+            if (reward == null)
+                return result;
+
+            foreach (RoguelikeItemState item in reward)
+            {
+                if (item != null)
+                    result.Add(item.Copy(RoguelikeItemState.CreateUid(), item.Count));
+            }
+
             return result;
         }
 

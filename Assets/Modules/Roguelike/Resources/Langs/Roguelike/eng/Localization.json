@@ -624,6 +624,14 @@
     "character_name.issara": "Issara",
     "character_name.kaidra": "Kaidra",
     "character_name.rhea": "Rhea",
-    "character_name.sifrra": "Sifrra"
+    "character_name.sifrra": "Sifrra",
+    "raid.menu_quest": "Quest",
+    "raid.quest_title": "Raid quest",
+    "raid.quest_find": "Find: {0}.",
+    "raid.quest_kill": "Kill: {0}.",
+    "raid.quest_reward": "Reward:",
+    "raid.quest_done": "The quest is done.",
+    "item.quest_relic.name": "Ancient Relic",
+    "enemy.quest_boss.name": "Depth Lord"
   }
 }

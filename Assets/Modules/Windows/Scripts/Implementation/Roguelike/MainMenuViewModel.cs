@@ -212,7 +212,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             else if (_preparation.CanContinue())
             {
                 // The raid is broken by a mistake of the game, so the hero keeps everything.
-                _stateManager.FinishRaid(null);
+                _stateManager.FinishRaid(null, _definitions);
                 _hiring.TryPrepareCandidates();
             }
             else

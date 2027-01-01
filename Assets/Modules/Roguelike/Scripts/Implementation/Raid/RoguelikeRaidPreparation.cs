@@ -11,11 +11,14 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
     {
         private readonly RoguelikeStateManager _stateManager;
         private readonly RoguelikeRaidStarter _raidStarter;
+        private readonly RoguelikeQuestLogic _questLogic;
 
-        public RoguelikeRaidPreparation(RoguelikeStateManager stateManager, RoguelikeRaidStarter raidStarter)
+        public RoguelikeRaidPreparation(
+            RoguelikeStateManager stateManager, RoguelikeRaidStarter raidStarter, RoguelikeQuestLogic questLogic)
         {
             _stateManager = stateManager;
             _raidStarter = raidStarter;
+            _questLogic = questLogic;
         }
 
         /// <summary>There is a raid with a hero to go on with.</summary>
@@ -38,8 +41,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             if (isOldRaid)
                 UnityEngine.Debug.LogWarning("[Roguelike] The saved raid is older than characters and is replaced with a new one.");
 
+            int seed = Guid.NewGuid().GetHashCode();
+            string raidId = _questLogic.ChoosePlayableRaidId(new Modules.Roguelike.Scripts.Implementation.Generation.RoguelikeRandom(seed));
             return characterId != null
-                && _raidStarter.TryStart(characterId, RoguelikeRaidDef.DEFAULT_ID, Guid.NewGuid().GetHashCode(), isOldRaid);
+                && _raidStarter.TryStart(characterId, raidId, seed, isOldRaid);
         }
     }
 }

@@ -147,7 +147,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string RAID_MENU_TEXT = "raid.menu_text";
         public const string RAID_MENU_CONTINUE = "raid.menu_continue";
         public const string RAID_MENU_EXIT = "raid.menu_exit";
+        public const string RAID_MENU_QUEST = "raid.menu_quest";
         public const string RAID_MAP_HINT = "raid.map_hint";
+        public const string RAID_QUEST_TITLE = "raid.quest_title";
+        public const string RAID_QUEST_FIND = "raid.quest_find";
+        public const string RAID_QUEST_KILL = "raid.quest_kill";
+        public const string RAID_QUEST_REWARD = "raid.quest_reward";
+        public const string RAID_QUEST_DONE = "raid.quest_done";
 
         public const string END_LAST_LEVEL = "end.last_level";
         public const string END_HOME = "end.home";

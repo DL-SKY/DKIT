@@ -28,6 +28,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
         /// <summary>False for the fallback: a treasure or a trader must not take its only middle room.</summary>
         public bool AreSpecialRoomsAllowed { get; }
 
+        /// <summary>True when the level lists a Quest room: the generator must place exactly one.</summary>
+        public bool IsQuestRequired { get; }
+
         public RoguelikeLevelRequest(int seed, RoguelikeLevelDef level)
             : this(
                 seed,
@@ -37,7 +40,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
                 level.FinalRoomCount,
                 level.MaxRoomCopies,
                 level.CorridorRoomChance,
-                true)
+                true,
+                false)
         {
         }
 
@@ -49,7 +53,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
             int finalRoomCount,
             int maxRoomCopies,
             int corridorRoomChance,
-            bool areSpecialRoomsAllowed)
+            bool areSpecialRoomsAllowed,
+            bool isQuestRequired)
         {
             if (finalRoomCount < 1)
                 throw new ArgumentOutOfRangeException(nameof(finalRoomCount));
@@ -71,6 +76,14 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
             MaxRoomCopies = maxRoomCopies;
             CorridorRoomChance = corridorRoomChance;
             AreSpecialRoomsAllowed = areSpecialRoomsAllowed;
+            IsQuestRequired = isQuestRequired;
+        }
+
+        /// <summary>The same request, with the quest room marked as required or not.</summary>
+        public RoguelikeLevelRequest WithQuestRequired(bool isQuestRequired)
+        {
+            return new RoguelikeLevelRequest(
+                Seed, LevelId, RoomIds, RoomCount, FinalRoomCount, MaxRoomCopies, CorridorRoomChance, AreSpecialRoomsAllowed, isQuestRequired);
         }
 
         public static int GetMinRoomCount(int finalRoomCount)
@@ -84,7 +97,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
         public RoguelikeLevelRequest ToFallback()
         {
             return new RoguelikeLevelRequest(
-                Seed, LevelId, RoomIds, GetMinRoomCount(FALLBACK_FINAL_ROOM_COUNT), FALLBACK_FINAL_ROOM_COUNT, MaxRoomCopies, 0, false);
+                Seed,
+                LevelId,
+                RoomIds,
+                GetMinRoomCount(FALLBACK_FINAL_ROOM_COUNT),
+                FALLBACK_FINAL_ROOM_COUNT,
+                MaxRoomCopies,
+                0,
+                false,
+                IsQuestRequired);
         }
     }
 }

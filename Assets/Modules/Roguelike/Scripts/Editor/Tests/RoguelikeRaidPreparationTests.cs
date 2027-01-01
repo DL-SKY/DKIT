@@ -214,9 +214,10 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             _stateManager.InitWith(_saves);
             _stateManager.Load();
             RoguelikeCharacterCalculator calculator = new RoguelikeCharacterCalculator(_definitions);
+            RoguelikeQuestLogic questLogic = new RoguelikeQuestLogic(_definitions, new RoguelikeLevelMapCache());
             _starter = new RoguelikeRaidStarter(
-                _stateManager, calculator, new RoguelikeEnemyFactory(_definitions), RoguelikeTestLevels.CreateLevelFactory(_definitions));
-            _preparation = new RoguelikeRaidPreparation(_stateManager, _starter);
+                _stateManager, calculator, new RoguelikeEnemyFactory(_definitions), RoguelikeTestLevels.CreateLevelFactory(_definitions), questLogic);
+            _preparation = new RoguelikeRaidPreparation(_stateManager, _starter, questLogic);
         }
     }
 }

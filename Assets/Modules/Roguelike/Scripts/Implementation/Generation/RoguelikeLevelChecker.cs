@@ -25,6 +25,11 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
 
             CheckRoomCount(level, RoguelikeRoomType.Start, 1, issues);
             CheckRoomCount(level, RoguelikeRoomType.Final, request.FinalRoomCount, issues);
+            CheckRoomCount(level, RoguelikeRoomType.Quest, request.IsQuestRequired ? 1 : 0, issues);
+            int questCells = level.FindCells(RoguelikeRoomSymbols.QUEST).Count;
+            int expectedQuestCells = request.IsQuestRequired ? 1 : 0;
+            if (questCells != expectedQuestCells)
+                issues.Add("The level must have " + expectedQuestCells + " of '" + RoguelikeRoomSymbols.QUEST + "', found " + questCells + ".");
 
             for (int start = 0; start < level.Rooms.Count; start++)
             {

@@ -624,6 +624,8 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
                     cells[middle] = RoguelikeRoomSymbols.ENTRANCE;
                 else if (row == middleRow && type == RoguelikeRoomType.Final)
                     cells[middle] = RoguelikeRoomSymbols.DESCENT;
+                else if (row == middleRow && type == RoguelikeRoomType.Quest)
+                    cells[middle] = RoguelikeRoomSymbols.QUEST;
 
                 rows.Add(new string(cells));
             }

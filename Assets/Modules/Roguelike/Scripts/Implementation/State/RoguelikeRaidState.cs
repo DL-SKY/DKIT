@@ -49,6 +49,23 @@ namespace Modules.Roguelike.Scripts.Implementation.State
         /// <summary>See <see cref="Generation.RoguelikeRandom.State"/>.</summary>
         public long RandomState;
 
+        /// <summary>Id of the raid quest. Null when the raid has no goal.</summary>
+        public string QuestId;
+
+        public bool IsQuestCompleted;
+        public bool IsQuestBriefingShown;
+
+        public bool HasQuestTarget;
+
+        /// <summary>Cell of the artifact or of the boss on the last level.</summary>
+        public RoguelikeCellState QuestTargetCell;
+
+        /// <summary>Reward rolled when the raid started. Restarting the game does not roll it again.</summary>
+        public List<RoguelikeItemState> QuestReward = new List<RoguelikeItemState>();
+
+        public bool HasRewardChest;
+        public RoguelikeCellState RewardChestCell;
+
         public int GetCooldown(string skillId)
         {
             return Cooldowns.TryGetValue(skillId, out int turns) ? turns : 0;

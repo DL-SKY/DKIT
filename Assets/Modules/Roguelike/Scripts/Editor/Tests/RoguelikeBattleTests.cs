@@ -255,7 +255,11 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 found.UnionWith(enemies.Select(enemy => enemy.Id));
             }
 
-            CollectionAssert.AreEquivalent(_definitions.Enemies.Keys, found);
+            HashSet<string> questBosses = new HashSet<string>(
+                _definitions.Quests.Values
+                    .Where(quest => quest.Kind == RoguelikeQuestKind.KillEnemy)
+                    .Select(quest => quest.TargetId));
+            CollectionAssert.AreEquivalent(_definitions.Enemies.Keys.Where(id => !questBosses.Contains(id)), found);
         }
 
         private RoguelikeTurn Execute(RoguelikeHeroCommand command)

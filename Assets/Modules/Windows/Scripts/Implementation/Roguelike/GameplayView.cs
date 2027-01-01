@@ -68,6 +68,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private LocalizationText _continueText;
         [SerializeField] private Button _exitButton;
         [SerializeField] private LocalizationText _exitText;
+        [SerializeField] private Button _questButton;
+        [SerializeField] private LocalizationText _questText;
 
         [Header("Enemies out of the frame")]
         [SerializeField] private GameObject _leftMarker;
@@ -101,6 +103,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _menuText.SetText(RoguelikeTextKeys.RAID_MENU_TEXT);
             _continueText.SetText(RoguelikeTextKeys.RAID_MENU_CONTINUE);
             _exitText.SetText(RoguelikeTextKeys.RAID_MENU_EXIT);
+            if (_questText != null)
+                _questText.SetText(RoguelikeTextKeys.RAID_MENU_QUEST);
             _hitCover.alpha = 0f;
             _levelCover.alpha = 0f;
             _shownDepth = _viewModel.Depth;
@@ -143,6 +147,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _menuButton.LongPressed += ShowMenuInfo;
             _continueButton.onClick.AddListener(_viewModel.CloseMenu);
             _exitButton.onClick.AddListener(_viewModel.ExitFromMenu);
+            if (_questButton != null)
+                _questButton.onClick.AddListener(_viewModel.OpenQuest);
             _descentButton.onClick.AddListener(Descend);
             _miniMapButton.onClick.AddListener(OpenMap);
             _mapPanelButton.onClick.AddListener(CloseMap);
@@ -183,6 +189,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _menuButton.LongPressed -= ShowMenuInfo;
             _continueButton.onClick.RemoveListener(_viewModel.CloseMenu);
             _exitButton.onClick.RemoveListener(_viewModel.ExitFromMenu);
+            if (_questButton != null)
+                _questButton.onClick.RemoveListener(_viewModel.OpenQuest);
             _descentButton.onClick.RemoveListener(Descend);
             _miniMapButton.onClick.RemoveListener(OpenMap);
             _mapPanelButton.onClick.RemoveListener(CloseMap);
@@ -230,6 +238,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _rightMarker.SetActive(_viewModel.Markers.IsRight);
             _backMarker.SetActive(_viewModel.Markers.IsBehind);
             _menuPanel.SetActive(_viewModel.IsMenuOpen);
+            if (_questButton != null)
+                _questButton.gameObject.SetActive(_viewModel.HasQuest);
             _deathPanel.Show(_viewModel.Death);
             _endPanel.SetActive(_viewModel.IsRaidOver && _viewModel.Death == null);
             _endText.text = _viewModel.EndTitle;

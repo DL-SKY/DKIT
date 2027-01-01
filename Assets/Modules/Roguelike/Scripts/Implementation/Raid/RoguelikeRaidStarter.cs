@@ -17,17 +17,20 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         private readonly RoguelikeCharacterCalculator _calculator;
         private readonly RoguelikeEnemyFactory _enemyFactory;
         private readonly RoguelikeRaidLevelFactory _levelFactory;
+        private readonly RoguelikeQuestLogic _questLogic;
 
         public RoguelikeRaidStarter(
             RoguelikeStateManager stateManager,
             RoguelikeCharacterCalculator calculator,
             RoguelikeEnemyFactory enemyFactory,
-            RoguelikeRaidLevelFactory levelFactory)
+            RoguelikeRaidLevelFactory levelFactory,
+            RoguelikeQuestLogic questLogic)
         {
             _stateManager = stateManager;
             _calculator = calculator;
             _enemyFactory = enemyFactory;
             _levelFactory = levelFactory;
+            _questLogic = questLogic;
         }
 
         /// <summary>
@@ -44,12 +47,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 return false;
             }
 
-            RoguelikeRaidState raid = _levelFactory.CreateWithAnySeed(raidId, depth, seed, CreateRandom(seed), stats.Stats.Luck);
+            RoguelikeRandom random = CreateRandom(seed);
+            RoguelikeRaidState raid = _levelFactory.CreateWithAnySeed(raidId, depth, seed, random, stats.Stats.Luck);
             if (raid == null)
                 return false;
 
             raid.CharacterId = characterId;
             raid.Hero.Health = stats.MaxHealth;
+            _questLogic.Prepare(raid, random);
+            raid.RandomState = random.State;
             return _stateManager.StartRaid(raid, canReplace);
         }
 

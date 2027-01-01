@@ -12,5 +12,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         // Way between two rooms. It is not counted as a room of the level.
         Corridor = 6,
+
+        /// <summary>Holds the goal of a raid quest. Required when a level lists it.</summary>
+        Quest = 7,
     }
 }

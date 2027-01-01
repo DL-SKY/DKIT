@@ -1,0 +1,403 @@
+{
+  "Style": "Dungeon",
+  "RoomCount": 6,
+  "FinalRoomCount": 1,
+  "MaxRoomCopies": 2,
+  "CorridorRoomChance": 30,
+  "Rooms": [
+    "Corridor_01",
+    "Corridor_02",
+    "Corridor_03",
+    "Corridor_04",
+    "Corridor_05",
+    "Corridor_06",
+    "Final_01",
+    "Final_02",
+    "Normal_01",
+    "Normal_02",
+    "Normal_03",
+    "Normal_04",
+    "Normal_05",
+    "Normal_06",
+    "Normal_07",
+    "Normal_08",
+    "Normal_09",
+    "Quest_01",
+    "Quest_02",
+    "Quest_03",
+    "Start_01",
+    "Start_02"
+  ],
+  "EnemyCount": 7,
+  "Enemies": [
+    {
+      "Id": "Slime",
+      "Weight": 1
+    },
+    {
+      "Id": "Rat",
+      "Weight": 1
+    },
+    {
+      "Id": "Kobold",
+      "Weight": 2
+    },
+    {
+      "Id": "Skeleton",
+      "Weight": 2
+    },
+    {
+      "Id": "Wolf",
+      "Weight": 2
+    },
+    {
+      "Id": "Archer",
+      "Weight": 2
+    },
+    {
+      "Id": "Zombie",
+      "Weight": 2
+    },
+    {
+      "Id": "Spider",
+      "Weight": 2
+    }
+  ],
+  "Loot": {
+    "MinItems": 3,
+    "MaxItems": 5,
+    "SureItems": [
+      "HealingPotion"
+    ],
+    "Items": [
+      {
+        "Id": "HealingPotion",
+        "Weight": 23,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "CooldownPotion",
+        "Weight": 8,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "IdentifyScroll",
+        "Weight": 13,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "HolyWater",
+        "Weight": 2,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "Arrow",
+        "Weight": 23,
+        "IsRare": false,
+        "MinCount": 15,
+        "MaxCount": 30
+      },
+      {
+        "Id": "Gunpowder",
+        "Weight": 10,
+        "IsRare": false,
+        "MinCount": 15,
+        "MaxCount": 30
+      },
+      {
+        "Id": "Shard",
+        "Weight": 10,
+        "IsRare": false,
+        "MinCount": 15,
+        "MaxCount": 30
+      },
+      {
+        "Id": "Dagger",
+        "Weight": 2,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "StuddedArmor",
+        "Weight": 6,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "MageRobe",
+        "Weight": 6,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "GreatSword",
+        "Weight": 6,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "IronShield",
+        "Weight": 6,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "AimPotion",
+        "Weight": 3,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "BarkPotion",
+        "Weight": 3,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "Rapier",
+        "Weight": 2,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "Mace",
+        "Weight": 2,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "RuneSword",
+        "Weight": 3,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "Scimitar",
+        "Weight": 3,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "Guisarme",
+        "Weight": 3,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "Wand",
+        "Weight": 3,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "LeatherCap",
+        "Weight": 3,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "WizardHat",
+        "Weight": 2,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "LeatherBoots",
+        "Weight": 3,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "TravelBoots",
+        "Weight": 2,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "VitalityRing",
+        "Weight": 2,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "MightRing",
+        "Weight": 2,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "LongSword",
+        "Weight": 4,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "LongBow",
+        "Weight": 4,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "BattleStaff",
+        "Weight": 4,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "BattleWand",
+        "Weight": 4,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "RareCooldownPotion",
+        "Weight": 2,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "SmallExperiencePotion",
+        "Weight": 2,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "PlateArmor",
+        "Weight": 2,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "FireMantle",
+        "Weight": 1,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "LeaperArmor",
+        "Weight": 1,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "HolyMace",
+        "Weight": 2,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "ShadowBlade",
+        "Weight": 2,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "MasterBombs",
+        "Weight": 2,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "BarkMantle",
+        "Weight": 1,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "HolyVestment",
+        "Weight": 1,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "HunterHood",
+        "Weight": 1,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "IronHelm",
+        "Weight": 1,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "SwiftBoots",
+        "Weight": 1,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "IronBoots",
+        "Weight": 1,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "FortuneRing",
+        "Weight": 1,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
+        "Id": "RenewalRing",
+        "Weight": 1,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      }
+    ],
+    "PropertyChance": 40,
+    "ChestCount": 1,
+    "ChestItemCount": 2,
+    "ChestGold": "7+2d6",
+    "GoldCount": 1,
+    "Gold": "3+d6"
+  }
+}

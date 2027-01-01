@@ -168,6 +168,13 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (room.Type == RoguelikeRoomType.Start && Count(room.Rows, RoguelikeRoomSymbols.ENEMY) > 0)
                 issues.Add(prefix + "a Start room must not have enemy places.");
 
+            int questCount = Count(room.Rows, RoguelikeRoomSymbols.QUEST);
+            if (room.Type == RoguelikeRoomType.Quest && questCount < 1)
+                issues.Add(prefix + "a Quest room must have at least one '" + RoguelikeRoomSymbols.QUEST + "'.");
+
+            if (room.Type != RoguelikeRoomType.Quest && questCount > 0)
+                issues.Add(prefix + "only a Quest room may have '" + RoguelikeRoomSymbols.QUEST + "'.");
+
             int endCount = Count(room.Rows, RoguelikeRoomSymbols.REQUIRED_PASSAGE);
             if (room.Type == RoguelikeRoomType.Corridor && endCount != RoguelikeRoomDef.CORRIDOR_END_COUNT)
                 issues.Add(prefix + "a Corridor room must have " + RoguelikeRoomDef.CORRIDOR_END_COUNT + " of '"

@@ -1,0 +1,22 @@
+{
+  "Gold": 100,
+  "SureItems": [
+    { "Id": "LargeExperiencePotion", "Count": 1 },
+    { "Id": "IdentifyScroll", "Count": 1 }
+  ],
+  "MinBonusItems": 1,
+  "MaxBonusItems": 2,
+  "MinProperties": 1,
+  "MaxProperties": 2,
+  "BonusItems": [
+    "LongSword",
+    "LongBow",
+    "BattleStaff",
+    "PlateArmor",
+    "HolyMace",
+    "ShadowBlade",
+    "IronHelm",
+    "SwiftBoots",
+    "FortuneRing"
+  ]
+}

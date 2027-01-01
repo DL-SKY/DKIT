@@ -529,7 +529,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 launcher ?? new RoguelikeGameplayLauncher(),
                 _stateManager,
                 _hiring,
-                new RoguelikeRaidPreparation(_stateManager, null),
+                new RoguelikeRaidPreparation(_stateManager, null, null),
                 new RoguelikeCharacterCalculator(_definitions),
                 _definitions,
                 new RoguelikeItemDescriber(_definitions, localization),

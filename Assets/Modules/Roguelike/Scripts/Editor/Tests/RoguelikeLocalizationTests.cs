@@ -298,7 +298,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                     calculator,
                     stashLogic,
                     new RoguelikeLookLogic(_definitions, _localization)),
-                new RoguelikeRaidPreparation(_stateManager, null),
+                new RoguelikeRaidPreparation(_stateManager, null, null),
                 calculator,
                 _definitions,
                 new RoguelikeItemDescriber(_definitions, _localization),

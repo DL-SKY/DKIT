@@ -16,6 +16,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         public const char ITEM = 'i';
         public const char CHEST = 'c';
         public const char NPC = 'n';
+        public const char QUEST = 'q';
         public const char ENTRANCE = '<';
         public const char DESCENT = '>';
 
@@ -46,6 +47,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
                 case ITEM:
                 case CHEST:
                 case NPC:
+                case QUEST:
                 case ENTRANCE:
                 case DESCENT:
                     return true;

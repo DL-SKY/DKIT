@@ -70,10 +70,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             return next != null && _stateManager.EnterLevel(next, stats, CreateChoice(false));
         }
 
-        /// <summary>Ends the raid. The hero keeps everything. It takes no turn, so enemies nearby do not matter.</summary>
+        /// <summary>Ends the raid. The hero keeps everything except the quest artifact. It takes no turn, so enemies nearby do not matter.</summary>
         public bool TryLeave()
         {
-            return CanLeave() && _stateManager.FinishRaid(CreateChoice(true));
+            return CanLeave() && _stateManager.FinishRaid(CreateChoice(true), _definitions);
         }
 
         private RoguelikeRaidChoice CreateChoice(bool isHome)

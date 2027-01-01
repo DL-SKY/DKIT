@@ -75,7 +75,8 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeStatusLogic statusLogic = new RoguelikeStatusLogic(definitions);
             RoguelikeCharacterCalculator calculator = new RoguelikeCharacterCalculator(definitions);
             RoguelikeRewardLogic rewardLogic = new RoguelikeRewardLogic(definitions, calculator);
-            RoguelikeHeroItemLogic itemLogic = CreateItemLogic(definitions, calculator, maps, statusLogic, rewardLogic);
+            RoguelikeQuestLogic questLogic = new RoguelikeQuestLogic(definitions, maps);
+            RoguelikeHeroItemLogic itemLogic = CreateItemLogic(definitions, calculator, maps, statusLogic, rewardLogic, questLogic);
             RoguelikeEquipmentRules equipmentRules = new RoguelikeEquipmentRules(definitions, calculator);
             RoguelikeTurnLogic turnLogic = new RoguelikeTurnLogic(
                 definitions,
@@ -86,7 +87,8 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 itemLogic,
                 equipmentRules,
                 rewardLogic,
-                maps);
+                maps,
+                questLogic);
             return new RoguelikeHeroLogic(stateManager, turnLogic, maps, itemLogic, equipmentRules, rewardLogic);
         }
 
@@ -96,7 +98,13 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeRewardLogic rewardLogic = new RoguelikeRewardLogic(definitions, calculator);
             return new RoguelikeHomeProgress(
                 stateManager,
-                CreateItemLogic(definitions, calculator, new RoguelikeLevelMapCache(), new RoguelikeStatusLogic(definitions), rewardLogic),
+                CreateItemLogic(
+                    definitions,
+                    calculator,
+                    new RoguelikeLevelMapCache(),
+                    new RoguelikeStatusLogic(definitions),
+                    rewardLogic,
+                    new RoguelikeQuestLogic(definitions, new RoguelikeLevelMapCache())),
                 rewardLogic);
         }
 
@@ -105,17 +113,22 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeCharacterCalculator calculator,
             RoguelikeLevelMapCache maps,
             RoguelikeStatusLogic statusLogic,
-            RoguelikeRewardLogic rewardLogic)
+            RoguelikeRewardLogic rewardLogic,
+            RoguelikeQuestLogic questLogic)
         {
             RoguelikeBackpackLogic backpackLogic = new RoguelikeBackpackLogic(definitions, calculator);
             return new RoguelikeHeroItemLogic(
-                definitions, calculator, backpackLogic, new RoguelikeFloorLogic(backpackLogic), new RoguelikeLootFactory(definitions), maps, statusLogic, rewardLogic);
+                definitions, calculator, backpackLogic, new RoguelikeFloorLogic(backpackLogic), new RoguelikeLootFactory(definitions), maps, statusLogic, rewardLogic, questLogic);
         }
 
         public static RoguelikeRaidLevelFactory CreateLevelFactory(RoguelikeDefinitionsManager definitions)
         {
             return new RoguelikeRaidLevelFactory(
-                definitions, new RoguelikeLevelGenerator(definitions, new RoguelikeLevelChecker()), new RoguelikeEnemyFactory(definitions), new RoguelikeLootFactory(definitions));
+                definitions,
+                new RoguelikeLevelGenerator(definitions, new RoguelikeLevelChecker()),
+                new RoguelikeEnemyFactory(definitions),
+                new RoguelikeLootFactory(definitions),
+                new RoguelikeQuestLogic(definitions, new RoguelikeLevelMapCache()));
         }
 
         public static RoguelikeLevelState CreateState(params string[] rows)

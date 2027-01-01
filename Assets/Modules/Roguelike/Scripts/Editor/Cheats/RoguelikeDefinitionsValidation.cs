@@ -30,6 +30,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             RoguelikeLootValidation.CheckCatalog(definitions, issues);
             RoguelikePropertiesValidation.CheckCatalog(definitions, issues);
             CheckRaids(definitions, issues);
+            CheckQuests(definitions, issues);
             foreach (RoguelikeLevelStyleDef style in definitions.Styles.Values)
                 RoguelikeLevelStyleLoader.Load(style, issues);
 
@@ -57,7 +58,82 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                     if (levelId == null || !definitions.Levels.ContainsKey(levelId))
                         issues.Add("Raid '" + raid.Id + "': level '" + levelId + "' does not exist.");
                 }
+
+                if (string.IsNullOrEmpty(raid.QuestId))
+                    continue;
+
+                if (!definitions.Quests.ContainsKey(raid.QuestId))
+                    issues.Add("Raid '" + raid.Id + "': quest '" + raid.QuestId + "' does not exist.");
+
+                string lastLevelId = raid.Levels.Count == 0 ? null : raid.Levels[raid.Levels.Count - 1];
+                if (lastLevelId != null
+                    && definitions.Levels.TryGetValue(lastLevelId, out RoguelikeLevelDef lastLevel)
+                    && !HasQuestRoom(lastLevel, definitions))
+                    issues.Add("Raid '" + raid.Id + "': last level '" + lastLevelId + "' has no Quest room.");
             }
+        }
+
+        public static void CheckQuests(RoguelikeDefinitionsManager definitions, List<string> issues)
+        {
+            foreach (RoguelikeQuestRewardDef reward in definitions.QuestRewards.Values)
+            {
+                string prefix = "Quest reward '" + reward.Id + "': ";
+                if (reward.Gold < 0)
+                    issues.Add(prefix + "Gold must not be negative.");
+
+                if (reward.MinBonusItems < 0 || reward.MaxBonusItems < reward.MinBonusItems)
+                    issues.Add(prefix + "MinBonusItems must be from 0 to MaxBonusItems.");
+
+                if (reward.MinProperties < 0 || reward.MaxProperties < reward.MinProperties)
+                    issues.Add(prefix + "MinProperties must be from 0 to MaxProperties.");
+
+                foreach (RoguelikeStartingItemDef item in reward.SureItems ?? new List<RoguelikeStartingItemDef>())
+                {
+                    if (item?.Id == null || !definitions.Items.ContainsKey(item.Id))
+                        issues.Add(prefix + "sure item '" + item?.Id + "' does not exist.");
+                }
+
+                foreach (string itemId in reward.BonusItems ?? new List<string>())
+                {
+                    if (itemId == null || !definitions.Items.TryGetValue(itemId, out RoguelikeItemDef item))
+                        issues.Add(prefix + "bonus item '" + itemId + "' does not exist.");
+                    else if (item.SlotCount < 1)
+                        issues.Add(prefix + "bonus item '" + itemId + "' is not worn, so it cannot get properties.");
+                }
+            }
+
+            foreach (RoguelikeQuestDef quest in definitions.Quests.Values)
+            {
+                string prefix = "Quest '" + quest.Id + "': ";
+                if (quest.Kind != RoguelikeQuestKind.FindItem && quest.Kind != RoguelikeQuestKind.KillEnemy)
+                    issues.Add(prefix + "Kind is missing or unknown.");
+
+                if (quest.RewardId == null || !definitions.QuestRewards.ContainsKey(quest.RewardId))
+                    issues.Add(prefix + "reward '" + quest.RewardId + "' does not exist.");
+
+                if (quest.Kind == RoguelikeQuestKind.FindItem
+                    && (quest.TargetId == null
+                        || !definitions.Items.TryGetValue(quest.TargetId, out RoguelikeItemDef item)
+                        || item.Type != RoguelikeItemType.Artifact))
+                    issues.Add(prefix + "target '" + quest.TargetId + "' is not an artifact.");
+
+                if (quest.Kind == RoguelikeQuestKind.KillEnemy
+                    && (quest.TargetId == null || !definitions.Enemies.ContainsKey(quest.TargetId)))
+                    issues.Add(prefix + "target '" + quest.TargetId + "' is not an enemy.");
+            }
+        }
+
+        private static bool HasQuestRoom(RoguelikeLevelDef level, RoguelikeDefinitionsManager definitions)
+        {
+            foreach (string roomId in level.Rooms)
+            {
+                if (roomId != null
+                    && definitions.Rooms.TryGetValue(roomId, out RoguelikeRoomDef room)
+                    && room.Type == RoguelikeRoomType.Quest)
+                    return true;
+            }
+
+            return false;
         }
 
         public static void CheckLocalization(LocalizationSettingsDef settings, List<string> issues)
