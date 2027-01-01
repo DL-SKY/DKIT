@@ -52,14 +52,15 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         public Vector2Int Size => new Vector2Int(_width, _height);
 
         /// <param name="enemies">Only the ones the player may know about.</param>
-        public void Paint(RoguelikeRaidState raid, RoguelikeLevelMap map, IReadOnlyList<RoguelikeEnemyState> enemies)
+        /// <param name="isLastLevel">The way down of this level leads home.</param>
+        public void Paint(RoguelikeRaidState raid, RoguelikeLevelMap map, IReadOnlyList<RoguelikeEnemyState> enemies, bool isLastLevel)
         {
             RoguelikeLevel level = map.Level;
             Resize(level.Width + MARGIN * 2, level.Height + MARGIN * 2);
             for (int y = -MARGIN; y < level.Height + MARGIN; y++)
             {
                 for (int x = -MARGIN; x < level.Width + MARGIN; x++)
-                    PaintCell(raid.Level, map, new Vector2Int(x, y));
+                    PaintCell(raid.Level, map, new Vector2Int(x, y), isLastLevel);
             }
 
             // An empty chest is not worth a look.
@@ -93,7 +94,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             _texture = null;
         }
 
-        private void PaintCell(RoguelikeLevelState state, RoguelikeLevelMap map, Vector2Int cell)
+        private void PaintCell(RoguelikeLevelState state, RoguelikeLevelMap map, Vector2Int cell, bool isLastLevel)
         {
             if (!RoguelikeExploration.IsKnown(state, cell))
             {
@@ -113,7 +114,8 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             if (symbol == RoguelikeRoomSymbols.ENTRANCE)
                 PaintGlyph(cell, ARROW, 0, ENTRANCE);
             else if (symbol == RoguelikeRoomSymbols.DESCENT)
-                PaintGlyph(cell, ARROW, 2, DESCENT);
+                // The last way down leads home, so its arrow points up like the way out.
+                PaintGlyph(cell, ARROW, isLastLevel ? 0 : 2, DESCENT);
         }
 
         private static bool HasKnownNeighbor(RoguelikeLevelState state, Vector2Int cell)

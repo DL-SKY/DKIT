@@ -17,6 +17,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private const float BUMP_DISTANCE = 0.15f;
         private const float ATTACK_SECONDS = 0.2f;
         private const float ATTACK_DISTANCE = 0.35f;
+        private const float GUARD_SECONDS = 0.28f;
         private const float WAIT_SECONDS = 0.1f;
 
         // The eye is close to the back edge of its cell and must not get into the wall behind.
@@ -150,6 +151,9 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
 
                     break;
                 case RoguelikeHeroMoveKind.Guard:
+                    _duration = GUARD_SECONDS;
+                    _hands.PlayGuard(turn.Move.ItemUid);
+                    break;
                 case RoguelikeHeroMoveKind.UseItem:
                 case RoguelikeHeroMoveKind.Equip:
                 case RoguelikeHeroMoveKind.TakeOff:

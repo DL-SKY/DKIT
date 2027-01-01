@@ -68,6 +68,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: IronShield
       objectReference: {fileID: 0}
+    - target: {fileID: 3606522310255946568, guid: d865b04619e9ff94d8d94677ceb7da1a, type: 3}
+      propertyPath: _guardShift.x
+      value: -0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 3606522310255946568, guid: d865b04619e9ff94d8d94677ceb7da1a, type: 3}
+      propertyPath: _guardShift.y
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 3606522310255946568, guid: d865b04619e9ff94d8d94677ceb7da1a, type: 3}
+      propertyPath: _guardShift.z
+      value: 0.02
+      objectReference: {fileID: 0}
+    - target: {fileID: 3606522310255946568, guid: d865b04619e9ff94d8d94677ceb7da1a, type: 3}
+      propertyPath: _guardAngles.y
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 6326766204185167542, guid: d865b04619e9ff94d8d94677ceb7da1a, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.38

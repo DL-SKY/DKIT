@@ -423,6 +423,25 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
+        public void HoldingTheStashButtonExplainsIt()
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            RoguelikeOutfitViewModel outfit = OpenOutfit(warrior);
+            StringAssert.Contains("ненадетых", outfit.StoreAllHelpText);
+
+            warrior.Items.Add(Create("Dagger"));
+            outfit.Init(warrior.Id);
+            StringAssert.DoesNotContain("ненадетых", outfit.StoreAllHelpText);
+            StringAssert.DoesNotContain("нет места", outfit.StoreAllHelpText);
+
+            warrior.Items.RemoveAll(item => item.ItemId == "Dagger");
+            FillStash(_definitions.Rules.StashSize);
+            warrior.Items.Add(Create("LongSword"));
+            outfit.Init(warrior.Id);
+            StringAssert.Contains("нет места", outfit.StoreAllHelpText);
+        }
+
+        [Test]
         public void UnequippedThingsGoToTheStashAndWornOnesStay()
         {
             RoguelikeCharacterState warrior = AddWarrior();

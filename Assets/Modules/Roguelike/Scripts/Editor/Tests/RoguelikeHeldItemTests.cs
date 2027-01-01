@@ -65,6 +65,21 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.AreEqual(before.center.y, GetBounds().center.y, 0.001f);
         }
 
+        [TestCase("WoodenShield")]
+        [TestCase("IronShield")]
+        public void ShieldComesCloserToTheCenterWhenGuarding(string item)
+        {
+            Bounds before = Show(item, true);
+            _view.Animate(0f, 1f);
+            Bounds covered = GetBounds();
+            Assert.Less(Mathf.Abs(covered.center.x), Mathf.Abs(before.center.x));
+            Assert.Greater(covered.center.y, before.center.y);
+            Assert.Greater(covered.min.z, NEAR_PLANE);
+            _view.Animate(0f);
+            Assert.AreEqual(before.center.x, GetBounds().center.x, 0.001f);
+            Assert.AreEqual(before.center.y, GetBounds().center.y, 0.001f);
+        }
+
         [TestCase("Sword")]
         [TestCase("Bow")]
         [TestCase("Staff")]

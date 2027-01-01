@@ -17,6 +17,10 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         [SerializeField] private Vector3 _attackShift;
         [SerializeField] private Vector3 _attackAngles;
 
+        [Header("Cover with a shield")]
+        [SerializeField] private Vector3 _guardShift;
+        [SerializeField] private Vector3 _guardAngles;
+
         public Sprite Sprite => _picture == null ? null : _picture.sprite;
 
         public bool IsComplete => _motion != null && _motion != transform && Sprite != null && _picture.transform.IsChildOf(_motion);
@@ -39,10 +43,11 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         }
 
         /// <param name="attack">Strength of the attack pose from 0 to 1.</param>
-        public void Animate(float attack)
+        /// <param name="guard">Strength of the cover pose from 0 to 1.</param>
+        public void Animate(float attack, float guard = 0f)
         {
-            _motion.localPosition = _attackShift * attack;
-            _motion.localRotation = Quaternion.Euler(_attackAngles * attack);
+            _motion.localPosition = _attackShift * attack + _guardShift * guard;
+            _motion.localRotation = Quaternion.Euler(_attackAngles * attack + _guardAngles * guard);
         }
     }
 }

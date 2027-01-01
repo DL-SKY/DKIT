@@ -35,6 +35,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private bool _isCurseAsked;
         private bool _isRewardOpen;
         private bool _isTargetOpen;
+        private bool _isInfoOpen;
         private bool _isClosed;
 
         // What a scroll or holy water has just changed. Shown until the player selects something.
@@ -54,6 +55,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         /// <summary>At least one unequipped thing of the backpack can go to the common inventory.</summary>
         public bool CanStoreUnequipped { get; private set; }
+
+        /// <summary>What a long press on the button says. Also why it is disabled.</summary>
+        public string StoreAllHelpText { get; private set; }
 
         public string SelectedUid { get; private set; }
         public string SelectedTitle { get; private set; }
@@ -121,7 +125,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         /// <summary>The cross. It does nothing under the window of targets: two fingers may tap two buttons at once.</summary>
         public void Leave()
         {
-            if (_isTargetOpen || _isClosed)
+            if (_isTargetOpen || _isInfoOpen || _isClosed)
                 return;
 
             _isClosed = true;
@@ -130,7 +134,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         public void Act()
         {
-            if (!CanAct || _isTargetOpen)
+            if (!CanAct || _isTargetOpen || _isInfoOpen)
                 return;
 
             _action();
@@ -143,7 +147,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         public void Move()
         {
-            if (!CanMove || _isTargetOpen)
+            if (!CanMove || _isTargetOpen || _isInfoOpen)
                 return;
 
             _move();
@@ -157,7 +161,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         /// <summary>Moves every unequipped thing of the backpack to the common inventory. Worn things stay.</summary>
         public void StoreUnequipped()
         {
-            if (!CanStoreUnequipped || _isTargetOpen)
+            if (!CanStoreUnequipped || _isTargetOpen || _isInfoOpen)
                 return;
 
             RoguelikeCharacterState character = _stateManager.State.FindCharacter(_characterId);
@@ -170,10 +174,23 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             Refresh();
         }
 
+        /// <summary>A long press. It also works when the button is disabled and explains why.</summary>
+        public void ShowStoreAllInfo()
+        {
+            if (_isInfoOpen || _isTargetOpen || _isRewardOpen || _isClosed || _viewModelFactory == null)
+                return;
+
+            _isInfoOpen = true;
+            RoguelikeInfoViewModel model = _viewModelFactory.Create<RoguelikeInfoViewModel>();
+            model.Init(_localization.Get(RoguelikeTextKeys.HELP_STORE_ALL), StoreAllHelpText, null);
+            model.Closed += () => _isInfoOpen = false;
+            _windowsManager.OpenView<RoguelikeInfoView, RoguelikeInfoViewModel>(RoguelikeInfoView.Path, model);
+        }
+
         /// <summary>The player chooses among things of all characters at home and of the common inventory.</summary>
         public void OpenTargets()
         {
-            if (!CanApply || _isTargetOpen || _isRewardOpen || _isClosed)
+            if (!CanApply || _isTargetOpen || _isInfoOpen || _isRewardOpen || _isClosed)
                 return;
 
             _isTargetOpen = true;
@@ -221,6 +238,14 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             Stash = profile.Stash.Items.Select(item => CreateInfo(item)).ToList();
             Size = stats.BackpackSize;
             CanStoreUnequipped = _stashLogic.CanStoreUnequipped(profile, character);
+            StoreAllHelpText = _localization.Get(RoguelikeTextKeys.HELP_STORE_ALL_TEXT);
+            if (!CanStoreUnequipped)
+            {
+                bool hasUnequipped = character.Items.Any(item => !character.IsEquipped(item.Uid));
+                StoreAllHelpText += "\n\n" + _localization.Get(hasUnequipped
+                    ? RoguelikeTextKeys.HELP_STORE_ALL_FULL
+                    : RoguelikeTextKeys.HELP_STORE_ALL_EMPTY);
+            }
             Title = _localization.Get(
                 RoguelikeTextKeys.OUTFIT_TITLE,
                 string.IsNullOrEmpty(character.Name) ? _localization.Get(RoguelikeTextKeys.OUTFIT_NO_NAME) : character.Name,

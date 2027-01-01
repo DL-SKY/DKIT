@@ -181,6 +181,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string HELP_MENU_TEXT = "help.menu.text";
         public const string HELP_BACKPACK = "help.backpack.title";
         public const string HELP_BACKPACK_TEXT = "help.backpack.text";
+        public const string HELP_STORE_ALL = "help.store_all.title";
+        public const string HELP_STORE_ALL_TEXT = "help.store_all.text";
+        public const string HELP_STORE_ALL_EMPTY = "help.store_all.empty";
+        public const string HELP_STORE_ALL_FULL = "help.store_all.full";
 
         public const string MESSAGE_HERO_MISSED = "message.hero_missed";
         public const string MESSAGE_HERO_HIT = "message.hero_hit";

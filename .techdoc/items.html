@@ -65,7 +65,7 @@
         <tr><td><code>Properties</code></td><td>Постоянные свойства вида. Известны сразу. Проклятие сюда нельзя</td></tr>
         <tr><td><code>AmmoLeftChance</code></td><td>Только боеприпас: шанс остаться на полу после выстрела</td></tr>
         <tr><td><code>Weapon</code>, <code>Potion</code>, <code>Activation</code></td><td>Боевые и прикладные блоки</td></tr>
-        <tr><td><code>Sprite</code>, <code>HandPrefab</code></td><td>Рисунок и префаб в руке</td></tr>
+        <tr><td><code>Sprite</code>, <code>HandPrefab</code></td><td>Рисунок и префаб в руке. В префабе поза удара и, у щита, поза «прикрыться»</td></tr>
         <tr><td><code>Price</code></td><td>Цена. Торговли пока нет</td></tr>
       </table>
 
@@ -107,14 +107,14 @@
       <table>
         <tr><th>Kind</th><th>Что делает</th></tr>
         <tr><td><code>Attack</code></td><td>Атака этим оружием</td></tr>
-        <tr><td><code>Guard</code></td><td>Добавляет защиту на ответный ход врагов (<code>ArmorClass</code> внутри Activation)</td></tr>
+        <tr><td><code>Guard</code></td><td>Добавляет защиту на ответный ход врагов (<code>ArmorClass</code> внутри Activation). Щит сдвигается к центру, держится долю секунды и возвращается</td></tr>
         <tr><td><code>Drink</code></td><td>Выпить зелье</td></tr>
         <tr><td><code>Identify</code></td><td>Открывает все неизвестные свойства выбранной вещи. Только у вида <code>Scroll</code></td></tr>
         <tr><td><code>Return</code></td><td>Читают в вылазке: после ответа врагов живой наёмник уходит домой. Только у вида <code>Scroll</code>. Дома не действует</td></tr>
         <tr><td><code>RemoveCurse</code></td><td>Снимает известное проклятие с выбранной вещи</td></tr>
         <tr><td><code>Skill</code></td><td>Применяет умение, даже если наёмник его не знает. Своя перезарядка вещи</td></tr>
       </table>
-      <p>У щита два числа защиты: поле предмета действует всегда, поле Activation — по кнопке. Умение вещи берёт числа из дефа умения, а перезарядку — из <code>Activation.Cooldown</code>. Способности и зелья эту перезарядку не сокращают.</p>
+      <p>У щита два числа защиты: поле предмета действует всегда, поле Activation — по кнопке. Поза «прикрыться» задаётся в префабе руки, блок <code>Cover with a shield</code>. Умение вещи берёт числа из дефа умения, а перезарядку — из <code>Activation.Cooldown</code>. Способности и зелья эту перезарядку не сокращают.</p>
 
       <h2 id="potion">Блок Potion</h2>
       <table>

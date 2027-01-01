@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Modules.Roguelike.Scripts.Implementation.LevelScene
 {
     /// <summary>
-    /// Shows held items in front of the camera and moves them with attacks and steps. The look around does not move them on the screen.
+    /// Shows held items in front of the camera and moves them with attacks, a covering shield and steps. The look around does not move them on the screen.
     /// </summary>
     public sealed class RoguelikeHandsView : MonoBehaviour
     {
@@ -18,6 +18,10 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
 
         // The blow is fast and the way back is slow.
         private const float ATTACK_PEAK = 0.35f;
+        private const float GUARD_RAISE_SECONDS = 0.12f;
+        private const float GUARD_HOLD_SECONDS = 0.16f;
+        private const float GUARD_RETURN_SECONDS = 0.16f;
+        private const float GUARD_SECONDS = GUARD_RAISE_SECONDS + GUARD_HOLD_SECONDS + GUARD_RETURN_SECONDS;
         private const float STEP_SECONDS = 0.25f;
         private const float STEP_DROP = 0.025f;
         private const float STEP_SWAY = 0.012f;
@@ -29,6 +33,8 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private float _aspect;
         private string _attackUid;
         private float _attackTime = ATTACK_SECONDS;
+        private string _guardUid;
+        private float _guardTime = GUARD_SECONDS;
         private float _stepTime = STEP_SECONDS;
         private float _stepSide = 1f;
 
@@ -81,8 +87,17 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         /// <param name="weaponUid">Null for bare hands: nothing moves.</param>
         public void PlayAttack(string weaponUid)
         {
+            StopGuard();
             _attackUid = weaponUid;
             _attackTime = 0f;
+        }
+
+        /// <param name="itemUid">The shield that covers. Null: nothing moves.</param>
+        public void PlayGuard(string itemUid)
+        {
+            StopAttack();
+            _guardUid = itemUid;
+            _guardTime = 0f;
         }
 
         public void PlayStep()
@@ -96,10 +111,11 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             if (!Mathf.Approximately(_aspect, _camera.aspect))
                 Show(_items);
 
-            if (_attackTime >= ATTACK_SECONDS && _stepTime >= STEP_SECONDS)
+            if (_attackTime >= ATTACK_SECONDS && _guardTime >= GUARD_SECONDS && _stepTime >= STEP_SECONDS)
                 return;
 
             _attackTime = Mathf.Min(_attackTime + Time.deltaTime, ATTACK_SECONDS);
+            _guardTime = Mathf.Min(_guardTime + Time.deltaTime, GUARD_SECONDS);
             _stepTime = Mathf.Min(_stepTime + Time.deltaTime, STEP_SECONDS);
             Animate();
         }
@@ -109,11 +125,41 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             float part = _attackTime / ATTACK_SECONDS;
             float attack = part < ATTACK_PEAK ? part / ATTACK_PEAK : (1f - part) / (1f - ATTACK_PEAK);
             attack = Mathf.SmoothStep(0f, 1f, attack);
+            float guard = GetGuardStrength();
             float step = Mathf.Sin(_stepTime / STEP_SECONDS * Mathf.PI);
             // All the items go to the same side, so it is not a part of their own movement: the left one is mirrored.
             transform.localPosition = new Vector3(_stepSide * STEP_SWAY, -STEP_DROP, 0f) * step;
             for (int i = 0; i < _views.Count; i++)
-                _views[i].Animate(_uids[i] == _attackUid ? attack : 0f);
+            {
+                _views[i].Animate(
+                    _uids[i] == _attackUid ? attack : 0f,
+                    _uids[i] == _guardUid ? guard : 0f);
+            }
+        }
+
+        // Raise, hold for a fraction of a second, then return.
+        private float GetGuardStrength()
+        {
+            if (_guardTime < GUARD_RAISE_SECONDS)
+                return Mathf.SmoothStep(0f, 1f, _guardTime / GUARD_RAISE_SECONDS);
+
+            if (_guardTime < GUARD_RAISE_SECONDS + GUARD_HOLD_SECONDS)
+                return 1f;
+
+            float back = (_guardTime - GUARD_RAISE_SECONDS - GUARD_HOLD_SECONDS) / GUARD_RETURN_SECONDS;
+            return Mathf.SmoothStep(1f, 0f, back);
+        }
+
+        private void StopAttack()
+        {
+            _attackUid = null;
+            _attackTime = ATTACK_SECONDS;
+        }
+
+        private void StopGuard()
+        {
+            _guardUid = null;
+            _guardTime = GUARD_SECONDS;
         }
 
         /// <summary>How far the right bottom corner of the window is from the corner of the window of prefabs.</summary>
