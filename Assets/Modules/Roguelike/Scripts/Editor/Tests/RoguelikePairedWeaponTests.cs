@@ -109,23 +109,15 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeCharacterStats stats = new RoguelikeCharacterCalculator(_definitions).Calculate(Hero);
             int statusBonus = new RoguelikeStatusLogic(_definitions).GetAttackBonus(Raid.Hero);
             int armorClass = _definitions.Enemies[Enemy.EnemyId].ArmorClass;
-            RoguelikeRandom random = RoguelikeRandom.FromState(Raid.RandomState);
-            bool firstHit = RoguelikeAttack.Roll(
-                random,
-                stats.Weapons[0].AttackBonus + statusBonus - _definitions.Rules.GetPairedHitPenalty(0),
-                armorClass,
-                stats.Weapons[0].Damage,
-                stats.CritChance,
-                false).IsHit;
-            bool secondHit = RoguelikeAttack.Roll(
-                random,
-                stats.Weapons[1].AttackBonus + statusBonus - _definitions.Rules.GetPairedHitPenalty(1),
-                armorClass,
-                stats.Weapons[1].Damage,
-                stats.CritChance,
-                false).IsHit;
+            int firstBonus = stats.Weapons[0].AttackBonus + statusBonus;
+            int secondBonus = stats.Weapons[1].AttackBonus + statusBonus;
+            int penalty = _definitions.Rules.GetPairedHitPenalty(1);
+            Raid.RandomState = FindStateWhereTheSecondHitChanges(stats, firstBonus, secondBonus, penalty, armorClass);
 
-            CollectionAssert.AreEqual(new[] { firstHit, secondHit }, StrikeHits(AttackFirst()));
+            bool[] withPenalty = ReplayPairedHits(Raid.RandomState, stats, firstBonus, secondBonus - penalty, armorClass);
+            bool[] withoutPenalty = ReplayPairedHits(Raid.RandomState, stats, firstBonus, secondBonus, armorClass);
+            Assert.AreNotEqual(withPenalty[1], withoutPenalty[1]);
+            CollectionAssert.AreEqual(withPenalty, StrikeHits(AttackFirst()));
         }
 
         [Test]
@@ -206,6 +198,24 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
+        public void HitOfEitherPairedStrikeResetsTheMissCount()
+        {
+            StartWarrior();
+            WearPair("Dagger", "Dagger");
+            Enemy.Health = 1000;
+            RoguelikeCharacterStats stats = new RoguelikeCharacterCalculator(_definitions).Calculate(Hero);
+            int statusBonus = new RoguelikeStatusLogic(_definitions).GetAttackBonus(Raid.Hero);
+            int armorClass = _definitions.Enemies[Enemy.EnemyId].ArmorClass;
+            int firstBonus = stats.Weapons[0].AttackBonus + statusBonus;
+            int secondBonus = stats.Weapons[1].AttackBonus + statusBonus - _definitions.Rules.GetPairedHitPenalty(1);
+            Raid.RandomState = FindStateWhereOnlyTheSecondHits(stats, firstBonus, secondBonus, armorClass);
+            Raid.MissCount = 1;
+
+            CollectionAssert.AreEqual(new[] { false, true }, StrikeHits(AttackFirst()));
+            Assert.AreEqual(0, Raid.MissCount);
+        }
+
+        [Test]
         public void FlurryAndPoisonBladeDoNotStartThePair()
         {
             Start("Rogue");
@@ -232,6 +242,40 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.AreEqual(RoguelikeHeroMoveKind.Attack, turn.Move.Kind);
             Assert.AreEqual(Hero.Equipment["RightHand"], turn.WeaponUid);
             Assert.AreEqual(2, CountHeroStrikes(turn));
+        }
+
+        [Test]
+        public void StepForwardWithAnOrdinaryFirstWeaponDoesNotStartThePair()
+        {
+            StartWarrior();
+            WearPair("Sword", "Dagger");
+            ReadySureHits();
+
+            RoguelikeTurn turn = Execute(RoguelikeHeroCommand.StepForward);
+            Assert.AreEqual(RoguelikeHeroMoveKind.Attack, turn.Move.Kind);
+            Assert.AreEqual(Hero.Equipment["RightHand"], turn.WeaponUid);
+            Assert.AreEqual(1, CountHeroStrikes(turn));
+        }
+
+        [Test]
+        public void LeftPairedWeaponStartsTheChain()
+        {
+            StartWarrior();
+            WearPair("Dagger", "Rapier");
+            ReadySureHits();
+            _definitions.Rules.MinCritChance = 0;
+            _definitions.Rules.MaxCritChance = 0;
+            _definitions.Items["Rapier"].Weapon.Damage = "20";
+            _definitions.Items["Dagger"].Weapon.Damage = "1";
+
+            string left = Hero.Equipment["LeftHand"];
+            RoguelikeTurn turn = Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.Attack, 1, itemUid: left));
+            Assert.AreEqual(left, turn.WeaponUid);
+            CollectionAssert.AreEqual(
+                new[] { 20, 1 },
+                turn.Events
+                    .Where(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.EnemyDamaged)
+                    .Select(turnEvent => turnEvent.Damage));
         }
 
         [Test]
@@ -349,6 +393,48 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                     || turnEvent.Kind == RoguelikeTurnEventKind.EnemyDamaged)
                 .Select(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.EnemyDamaged)
                 .ToList();
+        }
+
+        private long FindStateWhereTheSecondHitChanges(
+            RoguelikeCharacterStats stats, int firstBonus, int secondBonus, int penalty, int armorClass)
+        {
+            for (int i = 0; i < 400; i++)
+            {
+                long state = Raid.RandomState + i;
+                bool[] withPenalty = ReplayPairedHits(state, stats, firstBonus, secondBonus - penalty, armorClass);
+                bool[] withoutPenalty = ReplayPairedHits(state, stats, firstBonus, secondBonus, armorClass);
+                if (withPenalty.Length == 2 && withPenalty[1] != withoutPenalty[1])
+                    return state;
+            }
+
+            Assert.Fail("No random state makes the paired penalty change the second hit.");
+            return Raid.RandomState;
+        }
+
+        private long FindStateWhereOnlyTheSecondHits(
+            RoguelikeCharacterStats stats, int firstBonus, int secondBonus, int armorClass)
+        {
+            for (int i = 0; i < 400; i++)
+            {
+                long state = Raid.RandomState + i;
+                bool[] hits = ReplayPairedHits(state, stats, firstBonus, secondBonus, armorClass);
+                if (hits.Length == 2 && !hits[0] && hits[1])
+                    return state;
+            }
+
+            Assert.Fail("No random state makes the first paired strike miss and the second hit.");
+            return Raid.RandomState;
+        }
+
+        private static bool[] ReplayPairedHits(
+            long state, RoguelikeCharacterStats stats, int firstBonus, int secondBonus, int armorClass)
+        {
+            RoguelikeRandom random = RoguelikeRandom.FromState(state);
+            bool firstHit = RoguelikeAttack.Roll(
+                random, firstBonus, armorClass, stats.Weapons[0].Damage, stats.CritChance, false).IsHit;
+            bool secondHit = RoguelikeAttack.Roll(
+                random, secondBonus, armorClass, stats.Weapons[1].Damage, stats.CritChance, false).IsHit;
+            return new[] { firstHit, secondHit };
         }
     }
 }
