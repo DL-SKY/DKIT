@@ -19,6 +19,15 @@
       <h1>Правила игрового мира</h1>
       <p class="lead">Общие числа игры задаются одним сингл-дефом <code>Rules/Rules.json</code>. Класс C# — <code>RoguelikeRulesDef</code>. Без годных правил игра не запускается.</p>
 
+      <div class="toc">
+        <a href="#file">Файл Rules.json</a>
+        <a href="#fields">Поля</a>
+        <a href="#button-timer">Таймер важных кнопок</a>
+        <a href="#sets">Наборы свойств</a>
+        <a href="#formulas">Формулы</a>
+        <a href="#camera">Камера и языки</a>
+      </div>
+
       <h2 id="file">Файл Rules.json</h2>
       <p>Путь: <code>Assets/Modules/Roguelike/Resources/Definitions/Roguelike/Rules/Rules.json</code>. Загрузка: <code>RoguelikeDefinitionLoader.RULES_PATH</code>.</p>
       <pre>{
@@ -70,11 +79,53 @@
         <tr><td><code>PropertySets</code></td><td>7 наборов</td><td>Какие виды свойств получает находка</td><td><code>RoguelikeItemProperties.Roll</code></td></tr>
         <tr><td><code>LearnChance</code> / <code>MinLearnChance</code></td><td>0 / 1</td><td>Шанс за ход узнать одно свойство надетой вещи: <code>LearnChance + Магия</code>, не меньше минимума</td><td><code>GetLearnChance</code></td></tr>
         <tr><td><code>CurseRemovalPrice</code></td><td>30</td><td>Цена снятия проклятия дома</td><td>окно снаряжения</td></tr>
-        <tr><td><code>ButtonTimerMs</code></td><td>3000</td><td>Пауза важных кнопок меню</td><td>UI</td></tr>
+        <tr><td><code>ButtonTimerMs</code></td><td>3000</td><td>Сколько миллисекунд важная кнопка меню неактивна, пока под ней идёт отсчёт. Сейчас это 3 секунды. <code>0</code> выключает отсчёт</td><td><code>MainMenuViewModel.StaffTimer</code>, см. <a href="#button-timer">ниже</a></td></tr>
         <tr><td><code>LongPressMs</code></td><td>400</td><td>Долгое нажатие для подсказки</td><td><code>PressButton.LongPressSeconds</code></td></tr>
         <tr><td><code>PairedHitPenalties</code></td><td>0, 4, 6, 8</td><td>Штраф к попаданию парной атаки по номеру удара</td><td><code>GetPairedHitPenalty</code></td></tr>
         <tr><td><code>Unarmed</code></td><td>урон 1</td><td>Кулаки, поля как у блока Weapon</td><td>калькулятор, если в руках нет оружия</td></tr>
       </table>
+
+      <h2 id="button-timer">Таймер важных кнопок подтверждения</h2>
+      <p>Отсчёт защищает от случайного второго нажатия: кнопка остаётся на экране, но не срабатывает, пока под ней идут секунды. Длительность задаётся только дефом, в коде окна число не дублируется.</p>
+
+      <h3>Где настраивать</h3>
+      <p>Файл <code>Assets/Modules/Roguelike/Resources/Definitions/Roguelike/Rules/Rules.json</code>, поле <code>ButtonTimerMs</code>. Значение — целое число миллисекунд.</p>
+      <table>
+        <tr><th>Значение</th><th>Что получится</th></tr>
+        <tr><td><code>3000</code></td><td>Текущая настройка: 3 секунды, на кнопке видны числа 3, 2, 1</td></tr>
+        <tr><td><code>2000</code></td><td>2 секунды, если нужен более короткий отсчёт</td></tr>
+        <tr><td><code>0</code></td><td>Отсчёта нет, кнопка сразу доступна</td></tr>
+        <tr><td>отрицательное</td><td>Нельзя: <code>IsUsable</code> и <b>Test definitions</b> считают это ошибкой</td></tr>
+      </table>
+      <pre>"ButtonTimerMs": 3000</pre>
+      <p>После правки перезапусти Play: правила читаются при запуске. Поле входит в проверку годности <code>Rules</code>, без него игра не стартует.</p>
+
+      <h3>На каких кнопках работает</h3>
+      <p>Сейчас таймер стоит только в главном меню, на одной кнопке состава: <code>MainMenuViewModel.StaffTimer</code>. Подпись кнопки меняется, а отсчёт общий.</p>
+      <ul>
+        <li><b>Нанять</b> — после найма кнопка сразу становится «Отпустить» уже для нанятого. Таймер не даёт следующим быстрым нажатием спросить об отпуске.</li>
+        <li><b>Отпустить</b> — первое нажатие меняет подпись на «Точно?» и запускает отсчёт. Подтвердить можно только после его конца. Второе нажатие отпускает наёмника и снова запускает отсчёт.</li>
+        <li><b>Вернуться домой</b> — то же двойное подтверждение, если вылазка сломалась и меню предлагает вернуть наёмника.</li>
+      </ul>
+      <p>Выбор другой карточки и обновление кандидатов вызывают <code>StaffTimer.Stop()</code>: следующее нажатие уже относится к другому человеку. Пока отсчёт идёт, <code>ChangeStaff()</code> ничего не делает, потому что проверяет <code>StaffTimer.IsRunning</code>.</p>
+      <div class="note">Снятие проклятия и удаление вещи со склада тоже спрашивают «Точно?», но отдельного таймера у этих кнопок нет. Их защищает только повторное нажатие, без паузы из <code>ButtonTimerMs</code>.</div>
+
+      <h3>Как это устроено</h3>
+      <ul>
+        <li><code>ButtonTimer</code> в <code>Assets/Modules/Windows/Scripts/Components/ButtonTimer.cs</code> хранит длительность. Конструктор получает <code>Rules.ButtonTimerMs</code>. Игроку показываются целые секунды: последняя секунда — <code>1</code>.</li>
+        <li><code>ButtonTimerView</code> пишет секунды под кнопкой и снимает <code>interactable</code>, пока число больше нуля. Когда отсчёта нет, текст пустой, место под ним остаётся.</li>
+        <li>Окно меню передаёт таймер во вид: <code>MainMenuView</code> вызывает <code>_staffTimer.Init(_viewModel.StaffTimer)</code>.</li>
+      </ul>
+      <pre>StaffTimer = new ButtonTimer(_definitions.Rules.ButtonTimerMs);
+
+// первое нажатие «Отпустить» / «Вернуться домой»
+_isDismissAsked = true;
+StaffTimer.Start();
+StaffTitle = локализованное «Точно?»;
+
+// после найма, отпуска или возврата
+StaffTimer.Start();</pre>
+      <p>Проверки: EditMode-тест <code>RoguelikeButtonTimerTests</code>. Подробности найма и отпуска — на странице <a href="mercenaries.html">Генерация наёмников</a>.</p>
 
       <h2 id="sets">Наборы свойств PropertySets</h2>
       <p>Каждый набор: <code>Weight</code> и список <code>Kinds</code>. На каждое имя вида выбирается одно свойство этого вида.</p>
