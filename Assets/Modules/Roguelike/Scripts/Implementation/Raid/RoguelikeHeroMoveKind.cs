@@ -37,5 +37,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
         /// <summary>Reads a scroll over an item with unknown properties. Spends a turn.</summary>
         Identify,
+
+        /// <summary>Pours holy water over an item that is known to be cursed. Spends a turn.</summary>
+        RemoveCurse,
     }
 }

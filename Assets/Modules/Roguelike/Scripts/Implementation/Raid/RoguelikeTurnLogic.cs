@@ -117,6 +117,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                     _itemLogic.Identify(context, move.ItemUid);
                     AddLearned(context, RoguelikeTurnEventKind.ItemIdentified, context.Character.FindItem(move.ItemUid), null);
                     break;
+                case RoguelikeHeroMoveKind.RemoveCurse:
+                    _itemLogic.RemoveCurse(context, move.ItemUid);
+                    AddLearned(context, RoguelikeTurnEventKind.CurseRemoved, context.Character.FindItem(move.ItemUid), null);
+                    break;
                 case RoguelikeHeroMoveKind.OpenWall:
                     OpenWall(context);
                     break;

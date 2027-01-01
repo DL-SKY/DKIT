@@ -288,6 +288,10 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             if (unknown >= 0)
                 return game => game.Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.Identify, itemUid: game.State.Characters[0].Items[unknown].Uid));
 
+            int cursed = hero.Items.FindIndex(item => _game.Logic.CanRemoveCurse(item.Uid));
+            if (cursed >= 0)
+                return game => game.Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.RemoveCurse, itemUid: game.State.Characters[0].Items[cursed].Uid));
+
             // Changes the things sometimes.
             int change = random.Next(12) == 0
                 ? hero.Items.FindIndex(item => hero.IsEquipped(item.Uid) ? _game.Logic.CanTakeOff(item.Uid) : _game.Logic.CanEquip(item.Uid))

@@ -340,6 +340,9 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if ((activation.Kind == RoguelikeActivationKind.Identify) != (item.Type == RoguelikeItemType.Scroll))
                 issues.Add(prefix + "a scroll needs Activation Identify, and only a scroll may have it.");
 
+            if (activation.Kind == RoguelikeActivationKind.RemoveCurse && item.Type != RoguelikeItemType.Potion)
+                issues.Add(prefix + "only a potion may have Activation RemoveCurse.");
+
             bool isGuard = activation.Kind == RoguelikeActivationKind.Guard;
             if (isGuard ? activation.ArmorClass < 1 : activation.ArmorClass != 0)
                 issues.Add(prefix + "Activation Guard needs ArmorClass of at least 1, other kinds must not have it.");
@@ -393,8 +396,10 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
         private static void CheckPotion(RoguelikeItemDef item, IReadOnlyDictionary<string, RoguelikeStatusDef> statuses, string prefix, List<string> issues)
         {
             RoguelikePotionDef potion = item.Potion;
-            if ((potion != null) != (item.Type == RoguelikeItemType.Potion))
-                issues.Add(prefix + "a potion needs the Potion block, and only a potion may have it.");
+            // Holy water is not drunk, so it has no numbers.
+            bool isDrunk = item.Type == RoguelikeItemType.Potion && item.Activation?.Kind != RoguelikeActivationKind.RemoveCurse;
+            if ((potion != null) != isDrunk)
+                issues.Add(prefix + "a potion that is drunk needs the Potion block, and only such a potion may have it.");
 
             if (potion == null)
                 return;

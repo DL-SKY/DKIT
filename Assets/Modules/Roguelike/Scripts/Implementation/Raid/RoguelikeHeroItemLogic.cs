@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Modules.Roguelike.Scripts.Implementation.Raid
 {
     /// <summary>
-    /// What the hero does with things in a raid: potions, scrolls, things on the floor and chests. At home only potions of experience work.
+    /// What the hero does with things in a raid: potions, scrolls, holy water, things on the floor and chests. At home only potions of experience work.
     /// It changes the profile, so only state-actions may call it, except for the checks.
     /// </summary>
     public sealed class RoguelikeHeroItemLogic
@@ -126,14 +126,33 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             RoguelikeCharacterState character = profile.FindCharacter(profile.Raid.CharacterId);
             return character != null
                 && RoguelikeItemProperties.HasUnknown(character.FindItem(itemUid), _definitions)
-                && FindScroll(character) != null;
+                && FindByActivation(character, RoguelikeActivationKind.Identify) != null;
         }
 
         /// <summary>Spends one scroll. Everything about the item becomes known.</summary>
         public void Identify(RoguelikeTurnContext context, string itemUid)
         {
-            RemoveOne(context.Character, FindScroll(context.Character));
+            RemoveOne(context.Character, FindByActivation(context.Character, RoguelikeActivationKind.Identify));
             RoguelikeItemProperties.LearnAll(context.Character.FindItem(itemUid), _definitions);
+        }
+
+        /// <summary>
+        /// The item is in the backpack or worn, its curse is known and there is holy water.
+        /// A hidden curse is not enough: the button would give it away.
+        /// </summary>
+        public bool CanRemoveCurse(RoguelikeProfile profile, string itemUid)
+        {
+            RoguelikeCharacterState character = profile.FindCharacter(profile.Raid.CharacterId);
+            return character != null
+                && RoguelikeItemProperties.IsKnownCursed(character.FindItem(itemUid), _definitions)
+                && FindByActivation(character, RoguelikeActivationKind.RemoveCurse) != null;
+        }
+
+        /// <summary>Spends one holy water. Other properties of the item stay, known or not.</summary>
+        public void RemoveCurse(RoguelikeTurnContext context, string itemUid)
+        {
+            RemoveOne(context.Character, FindByActivation(context.Character, RoguelikeActivationKind.RemoveCurse));
+            RoguelikeItemProperties.RemoveCurse(context.Character.FindItem(itemUid), _definitions);
         }
 
         /// <summary>A worn item must be taken off first.</summary>
@@ -299,12 +318,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         }
 
         // The first one in the backpack. Null when there is none for this character.
-        private RoguelikeItemState FindScroll(RoguelikeCharacterState character)
+        private RoguelikeItemState FindByActivation(RoguelikeCharacterState character, RoguelikeActivationKind kind)
         {
             return character.Items.Find(item =>
             {
                 RoguelikeItemDef definition = FindDefinition(item.ItemId);
-                return definition?.Activation?.Kind == RoguelikeActivationKind.Identify && definition.IsFor(character.ClassId, character.RaceId);
+                return definition?.Activation?.Kind == kind && definition.IsFor(character.ClassId, character.RaceId);
             });
         }
 

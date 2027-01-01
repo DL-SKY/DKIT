@@ -93,6 +93,13 @@
         "MaxCount": 1
       },
       {
+        "Id": "HolyWater",
+        "Weight": 2,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
         "Id": "Arrow",
         "Weight": 22,
         "IsRare": false,

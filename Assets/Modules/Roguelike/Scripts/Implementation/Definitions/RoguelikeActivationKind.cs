@@ -22,5 +22,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         /// <summary>Reads a scroll that makes all properties of another item known.</summary>
         Identify = 5,
+
+        /// <summary>Pours holy water over another item: its curse goes away. Such a potion has no Potion block.</summary>
+        RemoveCurse = 6,
     }
 }

@@ -20,7 +20,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private TMP_Text _selectedText;
         [SerializeField] private Button _actionButton;
         [SerializeField] private TMP_Text _actionText;
-        [Tooltip("Drinks a potion or reads a scroll over an item with unknown properties.")]
+        [Tooltip("Drinks a potion, reads a scroll over an item with unknown properties or pours holy water over a cursed one.")]
         [SerializeField] private Button _drinkButton;
         [SerializeField] private Button _throwButton;
         [SerializeField] private Button _closeButton;
@@ -61,10 +61,26 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         private void Use()
         {
-            if (_viewModel.HasUnknown)
+            if (_viewModel.IsCurseOffered)
+                _viewModel.RemoveCurse();
+            else if (_viewModel.HasUnknown)
                 _viewModel.Identify();
             else
                 _viewModel.Drink();
+        }
+
+        private void UpdateUseButton()
+        {
+            _drinkButton.gameObject.SetActive(_viewModel.IsPotion || _viewModel.HasUnknown || _viewModel.IsCurseOffered);
+            if (_viewModel.IsCurseOffered)
+            {
+                _drinkButton.interactable = _viewModel.CanRemoveCurse;
+                _drinkText.SetText(_viewModel.IsCurseAsked ? RoguelikeTextKeys.COMMON_SURE : RoguelikeTextKeys.BACKPACK_REMOVE_CURSE);
+                return;
+            }
+
+            _drinkButton.interactable = _viewModel.HasUnknown ? _viewModel.CanIdentify : _viewModel.CanDrink;
+            _drinkText.SetText(_viewModel.HasUnknown ? RoguelikeTextKeys.BACKPACK_IDENTIFY : RoguelikeTextKeys.BACKPACK_DRINK);
         }
 
         private void UpdateAll()
@@ -79,9 +95,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _actionButton.gameObject.SetActive(_viewModel.ActionTitle != null);
             _actionButton.interactable = _viewModel.CanAct;
             _actionText.text = _viewModel.ActionTitle;
-            _drinkButton.gameObject.SetActive(_viewModel.IsPotion || _viewModel.HasUnknown);
-            _drinkButton.interactable = _viewModel.HasUnknown ? _viewModel.CanIdentify : _viewModel.CanDrink;
-            _drinkText.SetText(_viewModel.HasUnknown ? RoguelikeTextKeys.BACKPACK_IDENTIFY : RoguelikeTextKeys.BACKPACK_DRINK);
+            UpdateUseButton();
             _throwButton.gameObject.SetActive(_viewModel.SelectedUid != null);
             _throwButton.interactable = _viewModel.CanThrow;
         }

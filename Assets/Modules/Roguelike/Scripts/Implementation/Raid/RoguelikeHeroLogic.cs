@@ -231,6 +231,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             return FindRaid() != null && _itemLogic.CanIdentify(_stateManager.State, itemUid);
         }
 
+        /// <summary>The item is known to be cursed and there is holy water.</summary>
+        public bool CanRemoveCurse(string itemUid)
+        {
+            return FindRaid() != null && _itemLogic.CanRemoveCurse(_stateManager.State, itemUid);
+        }
+
         /// <summary>See <see cref="RoguelikeEquipmentRules.IsHeld"/>.</summary>
         public bool IsHeld(string itemUid)
         {
@@ -344,6 +350,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                     return ResolveItem(RoguelikeHeroMoveKind.TakeOff, CanTakeOff(action.ItemUid));
                 case RoguelikeHeroCommand.Identify:
                     return ResolveItem(RoguelikeHeroMoveKind.Identify, CanIdentify(action.ItemUid));
+                case RoguelikeHeroCommand.RemoveCurse:
+                    return ResolveItem(RoguelikeHeroMoveKind.RemoveCurse, CanRemoveCurse(action.ItemUid));
                 default:
                     RoguelikeHeroMove move = RoguelikeHeroRules.Resolve(_maps.Get(raid.Level).Level, raid, action.Command);
                     return move.Kind == RoguelikeHeroMoveKind.Step && !_turnLogic.CanHeroMove(raid)

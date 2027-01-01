@@ -20,14 +20,17 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (definitions.Rules != null)
                 CheckRules(definitions, issues);
 
-            List<string> scrolls = definitions.Items.Values
-                .Where(item => item.Activation?.Kind == RoguelikeActivationKind.Identify)
-                .Select(item => item.Id)
-                .ToList();
-            if (scrolls.Count == 0)
-                issues.Add("There is no item that makes unknown properties known.");
-            else if (!definitions.Levels.Values.Any(level => level.Loot?.Items != null && level.Loot.Items.Exists(item => scrolls.Contains(item.Id))))
-                issues.Add("No level has a scroll that makes unknown properties known.");
+            CheckIsFound(RoguelikeActivationKind.Identify, "makes unknown properties known", definitions, issues);
+            CheckIsFound(RoguelikeActivationKind.RemoveCurse, "removes a curse", definitions, issues);
+        }
+
+        private static void CheckIsFound(RoguelikeActivationKind kind, string purpose, RoguelikeDefinitionsManager definitions, List<string> issues)
+        {
+            List<string> itemIds = definitions.Items.Values.Where(item => item.Activation?.Kind == kind).Select(item => item.Id).ToList();
+            if (itemIds.Count == 0)
+                issues.Add("There is no item that " + purpose + ".");
+            else if (!definitions.Levels.Values.Any(level => level.Loot?.Items != null && level.Loot.Items.Exists(item => itemIds.Contains(item.Id))))
+                issues.Add("No level has an item that " + purpose + ".");
         }
 
         public static void CheckProperty(RoguelikePropertyDef property, RoguelikeDefinitionsManager definitions, List<string> issues)

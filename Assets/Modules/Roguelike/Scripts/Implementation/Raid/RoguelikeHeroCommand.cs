@@ -32,5 +32,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
         /// <summary>Reads a scroll over another item. The item is the one to learn, not the scroll.</summary>
         Identify,
+
+        /// <summary>Pours holy water over another item. The item is the cursed one, not the water.</summary>
+        RemoveCurse,
     }
 }

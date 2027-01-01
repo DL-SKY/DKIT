@@ -673,6 +673,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 case RoguelikeTurnEventKind.ItemIdentified:
                     AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_ITEM_IDENTIFIED, _describer.GetName(turnEvent.ItemId)));
                     break;
+                case RoguelikeTurnEventKind.CurseRemoved:
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_CURSE_REMOVED, _describer.GetName(turnEvent.ItemId)));
+                    break;
                 case RoguelikeTurnEventKind.ExperienceGained:
                     AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_EXPERIENCE, turnEvent.Damage));
                     break;

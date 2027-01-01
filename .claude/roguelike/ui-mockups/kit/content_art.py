@@ -209,6 +209,9 @@ def potion(c, mark):
     if mark == 'sword':
         d.line((10, 12, 10, 19), fill=c['light'])
         d.line((8, 17, 12, 17), fill=c['light'])
+    elif mark == 'cross':
+        d.rectangle((9, 12, 10, 19), fill=HOLY['base'])
+        d.rectangle((7, 14, 12, 15), fill=HOLY['base'])
     else:
         d.polygon([(7, 13), (13, 13), (13, 17), (10, 20), (7, 17)], fill=c['light'])
     return image
@@ -744,6 +747,7 @@ def main():
     save('Icons', 'Curse', curse_mark())
     save('Items', 'AimPotion', potion(GOLD, 'sword'))
     save('Items', 'BarkPotion', potion(VENOM, 'shield'))
+    save('Items', 'HolyWater', potion(ICE, 'cross'))
     for folder, icons in (('Skills', SKILLS), ('Statuses', STATUSES), ('Perks', PERKS), ('Effects', SHOTS)):
         for name, make in icons.items():
             save(folder, name, make())

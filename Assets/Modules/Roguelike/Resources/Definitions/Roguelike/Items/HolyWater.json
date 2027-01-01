@@ -1,0 +1,13 @@
+{
+  "Type": "Potion",
+  "Name": "item.holy_water.name",
+  "StackSize": 5,
+  "SlotTypes": [],
+  "SlotCount": 0,
+  "ArmorClass": 0,
+  "Activation": {
+    "Kind": "RemoveCurse"
+  },
+  "Sprite": "Items/Roguelike/HolyWater",
+  "Price": 30
+}

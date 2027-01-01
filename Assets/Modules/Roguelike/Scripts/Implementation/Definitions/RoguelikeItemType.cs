@@ -11,7 +11,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Is not worn, the weapon takes it from the backpack.</summary>
         Ammo = 4,
 
-        /// <summary>Is drunk from the backpack.</summary>
+        /// <summary>Is drunk from the backpack or poured over another item.</summary>
         Potion = 5,
 
         /// <summary>Goes to the purse and takes no cell of the backpack.</summary>

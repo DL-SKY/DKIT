@@ -154,6 +154,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 case RoguelikeHeroMoveKind.Equip:
                 case RoguelikeHeroMoveKind.TakeOff:
                 case RoguelikeHeroMoveKind.Identify:
+                case RoguelikeHeroMoveKind.RemoveCurse:
                 case RoguelikeHeroMoveKind.Wait:
                 case RoguelikeHeroMoveKind.OpenWall:
                     _duration = WAIT_SECONDS;

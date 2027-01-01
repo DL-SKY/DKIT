@@ -80,6 +80,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>A scroll has made all properties of an item known.</summary>
         ItemIdentified,
 
+        /// <summary>Holy water has removed the curse of an item.</summary>
+        CurseRemoved,
+
         /// <summary>The hero has got experience not from an enemy. For a dead enemy it is in <see cref="EnemyDied"/>.</summary>
         ExperienceGained,
 

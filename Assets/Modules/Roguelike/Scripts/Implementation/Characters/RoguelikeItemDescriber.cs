@@ -250,6 +250,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             if (item.Activation?.Kind == RoguelikeActivationKind.Identify)
                 parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_IDENTIFY));
 
+            if (item.Activation?.Kind == RoguelikeActivationKind.RemoveCurse)
+                parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_REMOVE_CURSE));
+
             if (item.Type == RoguelikeItemType.Ammo)
                 parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_STACK, item.StackSize));
 

@@ -294,6 +294,65 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
+        public void HolyWaterRemovesOnlyTheCurse()
+        {
+            StartRaid();
+            RoguelikeItemState worn = Give("StuddedArmor", false, "Weakness", "Sickness", "Curse");
+            Execute(RoguelikeHeroCommand.Equip, worn);
+            Assert.IsTrue(_logic.IsHeld(worn.Uid));
+            Assert.IsFalse(_logic.CanRemoveCurse(worn.Uid));
+            RoguelikeItemState water = Give("HolyWater", true);
+            water.Count = 2;
+            Assert.IsFalse(_logic.CanRemoveCurse(water.Uid));
+            Assert.IsFalse(_logic.CanDrink(water.Uid));
+
+            int turnCount = Raid.TurnCount;
+            int health = Raid.Hero.Health;
+            RoguelikeTurn turn = Execute(RoguelikeHeroCommand.RemoveCurse, worn);
+            Assert.AreEqual(worn.ItemId, turn.Events.Single(turnEvent => turnEvent.Kind == RoguelikeTurnEventKind.CurseRemoved).ItemId);
+            Assert.AreEqual(turnCount + 1, Raid.TurnCount);
+            Assert.AreEqual(health, Raid.Hero.Health);
+            LoadGame();
+            worn = Hero.FindItem(worn.Uid);
+            Assert.AreEqual(1, Hero.FindItem(water.Uid).Count);
+            // The drawbacks are still there and still unknown.
+            CollectionAssert.AreEqual(new[] { "Weakness", "Sickness" }, worn.Properties.Select(property => property.Id));
+            Assert.IsTrue(worn.Properties.TrueForAll(property => !property.IsKnown));
+            Assert.AreEqual(RoguelikeItemMark.Unknown, _describer.GetMark(worn));
+            Assert.IsTrue(Hero.IsEquipped(worn.Uid));
+            Assert.IsFalse(_logic.CanRemoveCurse(worn.Uid));
+            Execute(RoguelikeHeroCommand.TakeOff, worn);
+
+            // The same in the backpack, and the last bottle is gone.
+            RoguelikeItemState carried = Give("Dagger", true, "Curse");
+            Execute(RoguelikeHeroCommand.RemoveCurse, carried);
+            Assert.IsNull(carried.Properties);
+            Assert.IsNull(Hero.FindItem(water.Uid));
+        }
+
+        [Test]
+        public void HolyWaterDoesNotTellAboutAHiddenCurse()
+        {
+            StartRaid();
+            RoguelikeItemState water = Give("HolyWater", true);
+            RoguelikeItemState cursed = Give("Dagger", false, "Weakness", "Curse");
+            RoguelikeItemState other = Give("Dagger", false, "Might");
+            RoguelikeItemState plain = Give("Dagger", true, "Weakness");
+            int turnCount = Raid.TurnCount;
+            foreach (RoguelikeItemState item in new[] { cursed, other, plain })
+            {
+                Assert.IsFalse(_logic.CanRemoveCurse(item.Uid));
+                Assert.IsTrue(_logic.TryExecute(new RoguelikeHeroAction(RoguelikeHeroCommand.RemoveCurse, itemUid: item.Uid), out RoguelikeTurn turn));
+                Assert.AreEqual(RoguelikeHeroMoveKind.Blocked, turn.Move.Kind);
+            }
+
+            Assert.AreEqual(turnCount, Raid.TurnCount);
+            Assert.AreEqual(1, water.Count);
+            Assert.AreEqual(_describer.Describe(other), _describer.Describe(cursed));
+            Assert.AreEqual(_describer.GetMark(other), _describer.GetMark(cursed));
+        }
+
+        [Test]
         public void HitChanceIsNotSureWithUnknownProperties()
         {
             _stateManager.StartRaid(RoguelikeTestLevels.CreateRaid(
@@ -351,6 +410,55 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
+        public void CursedItemMayHaveOnlyDrawbacks()
+        {
+            RoguelikeRandom random = RoguelikeRandom.FromState(11);
+            // The ring always gives strength, so a found one never lowers it.
+            foreach (string itemId in new[] { "Dagger", "StuddedArmor", FindShield(), "MightRing" })
+            {
+                int cursed = 0;
+                int[] bad = new int[3];
+                for (int i = 0; i < 8000; i++)
+                {
+                    List<RoguelikePropertyState> properties = RoguelikeItemProperties.Roll(_definitions.Items[itemId], 100, _definitions, random);
+                    List<RoguelikePropertyDef> definitions = properties.Select(property => _definitions.Properties[property.Id]).ToList();
+                    if (!definitions.Exists(property => property.Kind == RoguelikePropertyKind.Curse))
+                        continue;
+
+                    cursed++;
+                    CollectionAssert.AllItemsAreUnique(definitions.Select(property => property.Group));
+                    if (definitions.TrueForAll(property => property.Kind == RoguelikePropertyKind.Curse || property.Kind == RoguelikePropertyKind.Bad))
+                        bad[definitions.Count - 1]++;
+                }
+
+                Assert.AreEqual(0, bad[0], itemId);
+                Assert.AreEqual(0.3f, (float)bad[1] / cursed, 0.07f, itemId);
+                Assert.AreEqual(0.2f, (float)bad[2] / cursed, 0.07f, itemId);
+            }
+        }
+
+        [Test]
+        public void ItemWithOnlyDrawbacksIsDescribedWhenItIsLearned()
+        {
+            StartRaid();
+            RoguelikeItemState cursed = Give("Dagger", false, "Curse", "Misfortune", "Fragility");
+            Give("IdentifyScroll", true);
+            Give("HolyWater", true);
+            Assert.AreEqual(RoguelikeItemMark.Unknown, _describer.GetMark(cursed));
+            Execute(RoguelikeHeroCommand.Identify, cursed);
+            Assert.AreEqual(RoguelikeItemMark.Cursed, _describer.GetMark(cursed));
+            foreach (string id in new[] { "Curse", "Misfortune", "Fragility" })
+                StringAssert.Contains(_describer.GetPropertyName(id), _describer.Describe(cursed));
+
+            Execute(RoguelikeHeroCommand.RemoveCurse, cursed);
+            Assert.AreEqual(RoguelikeItemMark.None, _describer.GetMark(cursed));
+            string text = _describer.Describe(cursed);
+            StringAssert.DoesNotContain(_describer.GetPropertyName("Curse"), text);
+            StringAssert.Contains(_describer.GetPropertyName("Misfortune"), text);
+            StringAssert.Contains(_describer.GetPropertyName("Fragility"), text);
+        }
+
+        [Test]
         public void ThingsThatAreNotWornHaveNoProperties()
         {
             long state = 5;
@@ -368,7 +476,8 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             {
                 RoguelikeLootDef loot = _definitions.Levels[levelId].Loot;
                 Assert.Greater(loot.PropertyChance, 0, levelId);
-                Assert.IsTrue(loot.Items.Exists(item => item.Id == "IdentifyScroll"), levelId);
+                int scrollWeight = loot.Items.Single(item => item.Id == "IdentifyScroll").Weight;
+                Assert.That(loot.Items.Single(item => item.Id == "HolyWater").Weight, Is.InRange(1, scrollWeight / 4), levelId);
             }
 
             RoguelikeRaidState raid = RoguelikeTestLevels.CreateRaid("Nobody", new List<RoguelikeEnemyState>(), HALL);
@@ -459,10 +568,10 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             List<string> issues = new List<string>();
             _definitions.Properties["Might"].CooldownCut = 1;
             foreach (RoguelikeLevelDef level in _definitions.Levels.Values)
-                level.Loot.Items.RemoveAll(item => item.Id == "IdentifyScroll");
+                level.Loot.Items.RemoveAll(item => item.Id == "IdentifyScroll" || item.Id == "HolyWater");
 
             RoguelikePropertiesValidation.CheckCatalog(_definitions, issues);
-            Assert.AreEqual(2, issues.Count, string.Join("\n", issues));
+            Assert.AreEqual(3, issues.Count, string.Join("\n", issues));
         }
 
         [Test]

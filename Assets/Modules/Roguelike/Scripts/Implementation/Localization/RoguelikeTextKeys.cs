@@ -68,6 +68,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string ITEM_CLASSES = "item.info.classes";
         public const string ITEM_RACES = "item.info.races";
         public const string ITEM_IDENTIFY = "item.info.identify";
+        public const string ITEM_REMOVE_CURSE = "item.info.remove_curse";
         public const string ITEM_HAS_UNKNOWN = "item.info.has_unknown";
         public const string ITEM_NAME_UNKNOWN = "item.info.name_unknown";
         public const string ITEM_PROPERTY = "item.info.property";
@@ -191,6 +192,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string MESSAGE_ITEM_LEFT = "message.item_left";
         public const string MESSAGE_PROPERTY_LEARNED = "message.property_learned";
         public const string MESSAGE_CURSE_FOUND = "message.curse_found";
+        public const string MESSAGE_CURSE_REMOVED = "message.curse_removed";
         public const string MESSAGE_ITEM_IDENTIFIED = "message.item_identified";
         public const string MESSAGE_EXPERIENCE = "message.experience";
         public const string MESSAGE_LEVEL_UP = "message.level_up";
@@ -225,6 +227,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string BACKPACK_THROW = "backpack.throw";
         public const string BACKPACK_IDENTIFY = "backpack.identify";
         public const string BACKPACK_NO_SCROLL = "backpack.no_scroll";
+        public const string BACKPACK_REMOVE_CURSE = "backpack.remove_curse";
+        public const string BACKPACK_NO_HOLY_WATER = "backpack.no_holy_water";
+        public const string BACKPACK_NO_KNOWN_CURSE = "backpack.no_known_curse";
         public const string BACKPACK_FLOOR_FULL = "backpack.floor_full";
 
         public const string OUTFIT_TITLE = "outfit.title";

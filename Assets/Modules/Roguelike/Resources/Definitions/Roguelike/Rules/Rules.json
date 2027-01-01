@@ -39,7 +39,7 @@
       ]
     },
     {
-      "Weight": 7,
+      "Weight": 5,
       "Kinds": [
         "Strong",
         "Bad",
@@ -49,6 +49,14 @@
     {
       "Weight": 3,
       "Kinds": [
+        "Bad",
+        "Curse"
+      ]
+    },
+    {
+      "Weight": 2,
+      "Kinds": [
+        "Bad",
         "Bad",
         "Curse"
       ]
