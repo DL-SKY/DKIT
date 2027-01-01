@@ -67,6 +67,12 @@
   "CurseRemovalPrice": 30,
   "ButtonTimerMs": 3000,
   "LongPressMs": 400,
+  "PairedHitPenalties": [
+    0,
+    4,
+    6,
+    8
+  ],
   "Unarmed": {
     "Damage": "1",
     "AttackStats": [

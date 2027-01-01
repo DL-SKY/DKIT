@@ -16,5 +16,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         public int AttackBonus;
         public int Range;
         public RoguelikeDamage Damage;
+
+        /// <summary>Taken from the weapon definition. Bare hands are never paired.</summary>
+        public bool Paired;
     }
 }

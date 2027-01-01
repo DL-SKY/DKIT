@@ -227,6 +227,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
 
                 if (weapon.Ammo != null)
                     parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_AMMO, GetName(weapon.Ammo), weapon.AmmoPerShot));
+
+                if (weapon.Paired)
+                    parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_PAIRED));
             }
 
             if (item.ArmorClass != 0)

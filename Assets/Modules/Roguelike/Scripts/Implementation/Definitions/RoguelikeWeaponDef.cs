@@ -30,5 +30,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Texture of the flying shot, a path from a Resources folder. Null for a blow.</summary>
         [JsonProperty(Required = Required.AllowNull)]
         public string Shot;
+
+        /// <summary>An attack with this weapon also strikes with every other worn paired weapon. Missing or false is ordinary.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public bool Paired;
     }
 }

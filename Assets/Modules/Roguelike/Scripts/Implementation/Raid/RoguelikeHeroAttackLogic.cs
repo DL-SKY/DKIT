@@ -25,9 +25,67 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         public void Attack(RoguelikeTurnContext context, RoguelikeWeaponStats weapon, int targetId)
         {
             bool isSure = IsSureHit(context.Raid);
-            List<RoguelikeEnemyState> targets = RoguelikeTargeting.FindTargets(context.Raid, context.Map, weapon.Range);
-            targets = new List<RoguelikeEnemyState> { RoguelikeTargeting.Choose(targets, targetId) };
-            CountMiss(context.Raid, Shoot(context, targets, weapon.Ammo, weapon.AmmoPerShot, weapon.AttackBonus, weapon.Damage, isSure, null, weapon.Shot));
+            RoguelikeEnemyState chosen = RoguelikeTargeting.Choose(
+                RoguelikeTargeting.FindTargets(context.Raid, context.Map, weapon.Range), targetId);
+            int chosenId = chosen.Id;
+            bool isAnyHit = false;
+            int strikeIndex = 0;
+            foreach (RoguelikeWeaponStats strike in FindAttackWeapons(context.Stats, weapon))
+            {
+                RoguelikeEnemyState enemy = FindLivingEnemy(context.Raid, chosenId);
+                // The chosen enemy is dead: leftover strikes of the chain are dropped.
+                if (enemy == null)
+                    break;
+
+                if (!Reaches(context, strike, chosenId) || !HasAmmo(context, strike))
+                    continue;
+
+                int attackBonus = strike.AttackBonus - _definitions.Rules.GetPairedHitPenalty(strikeIndex);
+                isAnyHit |= Shoot(
+                    context,
+                    new List<RoguelikeEnemyState> { enemy },
+                    strike.Ammo,
+                    strike.AmmoPerShot,
+                    attackBonus,
+                    strike.Damage,
+                    isSure,
+                    null,
+                    strike.Shot);
+                strikeIndex++;
+            }
+
+            CountMiss(context.Raid, isAnyHit);
+        }
+
+        // The weapon of the command strikes first. Other worn paired weapons follow in the order of the slots.
+        private static List<RoguelikeWeaponStats> FindAttackWeapons(RoguelikeCharacterStats stats, RoguelikeWeaponStats weapon)
+        {
+            List<RoguelikeWeaponStats> result = new List<RoguelikeWeaponStats> { weapon };
+            if (!weapon.Paired)
+                return result;
+
+            foreach (RoguelikeWeaponStats other in stats.Weapons)
+            {
+                if (other.Paired && other.ItemUid != weapon.ItemUid)
+                    result.Add(other);
+            }
+
+            return result;
+        }
+
+        private static RoguelikeEnemyState FindLivingEnemy(RoguelikeRaidState raid, int enemyId)
+        {
+            return raid.Enemies.Find(enemy => enemy.Id == enemyId);
+        }
+
+        private static bool Reaches(RoguelikeTurnContext context, RoguelikeWeaponStats weapon, int enemyId)
+        {
+            return RoguelikeTargeting.FindTargets(context.Raid, context.Map, weapon.Range).Exists(enemy => enemy.Id == enemyId);
+        }
+
+        private static bool HasAmmo(RoguelikeTurnContext context, RoguelikeWeaponStats weapon)
+        {
+            return weapon.Ammo == null || context.Character.CountItems(weapon.Ammo) >= weapon.AmmoPerShot;
         }
 
         public void UseSkill(RoguelikeTurnContext context, RoguelikeSkillStats skill, int targetId)

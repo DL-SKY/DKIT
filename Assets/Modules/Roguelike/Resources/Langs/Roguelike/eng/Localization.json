@@ -52,6 +52,7 @@
     "item.info.guard": "Guard: another +{0} armor for the next turn of the enemies.",
     "item.info.skill": "Its button uses {0}.",
     "item.info.two_hands": "Takes both hands.",
+    "item.info.paired": "Paired: also attacks with other worn paired weapons.",
     "item.info.heal": "Heals {0}.",
     "item.info.cooldown_full": "All skills of the mercenary are ready at once.",
     "item.info.cooldown_cut": "Skill cooldowns of the mercenary are {0}% shorter.",

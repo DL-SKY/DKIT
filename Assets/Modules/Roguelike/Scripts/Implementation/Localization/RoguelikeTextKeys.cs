@@ -60,6 +60,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string ITEM_GUARD = "item.info.guard";
         public const string ITEM_SKILL = "item.info.skill";
         public const string ITEM_TWO_HANDS = "item.info.two_hands";
+        public const string ITEM_PAIRED = "item.info.paired";
         public const string ITEM_HEAL = "item.info.heal";
         public const string ITEM_COOLDOWN_FULL = "item.info.cooldown_full";
         public const string ITEM_COOLDOWN_CUT = "item.info.cooldown_cut";

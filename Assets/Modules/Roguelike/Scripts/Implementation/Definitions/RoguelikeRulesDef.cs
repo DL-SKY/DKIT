@@ -81,6 +81,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         [JsonProperty(Required = Required.Always)]
         public int LongPressMs;
 
+        /// <summary>
+        /// Hit penalties of a paired attack, as positive numbers subtracted from the attack bonus.
+        /// The first strike has 0. A later strike than the list uses the last number.
+        /// </summary>
+        [JsonProperty(Required = Required.Always)]
+        public List<int> PairedHitPenalties;
+
         /// <summary>Attack of a hero without a weapon.</summary>
         [JsonProperty(Required = Required.Always)]
         public RoguelikeWeaponDef Unarmed;
@@ -104,7 +111,23 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
                 && CurseRemovalPrice >= 0
                 && ButtonTimerMs >= 0
                 && LongPressMs > 0
+                && PairedHitPenalties != null
+                && PairedHitPenalties.Count > 0
+                && PairedHitPenalties[0] == 0
+                && PairedHitPenalties.TrueForAll(penalty => penalty >= 0)
+                && Unarmed != null
+                && !Unarmed.Paired
                 && RoguelikeDamage.TryParse(Unarmed.Damage, out _, out _);
+        }
+
+        /// <summary>Penalty of the strike with this index. The first strike is 0. After the list the last number is used.</summary>
+        public int GetPairedHitPenalty(int strikeIndex)
+        {
+            if (PairedHitPenalties == null || PairedHitPenalties.Count == 0)
+                return 0;
+
+            int index = Math.Min(Math.Max(strikeIndex, 0), PairedHitPenalties.Count - 1);
+            return PairedHitPenalties[index];
         }
 
         public int GetCritChance(int luck)

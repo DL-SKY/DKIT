@@ -200,7 +200,20 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (rules.LongPressMs <= 0)
                 issues.Add("Rules LongPressMs must be greater than zero.");
 
+            if (rules.PairedHitPenalties == null || rules.PairedHitPenalties.Count == 0)
+                issues.Add("Rules PairedHitPenalties must have at least the first attack.");
+            else
+            {
+                if (rules.PairedHitPenalties[0] != 0)
+                    issues.Add("Rules PairedHitPenalties must start with 0.");
+
+                if (rules.PairedHitPenalties.Exists(penalty => penalty < 0))
+                    issues.Add("Rules PairedHitPenalties must not be negative.");
+            }
+
             RoguelikeCharactersValidation.CheckAttack(rules.Unarmed, "Rules Unarmed: ", issues);
+            if (rules.Unarmed != null && rules.Unarmed.Paired)
+                issues.Add("Rules Unarmed must not be paired.");
         }
 
         private static void CheckCamera(RoguelikeDefinitionsManager definitions, List<string> issues)

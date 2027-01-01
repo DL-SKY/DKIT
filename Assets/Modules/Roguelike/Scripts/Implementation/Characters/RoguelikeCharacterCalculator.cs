@@ -205,6 +205,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 Shot = weapon.Shot,
                 Range = weapon.Range,
                 Damage = damage,
+                Paired = weapon.Paired,
             });
         }
 

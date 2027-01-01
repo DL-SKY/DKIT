@@ -16,7 +16,8 @@
     "Kind": "Melee",
     "Ammo": null,
     "AmmoPerShot": 0,
-    "Shot": null
+    "Shot": null,
+    "Paired": true
   },
   "Activation": {
     "Kind": "Attack"
