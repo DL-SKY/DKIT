@@ -561,10 +561,12 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeLocalization localization = RoguelikeTestLevels.CreateLocalization(_definitions);
             RoguelikeOutfitViewModel outfit = new RoguelikeOutfitViewModel(
                 null,
+                null,
                 _stateManager,
                 new RoguelikeEquipmentLogic(rules, _stateManager),
                 rules,
                 _stashLogic,
+                RoguelikeTestLevels.CreateHomeProgress(_definitions, _stateManager),
                 calculator,
                 _definitions,
                 new RoguelikeItemDescriber(_definitions, localization),

@@ -257,6 +257,13 @@
         "MaxCount": 1
       },
       {
+        "Id": "SmallExperiencePotion",
+        "Weight": 2,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
         "Id": "PlateArmor",
         "Weight": 4,
         "IsRare": true,

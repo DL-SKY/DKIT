@@ -80,6 +80,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>A scroll has made all properties of an item known.</summary>
         ItemIdentified,
 
+        /// <summary>The hero has got experience not from an enemy. For a dead enemy it is in <see cref="EnemyDied"/>.</summary>
+        ExperienceGained,
+
         /// <summary>The character has a new level.</summary>
         LevelUp,
 

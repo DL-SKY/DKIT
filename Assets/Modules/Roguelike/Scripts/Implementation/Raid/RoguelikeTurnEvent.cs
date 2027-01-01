@@ -9,7 +9,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>Who has attacked or was attacked. See <see cref="State.RoguelikeEnemyState.Id"/>.</summary>
         public readonly int EnemyId;
 
-        /// <summary>Also the armor class of a guard, the restored health, the experience for a dead enemy and the new level.</summary>
+        /// <summary>Also the armor class of a guard, the restored health, the got experience and the new level.</summary>
         public readonly int Damage;
 
         /// <summary>A critical hit of the hero or a strong strike of an enemy.</summary>

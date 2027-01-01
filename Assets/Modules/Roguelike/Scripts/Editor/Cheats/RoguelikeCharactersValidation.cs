@@ -408,7 +408,10 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (potion.Status != null && !statuses.ContainsKey(potion.Status))
                 issues.Add(prefix + "status '" + potion.Status + "' of the potion does not exist.");
 
-            if (potion.Heal == null && potion.CooldownCut == 0 && potion.Status == null)
+            if (potion.Experience < 0)
+                issues.Add(prefix + "Experience must not be negative.");
+
+            if (potion.Heal == null && potion.CooldownCut == 0 && potion.Status == null && potion.Experience == 0)
                 issues.Add(prefix + "the potion does nothing.");
         }
 

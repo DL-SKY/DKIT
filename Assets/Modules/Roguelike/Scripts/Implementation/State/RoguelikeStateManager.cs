@@ -190,9 +190,17 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             return ApplyAndTrySave(action, true) && action.IsThrown;
         }
 
-        public bool ChooseReward(RoguelikeRewardLogic logic, string option)
+        /// <param name="homeSeed">For the next options of a character at home. A raid has its own random state.</param>
+        public bool ChooseReward(RoguelikeRewardLogic logic, string characterId, string option, int homeSeed = 0)
         {
-            return ApplyAndTrySave(new ChooseRoguelikeRewardStateAction(logic, option), true);
+            return ApplyAndTrySave(new ChooseRoguelikeRewardStateAction(logic, characterId, option, homeSeed), true);
+        }
+
+        /// <summary>A potion of experience at home. In a raid it is a turn. Saved at once: a restart must not give other rewards.</summary>
+        /// <param name="seed">For the options of a new level.</param>
+        public bool DrinkAtHome(RoguelikeHeroItemLogic logic, string characterId, string itemUid, int seed)
+        {
+            return ApplyAndTrySave(new DrinkRoguelikePotionStateAction(logic, characterId, itemUid, seed), true);
         }
 
         public bool PlaceHero(RoguelikeCreatureState hero, RoguelikeLevelMap map, int sightRange)

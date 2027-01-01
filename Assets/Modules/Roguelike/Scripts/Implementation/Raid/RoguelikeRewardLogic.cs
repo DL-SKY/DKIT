@@ -9,7 +9,7 @@ using Modules.Roguelike.Scripts.Implementation.State;
 namespace Modules.Roguelike.Scripts.Implementation.Raid
 {
     /// <summary>
-    /// New levels of a character and their rewards. It changes the profile, so only state-actions may call it.
+    /// Experience of a character, new levels and their rewards. It changes the profile, so only state-actions may call it.
     /// </summary>
     public sealed class RoguelikeRewardLogic
     {
@@ -33,7 +33,17 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             return FindNextLevel(character)?.Experience;
         }
 
+        /// <summary>
+        /// The only way to get experience, whatever gives it. <see cref="TryLevelUp"/> must be called after it in the same state-action.
+        /// At the last level it is still counted: a later version may have more levels.
+        /// </summary>
+        public static void AddExperience(RoguelikeCharacterState character, int amount)
+        {
+            character.Experience += amount;
+        }
+
         /// <summary>Gives all the levels the character has experience for.</summary>
+        /// <param name="raid">Null when the character is at home.</param>
         /// <returns>True when there is a new level.</returns>
         public bool TryLevelUp(RoguelikeRaidState raid, RoguelikeCharacterState character, RoguelikeRandom random)
         {
@@ -61,7 +71,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         }
 
         /// <summary>Makes the oldest choice. The next one gets its options after it, so a taken perk is not offered again.</summary>
-        public void Choose(RoguelikeRaidState raid, RoguelikeCharacterState character, string option)
+        /// <param name="raid">Null when the character is at home.</param>
+        public void Choose(RoguelikeRaidState raid, RoguelikeCharacterState character, string option, RoguelikeRandom random)
         {
             RoguelikeRewardState reward = character.Rewards[0];
             character.Rewards.RemoveAt(0);
@@ -78,9 +89,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 character.StatBonuses[stat] = value + 1;
             });
 
-            RoguelikeRandom random = RoguelikeRandom.FromState(raid.RandomState);
             FillOptions(character, random);
-            raid.RandomState = random.State;
         }
 
         private RoguelikeClassLevelDef FindNextLevel(RoguelikeCharacterState character)
@@ -159,9 +168,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             return result;
         }
 
-        // The hero gets the added health at once and loses what is above the new maximum.
+        // The hero gets the added health at once and loses what is above the new maximum. At home everybody is healthy.
         private void ChangeWithHealth(RoguelikeRaidState raid, RoguelikeCharacterState character, Action change)
         {
+            if (raid == null)
+            {
+                change();
+                return;
+            }
+
             int before = _calculator.Calculate(character)?.MaxHealth ?? 0;
             change();
             int after = _calculator.Calculate(character)?.MaxHealth ?? 0;

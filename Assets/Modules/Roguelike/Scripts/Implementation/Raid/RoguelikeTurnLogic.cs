@@ -204,7 +204,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         private void OnEnemyDied(RoguelikeTurnContext context, RoguelikeEnemyState enemy)
         {
             int experience = _definitions.Enemies[enemy.EnemyId].Experience;
-            context.Character.Experience += experience;
+            RoguelikeRewardLogic.AddExperience(context.Character, experience);
             context.Events.Add(new RoguelikeTurnEvent(RoguelikeTurnEventKind.EnemyDied, enemy.Id, experience));
             _itemLogic.DropLoot(context, enemy);
         }

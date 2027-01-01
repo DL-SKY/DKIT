@@ -1,0 +1,18 @@
+{
+  "Type": "Potion",
+  "Name": "item.large_experience_potion.name",
+  "StackSize": 5,
+  "SlotTypes": [],
+  "SlotCount": 0,
+  "ArmorClass": 0,
+  "Potion": {
+    "Heal": null,
+    "CooldownCut": 0,
+    "Experience": 60
+  },
+  "Activation": {
+    "Kind": "Drink"
+  },
+  "Sprite": "Items/Roguelike/LargeExperiencePotion",
+  "Price": 180
+}

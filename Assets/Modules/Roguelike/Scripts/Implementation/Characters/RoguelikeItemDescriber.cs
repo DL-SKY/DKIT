@@ -244,6 +244,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             if (potion?.Status != null)
                 parts.Add(DescribeStatus(potion.Status));
 
+            if (potion != null && potion.Experience > 0)
+                parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_EXPERIENCE, potion.Experience));
+
             if (item.Activation?.Kind == RoguelikeActivationKind.Identify)
                 parts.Add(_localization.Get(RoguelikeTextKeys.ITEM_IDENTIFY));
 

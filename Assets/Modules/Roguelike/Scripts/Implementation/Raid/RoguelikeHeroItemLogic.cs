@@ -2,13 +2,14 @@ using System.Collections.Generic;
 using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
+using Modules.Roguelike.Scripts.Implementation.Generation;
 using Modules.Roguelike.Scripts.Implementation.State;
 using UnityEngine;
 
 namespace Modules.Roguelike.Scripts.Implementation.Raid
 {
     /// <summary>
-    /// What the hero does with things in a raid: potions, scrolls, things on the floor and chests.
+    /// What the hero does with things in a raid: potions, scrolls, things on the floor and chests. At home only potions of experience work.
     /// It changes the profile, so only state-actions may call it, except for the checks.
     /// </summary>
     public sealed class RoguelikeHeroItemLogic
@@ -22,6 +23,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         private readonly RoguelikeLootFactory _lootFactory;
         private readonly RoguelikeLevelMapCache _maps;
         private readonly RoguelikeStatusLogic _statusLogic;
+        private readonly RoguelikeRewardLogic _rewardLogic;
 
         public RoguelikeHeroItemLogic(
             RoguelikeDefinitionsManager definitions,
@@ -30,7 +32,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             RoguelikeFloorLogic floorLogic,
             RoguelikeLootFactory lootFactory,
             RoguelikeLevelMapCache maps,
-            RoguelikeStatusLogic statusLogic)
+            RoguelikeStatusLogic statusLogic,
+            RoguelikeRewardLogic rewardLogic)
         {
             _definitions = definitions;
             _calculator = calculator;
@@ -39,6 +42,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             _lootFactory = lootFactory;
             _maps = maps;
             _statusLogic = statusLogic;
+            _rewardLogic = rewardLogic;
         }
 
         /// <summary>Null for an item without a definition.</summary>
@@ -58,7 +62,29 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             bool isHurt = profile.Raid.Hero.Health < (_calculator.Calculate(character)?.MaxHealth ?? 0);
             return (potion.Heal != null && isHurt)
                 || (potion.CooldownCut > 0 && profile.Raid.Cooldowns.Count > 0)
-                || (potion.Status != null && !profile.Raid.Hero.Statuses.Exists(status => status.StatusId == potion.Status));
+                || (potion.Status != null && !profile.Raid.Hero.Statuses.Exists(status => status.StatusId == potion.Status))
+                || IsExperienceUseful(character, potion);
+        }
+
+        /// <summary>At home a potion is drunk only for its experience, and not at the last level.</summary>
+        /// <param name="character">Not in a raid.</param>
+        public bool CanDrinkAtHome(RoguelikeCharacterState character, string itemUid)
+        {
+            RoguelikeItemState item = character?.FindItem(itemUid);
+            RoguelikePotionDef potion = FindPotion(item);
+            return potion != null
+                && FindDefinition(item.ItemId).IsFor(character.ClassId, character.RaceId)
+                && IsExperienceUseful(character, potion);
+        }
+
+        /// <summary>It takes no turn, so new levels come at once.</summary>
+        public void DrinkAtHome(RoguelikeCharacterState character, string itemUid, RoguelikeRandom random)
+        {
+            RoguelikeItemState item = character.FindItem(itemUid);
+            RoguelikePotionDef potion = FindPotion(item);
+            RemoveOne(character, item);
+            RoguelikeRewardLogic.AddExperience(character, potion.Experience);
+            _rewardLogic.TryLevelUp(null, character, random);
         }
 
         public void Drink(RoguelikeTurnContext context, string itemUid)
@@ -71,6 +97,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
             if (potion.Status != null)
                 _statusLogic.ApplyToHero(context, potion.Status);
+
+            // A new level comes at the end of the turn, as after a fight.
+            if (potion.Experience > 0)
+            {
+                RoguelikeRewardLogic.AddExperience(context.Character, potion.Experience);
+                context.Events.Add(new RoguelikeTurnEvent(RoguelikeTurnEventKind.ExperienceGained, 0, potion.Experience));
+            }
 
             if (potion.CooldownCut <= 0 || context.Raid.Cooldowns.Count == 0)
                 return;
@@ -253,6 +286,11 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             raid.Gold += count;
             item.Count = 0;
             return count;
+        }
+
+        private bool IsExperienceUseful(RoguelikeCharacterState character, RoguelikePotionDef potion)
+        {
+            return potion.Experience > 0 && _rewardLogic.GetNextExperience(character).HasValue;
         }
 
         private RoguelikePotionDef FindPotion(RoguelikeItemState item)

@@ -12,16 +12,18 @@ using Modules.Windows.Scripts.Managers;
 namespace Modules.Windows.Scripts.Implementation.Roguelike
 {
     /// <summary>
-    /// Choice for a new level: the player selects an option and confirms it. It closes only after every waiting choice is made.
+    /// Choice for a new level in a raid or at home: the player selects an option and confirms it. It closes only after every waiting choice is made.
     /// </summary>
     public sealed class RoguelikeRewardViewModel : RoguelikeRaidWindowModel
     {
         private readonly RoguelikeLevelPresenter _presenter;
         private readonly RoguelikeHeroLogic _heroLogic;
+        private readonly RoguelikeHomeProgress _homeProgress;
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeItemDescriber _describer;
         private readonly RoguelikeLocalization _localization;
 
+        private string _homeCharacterId;
         private IReadOnlyList<string> _options = new List<string>();
 
         public string Title { get; private set; }
@@ -36,15 +38,24 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             WindowsManager windowsManager,
             RoguelikeLevelPresenter presenter,
             RoguelikeHeroLogic heroLogic,
+            RoguelikeHomeProgress homeProgress,
             RoguelikeDefinitionsManager definitions,
             RoguelikeItemDescriber describer,
             RoguelikeLocalization localization) : base(windowsManager)
         {
             _presenter = presenter;
             _heroLogic = heroLogic;
+            _homeProgress = homeProgress;
             _definitions = definitions;
             _describer = describer;
             _localization = localization;
+        }
+
+        /// <summary>There must be a choice to make.</summary>
+        /// <param name="homeCharacterId">Null for the hero of the raid.</param>
+        public void Init(string homeCharacterId = null)
+        {
+            _homeCharacterId = homeCharacterId;
             Update();
         }
 
@@ -63,10 +74,16 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (!SelectedIndex.HasValue)
                 return;
 
-            _presenter.TryChooseReward(_options[SelectedIndex.Value]);
+            string option = _options[SelectedIndex.Value];
+            // A second tap in the same frame must not close the window twice.
+            SelectedIndex = null;
+            if (_homeCharacterId == null)
+                _presenter.TryChooseReward(option);
+            else
+                _homeProgress.TryChooseReward(_homeCharacterId, option);
 
             // The last choice is made, or there is nothing to choose any more.
-            if (_heroLogic.FindReward() == null)
+            if (FindReward() == null)
             {
                 Close();
                 return;
@@ -78,13 +95,18 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         private void Update()
         {
-            RoguelikeRewardState reward = _heroLogic.FindReward();
+            RoguelikeRewardState reward = FindReward();
             _options = reward.Options.ToList();
             SelectedIndex = null;
             bool isPerk = reward.Kind == RoguelikeRewardKind.PerkChoice;
             string hint = _localization.Get(isPerk ? RoguelikeTextKeys.REWARD_PERK : RoguelikeTextKeys.REWARD_STAT);
             Title = $"{_localization.Get(RoguelikeTextKeys.COMMON_LEVEL, reward.Level)}\n<size=70%>{hint}</size>";
             Choices = _options.Select(option => isPerk ? DescribePerk(option) : DescribeStat(option)).ToList();
+        }
+
+        private RoguelikeRewardState FindReward()
+        {
+            return _homeCharacterId == null ? _heroLogic.FindReward() : _homeProgress.FindReward(_homeCharacterId);
         }
 
         private RoguelikeChoiceInfo DescribePerk(string id)

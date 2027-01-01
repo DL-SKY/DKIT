@@ -247,7 +247,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
             if (IsPotion && !CanDrink)
                 SelectedText += " " + _localization.Get(
-                    _heroLogic.IsFor(item.ItemId) ? RoguelikeTextKeys.BACKPACK_DRINK_USELESS : RoguelikeTextKeys.COMMON_NOT_FOR_YOU);
+                    !_heroLogic.IsFor(item.ItemId) ? RoguelikeTextKeys.COMMON_NOT_FOR_YOU
+                        : definition.Potion.Experience > 0 ? RoguelikeTextKeys.COMMON_LAST_LEVEL
+                        : RoguelikeTextKeys.BACKPACK_DRINK_USELESS);
 
             if (character.IsEquipped(item.Uid))
                 SetAction(RoguelikeHeroCommand.TakeOff, _localization.Get(RoguelikeTextKeys.COMMON_TAKE_OFF), _heroLogic.CanTakeOff(item.Uid),

@@ -16,6 +16,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string COMMON_BACKPACK_FULL = "common.backpack_full";
         public const string COMMON_NO_SLOT = "common.no_slot";
         public const string COMMON_NOT_FOR_YOU = "common.not_for_you";
+        public const string COMMON_LAST_LEVEL = "common.last_level";
         public const string COMMON_CURSE_HOLDS = "common.curse_holds";
         public const string COMMON_CURSE_IN_THE_WAY = "common.curse_in_the_way";
         public const string COMMON_STATS = "common.stats";
@@ -62,6 +63,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string ITEM_HEAL = "item.info.heal";
         public const string ITEM_COOLDOWN_FULL = "item.info.cooldown_full";
         public const string ITEM_COOLDOWN_CUT = "item.info.cooldown_cut";
+        public const string ITEM_EXPERIENCE = "item.info.experience";
         public const string ITEM_STACK = "item.info.stack";
         public const string ITEM_CLASSES = "item.info.classes";
         public const string ITEM_RACES = "item.info.races";
@@ -190,6 +192,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string MESSAGE_PROPERTY_LEARNED = "message.property_learned";
         public const string MESSAGE_CURSE_FOUND = "message.curse_found";
         public const string MESSAGE_ITEM_IDENTIFIED = "message.item_identified";
+        public const string MESSAGE_EXPERIENCE = "message.experience";
         public const string MESSAGE_LEVEL_UP = "message.level_up";
         public const string MESSAGE_WALL_OPENED = "message.wall_opened";
 

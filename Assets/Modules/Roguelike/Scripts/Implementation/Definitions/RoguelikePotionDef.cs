@@ -3,7 +3,7 @@ using Newtonsoft.Json;
 namespace Modules.Roguelike.Scripts.Implementation.Definitions
 {
     /// <summary>
-    /// What a drunk potion does. It spends a turn.
+    /// What a drunk potion does. In a raid it spends a turn.
     /// </summary>
     [JsonObject(ItemRequired = Required.Always)]
     public sealed class RoguelikePotionDef
@@ -18,5 +18,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Id of the status that the hero gets. Null when there is none.</summary>
         [JsonProperty(Required = Required.Default)]
         public string Status;
+
+        /// <summary>Experience for the character. Only a potion with it works at home too. Zero when there is none.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public int Experience;
     }
 }

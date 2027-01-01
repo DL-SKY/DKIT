@@ -337,7 +337,8 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             {
                 bool isWeak = _game.Raid.Hero.Health * 2 < stats.MaxHealth;
                 RoguelikeItemState useful = hero.Items.Find(item => _game.Logic.CanDrink(item.Uid)
-                    && (_definitions.Items[item.ItemId].Potion.Heal != null ? isWeak : isFight));
+                    && (_definitions.Items[item.ItemId].Potion.Heal != null ? isWeak
+                        : _definitions.Items[item.ItemId].Potion.Experience > 0 ? !isFight : isFight));
                 if (useful != null)
                     return game => game.Execute(new RoguelikeHeroAction(RoguelikeHeroCommand.UseItem, itemUid: useful.Uid));
 

@@ -290,7 +290,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
         public bool TryChooseReward(string option)
         {
-            return FindRaid() != null && _stateManager.ChooseReward(_rewardLogic, option);
+            return FindRaid() != null && _stateManager.ChooseReward(_rewardLogic, FindRaid().CharacterId, option);
         }
 
         /// <summary>Experience of the next level. Null at the last one or without a raid.</summary>

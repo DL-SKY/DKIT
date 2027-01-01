@@ -6,6 +6,7 @@ using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Modules.Windows.Scripts.Managers;
+using Zenject.Scripts.Factories;
 
 namespace Modules.Windows.Scripts.Implementation.Roguelike
 {
@@ -14,10 +15,13 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
     /// </summary>
     public sealed class RoguelikeOutfitViewModel : RoguelikeRaidWindowModel
     {
+        private readonly WindowsManager _windowsManager;
+        private readonly ViewModelFactory _viewModelFactory;
         private readonly RoguelikeStateManager _stateManager;
         private readonly RoguelikeEquipmentLogic _equipmentLogic;
         private readonly RoguelikeEquipmentRules _equipmentRules;
         private readonly RoguelikeStashLogic _stashLogic;
+        private readonly RoguelikeHomeProgress _homeProgress;
         private readonly RoguelikeCharacterCalculator _calculator;
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeItemDescriber _describer;
@@ -28,6 +32,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private Action _move;
         private bool _isDeleteAsked;
         private bool _isCurseAsked;
+        private bool _isRewardOpen;
+
+        // What a drunk potion has given. Shown until the player selects something.
+        private string _drinkResult;
 
         public string Title { get; private set; }
         public string HeroText { get; private set; }
@@ -41,7 +49,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         public string SelectedTitle { get; private set; }
         public string SelectedText { get; private set; }
 
-        /// <summary>Puts on, takes off, pays for the end of a curse or takes from the common inventory. Null when nothing of it fits the item.</summary>
+        /// <summary>Puts on, takes off, drinks, pays for the end of a curse or takes from the common inventory. Null when nothing of it fits the item.</summary>
         public string ActionTitle { get; private set; }
 
         public bool CanAct { get; private set; }
@@ -53,19 +61,24 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         public RoguelikeOutfitViewModel(
             WindowsManager windowsManager,
+            ViewModelFactory viewModelFactory,
             RoguelikeStateManager stateManager,
             RoguelikeEquipmentLogic equipmentLogic,
             RoguelikeEquipmentRules equipmentRules,
             RoguelikeStashLogic stashLogic,
+            RoguelikeHomeProgress homeProgress,
             RoguelikeCharacterCalculator calculator,
             RoguelikeDefinitionsManager definitions,
             RoguelikeItemDescriber describer,
             RoguelikeLocalization localization) : base(windowsManager)
         {
+            _windowsManager = windowsManager;
+            _viewModelFactory = viewModelFactory;
             _stateManager = stateManager;
             _equipmentLogic = equipmentLogic;
             _equipmentRules = equipmentRules;
             _stashLogic = stashLogic;
+            _homeProgress = homeProgress;
             _calculator = calculator;
             _definitions = definitions;
             _describer = describer;
@@ -82,6 +95,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         public void Select(string uid)
         {
             SelectedUid = uid;
+            _drinkResult = null;
             Refresh();
         }
 
@@ -158,7 +172,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             {
                 SelectedUid = null;
                 SelectedTitle = string.Empty;
-                SelectedText = _localization.Get(RoguelikeTextKeys.OUTFIT_HINT);
+                SelectedText = _drinkResult ?? _localization.Get(RoguelikeTextKeys.OUTFIT_HINT);
                 return;
             }
 
@@ -201,6 +215,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 SetAction(_localization.Get(RoguelikeTextKeys.COMMON_EQUIP), _equipmentRules.FindSlots(character, uid) != null, () => _equipmentLogic.TryEquip(_characterId, uid),
                     RoguelikeItemDescriber.GetRefusalKey(_equipmentRules.IsFor(character, item.ItemId), _equipmentRules.HasSlotsFor(character, item.ItemId),
                         _equipmentRules.IsBlockedByCurse(character, item.ItemId)));
+            else if (definition?.Potion?.Experience > 0 && _equipmentRules.IsFor(character, item.ItemId))
+                SetAction(_localization.Get(RoguelikeTextKeys.BACKPACK_DRINK), _homeProgress.CanDrink(_characterId, uid), () => Drink(uid), RoguelikeTextKeys.COMMON_LAST_LEVEL);
 
             CanMove = _stashLogic.CanStore(profile, item.ItemId);
             _move = () => Store(uid);
@@ -229,6 +245,44 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
             _isCurseAsked = true;
             ActionTitle = _localization.Get(RoguelikeTextKeys.COMMON_SURE);
+        }
+
+        // The potion is not selected any more, so a quick second tap does not drink the next one.
+        private void Drink(string uid)
+        {
+            RoguelikeCharacterState character = _stateManager.State.FindCharacter(_characterId);
+            int level = character.Level;
+            int experience = character.Experience;
+            if (!_homeProgress.TryDrink(_characterId, uid))
+                return;
+
+            SelectedUid = null;
+            int? next = _homeProgress.GetNextExperience(_characterId);
+            _drinkResult = _localization.Get(RoguelikeTextKeys.MESSAGE_EXPERIENCE, character.Experience - experience);
+            if (character.Level > level)
+                _drinkResult += " " + _localization.Get(RoguelikeTextKeys.MESSAGE_LEVEL_UP, character.Level);
+
+            _drinkResult += "\n" + (next.HasValue
+                ? _localization.Get(RoguelikeTextKeys.RAID_PROGRESS, character.Level, character.Experience, next)
+                : _localization.Get(RoguelikeTextKeys.RAID_PROGRESS_LAST, character.Level));
+            OpenReward();
+        }
+
+        // Nothing opens when the new level has no choice.
+        private void OpenReward()
+        {
+            if (_isRewardOpen || _homeProgress.FindReward(_characterId) == null)
+                return;
+
+            RoguelikeRewardViewModel model = _viewModelFactory.Create<RoguelikeRewardViewModel>();
+            model.Init(_characterId);
+            model.Closed += () =>
+            {
+                _isRewardOpen = false;
+                Refresh();
+            };
+            _isRewardOpen = true;
+            _windowsManager.OpenView<RoguelikeRewardView, RoguelikeRewardViewModel>(RoguelikeRewardView.Path, model);
         }
 
         // The stored thing is not selected any more: the same button deletes things of the common inventory,

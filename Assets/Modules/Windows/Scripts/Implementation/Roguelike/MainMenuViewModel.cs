@@ -134,7 +134,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         /// <summary>Continues the raid or starts a new one. A candidate is hired on the way.</summary>
         public void Play()
         {
-            if (!CanPlay || _gameplayLauncher.IsLaunching)
+            if (!CanPlay || _isWindowOpen || _gameplayLauncher.IsLaunching)
                 return;
 
             if (IsCandidateSelected && !_hiring.TryHire(SelectedId))
@@ -158,10 +158,25 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (!CanOutfit || _isWindowOpen || _gameplayLauncher.IsLaunching)
                 return;
 
+            _isWindowOpen = true;
+            // A choice for a new level may wait since the raid or since a restart of the game.
+            if (Find(SelectedId).Rewards.Count > 0)
+            {
+                RoguelikeRewardViewModel reward = _viewModelFactory.Create<RoguelikeRewardViewModel>();
+                reward.Init(SelectedId);
+                reward.Closed += ShowOutfit;
+                _windowsManager.OpenView<RoguelikeRewardView, RoguelikeRewardViewModel>(RoguelikeRewardView.Path, reward);
+                return;
+            }
+
+            ShowOutfit();
+        }
+
+        private void ShowOutfit()
+        {
             RoguelikeOutfitViewModel model = _viewModelFactory.Create<RoguelikeOutfitViewModel>();
             model.Init(SelectedId);
             model.Closed += OnWindowClosed;
-            _isWindowOpen = true;
             _windowsManager.OpenView<RoguelikeOutfitView, RoguelikeOutfitViewModel>(RoguelikeOutfitView.Path, model);
         }
 

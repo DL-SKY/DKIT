@@ -48,9 +48,11 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 _scene.AddComponent<WindowsManager>(),
                 CreatePresenter(definitions, heroLogic, localization),
                 heroLogic,
+                RoguelikeTestLevels.CreateHomeProgress(definitions, _stateManager),
                 definitions,
                 new RoguelikeItemDescriber(definitions, localization),
                 localization);
+            _window.Init();
             _window.Closed += () => _closedCount++;
         }
 
@@ -104,6 +106,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             _window.Confirm();
             _window.Select(0);
             _window.Confirm();
+            _window.Confirm();
 
             Assert.AreEqual(1, _hero.StatBonuses[RoguelikeStat.Strength]);
             Assert.AreEqual(1, _hero.StatBonuses[RoguelikeStat.Dexterity]);
@@ -111,9 +114,38 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.AreEqual(1, _closedCount);
         }
 
+        [Test]
+        public void ChoicesAtHomeDoNotTouchTheHeroOfTheRaid()
+        {
+            RoguelikeCharacterState atHome = new RoguelikeCharacterState { Id = "AtHome", ClassId = "Warrior", RaceId = "Human" };
+            _stateManager.AddCharacter(atHome);
+            AddChoice(atHome, 2, "Luck", "Strength");
+            AddChoice(atHome, 3, "Dexterity", "Magic");
+
+            _window.Init(atHome.Id);
+            for (int i = 0; i < 2; i++)
+            {
+                _window.Select(0);
+                _window.Confirm();
+                _window.Confirm();
+            }
+
+            Assert.AreEqual(1, atHome.StatBonuses[RoguelikeStat.Luck]);
+            Assert.AreEqual(1, atHome.StatBonuses[RoguelikeStat.Dexterity]);
+            Assert.IsEmpty(atHome.Rewards);
+            Assert.AreEqual(1, _closedCount);
+            Assert.IsEmpty(_hero.StatBonuses);
+            Assert.AreEqual(2, _hero.Rewards.Count);
+        }
+
         private void AddChoice(int level, params string[] stats)
         {
-            _hero.Rewards.Add(new RoguelikeRewardState { Level = level, Kind = RoguelikeRewardKind.StatChoice, Options = stats.ToList() });
+            AddChoice(_hero, level, stats);
+        }
+
+        private static void AddChoice(RoguelikeCharacterState character, int level, params string[] stats)
+        {
+            character.Rewards.Add(new RoguelikeRewardState { Level = level, Kind = RoguelikeRewardKind.StatChoice, Options = stats.ToList() });
         }
 
         // No level is shown, but a choice updates the marks of enemies.

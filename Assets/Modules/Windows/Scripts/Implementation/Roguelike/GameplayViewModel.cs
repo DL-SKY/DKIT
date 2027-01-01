@@ -364,8 +364,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             }
             else if (_canChooseReward)
             {
-                OpenWindow<RoguelikeRewardView, RoguelikeRewardViewModel>(
-                    RoguelikeRewardView.Path, _viewModelFactory.Create<RoguelikeRewardViewModel>());
+                RoguelikeRewardViewModel reward = _viewModelFactory.Create<RoguelikeRewardViewModel>();
+                reward.Init();
+                OpenWindow<RoguelikeRewardView, RoguelikeRewardViewModel>(RoguelikeRewardView.Path, reward);
             }
             else if (_delayedInfo != null)
             {
@@ -671,6 +672,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     break;
                 case RoguelikeTurnEventKind.ItemIdentified:
                     AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_ITEM_IDENTIFIED, _describer.GetName(turnEvent.ItemId)));
+                    break;
+                case RoguelikeTurnEventKind.ExperienceGained:
+                    AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_EXPERIENCE, turnEvent.Damage));
                     break;
                 case RoguelikeTurnEventKind.LevelUp:
                     AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_LEVEL_UP, turnEvent.Damage));

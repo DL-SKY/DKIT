@@ -74,11 +74,9 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeLevelMapCache maps = new RoguelikeLevelMapCache();
             RoguelikeStatusLogic statusLogic = new RoguelikeStatusLogic(definitions);
             RoguelikeCharacterCalculator calculator = new RoguelikeCharacterCalculator(definitions);
-            RoguelikeBackpackLogic backpackLogic = new RoguelikeBackpackLogic(definitions, calculator);
-            RoguelikeHeroItemLogic itemLogic = new RoguelikeHeroItemLogic(
-                definitions, calculator, backpackLogic, new RoguelikeFloorLogic(backpackLogic), new RoguelikeLootFactory(definitions), maps, statusLogic);
-            RoguelikeEquipmentRules equipmentRules = new RoguelikeEquipmentRules(definitions, calculator);
             RoguelikeRewardLogic rewardLogic = new RoguelikeRewardLogic(definitions, calculator);
+            RoguelikeHeroItemLogic itemLogic = CreateItemLogic(definitions, calculator, maps, statusLogic, rewardLogic);
+            RoguelikeEquipmentRules equipmentRules = new RoguelikeEquipmentRules(definitions, calculator);
             RoguelikeTurnLogic turnLogic = new RoguelikeTurnLogic(
                 definitions,
                 calculator,
@@ -90,6 +88,28 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 rewardLogic,
                 maps);
             return new RoguelikeHeroLogic(stateManager, turnLogic, maps, itemLogic, equipmentRules, rewardLogic);
+        }
+
+        public static RoguelikeHomeProgress CreateHomeProgress(RoguelikeDefinitionsManager definitions, RoguelikeStateManager stateManager)
+        {
+            RoguelikeCharacterCalculator calculator = new RoguelikeCharacterCalculator(definitions);
+            RoguelikeRewardLogic rewardLogic = new RoguelikeRewardLogic(definitions, calculator);
+            return new RoguelikeHomeProgress(
+                stateManager,
+                CreateItemLogic(definitions, calculator, new RoguelikeLevelMapCache(), new RoguelikeStatusLogic(definitions), rewardLogic),
+                rewardLogic);
+        }
+
+        private static RoguelikeHeroItemLogic CreateItemLogic(
+            RoguelikeDefinitionsManager definitions,
+            RoguelikeCharacterCalculator calculator,
+            RoguelikeLevelMapCache maps,
+            RoguelikeStatusLogic statusLogic,
+            RoguelikeRewardLogic rewardLogic)
+        {
+            RoguelikeBackpackLogic backpackLogic = new RoguelikeBackpackLogic(definitions, calculator);
+            return new RoguelikeHeroItemLogic(
+                definitions, calculator, backpackLogic, new RoguelikeFloorLogic(backpackLogic), new RoguelikeLootFactory(definitions), maps, statusLogic, rewardLogic);
         }
 
         public static RoguelikeRaidLevelFactory CreateLevelFactory(RoguelikeDefinitionsManager definitions)

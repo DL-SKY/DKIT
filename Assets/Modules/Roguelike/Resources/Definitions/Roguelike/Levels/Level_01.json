@@ -265,6 +265,13 @@
         "MaxCount": 1
       },
       {
+        "Id": "SmallExperiencePotion",
+        "Weight": 2,
+        "IsRare": true,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
         "Id": "FireMantle",
         "Weight": 1,
         "IsRare": true,
