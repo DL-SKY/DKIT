@@ -28,11 +28,12 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private readonly Dictionary<int, GameObject> _rooms = new Dictionary<int, GameObject>();
         private RoguelikeLevelStyle _style;
         private Material _baseMaterial;
+        private bool _isLastLevel;
 
-        public static RoguelikeLevelRoot Create(RoguelikeLevel level, RoguelikeLevelStyle style)
+        public static RoguelikeLevelRoot Create(RoguelikeLevel level, RoguelikeLevelStyle style, bool isLastLevel)
         {
             RoguelikeLevelRoot root = new GameObject(ROOT_NAME).AddComponent<RoguelikeLevelRoot>();
-            root.Build(level, style);
+            root.Build(level, style, isLastLevel);
             return root;
         }
 
@@ -47,7 +48,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         /// <param name="level">Already has floor in place of the wall.</param>
         public void OpenSecretWall(RoguelikeLevel level, Vector2Int cell)
         {
-            RoguelikeLevelMeshBuilder builder = new RoguelikeLevelMeshBuilder(level, _style);
+            RoguelikeLevelMeshBuilder builder = new RoguelikeLevelMeshBuilder(level, _style, _isLastLevel);
             for (int i = 0; i < level.Rooms.Count; i++)
             {
                 if (!level.Rooms[i].Bounds.Contains(cell))
@@ -70,11 +71,12 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             _rooms[index] = AddPart($"Room {index} {room.RoomId}", builder.Build(GetCells(room.Bounds)));
         }
 
-        private void Build(RoguelikeLevel level, RoguelikeLevelStyle style)
+        private void Build(RoguelikeLevel level, RoguelikeLevelStyle style, bool isLastLevel)
         {
             _style = style;
+            _isLastLevel = isLastLevel;
             _baseMaterial = Resources.Load<Material>(BASE_MATERIAL_PATH);
-            RoguelikeLevelMeshBuilder builder = new RoguelikeLevelMeshBuilder(level, style);
+            RoguelikeLevelMeshBuilder builder = new RoguelikeLevelMeshBuilder(level, style, isLastLevel);
             for (int i = 0; i < level.Rooms.Count; i++)
                 AddRoom(level, i, builder);
 

@@ -38,10 +38,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             return IsAt(RoguelikeRoomSymbols.DESCENT);
         }
 
-        /// <summary>The hero can go home from here: from the entrance of every level or from the way down of the last one.</summary>
+        /// <summary>The hero can go home only from the way down of the last level.</summary>
         public bool CanLeave()
         {
-            return IsAt(RoguelikeRoomSymbols.ENTRANCE) || (IsAtDescent() && IsLastLevel());
+            return IsAtDescent() && IsLastLevel();
         }
 
         /// <summary>The way down of this level leads home.</summary>
@@ -74,6 +74,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         public bool TryLeave()
         {
             return CanLeave() && _stateManager.FinishRaid(CreateChoice(true), _definitions);
+        }
+
+        /// <summary>The hero is left in the dungeon. Everything it has is lost, and nothing goes to the common inventory.</summary>
+        public bool TryAbandon()
+        {
+            return _stateManager.State?.Raid != null && _stateManager.AbandonRaid();
         }
 
         private RoguelikeRaidChoice CreateChoice(bool isHome)

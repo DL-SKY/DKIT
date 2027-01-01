@@ -149,6 +149,11 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string RAID_MENU_CONTINUE = "raid.menu_continue";
         public const string RAID_MENU_EXIT = "raid.menu_exit";
         public const string RAID_MENU_QUEST = "raid.menu_quest";
+        public const string RAID_MENU_ABANDON = "raid.menu_abandon";
+        public const string RAID_ABANDON_TITLE = "raid.abandon_title";
+        public const string RAID_ABANDON_TEXT = "raid.abandon_text";
+        public const string RAID_ABANDON_CONFIRM = "raid.abandon_confirm";
+        public const string RAID_ABANDON_CANCEL = "raid.abandon_cancel";
         public const string RAID_MAP_HINT = "raid.map_hint";
         public const string RAID_QUEST_TITLE = "raid.quest_title";
         public const string RAID_QUEST_FIND = "raid.quest_find";

@@ -180,6 +180,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             // The game was closed for the night.
             now = now.AddHours(8);
             _game.Execute(RoguelikeHeroCommand.Wait);
+            RoguelikeTestLevels.PlaceAtLastDescent(_game.Raid, _definitions);
             Assert.IsTrue(_game.Travel.TryLeave());
 
             RoguelikeRaidReport report = JsonConvert.DeserializeObject<RoguelikeProfile>(_game.Saves.Json).Reports.Single();
@@ -212,6 +213,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeMemorySaveManager saves = new RoguelikeMemorySaveManager();
             _game = new Game(_definitions, saves);
             _game.Start("Warrior", 11, 0);
+            RoguelikeTestLevels.PlaceAtLastDescent(_game.Raid, _definitions);
             Assert.IsTrue(_game.Travel.TryLeave());
             RoguelikeStatisticsLogic.Now = () => RoguelikeTestClock.START.AddSeconds(5);
             saves.IsBroken = true;

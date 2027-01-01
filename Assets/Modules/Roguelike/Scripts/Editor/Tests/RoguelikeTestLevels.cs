@@ -28,6 +28,14 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             return new RoguelikeLevel(rows.Length == 0 ? ROOM : rows, new List<RoguelikeLevelRoom>(), new List<RoguelikeLevelConnection>());
         }
 
+        /// <summary>Puts the hero on the way down of the last level, the only place that leads home.</summary>
+        public static void PlaceAtLastDescent(RoguelikeRaidState raid, RoguelikeDefinitionsManager definitions)
+        {
+            raid.Depth = definitions.Raids[raid.RaidId].Levels.Count;
+            RoguelikeLevel level = RoguelikeLevelStateMapper.ToLevel(raid.Level);
+            raid.Hero.Cell = RoguelikeCellState.From(level.FindCells(RoguelikeRoomSymbols.DESCENT)[0]);
+        }
+
         /// <summary>A raid with the hero at the entrance.</summary>
         public static RoguelikeRaidState CreateRaid(string characterId, List<RoguelikeEnemyState> enemies, params string[] rows)
         {

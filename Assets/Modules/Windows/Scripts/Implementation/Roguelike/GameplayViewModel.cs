@@ -45,6 +45,12 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         // The way to the main menu waits for the end of the turn: the hero may die in it.
         private bool _isExitAsked;
 
+        // Abandoning waits for the end of the turn for the same reason.
+        private bool _isAbandonAsked;
+
+        // The confirmation window has already taken the hero out of the raid.
+        private bool _isAbandonDone;
+
         // Calculated after every change, but not during a turn: the search for enemies in sight is too slow for every frame.
         private bool _canChooseReward;
 
@@ -342,6 +348,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 return;
 
             _isExitAsked = false;
+            _isAbandonAsked = false;
             IsMenuOpen = false;
             SendOnChange();
         }
@@ -353,6 +360,13 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             ExitIfAsked();
         }
 
+        /// <summary>Asks to leave the hero in the dungeon. The raid ends only after the confirmation window.</summary>
+        public void AbandonFromMenu()
+        {
+            _isAbandonAsked = IsMenuOpen;
+            OpenAbandonIfAsked();
+        }
+
         private void ExitIfAsked()
         {
             if (!_isExitAsked || _presenter.IsTurnPlaying)
@@ -362,10 +376,36 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             ReturnToMenu();
         }
 
+        private void OpenAbandonIfAsked()
+        {
+            if (!_isAbandonAsked || _presenter.IsTurnPlaying)
+                return;
+
+            _isAbandonAsked = false;
+            if (_stateManager.State?.Raid == null || _viewModelFactory == null)
+                return;
+
+            CloseMenu();
+            RoguelikeConfirmViewModel model = _viewModelFactory.Create<RoguelikeConfirmViewModel>();
+            model.Init(
+                _localization.Get(RoguelikeTextKeys.RAID_ABANDON_TITLE),
+                _localization.Get(RoguelikeTextKeys.RAID_ABANDON_TEXT),
+                _localization.Get(RoguelikeTextKeys.RAID_ABANDON_CONFIRM),
+                _localization.Get(RoguelikeTextKeys.RAID_ABANDON_CANCEL));
+            model.Confirmed += AbandonRaid;
+            OpenWindow<RoguelikeConfirmView, RoguelikeConfirmViewModel>(RoguelikeConfirmView.Path, model);
+        }
+
+        private void AbandonRaid()
+        {
+            _isAbandonDone = _travel.TryAbandon();
+        }
+
         /// <summary>A chest or a new level may wait for the player. The choice for a level also waits after a restart of the game.</summary>
         public void OpenWaitingWindow()
         {
             ExitIfAsked();
+            OpenAbandonIfAsked();
             if (!CanOpenWindow())
                 return;
 
@@ -412,6 +452,13 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private void OnWindowClosed()
         {
             _isWindowOpen = false;
+            if (_isAbandonDone)
+            {
+                _isAbandonDone = false;
+                ReturnToMenu();
+                return;
+            }
+
             // The backpack may be closed during a turn: the message about its first events must stay.
             if (_presenter.IsTurnPlaying)
                 SendOnChange();
@@ -577,6 +624,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             IsRaidOver = true;
             IsMenuOpen = false;
             _isExitAsked = false;
+            _isAbandonAsked = false;
             EndTitle = title;
             DescentTitle = null;
             Markers = default;

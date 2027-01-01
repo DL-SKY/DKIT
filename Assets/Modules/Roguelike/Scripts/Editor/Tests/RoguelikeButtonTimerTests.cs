@@ -118,6 +118,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [TestCase("MainMenuView", 1)]
+        [TestCase("RoguelikeConfirmView", 1)]
         public void ButtonsWaitForTheEndOfTheTimer(string prefab, int buttonCount)
         {
             GameObject window = UnityEngine.Object.Instantiate(Resources.Load<GameObject>("Prefabs/Views/Roguelike/" + prefab));

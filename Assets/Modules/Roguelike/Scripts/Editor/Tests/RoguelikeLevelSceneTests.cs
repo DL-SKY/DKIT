@@ -133,17 +133,29 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.AreEqual(8, data.GetQuadCount(_wall));
         }
 
-        [TestCase(RoguelikeRoomSymbols.ENTRANCE, 0f, 2.3f)]
-        [TestCase(RoguelikeRoomSymbols.DESCENT, -2f, 1f)]
-        public void LadderStandsInTheCornerAndGoesThroughTheHole(char symbol, float bottom, float top)
+        [Test]
+        public void EntranceHasAHoleAndNoLadder()
+        {
+            Texture2D wood = CreateTexture(1);
+            RoguelikeLevel level = CreateSmallLevel();
+            Vector2Int cell = GetAllCells(level).Single(place => level.GetSymbol(place) == RoguelikeRoomSymbols.ENTRANCE);
+            RoguelikeLevelStyle style = CreateStyle((RoguelikeRoomSymbols.ENTRANCE, new RoguelikeStyleCell(null, ladderTexture: wood)));
+            RoguelikeMeshData data = new RoguelikeLevelMeshBuilder(level, style).Build(new[] { cell });
+            Assert.AreEqual(0, data.GetQuadCount(wood));
+        }
+
+        [TestCase(false, RoguelikeRoomSymbols.DESCENT, -2f, 1f)]
+        [TestCase(true, RoguelikeRoomSymbols.DESCENT, 0f, 2.3f)]
+        public void LadderStandsInTheCornerAndGoesThroughTheHole(bool isLastLevel, char symbol, float bottom, float top)
         {
             const float GAP = 0.05f;
             const float EYE_CIRCLE = 0.9f;
             Texture2D wood = CreateTexture(1);
             RoguelikeLevel level = CreateSmallLevel();
             Vector2Int cell = GetAllCells(level).Single(place => level.GetSymbol(place) == symbol);
-            RoguelikeLevelStyle style = CreateStyle((symbol, new RoguelikeStyleCell(null, ladderTexture: wood)));
-            RoguelikeMeshData data = new RoguelikeLevelMeshBuilder(level, style).Build(new[] { cell });
+            char ladderSymbol = isLastLevel ? RoguelikeRoomSymbols.ENTRANCE : symbol;
+            RoguelikeLevelStyle style = CreateStyle((ladderSymbol, new RoguelikeStyleCell(null, ladderTexture: wood)));
+            RoguelikeMeshData data = new RoguelikeLevelMeshBuilder(level, style, isLastLevel).Build(new[] { cell });
             List<Texture2D> textures = new List<Texture2D>();
             Mesh mesh = data.ToMesh("Test", textures);
             _created.Add(mesh);

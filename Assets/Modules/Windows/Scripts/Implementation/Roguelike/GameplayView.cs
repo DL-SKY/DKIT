@@ -70,6 +70,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private LocalizationText _exitText;
         [SerializeField] private Button _questButton;
         [SerializeField] private LocalizationText _questText;
+        [SerializeField] private Button _abandonButton;
+        [SerializeField] private LocalizationText _abandonText;
 
         [Header("Enemies out of the frame")]
         [SerializeField] private GameObject _leftMarker;
@@ -105,6 +107,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _exitText.SetText(RoguelikeTextKeys.RAID_MENU_EXIT);
             if (_questText != null)
                 _questText.SetText(RoguelikeTextKeys.RAID_MENU_QUEST);
+            if (_abandonText != null)
+                _abandonText.SetText(RoguelikeTextKeys.RAID_MENU_ABANDON);
             _hitCover.alpha = 0f;
             _levelCover.alpha = 0f;
             _shownDepth = _viewModel.Depth;
@@ -149,6 +153,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _exitButton.onClick.AddListener(_viewModel.ExitFromMenu);
             if (_questButton != null)
                 _questButton.onClick.AddListener(_viewModel.OpenQuest);
+            if (_abandonButton != null)
+                _abandonButton.onClick.AddListener(_viewModel.AbandonFromMenu);
             _descentButton.onClick.AddListener(Descend);
             _miniMapButton.onClick.AddListener(OpenMap);
             _mapPanelButton.onClick.AddListener(CloseMap);
@@ -191,6 +197,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _exitButton.onClick.RemoveListener(_viewModel.ExitFromMenu);
             if (_questButton != null)
                 _questButton.onClick.RemoveListener(_viewModel.OpenQuest);
+            if (_abandonButton != null)
+                _abandonButton.onClick.RemoveListener(_viewModel.AbandonFromMenu);
             _descentButton.onClick.RemoveListener(Descend);
             _miniMapButton.onClick.RemoveListener(OpenMap);
             _mapPanelButton.onClick.RemoveListener(CloseMap);

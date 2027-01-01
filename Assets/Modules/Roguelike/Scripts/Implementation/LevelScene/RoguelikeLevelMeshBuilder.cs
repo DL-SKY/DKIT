@@ -37,11 +37,13 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private readonly RoguelikeLevel _level;
         private readonly RoguelikeLevelStyle _style;
         private readonly Color _sky;
+        private readonly bool _isLastLevel;
 
-        public RoguelikeLevelMeshBuilder(RoguelikeLevel level, RoguelikeLevelStyle style)
+        public RoguelikeLevelMeshBuilder(RoguelikeLevel level, RoguelikeLevelStyle style, bool isLastLevel = false)
         {
             _level = level;
             _style = style;
+            _isLastLevel = isLastLevel;
             _sky = Color.Lerp(style.Light.Entrance, Color.white, SKY_WHITENESS);
             // Full alpha: the light above the way out is seen in any darkness.
             _sky.a = 1f;
@@ -97,13 +99,15 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             Texture2D floorTexture = _style.GetFloorTexture(symbol);
             Texture2D ceilingTexture = _style.GetCeilingTexture(symbol);
             bool hasObject = _style.GetObject(symbol) != null;
-            if (symbol == RoguelikeRoomSymbols.DESCENT && !hasObject)
+            // The last way down is the way home: a hole in the ceiling and a ladder, like an old entrance.
+            bool isHomeExit = _isLastLevel && symbol == RoguelikeRoomSymbols.DESCENT;
+            if (symbol == RoguelikeRoomSymbols.DESCENT && !hasObject && !isHomeExit)
                 AddWayDown(data, cell, floor);
             else
                 data.AddQuad(floorTexture, floor, right, forward, GetVariant(cell, 0, floorTexture), Shade(1f), Shade(1f));
 
-            if (symbol == RoguelikeRoomSymbols.ENTRANCE && !hasObject)
-                AddWayOut(data, cell, ceiling);
+            if ((symbol == RoguelikeRoomSymbols.ENTRANCE || isHomeExit) && !hasObject)
+                AddWayOut(data, cell, ceiling, isHomeExit);
             else
                 data.AddQuad(ceilingTexture, ceiling, right, -forward, GetVariant(cell, 1, ceilingTexture), Shade(1f), Shade(1f));
 
@@ -121,14 +125,16 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         }
 
         // The way out goes up and the way down goes into the floor: both stay clear of a camera in the same cell.
-        private void AddWayOut(RoguelikeMeshData data, Vector2Int cell, Vector3 ceiling)
+        private void AddWayOut(RoguelikeMeshData data, Vector2Int cell, Vector3 ceiling, bool hasLadder)
         {
             const float SIZE = RoguelikeLevelGeometry.CELL_SIZE;
             Texture2D texture = _style.GetShaftTexture(RoguelikeRoomSymbols.ENTRANCE);
             AddWalls(data, texture, cell, ceiling, SIZE, RoguelikeLevelGeometry.SHAFT_DEPTH, false, Shade(SHAFT_SHADE), _sky);
             Vector3 end = ceiling + Vector3.up * RoguelikeLevelGeometry.SHAFT_DEPTH;
             data.AddQuad(texture, end, Vector3.right * SIZE, Vector3.back * SIZE, 0, _sky, _sky);
-            AddLadder(data, cell, RoguelikeRoomSymbols.ENTRANCE, 0f, WAY_OUT_LADDER_TOP);
+            // Spawn holes have no ladder: the hero cannot climb home from them.
+            if (hasLadder)
+                AddLadder(data, cell, RoguelikeRoomSymbols.ENTRANCE, 0f, WAY_OUT_LADDER_TOP);
         }
 
         // The curb makes the hole visible from afar, a hole alone is hidden by the low view.

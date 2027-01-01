@@ -19,6 +19,14 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
     /// </summary>
     public sealed class RoguelikeGameplayWindowTests
     {
+        private static readonly string[] HALL =
+        {
+            "#####",
+            "#<.>#",
+            "#####",
+        };
+
+        private RoguelikeDefinitionsManager _definitions;
         private RoguelikeStateManager _stateManager;
         private RoguelikeMainMenuLauncher _launcher;
         private GameplayViewModel _window;
@@ -26,34 +34,35 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         [SetUp]
         public void SetUp()
         {
-            RoguelikeDefinitionsManager definitions = new RoguelikeDefinitionsManager();
-            definitions.Init();
+            _definitions = new RoguelikeDefinitionsManager();
+            _definitions.Init();
             _stateManager = new RoguelikeStateManager();
             _stateManager.InitWith(new RoguelikeMemorySaveManager());
             _stateManager.Load();
-            RoguelikeCharacterState hero = new RoguelikeCharacterFactory(definitions).Create("Warrior", "Human");
+            RoguelikeCharacterState hero = new RoguelikeCharacterFactory(_definitions).Create("Warrior", "Human");
             _stateManager.AddCharacter(hero);
-            Assert.IsTrue(_stateManager.StartRaid(RoguelikeTestLevels.CreateRaid(hero.Id, new List<RoguelikeEnemyState>())));
+            Assert.IsTrue(_stateManager.StartRaid(RoguelikeTestLevels.CreateRaid(hero.Id, new List<RoguelikeEnemyState>(), HALL)));
+            RoguelikeTestLevels.PlaceAtLastDescent(_stateManager.State.Raid, _definitions);
 
-            RoguelikeLocalization localization = RoguelikeTestLevels.CreateLocalization(definitions);
-            RoguelikeHeroLogic heroLogic = RoguelikeTestLevels.CreateLogic(definitions, _stateManager);
-            RoguelikeCharacterCalculator calculator = new RoguelikeCharacterCalculator(definitions);
+            RoguelikeLocalization localization = RoguelikeTestLevels.CreateLocalization(_definitions);
+            RoguelikeHeroLogic heroLogic = RoguelikeTestLevels.CreateLogic(_definitions, _stateManager);
+            RoguelikeCharacterCalculator calculator = new RoguelikeCharacterCalculator(_definitions);
             RoguelikeLevelMapCache maps = new RoguelikeLevelMapCache();
-            RoguelikeStatusLogic statusLogic = new RoguelikeStatusLogic(definitions);
+            RoguelikeStatusLogic statusLogic = new RoguelikeStatusLogic(_definitions);
             RoguelikeSignDescriber signDescriber = new RoguelikeSignDescriber(
-                definitions, new RoguelikeEnemyLogic(definitions, statusLogic, new RoguelikeEnemyFightLogic(statusLogic)), localization);
+                _definitions, new RoguelikeEnemyLogic(_definitions, statusLogic, new RoguelikeEnemyFightLogic(statusLogic)), localization);
             _launcher = new RoguelikeMainMenuLauncher();
             _window = new GameplayViewModel(
-                new RoguelikeLevelPresenter(_stateManager, definitions, heroLogic, maps, signDescriber, localization),
+                new RoguelikeLevelPresenter(_stateManager, _definitions, heroLogic, maps, signDescriber, localization),
                 _stateManager,
                 heroLogic,
                 calculator,
                 _launcher,
-                new RoguelikeRaidTravel(_stateManager, RoguelikeTestLevels.CreateLevelFactory(definitions), maps, calculator, definitions),
+                new RoguelikeRaidTravel(_stateManager, RoguelikeTestLevels.CreateLevelFactory(_definitions), maps, calculator, _definitions),
                 maps,
-                definitions,
-                new RoguelikeItemDescriber(definitions, localization),
-                new RoguelikeEnemyDescriber(definitions, localization),
+                _definitions,
+                new RoguelikeItemDescriber(_definitions, localization),
+                new RoguelikeEnemyDescriber(_definitions, localization),
                 signDescriber,
                 localization,
                 null,
@@ -69,7 +78,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
-        public void SecondTapAtTheEntranceEndsTheRaid()
+        public void SecondTapAtTheLastDescentEndsTheRaid()
         {
             _window.Descend();
             Assert.IsNotNull(_stateManager.State.Raid);

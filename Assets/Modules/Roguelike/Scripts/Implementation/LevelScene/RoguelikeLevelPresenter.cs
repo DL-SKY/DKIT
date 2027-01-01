@@ -115,8 +115,9 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             Level = level;
             ChosenEnemyId = 0;
             ChestItems = null;
-            _root = RoguelikeLevelRoot.Create(level, style);
-            RoguelikeLevelLighting.Apply(level, style.Light);
+            bool isLastLevel = IsLastLevel(raid);
+            _root = RoguelikeLevelRoot.Create(level, style, isLastLevel);
+            RoguelikeLevelLighting.Apply(level, style.Light, isLastLevel);
             RoguelikeCameraFrame.Attach(camera);
             _enemies = _root.gameObject.AddComponent<RoguelikeEnemiesView>();
             _enemies.Init(raid.Enemies, _definitions, _localization, camera, _root);
@@ -366,6 +367,12 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         {
             Pose pose = RoguelikeLevelGeometry.GetEyePose(cell, facing);
             Camera.main.transform.SetPositionAndRotation(pose.position, pose.rotation);
+        }
+
+        private bool IsLastLevel(RoguelikeRaidState raid)
+        {
+            return _definitions.Raids.TryGetValue(raid.RaidId, out RoguelikeRaidDef raidDef)
+                && raid.Depth >= raidDef.Levels.Count;
         }
     }
 }

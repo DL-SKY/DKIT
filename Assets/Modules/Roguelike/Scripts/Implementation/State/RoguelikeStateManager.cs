@@ -250,6 +250,12 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             return ApplyAndTrySave(new FinishRoguelikeRaidStateAction(choice, definitions), true);
         }
 
+        /// <summary>Saved at once: the character and its things must not come back after a restart.</summary>
+        public bool AbandonRaid()
+        {
+            return ApplyAndTrySave(new AbandonRoguelikeRaidStateAction(), true);
+        }
+
         public bool DropRaid()
         {
             return Apply(new DropRoguelikeRaidStateAction(), true);

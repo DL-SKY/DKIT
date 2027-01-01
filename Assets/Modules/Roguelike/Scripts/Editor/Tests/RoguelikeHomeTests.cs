@@ -9,6 +9,7 @@ using Modules.Roguelike.Scripts.Implementation.Initialization;
 using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
+using Modules.Roguelike.Scripts.Implementation.State.Actions;
 using Modules.Windows.Scripts.Components;
 using Modules.Windows.Scripts.Implementation.Roguelike;
 using Newtonsoft.Json;
@@ -28,7 +29,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         private static readonly string[] HALL =
         {
             "#####",
-            "#<..#",
+            "#<.>#",
             "#####",
         };
 
@@ -468,20 +469,19 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
-        public void HeroLeavesFromTheEntranceWithEverything()
+        public void HeroLeavesFromTheLastDescentWithEverything()
         {
             Hire();
             RoguelikeCharacterState hero = Profile.Characters[0];
             StartRaid(hero);
             Profile.Raid.Gold = 25;
             List<string> old = Profile.Candidates.Select(candidate => candidate.Id).ToList();
-            Assert.IsTrue(_travel.CanLeave());
-
-            Execute(RoguelikeHeroCommand.StepForward);
             Assert.IsFalse(_travel.CanLeave());
             Assert.IsFalse(_travel.TryLeave());
-            Execute(RoguelikeHeroCommand.StepBack);
+
+            RoguelikeTestLevels.PlaceAtLastDescent(Profile.Raid, _definitions);
             int count = hero.Items.Count;
+            Assert.IsTrue(_travel.CanLeave());
             Assert.IsTrue(_travel.TryLeave());
 
             LoadGame();
@@ -491,6 +491,27 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             _hiring.TryPrepareCandidates();
             Assert.AreEqual(3, Profile.Candidates.Count);
             Assert.IsFalse(Profile.Candidates.Exists(candidate => old.Contains(candidate.Id)));
+        }
+
+        [Test]
+        public void AbandonedHeroLosesEverythingAndTheStashStays()
+        {
+            Hire();
+            RoguelikeCharacterState hero = Profile.Characters[0];
+            StartRaid(hero);
+            Profile.Raid.Gold = 25;
+            FillStash(2);
+            int stash = Profile.Stash.Items.Count;
+            int gold = Profile.Gold;
+            Assert.IsTrue(_travel.TryAbandon());
+
+            LoadGame();
+            Assert.IsNull(Profile.Raid);
+            Assert.IsEmpty(Profile.Characters);
+            Assert.AreEqual(stash, Profile.Stash.Items.Count);
+            Assert.AreEqual(gold, Profile.Gold);
+            Assert.AreEqual(AbandonRoguelikeRaidStateAction.KILLED_BY, Profile.Reports.Single().KilledBy);
+            Assert.IsFalse(Profile.Reports.Single().IsHome);
         }
 
         [Test]

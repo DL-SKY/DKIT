@@ -20,7 +20,7 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
         private static readonly int LIGHT_COLORS_ID = Shader.PropertyToID("_RoguelikeLightColors");
         private static readonly int LIGHT_AREAS_ID = Shader.PropertyToID("_RoguelikeLightAreas");
 
-        public static void Apply(RoguelikeLevel level, RoguelikeStyleLight light)
+        public static void Apply(RoguelikeLevel level, RoguelikeStyleLight light, bool isLastLevel = false)
         {
             RoguelikeStyleLightDef settings = light.Settings;
             // The project uses linear color space, and Unity does not convert global shader colors.
@@ -37,7 +37,8 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
             Vector4[] areas = new Vector4[MAX_LIGHTS];
             int count = 0;
             AddLights(level.FindCells(RoguelikeRoomSymbols.ENTRANCE), light.Entrance);
-            AddLights(level.FindCells(RoguelikeRoomSymbols.DESCENT), light.Descent);
+            // The last way down looks like a way out, so it takes the light of the entrance.
+            AddLights(level.FindCells(RoguelikeRoomSymbols.DESCENT), isLastLevel ? light.Entrance : light.Descent);
             Shader.SetGlobalVectorArray(LIGHT_POSITIONS_ID, positions);
             Shader.SetGlobalVectorArray(LIGHT_COLORS_ID, colors);
             Shader.SetGlobalVectorArray(LIGHT_AREAS_ID, areas);
