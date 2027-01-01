@@ -45,6 +45,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         public IReadOnlyList<RoguelikeCharacterInfo> Candidates { get; private set; }
 
+        public bool CanRefreshCandidates { get; private set; }
+
         /// <summary>A character or a candidate. Null when there is nobody.</summary>
         public string SelectedId { get; private set; }
 
@@ -107,6 +109,23 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 return;
 
             SelectedId = id;
+            _isLaunchFailed = false;
+            StaffTimer.Stop();
+            Refresh();
+        }
+
+        /// <summary>Replaces all candidates with new ones. Works with no free places too: the player may just look.</summary>
+        public void RefreshCandidates()
+        {
+            if (!CanRefreshCandidates || _isWindowOpen || _gameplayLauncher.IsLaunching)
+                return;
+
+            int selectedIndex = Profile.Candidates?.FindIndex(candidate => candidate.Id == SelectedId) ?? -1;
+            _hiring.TryReplaceCandidates();
+            // The selected candidate is gone, so the new one on the same card is selected.
+            if (selectedIndex >= 0 && selectedIndex < Profile.Candidates.Count)
+                SelectedId = Profile.Candidates[selectedIndex].Id;
+
             _isLaunchFailed = false;
             StaffTimer.Stop();
             Refresh();
@@ -263,6 +282,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
             Characters = characters;
             Candidates = candidates.Select(CreateInfo).ToList();
+            CanRefreshCandidates = !isRaid;
 
             RoguelikeCharacterState selected = Find(SelectedId);
             bool isUsable = _calculator.Calculate(selected) != null;

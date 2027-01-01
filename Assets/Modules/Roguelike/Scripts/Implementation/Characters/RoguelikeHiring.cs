@@ -6,7 +6,7 @@ using Modules.Roguelike.Scripts.Implementation.State;
 namespace Modules.Roguelike.Scripts.Implementation.Characters
 {
     /// <summary>
-    /// Free candidates of the main menu. The list is saved and becomes new only after a raid.
+    /// Free candidates of the main menu. The list is saved and becomes new after a raid or when the player asks.
     /// </summary>
     public sealed class RoguelikeHiring
     {
@@ -50,6 +50,16 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 && (old.Count > 0 || profile.Characters.Exists(character => _calculator.Calculate(character) != null));
             if (isUsable)
                 return true;
+
+            return TryReplaceCandidates();
+        }
+
+        /// <summary>Makes a full list of new candidates instead of the old one. Hired characters stay as they are.</summary>
+        public bool TryReplaceCandidates()
+        {
+            RoguelikeProfile profile = _stateManager.State;
+            if (profile == null)
+                return false;
 
             List<RoguelikeCharacterState> candidates = Create(profile.Characters);
             return candidates.Count > 0 && _stateManager.SetCandidates(candidates);

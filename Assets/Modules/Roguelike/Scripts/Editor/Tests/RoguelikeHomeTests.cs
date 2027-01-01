@@ -11,6 +11,7 @@ using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Modules.Windows.Scripts.Components;
 using Modules.Windows.Scripts.Implementation.Roguelike;
+using Newtonsoft.Json;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -85,10 +86,84 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
 
             Hire();
             Hire();
-            // Nobody new comes without a raid.
+            // Nobody new comes by itself without a raid.
             Assert.IsTrue(_hiring.TryPrepareCandidates());
             Assert.IsEmpty(Profile.Candidates);
             Assert.IsFalse(_hiring.CanHire());
+        }
+
+        [Test]
+        public void RefreshedCandidatesAreNewAndSurviveARestart()
+        {
+            // With one hired, the list is not full.
+            Hire();
+            string hired = JsonConvert.SerializeObject(Profile.Characters.Single());
+            List<string> old = Profile.Candidates.Select(candidate => candidate.Id).ToList();
+            MainMenuViewModel menu = OpenMenu();
+            menu.RefreshCandidates();
+            menu.Dispose();
+
+            List<string> ids = Profile.Candidates.Select(candidate => candidate.Id).ToList();
+            Assert.AreEqual(3, ids.Distinct().Count());
+            CollectionAssert.IsEmpty(ids.Intersect(old));
+            CollectionAssert.AreEqual(ids, menu.Candidates.Select(candidate => candidate.Id));
+            Assert.AreEqual(3, Profile.Candidates.Select(candidate => candidate.ClassId).Distinct().Count());
+
+            LoadGame();
+            Assert.IsTrue(_hiring.TryPrepareCandidates());
+            CollectionAssert.AreEqual(ids, Profile.Candidates.Select(candidate => candidate.Id));
+            Assert.AreEqual(hired, JsonConvert.SerializeObject(Profile.Characters.Single()));
+        }
+
+        [Test]
+        public void RefreshSelectsTheNewCandidateOnTheSameCard()
+        {
+            MainMenuViewModel menu = OpenMenu();
+            menu.Select(Profile.Candidates[1].Id);
+            for (int i = 0; i < 5; i++)
+            {
+                menu.RefreshCandidates();
+                Assert.AreEqual(Profile.Candidates[1].Id, menu.SelectedId);
+                Assert.IsNotNull(menu.SelectedTitle);
+            }
+
+            menu.Dispose();
+        }
+
+        [Test]
+        public void RefreshKeepsTheSelectedCharacterAndCancelsTheDismissal()
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            AddWarrior();
+            AddWarrior();
+            MainMenuViewModel menu = OpenMenu();
+            menu.Select(warrior.Id);
+            menu.ChangeStaff();
+            Assert.IsTrue(menu.StaffTimer.IsRunning);
+
+            // All places are taken, but the list still can be refreshed.
+            menu.RefreshCandidates();
+            Assert.AreEqual(warrior.Id, menu.SelectedId);
+            Assert.IsFalse(menu.StaffTimer.IsRunning);
+
+            // It asks again and does not take the old answer.
+            menu.ChangeStaff();
+            Assert.AreEqual(3, Profile.Characters.Count);
+            menu.Dispose();
+        }
+
+        [Test]
+        public void CandidatesAreNotRefreshedDuringARaid()
+        {
+            MainMenuViewModel menu = OpenMenu();
+            menu.Dispose();
+            StartRaid(AddWarrior());
+            List<string> ids = Profile.Candidates.Select(candidate => candidate.Id).ToList();
+            menu = OpenMenu();
+            Assert.IsFalse(menu.CanRefreshCandidates);
+            menu.RefreshCandidates();
+            CollectionAssert.AreEqual(ids, Profile.Candidates.Select(candidate => candidate.Id));
+            menu.Dispose();
         }
 
         [Test]
