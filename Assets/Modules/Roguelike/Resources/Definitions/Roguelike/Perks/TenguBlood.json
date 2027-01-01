@@ -11,12 +11,13 @@
     "Magic": 0,
     "Luck": 0
   },
-  "MaxHealth": -2,
+  "MaxHealth": 0,
   "ArmorClass": 0,
   "BackpackSlots": 2,
   "CooldownCut": 0,
   "AmmoLeftChance": 0,
   "CritChance": 5,
+  "AdditionalHealthPerLevel": -2,
   "HealEvery": 0,
   "HealAmount": 0,
   "HealLimit": 0

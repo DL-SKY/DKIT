@@ -358,6 +358,20 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
 
             RoguelikeCharacterStats tengu = calculator.Calculate(factory.Create("Warrior", "Tengu"));
             Assert.AreEqual(human.CritChance + 5, tengu.CritChance);
+            Assert.AreEqual(human.MaxHealth - 2, tengu.MaxHealth);
+        }
+
+        [Test]
+        public void TenguLosesHealthForEachLevel()
+        {
+            RoguelikeCharacterCalculator calculator = new RoguelikeCharacterCalculator(_definitions);
+            RoguelikeCharacterFactory factory = new RoguelikeCharacterFactory(_definitions);
+            RoguelikeCharacterState human = factory.Create("Warrior", "Human");
+            RoguelikeCharacterState tengu = factory.Create("Warrior", "Tengu");
+            human.Level = 3;
+            tengu.Level = 3;
+
+            Assert.AreEqual(calculator.Calculate(human).MaxHealth - 6, calculator.Calculate(tengu).MaxHealth);
         }
 
         [Test]

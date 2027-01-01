@@ -44,7 +44,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (perk.HealEvery < 0 || (perk.HealEvery > 0 && (perk.HealAmount < 1 || perk.HealLimit < 1 || perk.HealLimit > 100)))
                 issues.Add(prefix + "a healing perk needs HealEvery and HealAmount of at least 1 and HealLimit from 1 to 100.");
 
-            if (perk.IsEmpty())
+            if (perk.IsEmpty() && perk.AdditionalHealthPerLevel == 0)
                 issues.Add(prefix + "the perk does nothing.");
         }
 

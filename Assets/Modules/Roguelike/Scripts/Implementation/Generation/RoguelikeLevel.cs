@@ -15,7 +15,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
         public IReadOnlyList<RoguelikeLevelRoom> Rooms { get; }
         public IReadOnlyList<RoguelikeLevelConnection> Connections { get; }
 
-        /// <summary>Corridor rooms are not included.</summary>
+        /// <summary>Corridor and secret rooms are not included.</summary>
         public int MainRoomCount => RoguelikeRoomLinks.CountMainRooms(Rooms);
 
         public int Width => Rows.Count == 0 ? 0 : Rows[0].Length;
@@ -62,6 +62,18 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
             }
 
             return cells;
+        }
+
+        /// <summary>True when the cell belongs to a secret room matrix.</summary>
+        public bool IsSecretRoomCell(Vector2Int cell)
+        {
+            foreach (RoguelikeLevelRoom room in Rooms)
+            {
+                if (room.Type == RoguelikeRoomType.Secret && room.Bounds.Contains(cell))
+                    return true;
+            }
+
+            return false;
         }
     }
 }

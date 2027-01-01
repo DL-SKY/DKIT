@@ -21,6 +21,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
         private const int PLACEMENT_TRIES_PER_ROOM = 60;
         private const int PLACEMENT_TRIES_THROUGH_CORRIDOR = 60;
         private const int PLACEMENT_TRIES_PER_FINAL_PASSAGE = 40;
+        private const int PLACEMENT_TRIES_PER_SECRET_WALL = 40;
 
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeLevelChecker _checker;
@@ -111,6 +112,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
             }
 
             AddLoops(draft, random);
+            AddSecretRooms(draft, rooms, request, random);
 
             RoguelikeLevel level = KeepOneQuestCell(draft.ToLevel(), random);
             return _checker.Check(level, request).Count == 0 ? level : null;
@@ -231,7 +233,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
 
         private static bool IsFinalNeighbour(RoguelikeRoomType type)
         {
-            return type != RoguelikeRoomType.Start && type != RoguelikeRoomType.Final && type != RoguelikeRoomType.Corridor;
+            return type != RoguelikeRoomType.Start
+                && type != RoguelikeRoomType.Final
+                && type != RoguelikeRoomType.Corridor
+                && type != RoguelikeRoomType.Secret;
         }
 
         private static bool TryAttach(
@@ -366,6 +371,49 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
                     loopCount++;
                 }
             }
+        }
+
+        /// <summary>
+        /// After the main layout, each secret wall may open into a secret room. A wall that gets none becomes an ordinary wall.
+        /// </summary>
+        private static void AddSecretRooms(
+            RoguelikeLevelDraft draft,
+            List<RoguelikeRoomDef> rooms,
+            RoguelikeLevelRequest request,
+            RoguelikeRandom random)
+        {
+            List<RoguelikePassage> walls = draft.FindSecretWalls();
+            random.Shuffle(walls);
+            List<RoguelikeRoomDef> secrets = rooms.Where(room => room.Type == RoguelikeRoomType.Secret).ToList();
+            foreach (RoguelikePassage wall in walls)
+            {
+                if (secrets.Count == 0
+                    || random.Next(RoguelikeLevelRequest.MAX_SECRET_ROOM_CHANCE) >= request.SecretRoomChance
+                    || !TryAttachSecretRoom(draft, wall, secrets, request, random))
+                    draft.CloseSecretWall(wall.Cell);
+            }
+        }
+
+        private static bool TryAttachSecretRoom(
+            RoguelikeLevelDraft draft,
+            RoguelikePassage wall,
+            List<RoguelikeRoomDef> secrets,
+            RoguelikeLevelRequest request,
+            RoguelikeRandom random)
+        {
+            foreach (RoguelikeRoomDef room in OrderByWeight(secrets.Where(secret => HasCopiesLeft(draft, secret, request)), random))
+            {
+                List<RoguelikeRoomVariant> variants = GetVariants(room);
+                for (int i = 0; i < PLACEMENT_TRIES_PER_SECRET_WALL; i++)
+                {
+                    RoguelikeRoomVariant variant = PickRandom(variants, random);
+                    List<RoguelikePassage> entries = FindPassages(variant, -wall.Outward);
+                    if (entries.Count > 0 && draft.TryAttachSecretRoom(variant, PickRandom(entries, random), wall))
+                        return true;
+                }
+            }
+
+            return false;
         }
 
         private static List<RoguelikeRoomVariant> GetVariants(RoguelikeRoomDef room)

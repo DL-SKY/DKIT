@@ -86,8 +86,8 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                 .Where(id => id != null && definitions.Rooms.ContainsKey(id))
                 .Select(id => definitions.Rooms[id])
                 .ToList();
-            if (level.Loot.ChestCount > 0 && !HasSymbol(rooms, RoguelikeRoomSymbols.CHEST))
-                issues.Add(prefix + "no room has a place for a chest.");
+            if (level.Loot.ChestCount > 0 && !HasOpenSymbol(rooms, RoguelikeRoomSymbols.CHEST))
+                issues.Add(prefix + "no open room has a place for a chest.");
 
             if (level.Loot.MaxItems > 0 && !HasSymbol(rooms, RoguelikeRoomSymbols.ITEM))
                 issues.Add(prefix + "no room has a place for an item.");
@@ -96,6 +96,13 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
         private static bool HasSymbol(List<RoguelikeRoomDef> rooms, char symbol)
         {
             return rooms.Exists(room => room.Rows != null && room.Rows.Exists(row => row != null && row.IndexOf(symbol) >= 0));
+        }
+
+        private static bool HasOpenSymbol(List<RoguelikeRoomDef> rooms, char symbol)
+        {
+            return rooms.Exists(room => room.Type != RoguelikeRoomType.Secret
+                && room.Rows != null
+                && room.Rows.Exists(row => row != null && row.IndexOf(symbol) >= 0));
         }
     }
 }

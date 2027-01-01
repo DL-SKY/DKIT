@@ -68,7 +68,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
                 Bonuses = bonuses,
                 HasUnknown = equipped.Exists(item => RoguelikeItemProperties.HasUnknown(item, _definitions)),
                 MaxHealth = Math.Max(
-                    characterClass.MaxHealth + characterClass.HealthPerLevel * (character.Level - 1) + bonuses.Sum(bonus => bonus.MaxHealth), 1),
+                    characterClass.MaxHealth
+                    + characterClass.HealthPerLevel * (character.Level - 1)
+                    + bonuses.Sum(bonus => bonus.MaxHealth)
+                    + perks.Sum(perk => perk.AdditionalHealthPerLevel) * character.Level, 1),
                 ArmorClass = characterClass.BaseArmorClass + stats.Dexterity + bonuses.Sum(bonus => bonus.ArmorClass),
                 BackpackSize = Math.Max(_definitions.Rules.GetBackpackSize(stats.Strength) + bonuses.Sum(bonus => bonus.BackpackSlots), 0),
                 BackpackUsed = character.Items.Count - equipped.Count,

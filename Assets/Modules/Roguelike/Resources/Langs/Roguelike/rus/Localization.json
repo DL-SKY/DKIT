@@ -415,7 +415,7 @@
     "perk.elf_blood.name": "Эльфийское чутьё",
     "perk.elf_blood.description": "+1 к Ловкости и +1 к Магии, но −5 к здоровью",
     "perk.tengu_blood.name": "Глаз тэнгу",
-    "perk.tengu_blood.description": "+5% к шансу крита и +2 ячейки рюкзака, но −2 к здоровью",
+    "perk.tengu_blood.description": "+5% к шансу крита и +2 ячейки рюкзака, но −2 к здоровью за уровень",
     "perk.dragon_blood.name": "Кровь дракона",
     "perk.dragon_blood.description": "+3 к здоровью, но −1 к Ловкости",
     "property.might.name": "Мощь",

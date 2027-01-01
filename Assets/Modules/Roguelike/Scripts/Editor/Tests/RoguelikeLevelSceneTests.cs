@@ -217,7 +217,9 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             {
                 RoguelikeLevel level = Generate(seed);
                 List<RoguelikeDoorPlace> doors = RoguelikeDoorFinder.Find(level);
-                int expected = level.Connections.Sum(connection => connection.Corridor.Count == 0 ? 1 : 2);
+                int expected = level.Connections
+                    .Where(connection => !IsSecretConnection(level, connection))
+                    .Sum(connection => connection.Corridor.Count == 0 ? 1 : 2);
 
                 Assert.AreEqual(expected, doors.Count, "Seed " + seed);
                 foreach (RoguelikeDoorPlace door in doors)
@@ -296,6 +298,12 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 Assert.AreEqual(new Vector2(0f, RoguelikeCameraFrame.CONTROLS_HEIGHT), window.offsetMin, part);
                 Assert.AreEqual(Vector2.zero, window.offsetMax, part);
             }
+        }
+
+        private static bool IsSecretConnection(RoguelikeLevel level, RoguelikeLevelConnection connection)
+        {
+            return level.Rooms[connection.FirstRoom].Type == RoguelikeRoomType.Secret
+                || level.Rooms[connection.SecondRoom].Type == RoguelikeRoomType.Secret;
         }
 
         private static RoguelikeLevel Generate(int seed)

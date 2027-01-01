@@ -124,11 +124,16 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                         if (isRowEdge == isColumnEdge)
                             issues.Add(prefix + "a passage must be on the border and not in a corner" + At(row, column));
                     }
+                    else if (symbol == RoguelikeRoomSymbols.SECRET_WALL)
+                    {
+                        if (isRowEdge == isColumnEdge)
+                            issues.Add(prefix + "a secret wall must be on the border and not in a corner" + At(row, column));
+                    }
                     else if ((isRowEdge || isColumnEdge)
                         && symbol != RoguelikeRoomSymbols.WALL
                         && symbol != RoguelikeRoomSymbols.VOID)
                     {
-                        issues.Add(prefix + "the border may hold only walls, void and passages" + At(row, column));
+                        issues.Add(prefix + "the border may hold only walls, void, passages and secret walls" + At(row, column));
                     }
                 }
             }
@@ -179,6 +184,27 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (room.Type == RoguelikeRoomType.Corridor && endCount != RoguelikeRoomDef.CORRIDOR_END_COUNT)
                 issues.Add(prefix + "a Corridor room must have " + RoguelikeRoomDef.CORRIDOR_END_COUNT + " of '"
                     + RoguelikeRoomSymbols.REQUIRED_PASSAGE + "', found " + endCount + ".");
+
+            if (room.Type == RoguelikeRoomType.Secret)
+                CheckSecretRoom(room, prefix, issues);
+        }
+
+        private static void CheckSecretRoom(RoguelikeRoomDef room, string prefix, List<string> issues)
+        {
+            int passages = Count(room.Rows, RoguelikeRoomSymbols.REQUIRED_PASSAGE)
+                + Count(room.Rows, RoguelikeRoomSymbols.POSSIBLE_PASSAGE);
+            if (passages != 1 || Count(room.Rows, RoguelikeRoomSymbols.REQUIRED_PASSAGE) != 1)
+                issues.Add(prefix + "a Secret room must have exactly one '" + RoguelikeRoomSymbols.REQUIRED_PASSAGE + "'.");
+
+            int chests = Count(room.Rows, RoguelikeRoomSymbols.CHEST);
+            if (chests < 1 || chests > 2)
+                issues.Add(prefix + "a Secret room must have 1 or 2 of '" + RoguelikeRoomSymbols.CHEST + "', found " + chests + ".");
+
+            if (Count(room.Rows, RoguelikeRoomSymbols.SECRET_WALL) > 0)
+                issues.Add(prefix + "a Secret room must not have a secret wall.");
+
+            if (Count(room.Rows, RoguelikeRoomSymbols.ITEM) > 0)
+                issues.Add(prefix + "a Secret room must not have item places.");
         }
 
         private static void CheckPointCount(RoguelikeRoomDef room, char symbol, RoguelikeRoomType ownerType, string prefix, List<string> issues)

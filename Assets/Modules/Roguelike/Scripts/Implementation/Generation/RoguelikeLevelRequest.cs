@@ -11,6 +11,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
     public sealed class RoguelikeLevelRequest
     {
         public const int MAX_CORRIDOR_ROOM_CHANCE = 100;
+        public const int MAX_SECRET_ROOM_CHANCE = 100;
 
         private const int FALLBACK_FINAL_ROOM_COUNT = 1;
 
@@ -24,6 +25,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
         public int FinalRoomCount { get; }
         public int MaxRoomCopies { get; }
         public int CorridorRoomChance { get; }
+        public int SecretRoomChance { get; }
 
         /// <summary>False for the fallback: a treasure or a trader must not take its only middle room.</summary>
         public bool AreSpecialRoomsAllowed { get; }
@@ -40,6 +42,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
                 level.FinalRoomCount,
                 level.MaxRoomCopies,
                 level.CorridorRoomChance,
+                level.SecretRoomChance,
                 true,
                 false)
         {
@@ -53,6 +56,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
             int finalRoomCount,
             int maxRoomCopies,
             int corridorRoomChance,
+            int secretRoomChance,
             bool areSpecialRoomsAllowed,
             bool isQuestRequired)
         {
@@ -68,6 +72,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
             if (corridorRoomChance < 0 || corridorRoomChance > MAX_CORRIDOR_ROOM_CHANCE)
                 throw new ArgumentOutOfRangeException(nameof(corridorRoomChance));
 
+            if (secretRoomChance < 0 || secretRoomChance > MAX_SECRET_ROOM_CHANCE)
+                throw new ArgumentOutOfRangeException(nameof(secretRoomChance));
+
             Seed = seed;
             LevelId = levelId;
             RoomIds = roomIds;
@@ -75,6 +82,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
             FinalRoomCount = finalRoomCount;
             MaxRoomCopies = maxRoomCopies;
             CorridorRoomChance = corridorRoomChance;
+            SecretRoomChance = secretRoomChance;
             AreSpecialRoomsAllowed = areSpecialRoomsAllowed;
             IsQuestRequired = isQuestRequired;
         }
@@ -83,7 +91,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
         public RoguelikeLevelRequest WithQuestRequired(bool isQuestRequired)
         {
             return new RoguelikeLevelRequest(
-                Seed, LevelId, RoomIds, RoomCount, FinalRoomCount, MaxRoomCopies, CorridorRoomChance, AreSpecialRoomsAllowed, isQuestRequired);
+                Seed, LevelId, RoomIds, RoomCount, FinalRoomCount, MaxRoomCopies, CorridorRoomChance, SecretRoomChance, AreSpecialRoomsAllowed, isQuestRequired);
         }
 
         public static int GetMinRoomCount(int finalRoomCount)
@@ -104,6 +112,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
                 FALLBACK_FINAL_ROOM_COUNT,
                 MaxRoomCopies,
                 0,
+                SecretRoomChance,
                 false,
                 IsQuestRequired);
         }

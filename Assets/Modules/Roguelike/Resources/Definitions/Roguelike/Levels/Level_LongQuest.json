@@ -4,6 +4,7 @@
   "FinalRoomCount": 1,
   "MaxRoomCopies": 2,
   "CorridorRoomChance": 30,
+  "SecretRoomChance": 50,
   "Rooms": [
     "Corridor_01",
     "Corridor_02",
@@ -25,6 +26,9 @@
     "Quest_01",
     "Quest_02",
     "Quest_03",
+    "Secret_01",
+    "Secret_02",
+    "Secret_03",
     "Start_01",
     "Start_02"
   ],

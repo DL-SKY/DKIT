@@ -20,6 +20,9 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if (level.Style == null || !definitions.Styles.ContainsKey(level.Style))
                 issues.Add(prefix + "style '" + level.Style + "' does not exist.");
 
+            if (level.SecretRoomChance < 0 || level.SecretRoomChance > 100)
+                issues.Add(prefix + "SecretRoomChance must be from 0 to 100.");
+
             HashSet<string> checkedIds = new HashSet<string>();
             HashSet<string> repeatedIds = new HashSet<string>();
             HashSet<RoguelikeRoomType> foundTypes = new HashSet<RoguelikeRoomType>();
@@ -44,6 +47,19 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
                 if (!foundTypes.Contains(type))
                     issues.Add(prefix + "there is no room of type " + type + ".");
             }
+
+            bool hasSecretWall = false;
+            foreach (string roomId in level.Rooms)
+            {
+                if (roomId != null
+                    && definitions.Rooms.TryGetValue(roomId, out RoguelikeRoomDef room)
+                    && room.Rows != null
+                    && room.Rows.Exists(row => row != null && row.IndexOf(RoguelikeRoomSymbols.SECRET_WALL) >= 0))
+                    hasSecretWall = true;
+            }
+
+            if (level.SecretRoomChance > 0 && hasSecretWall && !foundTypes.Contains(RoguelikeRoomType.Secret))
+                issues.Add(prefix + "there is a secret wall, but no room of type Secret.");
         }
     }
 }

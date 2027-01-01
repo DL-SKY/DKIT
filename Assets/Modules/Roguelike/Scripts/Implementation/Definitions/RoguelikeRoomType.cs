@@ -15,5 +15,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         /// <summary>Holds the goal of a raid quest. Required when a level lists it.</summary>
         Quest = 7,
+
+        // Hidden room behind a secret wall. It is not counted as a room of the level.
+        Secret = 8,
     }
 }

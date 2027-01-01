@@ -33,11 +33,18 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 return;
 
             List<Vector2Int> chestPlaces = level.FindCells(RoguelikeRoomSymbols.CHEST);
+            List<Vector2Int> secretChests = chestPlaces.FindAll(level.IsSecretRoomCell);
+            chestPlaces.RemoveAll(level.IsSecretRoomCell);
             random.Shuffle(chestPlaces);
             foreach (Vector2Int place in chestPlaces.Take(loot.ChestCount))
                 raid.Chests.Add(new RoguelikeChestState { Cell = RoguelikeCellState.From(place) });
 
+            int openChestCount = raid.Chests.Count;
+            foreach (Vector2Int place in secretChests)
+                raid.Chests.Add(new RoguelikeChestState { Cell = RoguelikeCellState.From(place) });
+
             List<Vector2Int> places = level.FindCells(RoguelikeRoomSymbols.ITEM);
+            places.RemoveAll(level.IsSecretRoomCell);
             random.Shuffle(places);
             HashSet<Vector2Int> open = FindOpenCells(level);
             foreach (string itemId in loot.SureItems.Where(IsKnown))
@@ -47,7 +54,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                     Add(raid, place.Value, Create(itemId, 1));
             }
 
-            int count = random.Range(loot.MinItems, Math.Max(loot.MinItems, loot.MaxItems)) - loot.SureItems.Count - raid.Chests.Count * loot.ChestItemCount;
+            int count = random.Range(loot.MinItems, Math.Max(loot.MinItems, loot.MaxItems)) - loot.SureItems.Count - openChestCount * loot.ChestItemCount;
             for (int i = 0; i < count && places.Count > 0; i++)
             {
                 RoguelikeItemState item = Roll(loot, luck, random);

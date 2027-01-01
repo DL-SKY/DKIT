@@ -40,13 +40,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
             return false;
         }
 
-        /// <summary>Rooms without corridor ones, this is what a level request counts.</summary>
+        /// <summary>Rooms without corridor and secret ones, this is what a level request counts.</summary>
         public static int CountMainRooms(IReadOnlyList<RoguelikeLevelRoom> rooms)
         {
             int count = 0;
             foreach (RoguelikeLevelRoom room in rooms)
             {
-                if (room.Type != RoguelikeRoomType.Corridor)
+                if (room.Type != RoguelikeRoomType.Corridor && room.Type != RoguelikeRoomType.Secret)
                     count++;
             }
 

@@ -20,6 +20,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
                 [nameof(RoguelikeLevelDef.FinalRoomCount)] = definition.FinalRoomCount,
                 [nameof(RoguelikeLevelDef.MaxRoomCopies)] = definition.MaxRoomCopies,
                 [nameof(RoguelikeLevelDef.CorridorRoomChance)] = definition.CorridorRoomChance,
+                [nameof(RoguelikeLevelDef.SecretRoomChance)] = definition.SecretRoomChance,
                 [nameof(RoguelikeLevelDef.Rooms)] = new JArray(definition.Rooms.ToArray()),
                 [nameof(RoguelikeLevelDef.EnemyCount)] = definition.EnemyCount,
                 [nameof(RoguelikeLevelDef.Enemies)] = new JArray(definition.Enemies.Select(enemy => new JObject

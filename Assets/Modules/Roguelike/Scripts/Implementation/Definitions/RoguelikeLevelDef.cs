@@ -32,6 +32,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         [JsonProperty(Required = Required.Always)]
         public int CorridorRoomChance;
 
+        /// <summary>Percent for a secret wall to open into a secret room, when the room fits.</summary>
+        [JsonProperty(Required = Required.Always)]
+        public int SecretRoomChance;
+
         /// <summary>Ids of allowed rooms. A treasure or a trader room may appear only when it is listed.</summary>
         [JsonProperty(Required = Required.Always)]
         public List<string> Rooms;

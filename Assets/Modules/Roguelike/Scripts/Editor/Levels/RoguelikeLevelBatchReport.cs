@@ -28,6 +28,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
             int fallbackCount = 0;
             int repeatCount = 0;
             List<int> corridorRooms = new List<int>();
+            List<int> secretRooms = new List<int>();
             int attemptCount = 0;
             int failedAttemptCount = 0;
             double maxMilliseconds = 0;
@@ -59,7 +60,8 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
                 if (result.IsFallback)
                     fallbackCount++;
 
-                corridorRooms.Add(result.Level.Rooms.Count - result.Level.MainRoomCount);
+                corridorRooms.Add(result.Level.Rooms.Count(room => room.Type == RoguelikeRoomType.Corridor));
+                secretRooms.Add(result.Level.Rooms.Count(room => room.Type == RoguelikeRoomType.Secret));
                 loops.Add(result.Level.LoopCount);
                 paths.Add(GetPathLength(result.Level));
                 widths.Add(result.Level.Width);
@@ -82,6 +84,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
             report.AppendLine("Loops: " + string.Join(", ", loops.GroupBy(count => count).OrderBy(group => group.Key)
                 .Select(group => group.Key + " in " + group.Count())));
             report.AppendLine("Corridor rooms: " + Describe(corridorRooms, "0.0"));
+            report.AppendLine("Secret rooms: " + Describe(secretRooms, "0.0"));
             report.AppendLine("Levels with repeated rooms: " + repeatCount);
             report.AppendLine("Steps to the nearest descent: " + Describe(paths));
             report.AppendLine("Width: " + Describe(widths));

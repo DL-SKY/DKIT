@@ -158,7 +158,7 @@ GetBackpackSize(strength) = BackpackSlots + strength</pre>
 
       <h2 id="formulas">Формулы мира</h2>
       <pre>защита наёмника = BaseArmorClass класса + Ловкость + вещи + свойства + перки расы и персонажа + статусы + щит по кнопке
-здоровье        = MaxHealth + HealthPerLevel × (уровень − 1) + перки + свойства, не меньше 1
+здоровье        = MaxHealth + HealthPerLevel × (уровень − 1) + перки + свойства + AdditionalHealthPerLevel перков × уровень, не меньше 1
 рюкзак          = BackpackSlots + Сила + перки + свойства
 шанс крита      = GetCritChance(Удача) + CritChance перков и свойств
 крит            = весь урон × 2

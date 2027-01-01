@@ -38,23 +38,31 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
             List<Vector2Int> places = level.FindCells(RoguelikeRoomSymbols.ENEMY);
             places.RemoveAll(place => place == heroCell);
+            List<Vector2Int> secretPlaces = places.FindAll(level.IsSecretRoomCell);
+            places.RemoveAll(level.IsSecretRoomCell);
             random.Shuffle(places);
             int count = Mathf.Min(settings.EnemyCount, places.Count);
             for (int i = 0; i < count; i++)
-            {
-                RoguelikeEnemyDef definition = _definitions.Enemies[Choose(choices, random)];
-                result.Add(new RoguelikeEnemyState
-                {
-                    Id = i + 1,
-                    EnemyId = definition.Id,
-                    Cell = RoguelikeCellState.From(places[i]),
-                    Facing = (RoguelikeDirection)random.Next(RoguelikeGridPaths.DIRECTIONS.Count),
-                    Health = definition.MaxHealth,
-                    Mood = definition.StartMood,
-                });
-            }
+                result.Add(CreateEnemy(result.Count + 1, places[i], choices, random));
+
+            foreach (Vector2Int place in secretPlaces)
+                result.Add(CreateEnemy(result.Count + 1, place, choices, random));
 
             return result;
+        }
+
+        private RoguelikeEnemyState CreateEnemy(int id, Vector2Int place, List<RoguelikeLevelEnemyDef> choices, RoguelikeRandom random)
+        {
+            RoguelikeEnemyDef definition = _definitions.Enemies[Choose(choices, random)];
+            return new RoguelikeEnemyState
+            {
+                Id = id,
+                EnemyId = definition.Id,
+                Cell = RoguelikeCellState.From(place),
+                Facing = (RoguelikeDirection)random.Next(RoguelikeGridPaths.DIRECTIONS.Count),
+                Health = definition.MaxHealth,
+                Mood = definition.StartMood,
+            };
         }
 
         /// <summary>True when the rules can work with the enemy.</summary>

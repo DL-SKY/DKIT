@@ -24,5 +24,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         /// <summary>Classes that may take it. Empty for all of them.</summary>
         public List<string> Classes;
+
+        /// <summary>
+        /// Health added for each character level, including the first. Optional: without it the perk gives none.
+        /// Negative values are a penalty. Multiplied by <c>character.Level</c>, not by levels after the first.
+        /// </summary>
+        [JsonProperty(Required = Required.Default)]
+        public int AdditionalHealthPerLevel;
     }
 }

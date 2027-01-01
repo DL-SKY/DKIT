@@ -26,6 +26,7 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
         private const int RIGHT_BUTTON = 1;
         private const int NEW_ROOM_SIZE = 7;
         private const int NEW_CORRIDOR_HEIGHT = 3;
+        private const int NEW_SECRET_ROOM_SIZE = 5;
 
         [SerializeField] private RoguelikeRoomDocument _document;
         [SerializeField] private string _roomId;
@@ -602,19 +603,23 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
         private static RoguelikeRoomDef BuildNewRoom(RoguelikeRoomType type)
         {
             bool isCorridor = type == RoguelikeRoomType.Corridor;
-            int height = isCorridor ? NEW_CORRIDOR_HEIGHT : NEW_ROOM_SIZE;
-            int last = NEW_ROOM_SIZE - 1;
-            int middle = NEW_ROOM_SIZE / 2;
+            bool isSecret = type == RoguelikeRoomType.Secret;
+            int height = isCorridor ? NEW_CORRIDOR_HEIGHT : isSecret ? NEW_SECRET_ROOM_SIZE : NEW_ROOM_SIZE;
+            int width = isSecret ? NEW_SECRET_ROOM_SIZE : NEW_ROOM_SIZE;
+            int last = width - 1;
+            int middle = width / 2;
             int middleRow = height / 2;
-            char passage = isCorridor ? RoguelikeRoomSymbols.REQUIRED_PASSAGE : RoguelikeRoomSymbols.POSSIBLE_PASSAGE;
+            char passage = isCorridor || isSecret ? RoguelikeRoomSymbols.REQUIRED_PASSAGE : RoguelikeRoomSymbols.POSSIBLE_PASSAGE;
             List<string> rows = new List<string>();
             for (int row = 0; row < height; row++)
             {
-                char[] cells = new char[NEW_ROOM_SIZE];
-                for (int column = 0; column < NEW_ROOM_SIZE; column++)
+                char[] cells = new char[width];
+                for (int column = 0; column < width; column++)
                 {
                     bool isBorder = row == 0 || row == height - 1 || column == 0 || column == last;
-                    bool isPassage = row == middleRow || (column == middle && !isCorridor);
+                    bool isPassage = isSecret
+                        ? row == height - 1 && column == middle
+                        : row == middleRow || (column == middle && !isCorridor);
                     cells[column] = !isBorder
                         ? RoguelikeRoomSymbols.FLOOR
                         : isPassage ? passage : RoguelikeRoomSymbols.WALL;
@@ -626,6 +631,8 @@ namespace Modules.Roguelike.Scripts.Editor.Rooms
                     cells[middle] = RoguelikeRoomSymbols.DESCENT;
                 else if (row == middleRow && type == RoguelikeRoomType.Quest)
                     cells[middle] = RoguelikeRoomSymbols.QUEST;
+                else if (isSecret && row == 1 && middle > 1)
+                    cells[1] = RoguelikeRoomSymbols.CHEST;
 
                 rows.Add(new string(cells));
             }

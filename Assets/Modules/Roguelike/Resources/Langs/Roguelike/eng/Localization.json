@@ -415,7 +415,7 @@
     "perk.elf_blood.name": "Elven Senses",
     "perk.elf_blood.description": "+1 Dexterity and +1 Magic but −5 health",
     "perk.tengu_blood.name": "Tengu Eye",
-    "perk.tengu_blood.description": "+5% critical chance and +2 backpack slots but −2 health",
+    "perk.tengu_blood.description": "+5% critical chance and +2 backpack slots but −2 health per level",
     "perk.dragon_blood.name": "Dragon Blood",
     "perk.dragon_blood.description": "+3 health but −1 Dexterity",
     "property.might.name": "Might",

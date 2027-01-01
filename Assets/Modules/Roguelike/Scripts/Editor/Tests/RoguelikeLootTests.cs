@@ -543,7 +543,9 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                     RoguelikeLootDef loot = _definitions.Levels[raid.Level.LevelId].Loot;
                     List<RoguelikeFloorItemState> things = raid.FloorItems.Where(item => item.Item.ItemId != "Gold").ToList();
                     Assert.IsTrue(things.Exists(item => item.Item.ItemId == "HealingPotion"), name);
-                    Assert.LessOrEqual(things.Count + raid.Chests.Count * loot.ChestItemCount, loot.MaxItems, name);
+                    RoguelikeLevel level = RoguelikeLevelStateMapper.ToLevel(raid.Level);
+                    int openChests = raid.Chests.Count(chest => !level.IsSecretRoomCell(chest.Cell.ToVector()));
+                    Assert.LessOrEqual(things.Count + openChests * loot.ChestItemCount, loot.MaxItems, name);
                     IEnumerable<RoguelikeCellState> cells = raid.FloorItems.Select(item => item.Cell).Concat(raid.Chests.Select(chest => chest.Cell));
                     Assert.AreEqual(raid.FloorItems.Count + raid.Chests.Count, cells.Select(cell => cell.ToVector()).Distinct().Count(), name);
                 }

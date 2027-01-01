@@ -34,7 +34,7 @@
       </div>
 
       <h2 id="fields">Поля RoguelikePerkDef</h2>
-      <p>Папка <code>Perks</code>. Обязательны все поля, кроме <code>CritChance</code>. Ненужные числа — <code>0</code>, список классов — <code>[]</code>.</p>
+      <p>Папка <code>Perks</code>. Обязательны все поля, кроме <code>CritChance</code> и <code>AdditionalHealthPerLevel</code>. Ненужные числа — <code>0</code>, список классов — <code>[]</code>.</p>
       <table>
         <tr><th>Поле</th><th>Что делает</th></tr>
         <tr><td><code>Name</code>, <code>Description</code></td><td>Ключи. Число в описании пишется прямо в тексте обоих языков</td></tr>
@@ -44,6 +44,7 @@
         <tr><td><code>Classes</code></td><td>Id классов. Пустой список — всем</td></tr>
         <tr><td><code>Stats</code></td><td>Прибавки к четырём характеристикам</td></tr>
         <tr><td><code>MaxHealth</code></td><td>Прибавка к здоровью. Сразу лечит на столько же</td></tr>
+        <tr><td><code>AdditionalHealthPerLevel</code></td><td>Необязательно. Прибавка или штраф к здоровью за каждый уровень, включая 1-й. На уровне 3 при −2 запас меньше на 6. Сразу меняет текущее здоровье на ту же величину. Только у перка</td></tr>
         <tr><td><code>ArmorClass</code></td><td>Прибавка к защите</td></tr>
         <tr><td><code>BackpackSlots</code></td><td>Ячейки рюкзака</td></tr>
         <tr><td><code>CooldownCut</code></td><td>На сколько ходов короче перезарядка умений наёмника</td></tr>
@@ -51,7 +52,7 @@
         <tr><td><code>CritChance</code></td><td>Прибавка к шансу крита, поверх формулы Удачи</td></tr>
         <tr><td><code>HealEvery</code>, <code>HealAmount</code>, <code>HealLimit</code></td><td>Лечение раз в N ходов до процента запаса. <code>HealEvery: 0</code> — не лечит</td></tr>
       </table>
-      <p>Каждую способность можно взять один раз. Отрицательными могут быть статы, здоровье, защита и ячейки. <code>CooldownCut</code>, шанс боеприпаса и лечение — нет.</p>
+      <p>Каждую способность можно взять один раз. Отрицательными могут быть статы, здоровье, здоровье за уровень, защита и ячейки. <code>CooldownCut</code>, шанс боеприпаса и лечение — нет.</p>
 
       <h3>Пример: Крепкое здоровье</h3>
       <pre>{
@@ -71,6 +72,9 @@
   "HealAmount": 0,
   "HealLimit": 0
 }</pre>
+
+      <h3>Штраф здоровья за уровень</h3>
+      <p>Поле только у перка. Сейчас его использует <code>TenguBlood</code>: <code>MaxHealth: 0</code>, <code>AdditionalHealthPerLevel: -2</code>.</p>
 
       <h3>Расовый перк с весом 0</h3>
       <pre>{
@@ -112,7 +116,7 @@
       <p>Варианты хранятся только у первой награды, поэтому перезапуск их не меняет. Окно открывается, когда в поле зрения нет преследователей, и без выбора не закрывается.</p>
 
       <h2 id="apply">Как бонус применяется</h2>
-      <p>Калькулятор собирает список бонусов: перки расы ∪ перки персонажа ∪ постоянные свойства вещей ∪ известные или все случайные свойства. Числа складываются. Лечение перка срабатывает в конце хода, если <code>TurnCount % HealEvery == 0</code> и здоровье ниже предела.</p>
+      <p>Калькулятор собирает список бонусов: перки расы ∪ перки персонажа ∪ постоянные свойства вещей ∪ известные или все случайные свойства. Числа складываются. К здоровью ещё прибавляется <code>AdditionalHealthPerLevel</code> перков × уровень персонажа. Лечение перка срабатывает в конце хода, если <code>TurnCount % HealEvery == 0</code> и здоровье ниже предела.</p>
       <p>При загрузке профиля <code>CompleteRoguelikeSkillsStateAction</code> выдаёт умения уже полученных уровней. Если умение заменили, туда добавляют пару «старый — новый», как <code>Leap</code> → <code>Teleport</code>.</p>
 
       <h2 id="list">Способности сейчас</h2>
@@ -138,7 +142,7 @@
         <tr><td><code>KeenEye</code></td><td>+5% крит</td><td>всем</td></tr>
         <tr><td><code>HeavyTread</code></td><td>+8 HP, −1 Ловкость</td><td>всем</td></tr>
       </table>
-      <p>Расовые перки с весом 0: <code>GnomeBlood</code>, <code>GoblinBlood</code>, <code>OrcBlood</code>, <code>DwarfBlood</code>, <code>ElfBlood</code>, <code>TenguBlood</code>, <code>DragonBlood</code>.</p>
+      <p>Расовые перки с весом 0: <code>GnomeBlood</code>, <code>GoblinBlood</code>, <code>OrcBlood</code>, <code>DwarfBlood</code>, <code>ElfBlood</code>, <code>TenguBlood</code>, <code>DragonBlood</code>. У <code>TenguBlood</code> штраф здоровья задан полем <code>AdditionalHealthPerLevel: -2</code>: с 1-го уровня −2, на 5-м −10.</p>
 
       <div class="pager" id="pager"></div>
     </main>

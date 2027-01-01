@@ -98,7 +98,7 @@ raceIds  = все расы                    // без перемешивани
       <p><code>RoguelikeCharacterCalculator.Calculate</code> собирает:</p>
       <ul>
         <li>статы = класс + бонусы уровней + перки расы и персонажа + свойства надетых вещей;</li>
-        <li>здоровье = <code>MaxHealth + HealthPerLevel × (уровень − 1) + бонусы</code>, не меньше 1;</li>
+        <li>здоровье = <code>MaxHealth + HealthPerLevel × (уровень − 1) + бонусы + AdditionalHealthPerLevel перков × уровень</code>, не меньше 1;</li>
         <li>защита = <code>BaseArmorClass + Ловкость + вещи + бонусы</code>;</li>
         <li>рюкзак = <code>BackpackSlots + Сила + бонусы</code>;</li>
         <li>умения = класс ∪ раса ∪ выученные персонажем, плюс умения надетых вещей;</li>

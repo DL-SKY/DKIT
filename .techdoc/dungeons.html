@@ -44,7 +44,7 @@
         <tr><td>пробел</td><td>Пустота</td><td><code>c</code></td><td>Место сундука</td></tr>
         <tr><td><code>+</code></td><td>Обязательный проход</td><td><code>^</code></td><td>Ловушка, пока не работает</td></tr>
         <tr><td><code>?</code></td><td>Возможный проход</td><td><code>n</code></td><td>Торговец, пока не работает</td></tr>
-        <tr><td><code>S</code></td><td>Скрытая стена</td><td><code>&lt;</code> / <code>&gt;</code></td><td>Появление и спуск. Со входа домой не выйти. <code>&gt;</code> последнего этажа ведёт домой, как и свиток возврата</td></tr>
+        <tr><td><code>S</code></td><td>Скрытая стена на краю комнаты</td><td><code>&lt;</code> / <code>&gt;</code></td><td>Появление и спуск. Со входа домой не выйти. <code>&gt;</code> последнего этажа ведёт домой, как и свиток возврата</td></tr>
         <tr><td><code>q</code></td><td>Точка цели задания</td><td></td><td></td></tr>
       </table>
       <p>Буквы — только возможные места. Сколько из них занято, решает уровень. Неиспользованный <code>?</code> становится стеной.</p>
@@ -77,10 +77,11 @@
         <tr><td><code>Normal</code></td><td>Обычная комната</td></tr>
         <tr><td><code>Corridor</code></td><td>Ровно два <code>+</code></td></tr>
         <tr><td><code>Quest</code></td><td>Хотя бы одна <code>q</code></td></tr>
+        <tr><td><code>Secret</code></td><td>Один <code>+</code>, одна или две <code>c</code>, можно <code>e</code>. В число комнат уровня не входит</td></tr>
         <tr><td><code>Treasure</code>, <code>Trader</code></td><td>Есть в каталоге, сейчас ни на одном уровне не включены</td></tr>
       </table>
-      <p>Комната может повернуться и отразиться — до 8 вариантов, если не стоит <code>IsTransformLocked</code>. Проходы стоят на краю, не в углу.</p>
-      <p>Сейчас 24 комнаты: <code>Start_01–02</code>, <code>Final_01–02</code>, <code>Normal_01–09</code>, <code>Corridor_01–06</code>, <code>Quest_01–03</code>, <code>Treasure_01</code>, <code>Trader_01</code>.</p>
+      <p>Комната может повернуться и отразиться — до 8 вариантов, если не стоит <code>IsTransformLocked</code>. Проходы и скрытые стены стоят на краю, не в углу.</p>
+      <p>Сейчас 27 комнат: <code>Start_01–02</code>, <code>Final_01–02</code>, <code>Normal_01–09</code>, <code>Corridor_01–06</code>, <code>Quest_01–03</code>, <code>Secret_01–03</code>, <code>Treasure_01</code>, <code>Trader_01</code>.</p>
 
       <h2 id="level">Деф уровня</h2>
       <p>Все поля обязательны. Править удобнее в <code>Tools/Roguelike/Level</code>.</p>
@@ -91,8 +92,9 @@
         <tr><td><code>FinalRoomCount</code></td><td>Комнаты со спуском, от 1</td></tr>
         <tr><td><code>MaxRoomCopies</code></td><td>Предел повторов одной комнаты</td></tr>
         <tr><td><code>CorridorRoomChance</code></td><td>Шанс вставить комнату-коридор вместо пустого прохода</td></tr>
+        <tr><td><code>SecretRoomChance</code></td><td>Шанс, что скрытая стена откроется в скрытую комнату. На разных этажах может быть разным</td></tr>
         <tr><td><code>Rooms</code></td><td>Разрешённые id. Сокровищница и торговец возможны, только если перечислены</td></tr>
-        <tr><td><code>EnemyCount</code></td><td>Сколько врагов. Если мест <code>e</code> меньше — врагов тоже меньше</td></tr>
+        <tr><td><code>EnemyCount</code></td><td>Сколько врагов в открытой части. Если мест <code>e</code> меньше — врагов тоже меньше. Защитники тайников ставятся сверху</td></tr>
         <tr><td><code>Enemies</code></td><td>Кто может появиться: <code>Id</code> и <code>Weight</code></td></tr>
         <tr><td><code>Loot</code></td><td>Находки, см. <a href="loot.html">лут</a></td></tr>
       </table>
@@ -121,6 +123,7 @@ RoguelikeLevelRequest fallback = request.ToFallback();
         <li>Добавляет средние комнаты, пока их не станет <code>RoomCount − FinalRoomCount</code>. На последнем среднем месте при нужном квесте ставит только Quest.</li>
         <li>Добавляет финалы как можно дальше от входа.</li>
         <li>Пытается добавить до 2 петель между комнатами.</li>
+        <li>Для каждой <code>S</code> бросает <code>SecretRoomChance</code> и пытается приставить комнату <code>Secret</code>. Иначе <code>S</code> становится стеной.</li>
         <li>Если клеток <code>q</code> несколько, оставляет одну случайную.</li>
         <li>Проверяет карту <code>RoguelikeLevelChecker</code>.</li>
       </ol>
@@ -134,7 +137,7 @@ RoguelikeLevelRequest fallback = request.ToFallback();
       </ul>
 
       <h2 id="enemies-place">Расстановка врагов</h2>
-      <p><code>RoguelikeEnemyFactory</code> собирает клетки <code>e</code>, перемешивает, ставит <code>min(EnemyCount, мест)</code> врагов. Вид выбирается по весу из <code>Level.Enemies</code>. У каждого случайное направление, полное здоровье и стартовое настроение из дефа. Босс задания в этот список не входит: его ставит квест на клетку <code>q</code>.</p>
+      <p><code>RoguelikeEnemyFactory</code> собирает открытые клетки <code>e</code>, перемешивает, ставит <code>min(EnemyCount, мест)</code> врагов. Затем на каждую <code>e</code> скрытой комнаты ставит защитника сверху квоты. Вид выбирается по весу из <code>Level.Enemies</code>. У каждого случайное направление, полное здоровье и стартовое настроение из дефа. Босс задания в этот список не входит: его ставит квест на клетку <code>q</code>.</p>
 
       <h2 id="style">Стиль</h2>
       <p><code>Styles/Dungeon.json</code> задаёт текстуры клеток, темноту и свет. Запасной стиль удалять нельзя. Если стиль сломан, уровень показывается как <code>Dungeon</code>. Поля стиля — в модульной документации Roguelike, раздел «Стили».</p>

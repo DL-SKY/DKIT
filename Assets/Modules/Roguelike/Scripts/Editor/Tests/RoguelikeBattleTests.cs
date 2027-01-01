@@ -189,7 +189,9 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeEnemyFactory factory = new RoguelikeEnemyFactory(_definitions);
             List<RoguelikeEnemyState> enemies = factory.Create(level, "Level_01", new RoguelikeRandom(1));
 
-            Assert.AreEqual(_definitions.Levels["Level_01"].EnemyCount, enemies.Count);
+            int openEnemies = enemies.Count(enemy => !level.IsSecretRoomCell(enemy.Cell.ToVector()));
+            Assert.AreEqual(_definitions.Levels["Level_01"].EnemyCount, openEnemies);
+            Assert.GreaterOrEqual(enemies.Count, openEnemies);
             CollectionAssert.AllItemsAreUnique(enemies.Select(enemy => enemy.Cell.ToVector()));
             CollectionAssert.AllItemsAreUnique(enemies.Select(enemy => enemy.Id));
             Assert.IsTrue(enemies.All(enemy => level.GetSymbol(enemy.Cell.ToVector()) == RoguelikeRoomSymbols.ENEMY));

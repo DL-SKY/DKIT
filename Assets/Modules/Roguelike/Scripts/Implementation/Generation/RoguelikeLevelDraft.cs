@@ -211,13 +211,91 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
             }
         }
 
-        private int RegisterRoom(RoguelikeRoomVariant room, Vector2Int origin)
+        /// <summary>
+        /// Puts a secret room side by side with a secret wall. The wall stays closed, the entrance of the secret room becomes floor.
+        /// </summary>
+        public bool TryAttachSecretRoom(RoguelikeRoomVariant room, RoguelikePassage entry, RoguelikePassage secretWall)
+        {
+            if (entry.Outward != -secretWall.Outward)
+                return false;
+
+            Vector2Int origin = secretWall.Cell + secretWall.Outward - entry.Cell;
+            if (!IsRoomSpaceFree(room.Rows, origin))
+                return false;
+
+            FillRoom(room.Rows, origin);
+            int roomIndex = RegisterRoom(room, origin, false);
+            _cells[origin + entry.Cell] = RoguelikeRoomSymbols.FLOOR;
+            _connections.Add(new RoguelikeLevelConnection(secretWall.RoomIndex, roomIndex, new List<Vector2Int>()));
+            return true;
+        }
+
+        /// <summary>Turns a secret wall that got no room into an ordinary wall.</summary>
+        public void CloseSecretWall(Vector2Int cell)
+        {
+            if (_cells.TryGetValue(cell, out char symbol) && symbol == RoguelikeRoomSymbols.SECRET_WALL)
+                _cells[cell] = RoguelikeRoomSymbols.WALL;
+        }
+
+        /// <summary>Secret walls on the border of placed rooms, looking out of the room.</summary>
+        public List<RoguelikePassage> FindSecretWalls()
+        {
+            List<RoguelikePassage> walls = new List<RoguelikePassage>();
+            for (int roomIndex = 0; roomIndex < _rooms.Count; roomIndex++)
+            {
+                RoguelikeLevelRoom room = _rooms[roomIndex];
+                if (room.Type == RoguelikeRoomType.Secret)
+                    continue;
+
+                RectInt bounds = room.Bounds;
+                for (int y = bounds.yMin; y < bounds.yMax; y++)
+                {
+                    for (int x = bounds.xMin; x < bounds.xMax; x++)
+                    {
+                        Vector2Int cell = new Vector2Int(x, y);
+                        if (!_cells.TryGetValue(cell, out char symbol) || symbol != RoguelikeRoomSymbols.SECRET_WALL)
+                            continue;
+
+                        Vector2Int outward = GetBorderOutward(bounds, cell);
+                        if (outward != Vector2Int.zero)
+                            walls.Add(new RoguelikePassage(cell, outward, roomIndex));
+                    }
+                }
+            }
+
+            return walls;
+        }
+
+        private int RegisterRoom(RoguelikeRoomVariant room, Vector2Int origin, bool addFreePassages = true)
         {
             int roomIndex = _rooms.Count;
             RectInt bounds = new RectInt(origin, new Vector2Int(room.Rows[0].Length, room.Rows.Count));
             _rooms.Add(new RoguelikeLevelRoom(room.Definition.Id, room.Definition.Type, room.Index, bounds));
-            _freePassages.AddRange(RoguelikePassage.FindAll(room.Rows, origin, roomIndex));
+            if (addFreePassages)
+                _freePassages.AddRange(RoguelikePassage.FindAll(room.Rows, origin, roomIndex));
+
             return roomIndex;
+        }
+
+        private static Vector2Int GetBorderOutward(RectInt bounds, Vector2Int cell)
+        {
+            bool isTop = cell.y == bounds.yMin;
+            bool isBottom = cell.y == bounds.yMax - 1;
+            bool isLeft = cell.x == bounds.xMin;
+            bool isRight = cell.x == bounds.xMax - 1;
+            if (isTop == isBottom && isLeft == isRight)
+                return Vector2Int.zero;
+
+            if (isTop != isBottom && (isLeft || isRight))
+                return Vector2Int.zero;
+
+            if (isTop)
+                return new Vector2Int(0, -1);
+
+            if (isBottom)
+                return new Vector2Int(0, 1);
+
+            return isLeft ? new Vector2Int(-1, 0) : new Vector2Int(1, 0);
         }
 
         /// <summary>

@@ -17,6 +17,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
         public int FinalRoomCount;
         public int MaxRoomCopies;
         public int CorridorRoomChance;
+        public int SecretRoomChance;
         public List<string> Rooms = new List<string>();
         public int EnemyCount;
         public List<RoguelikeLevelEnemyDef> Enemies = new List<RoguelikeLevelEnemyDef>();
@@ -29,6 +30,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
             FinalRoomCount = definition.FinalRoomCount;
             MaxRoomCopies = definition.MaxRoomCopies;
             CorridorRoomChance = definition.CorridorRoomChance;
+            SecretRoomChance = definition.SecretRoomChance;
             Rooms = new List<string>(definition.Rooms);
             EnemyCount = definition.EnemyCount;
             Enemies = Copy(definition.Enemies);
@@ -45,6 +47,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
                 FinalRoomCount = FinalRoomCount,
                 MaxRoomCopies = MaxRoomCopies,
                 CorridorRoomChance = CorridorRoomChance,
+                SecretRoomChance = SecretRoomChance,
                 Rooms = new List<string>(Rooms),
                 EnemyCount = EnemyCount,
                 Enemies = Copy(Enemies),

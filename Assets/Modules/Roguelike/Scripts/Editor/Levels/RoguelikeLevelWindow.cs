@@ -24,6 +24,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
         private const int NEW_LEVEL_FINAL_ROOM_COUNT = 1;
         private const int NEW_LEVEL_ROOM_COPIES = 2;
         private const int NEW_LEVEL_CORRIDOR_ROOM_CHANCE = 30;
+        private const int NEW_LEVEL_SECRET_ROOM_CHANCE = 40;
         private const int NEW_LEVEL_ENEMY_COUNT = 5;
         private const int MAX_ENEMY_COUNT = 30;
         private const int BATCH_SIZE = 500;
@@ -253,6 +254,8 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
             int maxRoomCopies = EditorGUILayout.IntSlider("Max same rooms", _document.MaxRoomCopies, 1, MAX_COPIES);
             int corridorRoomChance = EditorGUILayout.IntSlider(
                 "Corridor rooms, %", _document.CorridorRoomChance, 0, RoguelikeLevelRequest.MAX_CORRIDOR_ROOM_CHANCE);
+            int secretRoomChance = EditorGUILayout.IntSlider(
+                "Secret rooms, %", _document.SecretRoomChance, 0, RoguelikeLevelRequest.MAX_SECRET_ROOM_CHANCE);
             if (!EditorGUI.EndChangeCheck())
                 return;
 
@@ -261,6 +264,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
             _document.RoomCount = Mathf.Max(roomCount, minRoomCount);
             _document.MaxRoomCopies = maxRoomCopies;
             _document.CorridorRoomChance = corridorRoomChance;
+            _document.SecretRoomChance = secretRoomChance;
             Generate();
         }
 
@@ -549,6 +553,7 @@ namespace Modules.Roguelike.Scripts.Editor.Levels
                 FinalRoomCount = NEW_LEVEL_FINAL_ROOM_COUNT,
                 MaxRoomCopies = NEW_LEVEL_ROOM_COPIES,
                 CorridorRoomChance = NEW_LEVEL_CORRIDOR_ROOM_CHANCE,
+                SecretRoomChance = NEW_LEVEL_SECRET_ROOM_CHANCE,
                 Rooms = _definitions.Rooms.Values
                     .Where(room => room.Type != RoguelikeRoomType.Treasure
                         && room.Type != RoguelikeRoomType.Trader
