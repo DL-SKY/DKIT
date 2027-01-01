@@ -225,12 +225,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string BACKPACK_DRINK = "backpack.drink";
         public const string BACKPACK_DRINK_USELESS = "backpack.drink_useless";
         public const string BACKPACK_THROW = "backpack.throw";
-        public const string BACKPACK_IDENTIFY = "backpack.identify";
-        public const string BACKPACK_NO_SCROLL = "backpack.no_scroll";
-        public const string BACKPACK_REMOVE_CURSE = "backpack.remove_curse";
-        public const string BACKPACK_NO_HOLY_WATER = "backpack.no_holy_water";
-        public const string BACKPACK_NO_KNOWN_CURSE = "backpack.no_known_curse";
         public const string BACKPACK_FLOOR_FULL = "backpack.floor_full";
+
+        public const string TARGET_APPLY = "target.apply";
+        public const string TARGET_HINT = "target.hint";
+        public const string TARGET_WORN = "target.worn";
+        public const string TARGET_BACKPACK = "target.backpack";
+        public const string TARGET_STASH = "target.stash";
+        public const string TARGET_NO_UNKNOWN = "target.no_unknown";
+        public const string TARGET_NO_CURSE = "target.no_curse";
 
         public const string OUTFIT_TITLE = "outfit.title";
         public const string OUTFIT_NO_NAME = "outfit.no_name";

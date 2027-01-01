@@ -539,6 +539,86 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 null);
         }
 
+        [Test]
+        public void HolyWaterAtHomeReachesThingsOfEveryoneAndOfTheStash()
+        {
+            RoguelikeCharacterState first = AddWarrior();
+            RoguelikeCharacterState second = AddWarrior();
+            RoguelikeCharacterState inRaid = AddWarrior();
+            StartRaid(inRaid);
+            RoguelikeItemState worn = second.FindItem(second.Equipment.Values.First());
+            MakeCursed(worn, true);
+            RoguelikeItemState carried = MakeCursed(Create("Dagger"), true);
+            first.Items.Add(carried);
+            first.Items.Add(MakeCursed(Create("Dagger"), false));
+            RoguelikeItemState stored = MakeCursed(Create("Dagger"), true);
+            Profile.Stash.Items.Add(stored);
+            RoguelikeItemState far = MakeCursed(Create("Dagger"), true);
+            inRaid.Items.Add(far);
+            RoguelikeItemState water = Create("HolyWater");
+            water.Count = 2;
+            Profile.Stash.Items.Add(water);
+
+            RoguelikeHomeItems items = new RoguelikeHomeItems(_stateManager, _definitions);
+            CollectionAssert.AreEqual(new[] { worn.Uid, carried.Uid, stored.Uid },
+                items.FindTargets(RoguelikeActivationKind.RemoveCurse, second.Id).Select(target => target.Item.Uid));
+            Assert.IsFalse(items.TryApply(water.Uid, far.Uid));
+            Assert.IsFalse(items.TryApply(carried.Uid, stored.Uid));
+            Assert.AreEqual(2, water.Count);
+
+            // The button is there for a thing of the common inventory, next to the two usual ones.
+            RoguelikeOutfitViewModel outfit = OpenOutfit(first);
+            outfit.Select(water.Uid);
+            Assert.IsTrue(outfit.NeedsTarget && outfit.CanApply);
+            Assert.IsNotNull(outfit.ActionTitle);
+            Assert.IsNotNull(outfit.MoveTitle);
+            outfit.Apply(water.Uid, worn.Uid);
+            Assert.AreEqual(1, water.Count);
+            Assert.IsFalse(RoguelikeItemProperties.IsCursed(worn, _definitions));
+            Assert.AreEqual(1, worn.Properties.Count);
+            Assert.IsTrue(second.IsEquipped(worn.Uid));
+            Assert.IsNull(outfit.SelectedUid);
+            Assert.IsNull(outfit.ActionTitle);
+            Assert.IsNull(outfit.MoveTitle);
+            Assert.IsNotEmpty(outfit.SelectedTitle);
+
+            // The last bottle goes away, also from a backpack.
+            Profile.Stash.Items.Remove(water);
+            first.Items.Add(water);
+            Assert.IsTrue(items.TryApply(water.Uid, stored.Uid));
+            Assert.IsNull(first.FindItem(water.Uid));
+            Assert.IsFalse(items.TryApply(water.Uid, carried.Uid));
+        }
+
+        [Test]
+        public void ScrollAtHomeShowsEverythingAboutAThing()
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            RoguelikeItemState scroll = Create("IdentifyScroll");
+            warrior.Items.Add(scroll);
+            RoguelikeOutfitViewModel outfit = OpenOutfit(warrior);
+            outfit.Select(scroll.Uid);
+            Assert.IsTrue(outfit.NeedsTarget);
+            Assert.IsFalse(outfit.CanApply);
+
+            RoguelikeItemState stored = MakeCursed(Create("Dagger"), false);
+            Profile.Stash.Items.Add(stored);
+            outfit.Select(scroll.Uid);
+            Assert.IsTrue(outfit.CanApply);
+            outfit.Apply(scroll.Uid, stored.Uid);
+            Assert.IsTrue(stored.Properties.TrueForAll(property => property.IsKnown));
+            Assert.IsNull(warrior.FindItem(scroll.Uid));
+        }
+
+        private static RoguelikeItemState MakeCursed(RoguelikeItemState item, bool isKnown)
+        {
+            item.Properties = new List<RoguelikePropertyState>
+            {
+                new RoguelikePropertyState { Id = "Weakness", IsKnown = isKnown }, new RoguelikePropertyState { Id = "Curse", IsKnown = isKnown },
+            };
+            return item;
+        }
+
         // The real one loads a scene.
         private static void RaiseFailed(RoguelikeSceneLauncher launcher)
         {
@@ -566,7 +646,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 new RoguelikeEquipmentLogic(rules, _stateManager),
                 rules,
                 _stashLogic,
-                RoguelikeTestLevels.CreateHomeProgress(_definitions, _stateManager),
+                RoguelikeTestLevels.CreateHomeProgress(_definitions, _stateManager), new RoguelikeHomeItems(_stateManager, _definitions),
                 calculator,
                 _definitions,
                 new RoguelikeItemDescriber(_definitions, localization),

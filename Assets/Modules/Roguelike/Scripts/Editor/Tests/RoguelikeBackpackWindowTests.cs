@@ -25,6 +25,8 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         private RoguelikeLevelPresenter _presenter;
         private RoguelikeBackpackViewModel _window;
         private RoguelikeLocalization _localization;
+        private RoguelikeItemDescriber _describer;
+        private RoguelikeDefinitionsManager _definitions;
         private GameObject _scene;
         private string _wornUid;
         private int _closedCount;
@@ -35,6 +37,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             _closedCount = 0;
             RoguelikeDefinitionsManager definitions = new RoguelikeDefinitionsManager();
             definitions.Init();
+            _definitions = definitions;
             _stateManager = new RoguelikeStateManager();
             _stateManager.InitWith(new RoguelikeMemorySaveManager());
             _stateManager.Load();
@@ -47,6 +50,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             _localization = localization;
             RoguelikeStatusLogic statusLogic = new RoguelikeStatusLogic(definitions);
             RoguelikeItemDescriber describer = new RoguelikeItemDescriber(definitions, localization);
+            _describer = describer;
             _heroLogic = RoguelikeTestLevels.CreateLogic(definitions, _stateManager);
             _presenter = new RoguelikeLevelPresenter(
                 _stateManager,
@@ -113,17 +117,16 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RaiseChanged();
             Assert.IsFalse(_window.CanAct);
 
-            string cursedUid = Give("Dagger", "Curse");
-            _stateManager.State.Characters[0].FindItem(cursedUid).Properties[0].IsKnown = true;
-            Give("HolyWater");
-            _window.Select(cursedUid);
-            Assert.IsTrue(_window.IsCurseOffered);
-            Assert.IsFalse(_window.CanRemoveCurse);
+            Give("Dagger", "Might");
+            _window.Select(Give("IdentifyScroll"));
+            Assert.IsTrue(_window.NeedsTarget);
+            Assert.IsFalse(_window.CanApply);
 
             SetField(motion, "_isMoving", false);
             RaiseChanged();
+            Assert.IsTrue(_window.CanApply);
+            _window.Select(_wornUid);
             Assert.IsTrue(_window.CanAct);
-            Assert.IsTrue(_window.CanRemoveCurse);
         }
 
         [Test]
@@ -136,101 +139,134 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
-        public void HolyWaterIsOfferedOnlyForAKnownCurse()
+        public void HolyWaterDoesNotTellAboutAHiddenCurse()
         {
-            string removeCurse = _localization.Get(RoguelikeTextKeys.BACKPACK_REMOVE_CURSE);
-            string noWater = _localization.Get(RoguelikeTextKeys.BACKPACK_NO_HOLY_WATER);
-            string noCurse = _localization.Get(RoguelikeTextKeys.BACKPACK_NO_KNOWN_CURSE);
+            string noCurse = _localization.Get(RoguelikeTextKeys.TARGET_NO_CURSE);
             string cursedUid = Give("Dagger", "Weakness", "Curse");
             string otherUid = Give("Dagger", "Might");
-
-            // Nothing of it tells an unknown curse from another unknown property, with the water and without.
-            string waterUid = null;
-            for (int i = 0; i < 2; i++)
-            {
-                _window.Select(otherUid);
-                string text = _window.SelectedText;
-                _window.Select(cursedUid);
-                Assert.AreEqual(text, _window.SelectedText);
-                Assert.IsFalse(_window.IsCurseOffered);
-                Assert.IsFalse(_window.CanRemoveCurse);
-                waterUid = waterUid ?? Give("HolyWater");
-            }
-
-            _window.Select(waterUid);
-            StringAssert.Contains(noCurse, _window.SelectedText);
-            Assert.IsFalse(_window.IsPotion);
-
-            RoguelikeCharacterState hero = _stateManager.State.Characters[0];
-            hero.FindItem(cursedUid).Properties.ForEach(property => property.IsKnown = true);
-            _window.Select(waterUid);
-            StringAssert.DoesNotContain(noCurse, _window.SelectedText);
-            hero.FindItem(waterUid).Count = 2;
-            _window.Select(cursedUid);
-            Assert.IsTrue(_window.IsCurseOffered);
-            Assert.IsTrue(_window.CanRemoveCurse);
-            PlayTurn(RoguelikeHeroCommand.RemoveCurse, cursedUid);
-            Assert.IsFalse(_window.IsCurseOffered);
-            StringAssert.DoesNotContain(noWater, _window.SelectedText);
-
-            // A worn one has the other button, and only while there is water.
-            RoguelikeItemState worn = hero.FindItem(_wornUid);
-            worn.Properties = new List<RoguelikePropertyState> { new RoguelikePropertyState { Id = "Curse", IsKnown = true } };
-            _window.Select(_wornUid);
-            Assert.IsFalse(_window.IsCurseOffered);
-            Assert.AreEqual(removeCurse, _window.ActionTitle);
-            Assert.IsTrue(_window.CanAct);
-            hero.Items.RemoveAll(item => item.Uid == waterUid);
-            _window.Select(_wornUid);
-            Assert.AreNotEqual(removeCurse, _window.ActionTitle);
-            Assert.IsFalse(_window.CanAct);
-            hero.FindItem(otherUid).Properties[0] = new RoguelikePropertyState { Id = "Curse", IsKnown = true };
-            _window.Select(otherUid);
-            Assert.IsTrue(_window.IsCurseOffered);
-            Assert.IsFalse(_window.CanRemoveCurse);
-            StringAssert.Contains(noWater, _window.SelectedText);
-        }
-
-        [Test]
-        public void HolyWaterIsSpentOnlyByTheSecondTap()
-        {
-            string sure = _localization.Get(RoguelikeTextKeys.COMMON_SURE);
             string waterUid = Give("HolyWater");
-            RoguelikeCharacterState hero = _stateManager.State.Characters[0];
-            hero.FindItem(_wornUid).Properties = new List<RoguelikePropertyState> { new RoguelikePropertyState { Id = "Curse", IsKnown = true } };
-            _window.Select(_wornUid);
-            _window.Act();
-            Assert.IsTrue(_window.IsCurseAsked);
-            Assert.AreEqual(sure, _window.ActionTitle);
 
-            string carriedUid = Give("Dagger", "Curse");
-            hero.FindItem(carriedUid).Properties[0].IsKnown = true;
-            _window.Select(carriedUid);
-            Assert.IsFalse(_window.IsCurseAsked);
-            _window.RemoveCurse();
-            Assert.IsTrue(_window.IsCurseAsked);
-            Assert.AreNotEqual(sure, _window.ActionTitle);
-            Assert.IsNotNull(hero.FindItem(waterUid));
+            _window.Select(otherUid);
+            string text = _window.SelectedText;
+            _window.Select(cursedUid);
+            Assert.AreEqual(text, _window.SelectedText);
+            Assert.IsFalse(_window.NeedsTarget);
 
-            // Another thing or the end of a turn forgets the first tap.
-            RaiseChanged();
-            Assert.IsFalse(_window.IsCurseAsked);
+            _window.Select(waterUid);
+            Assert.IsTrue(_window.NeedsTarget);
+            Assert.IsFalse(_window.IsPotion);
+            Assert.IsFalse(_window.CanApply);
+            Assert.IsNull(_window.ActionTitle);
+            StringAssert.Contains(noCurse, _window.SelectedText);
+
+            Hero.FindItem(cursedUid).Properties[1].IsKnown = true;
+            _window.Select(waterUid);
+            Assert.IsTrue(_window.CanApply);
+            StringAssert.DoesNotContain(noCurse, _window.SelectedText);
         }
 
         [Test]
-        public void ScrollAndHolyWaterShareTheButton()
+        public void ScrollNeedsAThingWithUnknownProperties()
+        {
+            string scrollUid = Give("IdentifyScroll");
+            _window.Select(scrollUid);
+            Assert.IsFalse(_window.CanApply);
+            StringAssert.Contains(_localization.Get(RoguelikeTextKeys.TARGET_NO_UNKNOWN), _window.SelectedText);
+
+            Give("Dagger", "Might");
+            _window.Select(scrollUid);
+            Assert.IsTrue(_window.CanApply);
+        }
+
+        [Test]
+        public void ResultIsShownAndNothingIsUnderTheFinger()
         {
             string uid = Give("Dagger", "Curse", "Weakness");
-            _stateManager.State.Characters[0].FindItem(uid).Properties[0].IsKnown = true;
-            _window.Select(uid);
-            Assert.IsFalse(_window.IsCurseOffered);
-            Give("HolyWater");
-            _window.Select(uid);
-            Assert.IsTrue(_window.IsCurseOffered);
-            Give("IdentifyScroll");
-            _window.Select(uid);
-            Assert.IsFalse(_window.IsCurseOffered);
-            Assert.IsTrue(_window.CanIdentify);
+            Hero.FindItem(uid).Properties[0].IsKnown = true;
+            string waterUid = Give("HolyWater");
+            _window.Select(waterUid);
+            _window.Apply(waterUid, uid);
+            PlayTurn(RoguelikeHeroCommand.RemoveCurse, uid);
+
+            Assert.IsNull(Hero.FindItem(waterUid));
+            Assert.IsNull(_window.SelectedUid);
+            Assert.IsNull(_window.ActionTitle);
+            Assert.IsFalse(_window.NeedsTarget || _window.IsPotion || _window.CanThrow || _window.CanAct);
+            Assert.AreEqual(_describer.GetName("Dagger"), _window.SelectedTitle);
+            Assert.AreEqual(_describer.Describe(Hero.FindItem(uid)), _window.SelectedText);
+
+            // The next tap forgets the result.
+            _window.Select(null);
+            Assert.IsEmpty(_window.SelectedTitle);
+        }
+
+        [TestCase("HolyWater", "Curse", RoguelikeHeroCommand.RemoveCurse)]
+        [TestCase("IdentifyScroll", "Might", RoguelikeHeroCommand.Identify)]
+        public void ApplySendsTheCommandAndSpendsTheChosenStack(string sourceId, string propertyId, RoguelikeHeroCommand command)
+        {
+            string targetUid = Give("Dagger", propertyId);
+            Hero.FindItem(targetUid).Properties[0].IsKnown = command == RoguelikeHeroCommand.RemoveCurse;
+            string firstUid = Give(sourceId);
+            string chosenUid = Give(sourceId);
+            // A busy hero keeps the command, so the test can look at it.
+            RoguelikeHeroMotion motion = _scene.AddComponent<RoguelikeHeroMotion>();
+            SetField(motion, "_isMoving", true);
+            SetField(_presenter, "_heroMotion", motion);
+
+            _window.Apply(chosenUid, targetUid);
+            RoguelikeHeroAction action = (RoguelikeHeroAction)GetField(motion, "_nextAction").GetValue(motion);
+            Assert.AreEqual(command, action.Command);
+            Assert.AreEqual(targetUid, action.ItemUid);
+
+            Assert.IsTrue(_heroLogic.TryExecute(action, out RoguelikeTurn turn));
+            Assert.AreNotEqual(RoguelikeHeroMoveKind.Blocked, turn.Move.Kind);
+            Assert.IsNotNull(Hero.FindItem(firstUid));
+            Assert.IsNull(Hero.FindItem(chosenUid));
+        }
+
+        [Test]
+        public void TargetWindowSpendsOnePieceOnlyAfterAChoice()
+        {
+            string wornUid = _wornUid;
+            Hero.FindItem(wornUid).Properties = new List<RoguelikePropertyState> { new RoguelikePropertyState { Id = "Curse", IsKnown = true } };
+            string uid = Give("Dagger", "Curse");
+            Hero.FindItem(uid).Properties[0].IsKnown = true;
+            Give("Dagger", "Curse");
+            RoguelikeItemState water = Hero.FindItem(Give("HolyWater"));
+
+            List<string> applied = new List<string>();
+            RoguelikeItemTargetViewModel targets = OpenTargets(water, applied);
+            CollectionAssert.AreEqual(new[] { wornUid, uid }, targets.Targets.Select(target => target.Cell.Uid));
+            Assert.AreNotEqual(targets.Targets[0].Place, targets.Targets[1].Place);
+            Assert.IsNull(targets.SelectedUid);
+            Assert.IsFalse(targets.CanApply);
+            targets.Apply();
+            Assert.IsEmpty(applied);
+
+            targets.Select(uid);
+            Assert.AreEqual(_describer.Describe(Hero.FindItem(uid)), targets.SelectedText);
+            targets.Apply();
+            targets.Apply();
+            targets.Cancel();
+            CollectionAssert.AreEqual(new[] { uid }, applied);
+            Assert.AreEqual(1, _closedCount);
+
+            // The cross spends nothing, even when the other button is tapped after it.
+            targets = OpenTargets(water, applied);
+            targets.Select(uid);
+            targets.Cancel();
+            targets.Apply();
+            Assert.AreEqual(1, applied.Count);
+        }
+
+        private RoguelikeCharacterState Hero => _stateManager.State.Characters[0];
+
+        private RoguelikeItemTargetViewModel OpenTargets(RoguelikeItemState source, List<string> applied)
+        {
+            RoguelikeItemTargetViewModel targets = new RoguelikeItemTargetViewModel(_scene.GetComponent<WindowsManager>(), _describer, _localization);
+            targets.Init(source, RoguelikeItemUse.FindTargets(RoguelikeActivationKind.RemoveCurse, Hero, _definitions).ToList(), applied.Add);
+            targets.Closed += () => _closedCount++;
+            return targets;
         }
 
         private string Give(string itemId, params string[] unknownPropertyIds)

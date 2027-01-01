@@ -226,15 +226,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         }
 
         /// <summary>The item has unknown properties and there is a scroll that shows them.</summary>
-        public bool CanIdentify(string itemUid)
+        public bool CanIdentify(string itemUid, string sourceUid = null)
         {
-            return FindRaid() != null && _itemLogic.CanIdentify(_stateManager.State, itemUid);
+            return FindRaid() != null && _itemLogic.CanIdentify(_stateManager.State, itemUid, sourceUid);
         }
 
         /// <summary>The item is known to be cursed and there is holy water.</summary>
-        public bool CanRemoveCurse(string itemUid)
+        public bool CanRemoveCurse(string itemUid, string sourceUid = null)
         {
-            return FindRaid() != null && _itemLogic.CanRemoveCurse(_stateManager.State, itemUid);
+            return FindRaid() != null && _itemLogic.CanRemoveCurse(_stateManager.State, itemUid, sourceUid);
         }
 
         /// <summary>See <see cref="RoguelikeEquipmentRules.IsHeld"/>.</summary>
@@ -349,9 +349,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 case RoguelikeHeroCommand.TakeOff:
                     return ResolveItem(RoguelikeHeroMoveKind.TakeOff, CanTakeOff(action.ItemUid));
                 case RoguelikeHeroCommand.Identify:
-                    return ResolveItem(RoguelikeHeroMoveKind.Identify, CanIdentify(action.ItemUid));
+                    return ResolveItem(RoguelikeHeroMoveKind.Identify, CanIdentify(action.ItemUid, action.SourceUid));
                 case RoguelikeHeroCommand.RemoveCurse:
-                    return ResolveItem(RoguelikeHeroMoveKind.RemoveCurse, CanRemoveCurse(action.ItemUid));
+                    return ResolveItem(RoguelikeHeroMoveKind.RemoveCurse, CanRemoveCurse(action.ItemUid, action.SourceUid));
                 default:
                     RoguelikeHeroMove move = RoguelikeHeroRules.Resolve(_maps.Get(raid.Level).Level, raid, action.Command);
                     return move.Kind == RoguelikeHeroMoveKind.Step && !_turnLogic.CanHeroMove(raid)
@@ -361,7 +361,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
             RoguelikeHeroMove ResolveItem(RoguelikeHeroMoveKind kind, bool isPossible)
             {
-                return new RoguelikeHeroMove(isPossible ? kind : RoguelikeHeroMoveKind.Blocked, cell, facing, facing, itemUid: action.ItemUid);
+                return new RoguelikeHeroMove(
+                    isPossible ? kind : RoguelikeHeroMoveKind.Blocked, cell, facing, facing, itemUid: action.ItemUid, sourceUid: action.SourceUid);
             }
         }
 

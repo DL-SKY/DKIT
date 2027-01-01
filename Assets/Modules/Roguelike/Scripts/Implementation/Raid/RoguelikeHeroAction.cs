@@ -16,12 +16,16 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>Only for commands with an item. For a skill it is the worn item that gives it.</summary>
         public readonly string ItemUid;
 
-        public RoguelikeHeroAction(RoguelikeHeroCommand command, int targetId = 0, string skillId = null, string itemUid = null)
+        /// <summary>What is spent on the item: a scroll or holy water. Null means any suitable stack.</summary>
+        public readonly string SourceUid;
+
+        public RoguelikeHeroAction(RoguelikeHeroCommand command, int targetId = 0, string skillId = null, string itemUid = null, string sourceUid = null)
         {
             Command = command;
             TargetId = targetId;
             SkillId = skillId;
             ItemUid = itemUid;
+            SourceUid = sourceUid;
         }
 
         public static implicit operator RoguelikeHeroAction(RoguelikeHeroCommand command)

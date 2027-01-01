@@ -192,7 +192,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeItemState cursed = Give("StuddedArmor", false, "Curse");
             Assert.IsTrue(_equipment.TryEquip(Hero.Id, cursed.Uid));
             RoguelikeOutfitViewModel window = new RoguelikeOutfitViewModel(
-                null, null, _stateManager, _equipment, _rules, _stash, RoguelikeTestLevels.CreateHomeProgress(_definitions, _stateManager), _calculator, _definitions, _describer, RoguelikeTestLevels.CreateLocalization(_definitions));
+                null, null, _stateManager, _equipment, _rules, _stash, RoguelikeTestLevels.CreateHomeProgress(_definitions, _stateManager), new RoguelikeHomeItems(_stateManager, _definitions), _calculator, _definitions, _describer, RoguelikeTestLevels.CreateLocalization(_definitions));
             window.Init(Hero.Id);
             window.Select(cursed.Uid);
             Assert.IsFalse(window.CanAct);

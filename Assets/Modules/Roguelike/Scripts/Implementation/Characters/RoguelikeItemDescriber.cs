@@ -43,6 +43,20 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             return count > 1 ? $"{name} ×{count}" : name;
         }
 
+        /// <summary>Why an item that needs a target cannot be used now.</summary>
+        public static string GetNoTargetKey(RoguelikeActivationKind kind)
+        {
+            switch (kind)
+            {
+                case RoguelikeActivationKind.Identify:
+                    return RoguelikeTextKeys.TARGET_NO_UNKNOWN;
+                case RoguelikeActivationKind.RemoveCurse:
+                    return RoguelikeTextKeys.TARGET_NO_CURSE;
+                default:
+                    throw new System.ArgumentOutOfRangeException(nameof(kind), kind, null);
+            }
+        }
+
         /// <summary>For messages: it also tells that something is unknown about the thing.</summary>
         public string GetFoundName(string itemId, int count, bool hasUnknown)
         {

@@ -1,3 +1,5 @@
+using Modules.Localization.Scripts.Components;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Windows.Scripts.Base;
 using TMPro;
 using UnityEngine;
@@ -8,6 +10,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
     public sealed class RoguelikeOutfitView : ViewBase<RoguelikeOutfitViewModel>
     {
         public static string Path = "Prefabs/Views/Roguelike/RoguelikeOutfitView";
+
+        // Units. The buttons share one row: two wide ones or three narrow ones.
+        private const float ROW_WIDTH = 960f;
+        private const float BUTTON_GAP = 12f;
 
         [SerializeField] private TMP_Text _titleText;
         [SerializeField] private TMP_Text _heroText;
@@ -21,10 +27,14 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private TMP_Text _actionText;
         [SerializeField] private Button _moveButton;
         [SerializeField] private TMP_Text _moveText;
+        [Tooltip("Opens the window where a scroll and holy water get their target.")]
+        [SerializeField] private Button _applyButton;
+        [SerializeField] private LocalizationText _applyText;
         [SerializeField] private Button _closeButton;
 
         protected override void InitImplementation()
         {
+            _applyText.SetText(RoguelikeTextKeys.TARGET_APPLY);
             UpdateAll();
         }
 
@@ -36,7 +46,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _stash.Clicked += _viewModel.Select;
             _actionButton.onClick.AddListener(_viewModel.Act);
             _moveButton.onClick.AddListener(_viewModel.Move);
-            _closeButton.onClick.AddListener(_viewModel.Close);
+            _applyButton.onClick.AddListener(_viewModel.OpenTargets);
+            _closeButton.onClick.AddListener(_viewModel.Leave);
         }
 
         protected override void Unsubscribe()
@@ -47,7 +58,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _stash.Clicked -= _viewModel.Select;
             _actionButton.onClick.RemoveListener(_viewModel.Act);
             _moveButton.onClick.RemoveListener(_viewModel.Move);
-            _closeButton.onClick.RemoveListener(_viewModel.Close);
+            _applyButton.onClick.RemoveListener(_viewModel.OpenTargets);
+            _closeButton.onClick.RemoveListener(_viewModel.Leave);
         }
 
         private void UpdateAll()
@@ -66,6 +78,26 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _moveButton.gameObject.SetActive(_viewModel.MoveTitle != null);
             _moveButton.interactable = _viewModel.CanMove;
             _moveText.text = _viewModel.MoveTitle;
+            _applyButton.gameObject.SetActive(_viewModel.NeedsTarget);
+            _applyButton.interactable = _viewModel.CanApply;
+            PlaceButtons();
+        }
+
+        // The move button is always the last one. The apply button goes first, and the action button makes room for it.
+        private void PlaceButtons()
+        {
+            int count = _viewModel.NeedsTarget && _viewModel.ActionTitle != null ? 3 : 2;
+            Place(_applyButton, 0, count);
+            Place(_actionButton, count - 2, count);
+            Place(_moveButton, count - 1, count);
+        }
+
+        private static void Place(Button button, int index, int count)
+        {
+            RectTransform rect = (RectTransform)button.transform;
+            float width = (ROW_WIDTH - BUTTON_GAP * (count - 1)) / count;
+            rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);
+            rect.anchoredPosition = new Vector2((index - (count - 1) * 0.5f) * (width + BUTTON_GAP), rect.anchoredPosition.y);
         }
     }
 }

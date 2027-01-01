@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Characters;
@@ -31,7 +32,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         private RoguelikeHeroCommand _command;
 
-        // False under the window of the race or the class and after the player has closed this one.
+        // What a scroll or holy water has just changed. Shown until the player selects something.
+        private string _resultUid;
+
+        // False under another window and after the player has closed this one.
         private bool _canOpenInfo = true;
 
         public IReadOnlyList<RoguelikeItemInfo> Worn { get; private set; }
@@ -55,20 +59,11 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         public bool CanDrink { get; private set; }
         public bool CanThrow { get; private set; }
 
-        /// <summary>The selected thing has unknown properties.</summary>
-        public bool HasUnknown { get; private set; }
+        /// <summary>The selected thing is applied to another one: a scroll or holy water.</summary>
+        public bool NeedsTarget { get; private set; }
 
-        /// <summary>There is a scroll to read.</summary>
-        public bool CanIdentify { get; private set; }
-
-        /// <summary>The selected thing lies in the backpack and the button offers to remove its known curse. For a worn one <see cref="Act"/> does it.</summary>
-        public bool IsCurseOffered { get; private set; }
-
-        /// <summary>The curse of the selected thing is known and there is holy water.</summary>
-        public bool CanRemoveCurse { get; private set; }
-
-        /// <summary>The player has tapped once and is asked to tap again.</summary>
-        public bool IsCurseAsked { get; private set; }
+        /// <summary>There is something to apply it to.</summary>
+        public bool CanApply { get; private set; }
 
         public RoguelikeBackpackViewModel(
             WindowsManager windowsManager,
@@ -103,8 +98,16 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         public void Select(string uid)
         {
             SelectedUid = uid;
+            _resultUid = null;
             Update();
             SendOnChange();
+        }
+
+        /// <summary>The cross. It does nothing under another window: two fingers may tap two buttons at once.</summary>
+        public void Leave()
+        {
+            if (_canOpenInfo)
+                Close();
         }
 
         public void ShowRaceInfo()
@@ -119,21 +122,15 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         public void Act()
         {
-            if (!CanAct)
+            if (!CanAct || !_canOpenInfo)
                 return;
-
-            if (_command == RoguelikeHeroCommand.RemoveCurse)
-            {
-                RemoveCurse();
-                return;
-            }
 
             _presenter.SendCommand(new RoguelikeHeroAction(_command, itemUid: SelectedUid));
         }
 
         public void Drink()
         {
-            if (!CanDrink)
+            if (!CanDrink || !_canOpenInfo)
                 return;
 
             RoguelikeHeroAction action = new RoguelikeHeroAction(RoguelikeHeroCommand.UseItem, itemUid: SelectedUid);
@@ -141,39 +138,47 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _presenter.SendCommand(action);
         }
 
-        /// <summary>The window stays open: what was learned is seen here.</summary>
-        public void Identify()
+        /// <summary>The player chooses the target in another window.</summary>
+        public void OpenTargets()
         {
-            if (CanIdentify)
-                _presenter.SendCommand(new RoguelikeHeroAction(RoguelikeHeroCommand.Identify, itemUid: SelectedUid));
+            // Two fingers may tap two buttons at once.
+            if (!CanApply || !_canOpenInfo)
+                return;
+
+            _canOpenInfo = false;
+            string sourceUid = SelectedUid;
+            RoguelikeItemState source = FindHero().FindItem(sourceUid);
+            RoguelikeItemTargetViewModel model = _viewModelFactory.Create<RoguelikeItemTargetViewModel>();
+            model.Init(source, FindTargets(source), targetUid => Apply(sourceUid, targetUid));
+            model.Closed += () => _canOpenInfo = true;
+            _windowsManager.OpenView<RoguelikeItemTargetView, RoguelikeItemTargetViewModel>(RoguelikeItemTargetView.Path, model);
         }
 
         /// <summary>
-        /// The window stays open, as for a scroll. The same button has just equipped or identified the thing,
-        /// so a quick second tap must not spend the water: it takes two taps.
+        /// The window stays open and shows the changed thing. It is not selected:
+        /// a quick second tap must not hit a button that has come to the same place.
         /// </summary>
-        public void RemoveCurse()
+        public void Apply(string sourceUid, string targetUid)
         {
-            if (!CanRemoveCurse)
+            RoguelikeItemState source = FindHero()?.FindItem(sourceUid);
+            if (source == null)
                 return;
 
-            if (!IsCurseAsked)
-            {
-                IsCurseAsked = true;
-                // For a thing in the backpack the other button asks.
-                if (!IsCurseOffered)
-                    ActionTitle = _localization.Get(RoguelikeTextKeys.COMMON_SURE);
-
-                SendOnChange();
+            SelectedUid = null;
+            _resultUid = targetUid;
+            RoguelikeHeroCommand command = GetCommand(_describer.Find(source.ItemId).Activation.Kind);
+            _presenter.SendCommand(new RoguelikeHeroAction(command, itemUid: targetUid, sourceUid: sourceUid));
+            // Enemies may have killed the hero in answer, then the window is closed already.
+            if (_stateManager.State.Raid == null)
                 return;
-            }
 
-            _presenter.SendCommand(new RoguelikeHeroAction(RoguelikeHeroCommand.RemoveCurse, itemUid: SelectedUid));
+            Update();
+            SendOnChange();
         }
 
         public void Throw()
         {
-            if (!CanThrow)
+            if (!CanThrow || !_canOpenInfo)
                 return;
 
             bool isThrown = _presenter.TryThrow(SelectedUid);
@@ -222,9 +227,27 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _windowsManager.OpenView<RoguelikeInfoView, RoguelikeInfoViewModel>(RoguelikeInfoView.Path, model);
         }
 
+        private static RoguelikeHeroCommand GetCommand(RoguelikeActivationKind kind)
+        {
+            switch (kind)
+            {
+                case RoguelikeActivationKind.Identify:
+                    return RoguelikeHeroCommand.Identify;
+                case RoguelikeActivationKind.RemoveCurse:
+                    return RoguelikeHeroCommand.RemoveCurse;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(kind), kind, null);
+            }
+        }
+
         private RoguelikeCharacterState FindHero()
         {
-            return _stateManager.State.FindCharacter(_stateManager.State.Raid.CharacterId);
+            return _stateManager.State.FindCharacter(_stateManager.State.Raid?.CharacterId);
+        }
+
+        private List<RoguelikeItemTarget> FindTargets(RoguelikeItemState source)
+        {
+            return RoguelikeItemUse.FindTargets(_describer.Find(source.ItemId).Activation.Kind, FindHero(), _definitions).ToList();
         }
 
         private void Update()
@@ -261,17 +284,15 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             CanThrow = false;
             IsPotion = false;
             CanDrink = false;
-            HasUnknown = false;
-            CanIdentify = false;
-            IsCurseOffered = false;
-            CanRemoveCurse = false;
-            IsCurseAsked = false;
+            NeedsTarget = false;
+            CanApply = false;
             ActionTitle = null;
             if (item == null)
             {
                 SelectedUid = null;
-                SelectedTitle = string.Empty;
-                SelectedText = _localization.Get(RoguelikeTextKeys.BACKPACK_HINT);
+                RoguelikeItemState result = _resultUid == null ? null : character.FindItem(_resultUid);
+                SelectedTitle = result == null ? string.Empty : _describer.GetName(result.ItemId, result.Count);
+                SelectedText = result == null ? _localization.Get(RoguelikeTextKeys.BACKPACK_HINT) : _describer.Describe(result);
                 return;
             }
 
@@ -282,20 +303,15 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeItemDef definition = _describer.Find(item.ItemId);
             IsPotion = definition?.Potion != null;
             CanDrink = _heroLogic.CanDrink(item.Uid);
-            HasUnknown = _describer.HasUnknown(item);
-            CanIdentify = _heroLogic.CanIdentify(item.Uid);
-            CanRemoveCurse = _heroLogic.CanRemoveCurse(item.Uid);
-            // A scroll and holy water share one button. The scroll goes first when both may be used.
-            IsCurseOffered = !isWorn && _describer.GetMark(item) == RoguelikeItemMark.Cursed && (!HasUnknown || (CanRemoveCurse && !CanIdentify));
-            if (IsCurseOffered && !CanRemoveCurse)
-                SelectedText += " " + _localization.Get(RoguelikeTextKeys.BACKPACK_NO_HOLY_WATER);
-
-            if (definition?.Activation?.Kind == RoguelikeActivationKind.RemoveCurse
-                && !character.Items.Exists(other => _describer.GetMark(other) == RoguelikeItemMark.Cursed))
-                SelectedText += " " + _localization.Get(RoguelikeTextKeys.BACKPACK_NO_KNOWN_CURSE);
-
-            if (HasUnknown && !CanIdentify && !IsCurseOffered)
-                SelectedText += " " + _localization.Get(RoguelikeTextKeys.BACKPACK_NO_SCROLL);
+            NeedsTarget = RoguelikeItemUse.NeedsTarget(definition);
+            if (NeedsTarget)
+            {
+                bool hasTargets = FindTargets(item).Count > 0;
+                CanApply = hasTargets && _heroLogic.IsFor(item.ItemId);
+                if (!CanApply)
+                    SelectedText += " " + _localization.Get(
+                        hasTargets ? RoguelikeTextKeys.COMMON_NOT_FOR_YOU : RoguelikeItemDescriber.GetNoTargetKey(definition.Activation.Kind));
+            }
 
             if (IsPotion && !CanDrink)
                 SelectedText += " " + _localization.Get(
@@ -303,10 +319,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                         : definition.Potion.Experience > 0 ? RoguelikeTextKeys.COMMON_LAST_LEVEL
                         : RoguelikeTextKeys.BACKPACK_DRINK_USELESS);
 
-            // A cursed thing cannot be taken off anyway, so with holy water its button removes the curse.
-            if (isWorn && CanRemoveCurse)
-                SetAction(RoguelikeHeroCommand.RemoveCurse, _localization.Get(RoguelikeTextKeys.BACKPACK_REMOVE_CURSE), true);
-            else if (isWorn)
+            if (isWorn)
                 SetAction(RoguelikeHeroCommand.TakeOff, _localization.Get(RoguelikeTextKeys.COMMON_TAKE_OFF), _heroLogic.CanTakeOff(item.Uid),
                     _heroLogic.IsHeld(item.Uid) ? RoguelikeTextKeys.COMMON_CURSE_HOLDS : RoguelikeTextKeys.COMMON_BACKPACK_FULL);
             else if (definition != null && definition.SlotCount > 0)
@@ -319,8 +332,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             {
                 CanAct = false;
                 CanDrink = false;
-                CanIdentify = false;
-                CanRemoveCurse = false;
+                CanApply = false;
                 CanThrow = false;
             }
         }

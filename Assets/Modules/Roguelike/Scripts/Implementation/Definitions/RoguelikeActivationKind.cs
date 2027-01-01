@@ -1,7 +1,7 @@
 namespace Modules.Roguelike.Scripts.Implementation.Definitions
 {
     /// <summary>
-    /// What using an item does. It always spends a turn.
+    /// What using an item does. In a raid it always spends a turn.
     /// </summary>
     public enum RoguelikeActivationKind
     {

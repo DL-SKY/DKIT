@@ -22,6 +22,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private readonly RoguelikeEquipmentRules _equipmentRules;
         private readonly RoguelikeStashLogic _stashLogic;
         private readonly RoguelikeHomeProgress _homeProgress;
+        private readonly RoguelikeHomeItems _homeItems;
         private readonly RoguelikeCharacterCalculator _calculator;
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeItemDescriber _describer;
@@ -33,6 +34,11 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private bool _isDeleteAsked;
         private bool _isCurseAsked;
         private bool _isRewardOpen;
+        private bool _isTargetOpen;
+        private bool _isClosed;
+
+        // What a scroll or holy water has just changed. Shown until the player selects something.
+        private string _resultUid;
 
         // What a drunk potion has given. Shown until the player selects something.
         private string _drinkResult;
@@ -59,6 +65,12 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         public bool CanMove { get; private set; }
 
+        /// <summary>The selected thing is applied to another one: a scroll or holy water. It may lie in the common inventory too.</summary>
+        public bool NeedsTarget { get; private set; }
+
+        /// <summary>There is something to apply it to.</summary>
+        public bool CanApply { get; private set; }
+
         public RoguelikeOutfitViewModel(
             WindowsManager windowsManager,
             ViewModelFactory viewModelFactory,
@@ -67,6 +79,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeEquipmentRules equipmentRules,
             RoguelikeStashLogic stashLogic,
             RoguelikeHomeProgress homeProgress,
+            RoguelikeHomeItems homeItems,
             RoguelikeCharacterCalculator calculator,
             RoguelikeDefinitionsManager definitions,
             RoguelikeItemDescriber describer,
@@ -79,6 +92,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _equipmentRules = equipmentRules;
             _stashLogic = stashLogic;
             _homeProgress = homeProgress;
+            _homeItems = homeItems;
             _calculator = calculator;
             _definitions = definitions;
             _describer = describer;
@@ -96,12 +110,23 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         {
             SelectedUid = uid;
             _drinkResult = null;
+            _resultUid = null;
             Refresh();
+        }
+
+        /// <summary>The cross. It does nothing under the window of targets: two fingers may tap two buttons at once.</summary>
+        public void Leave()
+        {
+            if (_isTargetOpen || _isClosed)
+                return;
+
+            _isClosed = true;
+            Close();
         }
 
         public void Act()
         {
-            if (!CanAct)
+            if (!CanAct || _isTargetOpen)
                 return;
 
             _action();
@@ -114,7 +139,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
 
         public void Move()
         {
-            if (!CanMove)
+            if (!CanMove || _isTargetOpen)
                 return;
 
             _move();
@@ -123,6 +148,36 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 SendOnChange();
             else
                 Refresh();
+        }
+
+        /// <summary>The player chooses among things of all characters at home and of the common inventory.</summary>
+        public void OpenTargets()
+        {
+            if (!CanApply || _isTargetOpen || _isRewardOpen || _isClosed)
+                return;
+
+            _isTargetOpen = true;
+            string sourceUid = SelectedUid;
+            RoguelikeItemState source = _homeItems.Find(sourceUid).Value.Item;
+            RoguelikeItemTargetViewModel model = _viewModelFactory.Create<RoguelikeItemTargetViewModel>();
+            model.Init(source, _homeItems.FindTargets(_describer.Find(source.ItemId).Activation.Kind, _characterId), targetUid => Apply(sourceUid, targetUid));
+            model.Closed += () => _isTargetOpen = false;
+            _windowsManager.OpenView<RoguelikeItemTargetView, RoguelikeItemTargetViewModel>(RoguelikeItemTargetView.Path, model);
+        }
+
+        /// <summary>
+        /// Shows the changed thing. Nothing is selected then:
+        /// a quick second tap must not hit a button that has come to the same place.
+        /// </summary>
+        public void Apply(string sourceUid, string targetUid)
+        {
+            if (!_homeItems.TryApply(sourceUid, targetUid))
+                return;
+
+            SelectedUid = null;
+            _drinkResult = null;
+            _resultUid = targetUid;
+            Refresh();
         }
 
         private void Refresh()
@@ -166,13 +221,16 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             MoveTitle = null;
             CanAct = false;
             CanMove = false;
+            NeedsTarget = false;
+            CanApply = false;
             RoguelikeItemState own = SelectedUid == null ? null : character.FindItem(SelectedUid);
             RoguelikeItemState item = own ?? (SelectedUid == null ? null : profile.Stash.FindItem(SelectedUid));
             if (item == null)
             {
                 SelectedUid = null;
-                SelectedTitle = string.Empty;
-                SelectedText = _drinkResult ?? _localization.Get(RoguelikeTextKeys.OUTFIT_HINT);
+                RoguelikeItemState result = _homeItems.Find(_resultUid)?.Item;
+                SelectedTitle = result == null ? string.Empty : _describer.GetName(result.ItemId, result.Count);
+                SelectedText = result != null ? _describer.Describe(result) : _drinkResult ?? _localization.Get(RoguelikeTextKeys.OUTFIT_HINT);
                 return;
             }
 
@@ -186,6 +244,15 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 SelectedText += " " + _localization.Get(RoguelikeTextKeys.COMMON_NOT_FOR_YOU);
             else if (own == null && canBeWorn && !_equipmentRules.HasSlotsFor(character, item.ItemId))
                 SelectedText += " " + _localization.Get(RoguelikeTextKeys.COMMON_NO_SLOT);
+
+            NeedsTarget = RoguelikeItemUse.NeedsTarget(definition);
+            if (NeedsTarget)
+            {
+                bool hasTargets = _homeItems.FindTargets(definition.Activation.Kind, _characterId).Count > 0;
+                CanApply = hasTargets && (own == null || _equipmentRules.IsFor(character, item.ItemId));
+                if (!hasTargets)
+                    SelectedText += " " + _localization.Get(RoguelikeItemDescriber.GetNoTargetKey(definition.Activation.Kind));
+            }
 
             if (own == null)
             {

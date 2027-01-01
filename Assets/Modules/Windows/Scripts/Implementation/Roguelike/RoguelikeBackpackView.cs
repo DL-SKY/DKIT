@@ -20,7 +20,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private TMP_Text _selectedText;
         [SerializeField] private Button _actionButton;
         [SerializeField] private TMP_Text _actionText;
-        [Tooltip("Drinks a potion, reads a scroll over an item with unknown properties or pours holy water over a cursed one.")]
+        [Tooltip("Drinks a potion or opens the window where a scroll and holy water get their target.")]
         [SerializeField] private Button _drinkButton;
         [SerializeField] private Button _throwButton;
         [SerializeField] private Button _closeButton;
@@ -43,7 +43,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _actionButton.onClick.AddListener(_viewModel.Act);
             _drinkButton.onClick.AddListener(Use);
             _throwButton.onClick.AddListener(_viewModel.Throw);
-            _closeButton.onClick.AddListener(_viewModel.Close);
+            _closeButton.onClick.AddListener(_viewModel.Leave);
         }
 
         protected override void Unsubscribe()
@@ -56,31 +56,22 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _actionButton.onClick.RemoveListener(_viewModel.Act);
             _drinkButton.onClick.RemoveListener(Use);
             _throwButton.onClick.RemoveListener(_viewModel.Throw);
-            _closeButton.onClick.RemoveListener(_viewModel.Close);
+            _closeButton.onClick.RemoveListener(_viewModel.Leave);
         }
 
         private void Use()
         {
-            if (_viewModel.IsCurseOffered)
-                _viewModel.RemoveCurse();
-            else if (_viewModel.HasUnknown)
-                _viewModel.Identify();
+            if (_viewModel.NeedsTarget)
+                _viewModel.OpenTargets();
             else
                 _viewModel.Drink();
         }
 
         private void UpdateUseButton()
         {
-            _drinkButton.gameObject.SetActive(_viewModel.IsPotion || _viewModel.HasUnknown || _viewModel.IsCurseOffered);
-            if (_viewModel.IsCurseOffered)
-            {
-                _drinkButton.interactable = _viewModel.CanRemoveCurse;
-                _drinkText.SetText(_viewModel.IsCurseAsked ? RoguelikeTextKeys.COMMON_SURE : RoguelikeTextKeys.BACKPACK_REMOVE_CURSE);
-                return;
-            }
-
-            _drinkButton.interactable = _viewModel.HasUnknown ? _viewModel.CanIdentify : _viewModel.CanDrink;
-            _drinkText.SetText(_viewModel.HasUnknown ? RoguelikeTextKeys.BACKPACK_IDENTIFY : RoguelikeTextKeys.BACKPACK_DRINK);
+            _drinkButton.gameObject.SetActive(_viewModel.IsPotion || _viewModel.NeedsTarget);
+            _drinkButton.interactable = _viewModel.NeedsTarget ? _viewModel.CanApply : _viewModel.CanDrink;
+            _drinkText.SetText(_viewModel.NeedsTarget ? RoguelikeTextKeys.TARGET_APPLY : RoguelikeTextKeys.BACKPACK_DRINK);
         }
 
         private void UpdateAll()

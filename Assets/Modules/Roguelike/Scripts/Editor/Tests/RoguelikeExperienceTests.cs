@@ -175,7 +175,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeOutfitViewModel outfit = new RoguelikeOutfitViewModel(
                 null, null, _stateManager, new RoguelikeEquipmentLogic(rules, _stateManager), rules,
                 new RoguelikeStashLogic(_definitions, new RoguelikeBackpackLogic(_definitions, calculator)),
-                _home, calculator, _definitions, describer, RoguelikeTestLevels.CreateLocalization(_definitions));
+                _home, new RoguelikeHomeItems(_stateManager, _definitions), calculator, _definitions, describer, RoguelikeTestLevels.CreateLocalization(_definitions));
             outfit.Init(Hero.Id);
             outfit.Select(healing);
             Assert.IsNull(outfit.ActionTitle);

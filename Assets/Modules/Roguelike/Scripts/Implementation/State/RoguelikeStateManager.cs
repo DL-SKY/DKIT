@@ -183,6 +183,12 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             return ApplyAndTrySave(new RemoveRoguelikeCurseStateAction(rules, characterId, itemUid), true);
         }
 
+        /// <summary>A scroll or holy water at home. In a raid it is a turn. Saved at once: the spent thing must not return.</summary>
+        public bool ApplyItemAtHome(RoguelikeHomeItems logic, string sourceUid, string targetUid)
+        {
+            return ApplyAndTrySave(new ApplyRoguelikeItemStateAction(logic, sourceUid, targetUid), true);
+        }
+
         /// <summary>False when there is no free cell on the level.</summary>
         public bool ThrowItem(RoguelikeHeroItemLogic logic, string itemUid)
         {

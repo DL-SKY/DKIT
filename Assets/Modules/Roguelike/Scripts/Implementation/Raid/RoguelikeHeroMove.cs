@@ -27,6 +27,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>Only for actions with an item. Null for an attack with the first weapon and for a skill of the hero.</summary>
         public readonly string ItemUid;
 
+        /// <summary>What is spent on the item: a scroll or holy water. Null means any suitable stack.</summary>
+        public readonly string SourceUid;
+
         public bool SpendsTurn => Kind != RoguelikeHeroMoveKind.Blocked && Kind != RoguelikeHeroMoveKind.Turn;
 
         public RoguelikeHeroMove(
@@ -36,7 +39,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             RoguelikeDirection way,
             int targetId = 0,
             string skillId = null,
-            string itemUid = null)
+            string itemUid = null,
+            string sourceUid = null)
         {
             Kind = kind;
             Cell = cell;
@@ -45,6 +49,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             TargetId = targetId;
             SkillId = skillId;
             ItemUid = itemUid;
+            SourceUid = sourceUid;
         }
     }
 }

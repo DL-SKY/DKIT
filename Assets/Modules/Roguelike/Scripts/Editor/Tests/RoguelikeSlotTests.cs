@@ -314,7 +314,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         {
             RoguelikeOutfitViewModel outfit = new RoguelikeOutfitViewModel(
                 null, null, _stateManager, _equipment, _rules, new RoguelikeStashLogic(_definitions, new RoguelikeBackpackLogic(_definitions, _calculator)),
-                RoguelikeTestLevels.CreateHomeProgress(_definitions, _stateManager),
+                RoguelikeTestLevels.CreateHomeProgress(_definitions, _stateManager), new RoguelikeHomeItems(_stateManager, _definitions),
                 _calculator, _definitions, _describer, _localization);
             outfit.Init(Hero.Id);
             return outfit;
