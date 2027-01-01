@@ -338,8 +338,10 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
             if ((activation.Kind == RoguelikeActivationKind.Drink) != (item.Potion != null))
                 issues.Add(prefix + "Activation Drink needs the Potion block, and a potion needs Activation Drink.");
 
-            if ((activation.Kind == RoguelikeActivationKind.Identify) != (item.Type == RoguelikeItemType.Scroll))
-                issues.Add(prefix + "a scroll needs Activation Identify, and only a scroll may have it.");
+            bool isScrollKind = activation.Kind == RoguelikeActivationKind.Identify
+                || activation.Kind == RoguelikeActivationKind.Return;
+            if (isScrollKind != (item.Type == RoguelikeItemType.Scroll))
+                issues.Add(prefix + "a scroll needs Activation Identify or Return, and only a scroll may have them.");
 
             if (activation.Kind == RoguelikeActivationKind.RemoveCurse && item.Type != RoguelikeItemType.Potion)
                 issues.Add(prefix + "only a potion may have Activation RemoveCurse.");

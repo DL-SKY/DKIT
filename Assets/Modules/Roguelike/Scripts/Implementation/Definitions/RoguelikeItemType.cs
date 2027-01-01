@@ -17,7 +17,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         /// <summary>Goes to the purse and takes no cell of the backpack.</summary>
         Gold = 6,
 
-        /// <summary>Is read from the backpack.</summary>
+        /// <summary>Is read from the backpack: identification or return home.</summary>
         Scroll = 7,
         Helmet = 8,
         Boots = 9,

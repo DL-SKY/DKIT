@@ -65,6 +65,12 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         /// <summary>There is something to apply it to.</summary>
         public bool CanApply { get; private set; }
 
+        /// <summary>The selected thing is a scroll of return.</summary>
+        public bool IsReturn { get; private set; }
+
+        /// <summary>The scroll of return may be read now.</summary>
+        public bool CanReturn { get; private set; }
+
         public RoguelikeBackpackViewModel(
             WindowsManager windowsManager,
             ViewModelFactory viewModelFactory,
@@ -136,6 +142,31 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeHeroAction action = new RoguelikeHeroAction(RoguelikeHeroCommand.UseItem, itemUid: SelectedUid);
             Close();
             _presenter.SendCommand(action);
+        }
+
+        /// <summary>Asks before the scroll is spent: the raid ends if the hero lives through the turn.</summary>
+        public void OpenReturnConfirm()
+        {
+            if (!CanReturn || !_canOpenInfo || _viewModelFactory == null)
+                return;
+
+            _canOpenInfo = false;
+            string sourceUid = SelectedUid;
+            RoguelikeConfirmViewModel model = _viewModelFactory.Create<RoguelikeConfirmViewModel>();
+            model.Init(
+                _localization.Get(RoguelikeTextKeys.RAID_RETURN_TITLE),
+                _localization.Get(RoguelikeTextKeys.RAID_RETURN_TEXT),
+                _localization.Get(RoguelikeTextKeys.RAID_RETURN_CONFIRM),
+                _localization.Get(RoguelikeTextKeys.RAID_RETURN_CANCEL));
+            model.Confirmed += () => ReadReturn(sourceUid);
+            model.Closed += () => _canOpenInfo = true;
+            _windowsManager.OpenView<RoguelikeConfirmView, RoguelikeConfirmViewModel>(RoguelikeConfirmView.Path, model);
+        }
+
+        private void ReadReturn(string sourceUid)
+        {
+            Close();
+            _presenter.SendCommand(new RoguelikeHeroAction(RoguelikeHeroCommand.Return, itemUid: sourceUid));
         }
 
         /// <summary>The player chooses the target in another window.</summary>
@@ -286,6 +317,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             CanDrink = false;
             NeedsTarget = false;
             CanApply = false;
+            IsReturn = false;
+            CanReturn = false;
             ActionTitle = null;
             if (item == null)
             {
@@ -303,6 +336,8 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             RoguelikeItemDef definition = _describer.Find(item.ItemId);
             IsPotion = definition?.Potion != null;
             CanDrink = _heroLogic.CanDrink(item.Uid);
+            IsReturn = definition?.Activation?.Kind == RoguelikeActivationKind.Return;
+            CanReturn = IsReturn && _heroLogic.CanReturn(item.Uid);
             NeedsTarget = RoguelikeItemUse.NeedsTarget(definition);
             if (NeedsTarget)
             {
@@ -333,6 +368,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 CanAct = false;
                 CanDrink = false;
                 CanApply = false;
+                CanReturn = false;
                 CanThrow = false;
             }
         }

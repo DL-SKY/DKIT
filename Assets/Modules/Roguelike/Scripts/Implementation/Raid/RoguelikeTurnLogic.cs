@@ -5,6 +5,7 @@ using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.Generation;
 using Modules.Roguelike.Scripts.Implementation.State;
+using Modules.Roguelike.Scripts.Implementation.State.Actions;
 using UnityEngine;
 
 namespace Modules.Roguelike.Scripts.Implementation.Raid
@@ -124,6 +125,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                     _itemLogic.RemoveCurse(context, move.ItemUid, move.SourceUid);
                     AddLearned(context, RoguelikeTurnEventKind.CurseRemoved, context.Character.FindItem(move.ItemUid), null);
                     break;
+                case RoguelikeHeroMoveKind.Return:
+                    _itemLogic.ReturnHome(context, move.ItemUid);
+                    break;
                 case RoguelikeHeroMoveKind.OpenWall:
                     OpenWall(context);
                     break;
@@ -146,6 +150,13 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 profile.Characters.RemoveAll(character => character.Id == raid.CharacterId);
                 profile.Raid = null;
                 profile.Candidates = null;
+                return turn;
+            }
+
+            if (move.Kind == RoguelikeHeroMoveKind.Return)
+            {
+                turn.Events.Add(new RoguelikeTurnEvent(RoguelikeTurnEventKind.HeroReturned, 0));
+                new FinishRoguelikeRaidStateAction(CreateHomeChoice(raid, context.Character), _definitions).Execute(profile);
                 return turn;
             }
 
@@ -395,6 +406,31 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 if (--cooldowns[id] <= 0)
                     cooldowns.Remove(id);
             }
+        }
+
+        private RoguelikeRaidChoice CreateHomeChoice(RoguelikeRaidState raid, RoguelikeCharacterState character)
+        {
+            bool isLastLevel = _definitions.Raids.TryGetValue(raid.RaidId, out RoguelikeRaidDef definition)
+                && raid.Depth >= definition.Levels.Count
+                && _maps.Get(raid.Level).Level.GetSymbol(raid.Hero.Cell.ToVector()) == RoguelikeRoomSymbols.DESCENT;
+            return new RoguelikeRaidChoice
+            {
+                IsHome = true,
+                IsLastLevel = isLastLevel,
+                Depth = raid.Depth,
+                Turn = raid.TurnCount,
+                Health = raid.Hero.Health,
+                MaxHealth = _calculator.Calculate(character)?.MaxHealth ?? 0,
+                HealingPotions = CountPotions(character, potion => potion.Heal != null),
+                CooldownPotions = CountPotions(character, potion => potion.CooldownCut > 0),
+            };
+        }
+
+        private int CountPotions(RoguelikeCharacterState character, System.Func<RoguelikePotionDef, bool> isRight)
+        {
+            return character?.Items
+                .Where(item => _definitions.Items.TryGetValue(item.ItemId, out RoguelikeItemDef definition) && definition.Potion != null && isRight(definition.Potion))
+                .Sum(item => item.Count) ?? 0;
         }
 
         // The secret wall becomes ordinary floor for good.

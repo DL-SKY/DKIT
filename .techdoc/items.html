@@ -29,6 +29,7 @@
         <figure><img src="assets/img/items/HealingPotion.png" alt=""><figcaption>HealingPotion</figcaption></figure>
         <figure><img src="assets/img/items/HolyWater.png" alt=""><figcaption>HolyWater</figcaption></figure>
         <figure><img src="assets/img/items/IdentifyScroll.png" alt=""><figcaption>IdentifyScroll</figcaption></figure>
+        <figure><img src="assets/img/items/ReturnScroll.png" alt=""><figcaption>ReturnScroll</figcaption></figure>
         <figure><img src="assets/img/items/QuestRelic.png" alt=""><figcaption>QuestRelic</figcaption></figure>
         <figure><img src="assets/img/items/Gold.png" alt=""><figcaption>Gold</figcaption></figure>
       </div>
@@ -47,7 +48,7 @@
         <tr><td><code>Ring</code></td><td>Ring</td><td>1</td><td>нужен <code>Properties</code> или <code>Activation</code></td></tr>
         <tr><td><code>Potion</code></td><td>нет</td><td>0</td><td><code>Drink</code> или <code>RemoveCurse</code></td></tr>
         <tr><td><code>Ammo</code></td><td>нет</td><td>0</td><td><code>AmmoLeftChance</code></td></tr>
-        <tr><td><code>Scroll</code></td><td>нет</td><td>0</td><td><code>Identify</code></td></tr>
+        <tr><td><code>Scroll</code></td><td>нет</td><td>0</td><td><code>Identify</code> или <code>Return</code></td></tr>
         <tr><td><code>Gold</code></td><td>нет</td><td>0</td><td>только запись <code>Gold</code></td></tr>
         <tr><td><code>Artifact</code></td><td>нет</td><td>0</td><td>цель задания, не применяется</td></tr>
       </table>
@@ -108,7 +109,8 @@
         <tr><td><code>Attack</code></td><td>Атака этим оружием</td></tr>
         <tr><td><code>Guard</code></td><td>Добавляет защиту на ответный ход врагов (<code>ArmorClass</code> внутри Activation)</td></tr>
         <tr><td><code>Drink</code></td><td>Выпить зелье</td></tr>
-        <tr><td><code>Identify</code></td><td>Открывает все неизвестные свойства выбранной вещи</td></tr>
+        <tr><td><code>Identify</code></td><td>Открывает все неизвестные свойства выбранной вещи. Только у вида <code>Scroll</code></td></tr>
+        <tr><td><code>Return</code></td><td>Читают в вылазке: после ответа врагов живой наёмник уходит домой. Только у вида <code>Scroll</code>. Дома не действует</td></tr>
         <tr><td><code>RemoveCurse</code></td><td>Снимает известное проклятие с выбранной вещи</td></tr>
         <tr><td><code>Skill</code></td><td>Применяет умение, даже если наёмник его не знает. Своя перезарядка вещи</td></tr>
       </table>
@@ -123,6 +125,7 @@
         <tr><td><code>Experience</code></td><td>Опыт. Такое зелье пьют и дома</td></tr>
       </table>
       <p>Святая вода — зелье без блока <code>Potion</code>, только <code>Activation: RemoveCurse</code>.</p>
+      <p>Свиток возврата — <code>ReturnScroll</code>, <code>Activation: Return</code>, стопка до 99, цена 60. На старте не выдаётся. Читают из рюкзака вылазки: сначала <code>RoguelikeConfirmView</code> с отсчётом <code>ButtonTimerMs</code>, затем ход. Враги отвечают, и только живой наёмник уходит домой тем же завершением вылазки, что и со спуска последнего этажа: вещи и золото остаются, артефакт задания удаляется. Если наёмник погиб на этом ходе, домой он не попадает, свиток уже потрачен. Оглушение, заморозка и опутывание превращают чтение в ожидание, свиток остаётся. Дома кнопки применения нет.</p>
 
       <h2 id="constant">Постоянные свойства</h2>
       <pre>{

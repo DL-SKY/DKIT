@@ -166,6 +166,17 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
+        public void ReturnScrollAsksToBeReadAndDoesNotNeedATarget()
+        {
+            string uid = Give("ReturnScroll");
+            _window.Select(uid);
+            Assert.IsTrue(_window.IsReturn);
+            Assert.IsTrue(_window.CanReturn);
+            Assert.IsFalse(_window.NeedsTarget || _window.IsPotion || _window.CanApply);
+            StringAssert.Contains(_localization.Get(RoguelikeTextKeys.ITEM_RETURN), _window.SelectedText);
+        }
+
+        [Test]
         public void ScrollNeedsAThingWithUnknownProperties()
         {
             string scrollUid = Give("IdentifyScroll");

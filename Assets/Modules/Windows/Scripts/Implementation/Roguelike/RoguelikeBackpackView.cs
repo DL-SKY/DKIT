@@ -20,7 +20,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         [SerializeField] private TMP_Text _selectedText;
         [SerializeField] private Button _actionButton;
         [SerializeField] private TMP_Text _actionText;
-        [Tooltip("Drinks a potion or opens the window where a scroll and holy water get their target.")]
+        [Tooltip("Drinks a potion, reads a scroll of return or opens the window where a scroll and holy water get their target.")]
         [SerializeField] private Button _drinkButton;
         [SerializeField] private Button _throwButton;
         [SerializeField] private Button _closeButton;
@@ -63,15 +63,21 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         {
             if (_viewModel.NeedsTarget)
                 _viewModel.OpenTargets();
+            else if (_viewModel.IsReturn)
+                _viewModel.OpenReturnConfirm();
             else
                 _viewModel.Drink();
         }
 
         private void UpdateUseButton()
         {
-            _drinkButton.gameObject.SetActive(_viewModel.IsPotion || _viewModel.NeedsTarget);
-            _drinkButton.interactable = _viewModel.NeedsTarget ? _viewModel.CanApply : _viewModel.CanDrink;
-            _drinkText.SetText(_viewModel.NeedsTarget ? RoguelikeTextKeys.TARGET_APPLY : RoguelikeTextKeys.BACKPACK_DRINK);
+            _drinkButton.gameObject.SetActive(_viewModel.IsPotion || _viewModel.NeedsTarget || _viewModel.IsReturn);
+            _drinkButton.interactable = _viewModel.NeedsTarget ? _viewModel.CanApply
+                : _viewModel.IsReturn ? _viewModel.CanReturn
+                : _viewModel.CanDrink;
+            _drinkText.SetText(_viewModel.NeedsTarget ? RoguelikeTextKeys.TARGET_APPLY
+                : _viewModel.IsReturn ? RoguelikeTextKeys.BACKPACK_READ
+                : RoguelikeTextKeys.BACKPACK_DRINK);
         }
 
         private void UpdateAll()

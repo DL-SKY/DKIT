@@ -245,6 +245,27 @@ def shard():
     return image
 
 
+def return_scroll():
+    """A rolled gold scroll with a house mark: it takes the reader home."""
+    image = new(32)
+    d = pen(image)
+    d.rectangle((7, 6, 24, 25), fill=GOLD['base'])
+    d.rectangle((7, 6, 10, 25), fill=GOLD['light'])
+    d.rectangle((22, 6, 24, 25), fill=GOLD['dark'])
+    for y in (4, 24):
+        d.rectangle((4, y, 27, y + 3), fill=GOLD['base'])
+        d.line((4, y, 27, y), fill=GOLD['light'])
+        d.line((4, y + 3, 27, y + 3), fill=GOLD['dark'])
+        for x in (3, 26):
+            d.rectangle((x, y, x + 2, y + 3), fill=BROWN['base'])
+    outline(image)
+    d = pen(image)
+    d.polygon([(10, 16), (16, 10), (22, 16)], fill=BROWN['dark'])
+    d.rectangle((12, 16, 20, 22), fill=BROWN['base'])
+    d.rectangle((15, 18, 17, 22), fill=GOLD['light'])
+    return image
+
+
 def identify_scroll():
     """An open scroll with an eye on it: it shows what is hidden."""
     image = new(32)
@@ -732,6 +753,7 @@ def main():
     save('Items', 'Gunpowder', gunpowder())
     save('Items', 'Shard', shard())
     save('Items', 'IdentifyScroll', identify_scroll())
+    save('Items', 'ReturnScroll', return_scroll())
     save('Items', 'LeatherCap', helmet(LEATHER, BARK, False))
     save('Items', 'WizardHat', wizard_hat())
     save('Items', 'HunterHood', hunter_hood())

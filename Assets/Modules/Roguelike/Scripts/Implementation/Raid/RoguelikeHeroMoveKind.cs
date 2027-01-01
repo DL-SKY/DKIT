@@ -40,5 +40,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
         /// <summary>Pours holy water over an item that is known to be cursed. Spends a turn.</summary>
         RemoveCurse,
+
+        /// <summary>Reads a scroll of return. Spends a turn.</summary>
+        Return,
     }
 }

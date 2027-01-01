@@ -1,0 +1,13 @@
+{
+  "Type": "Scroll",
+  "Name": "item.return_scroll.name",
+  "StackSize": 99,
+  "SlotTypes": [],
+  "SlotCount": 0,
+  "ArmorClass": 0,
+  "Activation": {
+    "Kind": "Return"
+  },
+  "Sprite": "Items/Roguelike/ReturnScroll",
+  "Price": 60
+}

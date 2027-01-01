@@ -158,6 +158,23 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             RoguelikeItemUse.Apply(RoguelikeActivationKind.RemoveCurse, context.Character.FindItem(itemUid), _definitions);
         }
 
+        /// <summary>The chosen stack is a scroll of return that this character may read.</summary>
+        public bool CanReturn(RoguelikeProfile profile, string itemUid)
+        {
+            RoguelikeCharacterState character = profile.FindCharacter(profile.Raid.CharacterId);
+            RoguelikeItemState item = character?.FindItem(itemUid);
+            RoguelikeItemDef definition = FindDefinition(item?.ItemId);
+            return item != null
+                && definition?.Activation?.Kind == RoguelikeActivationKind.Return
+                && definition.IsFor(character.ClassId, character.RaceId);
+        }
+
+        /// <summary>Spends one scroll. Going home happens after the enemies answer, if the hero is still alive.</summary>
+        public void ReturnHome(RoguelikeTurnContext context, string itemUid)
+        {
+            RemoveOne(context.Character, context.Character.FindItem(itemUid));
+        }
+
         /// <summary>A worn item must be taken off first.</summary>
         public bool CanThrow(RoguelikeProfile profile, string itemUid)
         {

@@ -91,5 +91,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
         /// <summary>The raid is over and the character is lost.</summary>
         HeroDied,
+
+        /// <summary>The hero has read a scroll of return and gone home alive.</summary>
+        HeroReturned,
     }
 }

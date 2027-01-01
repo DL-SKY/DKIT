@@ -99,6 +99,13 @@
         "MaxCount": 1
       },
       {
+        "Id": "ReturnScroll",
+        "Weight": 2,
+        "IsRare": false,
+        "MinCount": 1,
+        "MaxCount": 1
+      },
+      {
         "Id": "Arrow",
         "Weight": 23,
         "IsRare": false,

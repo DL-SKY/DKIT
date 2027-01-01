@@ -55,7 +55,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [TestCase("Warrior", 11, true)]
-        [TestCase("Ranger", 12, true)]
+        [TestCase("Ranger", 4, true)]
         [TestCase("Pyromancer", 15, true)]
         [TestCase("Bard", 14, true)]
         [TestCase("Cleric", 26, true)]

@@ -25,5 +25,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
 
         /// <summary>Pours holy water over another item: its curse goes away. Such a potion has no Potion block.</summary>
         RemoveCurse = 6,
+
+        /// <summary>Reads a scroll that takes the living hero home after the enemies answer.</summary>
+        Return = 7,
     }
 }

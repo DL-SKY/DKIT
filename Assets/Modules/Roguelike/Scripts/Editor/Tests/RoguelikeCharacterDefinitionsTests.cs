@@ -244,7 +244,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             RoguelikeItemDef water = _definitions.Items["HolyWater"];
             AssertCatalogIssues(() => water.Potion = new RoguelikePotionDef { CooldownCut = 1 }, "only such a potion", "Activation Drink needs the Potion block");
             AssertCatalogIssues(() => water.Activation = null, "a potion that is drunk needs the Potion block");
-            AssertCatalogIssues(() => water.Type = RoguelikeItemType.Scroll, "a scroll needs Activation Identify", "only a potion may have Activation RemoveCurse");
+            AssertCatalogIssues(() => water.Type = RoguelikeItemType.Scroll, "a scroll needs Activation Identify or Return", "only a potion may have Activation RemoveCurse");
             AssertCatalogIssues(() => sword.Weapon.Damage = "2+d5", "'d5' has a wrong die");
             AssertCatalogIssues(() => sword.Weapon.AttackStats.Clear(), "AttackStats is empty");
             AssertCatalogIssues(() => sword.Weapon.AttackStats[0] = RoguelikeStat.None, "unknown stat");

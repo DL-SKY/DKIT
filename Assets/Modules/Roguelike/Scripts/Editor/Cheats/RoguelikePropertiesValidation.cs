@@ -22,6 +22,7 @@ namespace Modules.Roguelike.Scripts.Editor.Cheats
 
             CheckIsFound(RoguelikeActivationKind.Identify, "makes unknown properties known", definitions, issues);
             CheckIsFound(RoguelikeActivationKind.RemoveCurse, "removes a curse", definitions, issues);
+            CheckIsFound(RoguelikeActivationKind.Return, "takes the hero home", definitions, issues);
         }
 
         private static void CheckIsFound(RoguelikeActivationKind kind, string purpose, RoguelikeDefinitionsManager definitions, List<string> issues)

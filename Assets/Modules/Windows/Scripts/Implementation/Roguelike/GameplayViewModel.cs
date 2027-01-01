@@ -608,7 +608,7 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         private void ShowSurroundings(RoguelikeRaidState raid)
         {
             List<RoguelikeEnemyState> enemies = _heroLogic.FindVisibleEnemies();
-            Map.Paint(raid, _maps.Get(raid.Level), enemies);
+            Map.Paint(raid, _maps.Get(raid.Level), enemies, _travel.IsLastLevel());
             Markers = RoguelikeSideMarkers.Find(raid.Hero, enemies);
         }
 
@@ -677,6 +677,11 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                     TurnCount++;
                     Death = RoguelikeDeathDescriber.Create(_character, _stateManager.State.Reports.Last(), _definitions, _describer, _localization);
                     ShowEnd(string.Empty);
+                    break;
+                case RoguelikeTurnEventKind.HeroReturned:
+                    // The raid is already gone, the report still has the numbers.
+                    TurnCount++;
+                    ShowEnd($"{_localization.Get(RoguelikeTextKeys.END_HOME)}\n<size=60%>{_localization.Get(RoguelikeTextKeys.END_ITEMS_KEPT)}\n{DescribeRaid()}</size>");
                     break;
                 case RoguelikeTurnEventKind.EnemyNoticed:
                     AddMessage(_localization.Get(RoguelikeTextKeys.MESSAGE_ENEMY_NOTICED));

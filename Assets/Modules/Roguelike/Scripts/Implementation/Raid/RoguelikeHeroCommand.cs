@@ -35,5 +35,8 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
         /// <summary>Pours holy water over another item. The item is the cursed one, not the water.</summary>
         RemoveCurse,
+
+        /// <summary>Reads a scroll of return. Spends a turn, then the hero goes home if still alive.</summary>
+        Return,
     }
 }

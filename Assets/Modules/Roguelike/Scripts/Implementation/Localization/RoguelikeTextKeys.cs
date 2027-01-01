@@ -70,6 +70,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string ITEM_RACES = "item.info.races";
         public const string ITEM_IDENTIFY = "item.info.identify";
         public const string ITEM_REMOVE_CURSE = "item.info.remove_curse";
+        public const string ITEM_RETURN = "item.info.return";
         public const string ITEM_HAS_UNKNOWN = "item.info.has_unknown";
         public const string ITEM_NAME_UNKNOWN = "item.info.name_unknown";
         public const string ITEM_PROPERTY = "item.info.property";
@@ -154,6 +155,10 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string RAID_ABANDON_TEXT = "raid.abandon_text";
         public const string RAID_ABANDON_CONFIRM = "raid.abandon_confirm";
         public const string RAID_ABANDON_CANCEL = "raid.abandon_cancel";
+        public const string RAID_RETURN_TITLE = "raid.return_title";
+        public const string RAID_RETURN_TEXT = "raid.return_text";
+        public const string RAID_RETURN_CONFIRM = "raid.return_confirm";
+        public const string RAID_RETURN_CANCEL = "raid.return_cancel";
         public const string RAID_MAP_HINT = "raid.map_hint";
         public const string RAID_QUEST_TITLE = "raid.quest_title";
         public const string RAID_QUEST_FIND = "raid.quest_find";
@@ -235,6 +240,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string BACKPACK_HERO = "backpack.hero";
         public const string BACKPACK_HINT = "backpack.hint";
         public const string BACKPACK_DRINK = "backpack.drink";
+        public const string BACKPACK_READ = "backpack.read";
         public const string BACKPACK_DRINK_USELESS = "backpack.drink_useless";
         public const string BACKPACK_THROW = "backpack.throw";
         public const string BACKPACK_FLOOR_FULL = "backpack.floor_full";
