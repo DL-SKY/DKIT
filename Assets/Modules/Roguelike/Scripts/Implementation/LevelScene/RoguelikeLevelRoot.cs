@@ -44,14 +44,15 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 door.SetOpen(isOpen);
         }
 
-        /// <summary>The wall goes up into the ceiling and its room gets a new mesh.</summary>
+        /// <summary>The wall goes up into the ceiling. The host room and the room behind the wall get a new mesh.</summary>
         /// <param name="level">Already has floor in place of the wall.</param>
         public void OpenSecretWall(RoguelikeLevel level, Vector2Int cell)
         {
             RoguelikeLevelMeshBuilder builder = new RoguelikeLevelMeshBuilder(level, _style, _isLastLevel);
             for (int i = 0; i < level.Rooms.Count; i++)
             {
-                if (!level.Rooms[i].Bounds.Contains(cell))
+                // The wall cell belongs to the host. The secret room draws its own face of that wall.
+                if (!TouchesCell(level.Rooms[i].Bounds, cell))
                     continue;
 
                 if (_rooms.TryGetValue(i, out GameObject room))
@@ -197,6 +198,20 @@ namespace Modules.Roguelike.Scripts.Implementation.LevelScene
                 for (int x = bounds.xMin; x < bounds.xMax; x++)
                     yield return new Vector2Int(x, y);
             }
+        }
+
+        private static bool TouchesCell(RectInt bounds, Vector2Int cell)
+        {
+            if (bounds.Contains(cell))
+                return true;
+
+            foreach (Vector2Int direction in RoguelikeGridPaths.DIRECTIONS)
+            {
+                if (bounds.Contains(cell + direction))
+                    return true;
+            }
+
+            return false;
         }
     }
 }
