@@ -74,7 +74,7 @@ namespace Modules.Roguelike.Scripts.Implementation.State
         public bool StartRaid(RoguelikeRaidState raid, bool canReplace = false)
         {
             RoguelikeRaidState previous = State?.Raid;
-            double? secondsToNextRaid = State?.Reports.LastOrDefault()?.SecondsToNextRaid;
+            long? nextRaidMs = State?.Reports.LastOrDefault()?.NextRaidMs;
             try
             {
                 return Apply(new StartRoguelikeRaidStateAction(raid, canReplace), true);
@@ -83,7 +83,7 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             {
                 UnityEngine.Debug.LogError($"[Roguelike] The new raid was not saved: {exception.Message}");
                 // Saved too: the failed save could have left the new raid in a temporary file.
-                ApplyAndTrySave(new RestoreRoguelikeRaidStateAction(previous, secondsToNextRaid), true);
+                ApplyAndTrySave(new RestoreRoguelikeRaidStateAction(previous, nextRaidMs), true);
                 return false;
             }
         }
@@ -188,7 +188,7 @@ namespace Modules.Roguelike.Scripts.Implementation.State
             return true;
         }
 
-        /// <summary>Costs gold of the player, see <see cref="Definitions.RoguelikeRulesDef.CurseRemovalPrice"/>.</summary>
+        /// <summary>Gold does not take a curse off for now, see <see cref="Definitions.RoguelikeRulesDef.CurseRemovalPrice"/>.</summary>
         public bool RemoveCurse(RoguelikeEquipmentRules rules, string characterId, string itemUid)
         {
             return ApplyAndTrySave(new RemoveRoguelikeCurseStateAction(rules, characterId, itemUid), true);

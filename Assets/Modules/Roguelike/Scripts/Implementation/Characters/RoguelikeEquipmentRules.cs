@@ -14,7 +14,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
         private readonly RoguelikeDefinitionsManager _definitions;
         private readonly RoguelikeCharacterCalculator _calculator;
 
-        /// <summary>Gold for one item.</summary>
+        /// <summary>Gold for one item. Unused while gold does not take a curse off.</summary>
         public int CurseRemovalPrice => _definitions.Rules.CurseRemovalPrice;
 
         public RoguelikeEquipmentRules(RoguelikeDefinitionsManager definitions, RoguelikeCharacterCalculator calculator)

@@ -9,23 +9,23 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
     public sealed class RestoreRoguelikeRaidStateAction : StateActionBase<RoguelikeProfile>
     {
         private readonly RoguelikeRaidState _raid;
-        private readonly double? _secondsToNextRaid;
+        private readonly long? _nextRaidMs;
 
         public override StateChangeSource Source => StateChangeSource.Profile;
 
         /// <param name="raid">Null when there was no raid.</param>
-        /// <param name="secondsToNextRaid">What the last report had before the new raid.</param>
-        public RestoreRoguelikeRaidStateAction(RoguelikeRaidState raid, double? secondsToNextRaid)
+        /// <param name="nextRaidMs">What the last report had before the new raid.</param>
+        public RestoreRoguelikeRaidStateAction(RoguelikeRaidState raid, long? nextRaidMs)
         {
             _raid = raid;
-            _secondsToNextRaid = secondsToNextRaid;
+            _nextRaidMs = nextRaidMs;
         }
 
         public override void Execute(RoguelikeProfile state)
         {
             state.Raid = _raid;
             if (state.Reports.Count > 0)
-                state.Reports[state.Reports.Count - 1].SecondsToNextRaid = _secondsToNextRaid;
+                state.Reports[state.Reports.Count - 1].NextRaidMs = _nextRaidMs;
         }
     }
 }

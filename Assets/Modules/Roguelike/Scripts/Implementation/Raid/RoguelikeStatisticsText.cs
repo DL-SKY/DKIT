@@ -29,17 +29,17 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 return "Законченных вылазок нет.";
 
             List<RoguelikeRaidReport> deaths = reports.Where(report => !report.IsHome).ToList();
-            List<double> pauses = deaths
-                .Where(report => report.SecondsToNextRaid.HasValue)
-                .Select(report => report.SecondsToNextRaid.Value)
-                .OrderBy(seconds => seconds)
+            List<long> pauses = deaths
+                .Where(report => report.NextRaidMs.HasValue)
+                .Select(report => report.NextRaidMs.Value)
+                .OrderBy(milliseconds => milliseconds)
                 .ToList();
             StringBuilder text = new StringBuilder();
             text.AppendLine($"Вылазок: {reports.Count}, выходов домой: {reports.Count - deaths.Count}, гибелей: {deaths.Count}.");
             if (deaths.Count > 0)
             {
                 text.Append($"Новая вылазка после гибели: {pauses.Count} из {deaths.Count}");
-                text.AppendLine(pauses.Count > 0 ? $", обычно через {pauses[pauses.Count / 2]:0} с." : ".");
+                text.AppendLine(pauses.Count > 0 ? $", обычно через {pauses[pauses.Count / 2] / 1000.0:0} с." : ".");
                 text.AppendLine("Кто убил: " + Count(deaths.Select(report => report.KilledBy)) + ".");
             }
 
@@ -48,7 +48,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
             int turns = reports.Sum(report => report.TurnCount);
             text.AppendLine($"Средняя глубина: {reports.Average(report => report.Depth):0.0}, "
-                + $"ходов: {reports.Average(report => report.TurnCount):0}, минут: {reports.Average(report => report.Statistics.PlaySeconds) / 60:0.0}.");
+                + $"ходов: {reports.Average(report => report.TurnCount):0}, минут: {reports.Average(report => report.Statistics.PlayMs) / 60000:0.0}.");
             text.AppendLine($"Ожидание: {GetPercent(reports.Sum(report => report.Statistics.WaitTurnCount), turns)}% ходов. "
                 + $"Бои у входа: {GetPercent(reports.Sum(report => report.Statistics.EntranceFightTurnCount), reports.Sum(report => report.Statistics.FightTurnCount))}% ходов боя.");
             text.AppendLine("Классы: " + Count(reports.Select(report => report.ClassId)) + ".");

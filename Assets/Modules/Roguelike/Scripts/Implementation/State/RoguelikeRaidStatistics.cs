@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 
 namespace Modules.Roguelike.Scripts.Implementation.State
@@ -8,14 +7,14 @@ namespace Modules.Roguelike.Scripts.Implementation.State
     /// </summary>
     public sealed class RoguelikeRaidStatistics
     {
-        /// <summary>UTC, as every time here.</summary>
-        public DateTime StartedAt;
+        /// <summary>UTC Unix milliseconds, as every moment here.</summary>
+        public long StartedAtUnixMs;
 
-        /// <summary>The last action of the player.</summary>
-        public DateTime LastActionAt;
+        /// <summary>The last action of the player. UTC Unix milliseconds.</summary>
+        public long LastActionAtUnixMs;
 
-        /// <summary>Long pauses are cut, so a closed game does not count.</summary>
-        public double PlaySeconds;
+        /// <summary>Long pauses are cut, so a closed game does not count. Milliseconds.</summary>
+        public long PlayMs;
 
         public int WaitTurnCount;
 

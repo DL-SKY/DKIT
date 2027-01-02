@@ -6,6 +6,7 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
 {
     /// <summary>
     /// Pays with the gold of the player for the end of the curse of one worn item. Not possible in a raid.
+    /// Gold does not take a curse off for now: <see cref="Validate"/> always refuses.
     /// </summary>
     public sealed class RemoveRoguelikeCurseStateAction : StateActionBase<RoguelikeProfile>
     {
@@ -31,9 +32,10 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
             if (!_rules.IsHeld(character, _itemUid))
                 return StateActionValidationResult.Fail($"Item '{_itemUid}' is not worn or is not cursed.");
 
-            return state.Gold >= _rules.CurseRemovalPrice
-                ? StateActionValidationResult.Ok
-                : StateActionValidationResult.Fail("There is not enough gold.");
+            if (state.Gold < _rules.CurseRemovalPrice)
+                return StateActionValidationResult.Fail("There is not enough gold.");
+
+            return StateActionValidationResult.Fail("A curse is not removed for gold.");
         }
 
         public override void Execute(RoguelikeProfile state)

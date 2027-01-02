@@ -4,6 +4,7 @@ using Modules.Roguelike.Scripts.Editor.Cheats;
 using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.Generation;
+using Modules.Roguelike.Scripts.Implementation.Localization;
 using Modules.Roguelike.Scripts.Implementation.Raid;
 using Modules.Roguelike.Scripts.Implementation.State;
 using Modules.Windows.Scripts.Implementation.Roguelike;
@@ -169,44 +170,42 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
-        public void CurseIsRemovedAtHomeForGold()
+        public void CurseIsNotRemovedAtHomeForGold()
         {
             RoguelikeItemState cursed = Give("StuddedArmor", false, "Sturdiness", "Curse");
             Assert.IsTrue(_equipment.TryEquip(Hero.Id, cursed.Uid));
             Assert.IsFalse(_equipment.TryTakeOff(Hero.Id, cursed.Uid));
             Assert.IsFalse(_stateManager.TakeOffItem(_rules, Hero.Id, cursed.Uid));
             Assert.IsFalse(_stateManager.StoreItem(_stash, Hero.Id, cursed.Uid));
-            Assert.IsFalse(_equipment.TryRemoveCurse(Hero.Id, cursed.Uid));
 
             _stateManager.State.Gold = _definitions.Rules.CurseRemovalPrice + 1;
-            Assert.IsTrue(_equipment.TryRemoveCurse(Hero.Id, cursed.Uid));
-            Assert.AreEqual(1, _stateManager.State.Gold);
+            Assert.IsFalse(_equipment.CanRemoveCurse(Hero.Id, cursed.Uid));
+            Assert.IsFalse(_equipment.TryRemoveCurse(Hero.Id, cursed.Uid));
+            Assert.AreEqual(_definitions.Rules.CurseRemovalPrice + 1, _stateManager.State.Gold);
             Assert.IsTrue(Hero.IsEquipped(cursed.Uid));
-            Assert.AreEqual("Sturdiness", cursed.Properties.Single().Id);
-            Assert.IsTrue(_equipment.TryTakeOff(Hero.Id, cursed.Uid));
+            Assert.IsTrue(RoguelikeItemProperties.IsCursed(cursed, _definitions));
+            Assert.IsFalse(_equipment.TryTakeOff(Hero.Id, cursed.Uid));
         }
 
         [Test]
-        public void OutfitWindowAsksBeforeItSpendsGold()
+        public void OutfitWindowDoesNotRemoveACurseForGold()
         {
             RoguelikeItemState cursed = Give("StuddedArmor", false, "Curse");
             Assert.IsTrue(_equipment.TryEquip(Hero.Id, cursed.Uid));
+            RoguelikeLocalization localization = RoguelikeTestLevels.CreateLocalization(_definitions);
             RoguelikeOutfitViewModel window = new RoguelikeOutfitViewModel(
-                null, null, _stateManager, _equipment, _rules, _stash, RoguelikeTestLevels.CreateHomeProgress(_definitions, _stateManager), new RoguelikeHomeItems(_stateManager, _definitions), _calculator, _definitions, _describer, RoguelikeTestLevels.CreateLocalization(_definitions));
+                null, null, _stateManager, _equipment, _rules, _stash, RoguelikeTestLevels.CreateHomeProgress(_definitions, _stateManager), new RoguelikeHomeItems(_stateManager, _definitions), _calculator, _definitions, _describer, localization);
             window.Init(Hero.Id);
+            _stateManager.State.Gold = _definitions.Rules.CurseRemovalPrice;
             window.Select(cursed.Uid);
+            Assert.AreEqual(localization.Get(RoguelikeTextKeys.COMMON_TAKE_OFF), window.ActionTitle);
             Assert.IsFalse(window.CanAct);
             Assert.IsFalse(window.CanMove);
-
-            int price = _definitions.Rules.CurseRemovalPrice;
-            _stateManager.State.Gold = price;
-            window.Select(cursed.Uid);
-            StringAssert.Contains(price.ToString(), window.ActionTitle);
+            StringAssert.Contains(localization.Get(RoguelikeTextKeys.COMMON_CURSE_HOLDS), window.SelectedText);
+            StringAssert.DoesNotContain(_definitions.Rules.CurseRemovalPrice.ToString(), window.ActionTitle);
             window.Act();
-            Assert.AreEqual(price, _stateManager.State.Gold);
-            window.Act();
-            Assert.AreEqual(0, _stateManager.State.Gold);
-            Assert.IsTrue(window.CanMove);
+            Assert.AreEqual(_definitions.Rules.CurseRemovalPrice, _stateManager.State.Gold);
+            Assert.IsTrue(RoguelikeItemProperties.IsCursed(cursed, _definitions));
         }
 
         [Test]

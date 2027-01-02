@@ -14,7 +14,7 @@
     "common.no_slot": "This mercenary has no slot for this item.",
     "common.not_for_you": "Not for this mercenary.",
     "common.last_level": "This is the last level, no more XP is needed.",
-    "common.curse_holds": "The curse can be removed with holy water or at home for gold.",
+    "common.curse_holds": "The curse can be removed with holy water.",
     "common.curse_in_the_way": "A cursed item is in the way: it cannot be taken off.",
     "common.stats": "Strength {0}   Dexterity {1}   Magic {2}   Luck {3}",
     "load.failed": "The game did not start. Close it and open it again. Error {0}.",

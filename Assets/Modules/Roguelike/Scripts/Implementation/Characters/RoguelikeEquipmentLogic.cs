@@ -8,6 +8,9 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
     /// </summary>
     public sealed class RoguelikeEquipmentLogic
     {
+        // Gold does not take a curse off for now. Holy water does.
+        private const bool IS_CURSE_REMOVED_FOR_GOLD = false;
+
         private readonly RoguelikeEquipmentRules _rules;
         private readonly RoguelikeStateManager _stateManager;
 
@@ -25,11 +28,14 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             return slotIds != null && _stateManager.EquipItem(_rules, characterId, itemUid, slotIds);
         }
 
-        /// <summary>The player has enough gold to free the worn item from its curse.</summary>
+        /// <summary>The player has enough gold to free the worn item from its curse. False while gold does not take a curse off.</summary>
         public bool CanRemoveCurse(string characterId, string itemUid)
         {
             RoguelikeCharacterState character = _stateManager.State?.FindCharacter(characterId);
-            return character != null && _rules.IsHeld(character, itemUid) && _stateManager.State.Gold >= _rules.CurseRemovalPrice;
+            return IS_CURSE_REMOVED_FOR_GOLD
+                && character != null
+                && _rules.IsHeld(character, itemUid)
+                && _stateManager.State.Gold >= _rules.CurseRemovalPrice;
         }
 
         /// <summary>Takes the gold. The item stays on, and now it can be taken off.</summary>

@@ -1,5 +1,3 @@
-using System;
-
 namespace Modules.Roguelike.Scripts.Implementation.State
 {
     /// <summary>
@@ -22,10 +20,11 @@ namespace Modules.Roguelike.Scripts.Implementation.State
         /// <summary>Id of the enemy or of the status. Null when the hero is alive.</summary>
         public string KilledBy;
 
-        public DateTime EndedAt;
+        /// <summary>UTC Unix milliseconds.</summary>
+        public long EndedAtUnixMs;
 
-        /// <summary>How soon the player has started the next raid. Null while there is none.</summary>
-        public double? SecondsToNextRaid;
+        /// <summary>How soon the player has started the next raid, in milliseconds. Null while there is none.</summary>
+        public long? NextRaidMs;
 
         public RoguelikeRaidStatistics Statistics;
     }

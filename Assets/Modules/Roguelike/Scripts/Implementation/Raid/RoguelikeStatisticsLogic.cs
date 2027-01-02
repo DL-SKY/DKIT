@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
 using Modules.Roguelike.Scripts.Implementation.State;
+using Modules.Utils.Scripts.Extensions;
 using UnityEngine;
 
 namespace Modules.Roguelike.Scripts.Implementation.Raid
@@ -14,18 +15,18 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// <summary>Old reports are dropped, so the profile does not grow forever.</summary>
         public const int MAX_REPORTS = 200;
 
-        private const double MAX_PAUSE_SECONDS = 120;
+        private const long MAX_PAUSE_MS = 120000;
 
         /// <summary>Tests replace it: the same turns must give the same save.</summary>
         public static Func<DateTime> Now { get; set; } = () => DateTime.UtcNow;
 
         public static void Start(RoguelikeProfile profile)
         {
-            DateTime now = Now();
-            profile.Raid.Statistics = new RoguelikeRaidStatistics { StartedAt = now, LastActionAt = now };
+            long now = NowUnixMs();
+            profile.Raid.Statistics = new RoguelikeRaidStatistics { StartedAtUnixMs = now, LastActionAtUnixMs = now };
             RoguelikeRaidReport last = profile.Reports.LastOrDefault();
-            if (last != null && !last.SecondsToNextRaid.HasValue)
-                last.SecondsToNextRaid = Math.Max((now - last.EndedAt).TotalSeconds, 0);
+            if (last != null && !last.NextRaidMs.HasValue)
+                last.NextRaidMs = Math.Max(now - last.EndedAtUnixMs, 0);
         }
 
         public static void CountTurn(RoguelikeRaidState raid, RoguelikeTurn turn, RoguelikeLevelMap map)
@@ -79,7 +80,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
                 IsHome = killedBy == null,
                 IsBroken = isBroken,
                 KilledBy = killedBy,
-                EndedAt = Now(),
+                EndedAtUnixMs = NowUnixMs(),
                 Statistics = GetStatistics(raid),
             });
             if (profile.Reports.Count > MAX_REPORTS)
@@ -95,17 +96,23 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
         private static void CountTime(RoguelikeRaidStatistics statistics)
         {
-            DateTime now = Now();
-            double seconds = (now - statistics.LastActionAt).TotalSeconds;
+            long now = NowUnixMs();
+            long elapsedMs = now - statistics.LastActionAtUnixMs;
             // The clock of a phone may go back.
-            statistics.PlaySeconds += Math.Min(Math.Max(seconds, 0), MAX_PAUSE_SECONDS);
-            statistics.LastActionAt = now;
+            statistics.PlayMs += Math.Min(Math.Max(elapsedMs, 0), MAX_PAUSE_MS);
+            statistics.LastActionAtUnixMs = now;
         }
 
         // A raid older than the statistics gets it from this moment.
         private static RoguelikeRaidStatistics GetStatistics(RoguelikeRaidState raid)
         {
-            return raid.Statistics ??= new RoguelikeRaidStatistics { StartedAt = Now(), LastActionAt = Now() };
+            long now = NowUnixMs();
+            return raid.Statistics ??= new RoguelikeRaidStatistics { StartedAtUnixMs = now, LastActionAtUnixMs = now };
+        }
+
+        private static long NowUnixMs()
+        {
+            return Now().ToUnixMs();
         }
 
         private static bool IsFight(RoguelikeTurnEvent turnEvent)

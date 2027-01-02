@@ -69,7 +69,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Definitions
         [JsonProperty(Required = Required.Always)]
         public int MinLearnChance;
 
-        /// <summary>Gold for taking a curse off one worn item at home.</summary>
+        /// <summary>Gold for taking a curse off one worn item at home. Unused while gold does not take a curse off.</summary>
         [JsonProperty(Required = Required.Always)]
         public int CurseRemovalPrice;
 

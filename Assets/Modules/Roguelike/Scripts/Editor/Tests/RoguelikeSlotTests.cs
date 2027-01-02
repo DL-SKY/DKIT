@@ -181,8 +181,8 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.IsTrue(_rules.IsHeld(Hero, cursed.Uid));
 
             _stateManager.State.Raid = null;
-            _stateManager.State.Gold = _rules.CurseRemovalPrice;
-            Assert.IsTrue(_equipment.TryRemoveCurse(Hero.Id, cursed.Uid));
+            RoguelikeItemState water = Give("HolyWater");
+            Assert.IsTrue(new RoguelikeHomeItems(_stateManager, _definitions).TryApply(water.Uid, cursed.Uid));
             Assert.IsTrue(_equipment.TryTakeOff(Hero.Id, cursed.Uid));
         }
 

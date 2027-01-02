@@ -103,7 +103,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
                 $"The raid has not ended: depth {depth}, cell {_game.Raid?.Hero.Cell.ToVector()}, health {_game.Raid?.Hero.Health}, last turns:\n{_game.Trace}");
             RoguelikeRaidReport report = _game.State.Reports.Single();
             Assert.AreEqual(isStrong, report.IsHome);
-            Assert.AreEqual(turn, report.Statistics.PlaySeconds, 0.001);
+            Assert.AreEqual(turn * 1000L, report.Statistics.PlayMs);
             Assert.AreEqual(isStrong ? 1 : 0, _game.State.Characters.Count);
             Assert.AreEqual(isStrong ? report.Gold : 0, _game.State.Gold);
             Assert.AreEqual(!isStrong, report.KilledBy != null);
@@ -184,15 +184,15 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.IsTrue(_game.Travel.TryLeave());
 
             RoguelikeRaidReport report = JsonConvert.DeserializeObject<RoguelikeProfile>(_game.Saves.Json).Reports.Single();
-            Assert.AreEqual(130, report.Statistics.PlaySeconds);
+            Assert.AreEqual(130000, report.Statistics.PlayMs);
             Assert.AreEqual(2, report.Statistics.WaitTurnCount);
             Assert.IsTrue(report.Statistics.Choices.Single().IsHome);
             Assert.AreEqual(32, report.Statistics.Choices.Single().MaxHealth);
-            Assert.IsNull(report.SecondsToNextRaid);
+            Assert.IsNull(report.NextRaidMs);
 
             now = now.AddSeconds(25);
             _game.StartRaid(_game.State.Characters[0].Id, 12);
-            Assert.AreEqual(25, _game.State.Reports.Single().SecondsToNextRaid);
+            Assert.AreEqual(25000, _game.State.Reports.Single().NextRaidMs);
         }
 
         [Test]
@@ -221,7 +221,7 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.IsFalse(_game.TryStartRaid(_game.State.Characters[0].Id, 12));
             LogAssert.ignoreFailingMessages = false;
             Assert.IsNull(_game.State.Raid);
-            Assert.IsNull(_game.State.Reports.Single().SecondsToNextRaid);
+            Assert.IsNull(_game.State.Reports.Single().NextRaidMs);
         }
 
         [Test]
