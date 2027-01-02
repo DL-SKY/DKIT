@@ -208,6 +208,9 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         {
             // Not from the change itself: the turn is still being finished there.
             _viewModel.OpenWaitingWindow();
+#if UNITY_EDITOR
+            ReadNumpad();
+#endif
             if (_hitCover.alpha > 0f)
                 _hitCover.alpha -= Time.deltaTime / HIT_COVER_SECONDS;
 
@@ -384,5 +387,33 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
         {
             _viewModel.Send(RoguelikeHeroCommand.TurnLeft);
         }
+
+#if UNITY_EDITOR
+        // Play mode in the editor: one press is one action, the same as a tap on the button.
+        private void ReadNumpad()
+        {
+            if (_viewModel == null)
+                return;
+
+            if (Input.GetKeyDown(KeyCode.Keypad8))
+                StepForward();
+            else if (Input.GetKeyDown(KeyCode.Keypad2))
+                StepBack();
+            else if (Input.GetKeyDown(KeyCode.Keypad4))
+                StepLeft();
+            else if (Input.GetKeyDown(KeyCode.Keypad6))
+                StepRight();
+            else if (Input.GetKeyDown(KeyCode.Keypad7))
+                TurnLeft();
+            else if (Input.GetKeyDown(KeyCode.Keypad9))
+                TurnRight();
+            else if (Input.GetKeyDown(KeyCode.Keypad5))
+                Wait();
+            else if (Input.GetKeyDown(KeyCode.Keypad1))
+                _viewModel.UseHandSlot(1);
+            else if (Input.GetKeyDown(KeyCode.Keypad3))
+                _viewModel.UseHandSlot(2);
+        }
+#endif
     }
 }

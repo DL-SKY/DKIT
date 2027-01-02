@@ -195,6 +195,38 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             _presenter.SendCommand(action);
         }
 
+        /// <summary>The item in a hand. Hands are numbered from 1 in the order of the race.</summary>
+        public void UseHandSlot(int handNumber)
+        {
+            if (IsCovered || _character == null || handNumber < 1)
+                return;
+
+            if (!_definitions.Races.TryGetValue(_character.RaceId, out RoguelikeRaceDef race) || race.Slots == null)
+                return;
+
+            int found = 0;
+            foreach (RoguelikeSlotDef slot in race.Slots)
+            {
+                if (slot == null || slot.Type != RoguelikeSlotType.Hand)
+                    continue;
+
+                found++;
+                if (found != handNumber)
+                    continue;
+
+                RoguelikeItemState item = _character.FindEquipped(slot.Id);
+                if (item == null)
+                    return;
+
+                // Same rule as the square button: a blocked item does not spend a turn.
+                RoguelikeActionInfo button = Items.FirstOrDefault(info => info.Id == item.Uid);
+                if (button.Id == item.Uid && button.CanUse)
+                    UseItem(item.Uid);
+
+                return;
+            }
+        }
+
         public void ShowSkillInfo(string id)
         {
             if (IsInfoDelayed(() => ShowSkillInfo(id)))
