@@ -49,7 +49,7 @@ needed = max(2, min(armorClass - attackBonus, 20))
       <p>Атака парным оружием бьёт им и каждым другим надетым парным в порядке слотов. У каждого удара свой бросок. Со второго удара из бонуса вычитается штраф <code>Rules.PairedHitPenalties</code>: 0, 4, 6, 8. Умения пару не запускают. Если в руках нет оружия, используется <code>Rules.Unarmed</code>.</p>
 
       <h2 id="skills">Умения</h2>
-      <p>Папка <code>Skills</code>. Умение тратит ход. Обязательны все поля, кроме <code>Heal</code>, <code>HealLimit</code> и <code>SelfStatus</code>.</p>
+      <p>Папка <code>Skills</code>. Умение тратит ход. Обязательны все поля, кроме <code>Heal</code>, <code>HealLimit</code>, <code>SelfStatus</code>, <code>AmmoPerShot</code> и <code>Retreat</code>.</p>
       <table>
         <tr><th>Поле</th><th>Что делает</th></tr>
         <tr><td><code>Cooldown</code></td><td>Перезарядка в ходах</td></tr>
@@ -58,11 +58,11 @@ needed = max(2, min(armorClass - attackBonus, 20))
         <tr><td><code>Damage</code></td><td>Свой урон. <code>null</code> — бить оружием</td></tr>
         <tr><td><code>AttackStats</code></td><td>Характеристики своего урона. Вместе с оружием — <code>[]</code></td></tr>
         <tr><td><code>IsSureHit</code></td><td>Попадает всегда</td></tr>
-        <tr><td><code>WeaponKinds</code></td><td>С каким оружием работает. Пустой список — с любым</td></tr>
+        <tr><td><code>WeaponKinds</code></td><td>С каким оружием работает. Пустой список — с любым. Кулаки считаются <code>Melee</code></td></tr>
         <tr><td><code>Status</code> / <code>SelfStatus</code></td><td>Статус врагу при попадании / себе всегда</td></tr>
-        <tr><td><code>Heal</code>, <code>HealLimit</code></td><td>Лечение наёмника</td></tr>
-        <tr><td><code>AmmoPerShot</code></td><td>Боеприпас для умения со своим уроном</td></tr>
-        <tr><td><code>Retreat</code></td><td>Отскок назад после атаки</td></tr>
+        <tr><td><code>Heal</code>, <code>HealLimit</code></td><td>Лечение наёмника. Умение с уроном лечит только при попадании</td></tr>
+        <tr><td><code>AmmoPerShot</code></td><td>Необязательно. Боеприпас для умения со своим уроном. Нет поля — не тратит</td></tr>
+        <tr><td><code>Retreat</code></td><td>Необязательно. Отскок назад после атаки, даже при промахе</td></tr>
         <tr><td><code>Shot</code></td><td>Рисунок снаряда</td></tr>
       </table>
       <pre>Target          Line            FrontRow        Around
@@ -90,6 +90,68 @@ needed = max(2, min(armorClass - attackBonus, 20))
 }</pre>
       <p>Перезарядка пишется как <code>Cooldown + 1</code> и каждый ход уменьшается. Эффективный срок считает <code>Rules.GetCooldown</code> с учётом <code>CooldownCut</code>. Умение вещи хранит свою перезарядку по <code>Uid</code>.</p>
       <p>Дать умение: список <code>Skills</code> класса или расы, награда уровня, <code>Activation: Skill</code> у вещи.</p>
+
+      <h2 id="tune">Какими полями задают уникальность</h2>
+      <p>Умение — активная черта. Класс, раса и оружие отличаются не отдельным кодом, а набором этих полей и тем, кто на умение ссылается.</p>
+      <table>
+        <tr><th>Задача</th><th>Какие поля крутить</th><th>Как это выглядит сейчас</th></tr>
+        <tr><td>Классовый приём с 1-го уровня</td><td>Новый JSON умения + id в <code>Classes/*.json</code> → <code>Skills</code></td><td>Воин знает только <code>StunningBlow</code>, Пиромант — <code>FireBolt</code> и <code>FireWave</code></td></tr>
+        <tr><td>Награда 5-го уровня</td><td><code>Levels</code>: <code>Reward: Skill</code>, при необходимости <code>ExtraSkills</code></td><td>Жрец и Рунник получают второе умение через <code>ExtraSkills: ["Teleport"]</code></td></tr>
+        <tr><td>Расовый приём</td><td>id в <code>Races/*.json</code> → <code>Skills</code></td><td><code>DragonBreath</code> у Драконорождённого любого класса</td></tr>
+        <tr><td>Черта оружия</td><td><code>WeaponKinds</code> и вид оружия <code>Weapon.Kind</code></td><td><code>Volley</code> и <code>PiercingShot</code> только с луком; <code>PoisonBlade</code> только с ближним</td></tr>
+        <tr><td>Сила растёт вместе с оружием</td><td><code>Damage: null</code>, <code>AttackStats: []</code></td><td><code>Whirlwind</code>, <code>Flurry</code>, <code>StunningBlow</code> бьют текущим ближним оружием; <code>Volley</code> — текущим луком</td></tr>
+        <tr><td>Своя магия, оружие не важно</td><td>Свой <code>Damage</code> и <code>AttackStats</code>, <code>WeaponKinds: []</code></td><td><code>FireBolt</code>, <code>HolyLight</code>, <code>Hex</code></td></tr>
+        <tr><td>Нужно держать особое оружие, урон свой</td><td>Свой урон + непустой <code>WeaponKinds</code> + при необходимости <code>AmmoPerShot</code></td><td><code>FireBomb</code> требует бомбы и 2 пороха; <code>RuneStrike</code> требует ближний бой</td></tr>
+        <tr><td>Форма удара</td><td><code>Shape</code>, <code>Range</code>, <code>Shots</code></td><td>Линия у лука, ряд у волны, круг у кары, взрыв у бомбы, три выстрела у залпа</td></tr>
+        <tr><td>Контроль и бафф</td><td><code>Status</code>, <code>SelfStatus</code>, <code>IsSureHit</code></td><td>Оглушение, яд, горение, корни; на себя — вдохновение, кора, дым, мутаген</td></tr>
+        <tr><td>Лечение</td><td><code>Heal</code>, <code>HealLimit</code>, форма <code>Self</code> или удар с лечением</td><td><code>Heal</code> до 60%; <code>LifeDrain</code> лечит d6 после попадания</td></tr>
+        <tr><td>Подвижность</td><td><code>Shape: Leap</code> или <code>Retreat</code></td><td><code>Teleport</code> / <code>Leap</code> прыгают вперёд; <code>RetreatShot</code> отскакивает на 2 клетки</td></tr>
+        <tr><td>Умение вещи, не класса</td><td>У брони <code>Activation: Skill</code>, свой <code>Cooldown</code> вещи</td><td><code>LeaperArmor</code> даёт <code>Leap</code> с перезарядкой 20; <code>FireMantle</code> — <code>FireBolt</code> с 10</td></tr>
+        <tr><td>Темп</td><td><code>Cooldown</code> умения; у вещи — <code>Activation.Cooldown</code></td><td><code>FireBolt</code> 3 хода, <code>DragonBreath</code> 20. Перк режет только умения наёмника</td></tr>
+      </table>
+      <ul>
+        <li>Умение само не знает класс: ограничение задаёт ссылка из класса, расы или вещи и поле <code>WeaponKinds</code>.</li>
+        <li>Урон от характеристики дефом не растёт: характеристика влияет на попадание.</li>
+        <li>Обычный удар оружием статус не вешает — статус даёт умение или удар врага.</li>
+        <li>У оружия кнопка занята атакой: умение на оружие вешают только через отдельную надетую вещь.</li>
+      </ul>
+
+      <h2 id="list">Умения сейчас</h2>
+      <p>Всего 31 запись. Перезарядка в таблице — из дефа умения; у вещи она своя.</p>
+      <table>
+        <tr><th>Название</th><th>Файл</th><th>Кому</th><th>Форма</th><th>Урон</th><th>КД</th><th>Особенность</th></tr>
+        <tr><td>Оглушающий удар</td><td><code>StunningBlow</code></td><td>Воин, 1-й</td><td><code>Target</code>, 1</td><td>оружие</td><td>10</td><td>оглушает; <code>Melee</code></td></tr>
+        <tr><td>Круговой удар</td><td><code>Whirlwind</code></td><td>Воин, 5-й</td><td><code>Around</code></td><td>оружие</td><td>15</td><td><code>Melee</code></td></tr>
+        <tr><td>Пробивающий выстрел</td><td><code>PiercingShot</code></td><td>Стрелок, 1-й</td><td><code>Line</code>, 5</td><td>оружие</td><td>6</td><td>лук; одна стрела на всех</td></tr>
+        <tr><td>Выстрел с отскоком</td><td><code>RetreatShot</code></td><td>Стрелок, 1-й</td><td><code>Target</code>, 5</td><td>оружие</td><td>8</td><td>лук; отскок до 2 клеток</td></tr>
+        <tr><td>Залп</td><td><code>Volley</code></td><td>Стрелок, 5-й</td><td><code>Target</code>, 5</td><td>оружие</td><td>15</td><td>лук; 3 выстрела</td></tr>
+        <tr><td>Огненная стрела</td><td><code>FireBolt</code></td><td>Пиромант, 1-й; мантия</td><td><code>Target</code>, 4</td><td><code>d6</code></td><td>3 / 10 у вещи</td><td>поджигает</td></tr>
+        <tr><td>Огненная волна</td><td><code>FireWave</code></td><td>Пиромант, 1-й</td><td><code>FrontRow</code></td><td><code>2d4</code></td><td>8</td><td>не промахивается, поджигает</td></tr>
+        <tr><td>Телепорт</td><td><code>Teleport</code></td><td>Пиромант 5-й; Жрец и Рунник через <code>ExtraSkills</code></td><td><code>Leap</code>, 3</td><td>—</td><td>15</td><td>прыжок вперёд</td></tr>
+        <tr><td>Вдохновляющая песня</td><td><code>Inspire</code></td><td>Бард, 1-й</td><td><code>Self</code></td><td>—</td><td>10</td><td>на себя: вдохновение</td></tr>
+        <tr><td>Диссонанс</td><td><code>Discord</code></td><td>Бард, 1-й</td><td><code>Target</code>, 4</td><td><code>d6</code></td><td>4</td><td>ослабляет</td></tr>
+        <tr><td>Оглушающий аккорд</td><td><code>StunningChord</code></td><td>Бард, 5-й</td><td><code>FrontRow</code></td><td><code>d4</code></td><td>12</td><td>не промахивается, оглушает</td></tr>
+        <tr><td>Ядовитые шипы</td><td><code>Thorns</code></td><td>Друид, 1-й</td><td><code>Target</code>, 4</td><td><code>d6</code></td><td>3</td><td>отравляет</td></tr>
+        <tr><td>Кожа-кора</td><td><code>Barkskin</code></td><td>Друид, 1-й; мантия из коры</td><td><code>Self</code></td><td>—</td><td>12 / 15 у вещи</td><td>на себя: кожа-кора</td></tr>
+        <tr><td>Цепкие корни</td><td><code>Entangle</code></td><td>Друид, 5-й</td><td><code>Burst</code>, 4</td><td><code>d4</code></td><td>15</td><td>не промахивается, опутывает</td></tr>
+        <tr><td>Луч света</td><td><code>HolyLight</code></td><td>Жрец, 1-й</td><td><code>Target</code>, 3</td><td><code>d8</code></td><td>4</td><td>—</td></tr>
+        <tr><td>Исцеление</td><td><code>Heal</code></td><td>Жрец, 1-й; святое облачение</td><td><code>Self</code></td><td>—</td><td>12 / 25 у вещи</td><td>лечит <code>3+2d4</code> до 60%</td></tr>
+        <tr><td>Кара</td><td><code>Judgement</code></td><td>Жрец, 5-й</td><td><code>Around</code></td><td><code>2d4</code></td><td>15</td><td>не промахивается</td></tr>
+        <tr><td>Отравленный клинок</td><td><code>PoisonBlade</code></td><td>Плут, 1-й</td><td><code>Target</code>, 1</td><td>оружие</td><td>4</td><td>отравляет; <code>Melee</code></td></tr>
+        <tr><td>Дымовая завеса</td><td><code>SmokeBomb</code></td><td>Плут, 1-й</td><td><code>Self</code></td><td>—</td><td>8</td><td>на себя: дым</td></tr>
+        <tr><td>Шквал ударов</td><td><code>Flurry</code></td><td>Плут, 5-й</td><td><code>Target</code>, 1</td><td>оружие</td><td>15</td><td>3 удара; <code>Melee</code></td></tr>
+        <tr><td>Огненная бомба</td><td><code>FireBomb</code></td><td>Алхимик, 1-й</td><td><code>Burst</code>, 3</td><td><code>1+d4</code></td><td>6</td><td>бомбы; 2 пороха; горение</td></tr>
+        <tr><td>Мутаген</td><td><code>Mutagen</code></td><td>Алхимик, 1-й</td><td><code>Self</code></td><td>—</td><td>10</td><td>на себя: мутаген</td></tr>
+        <tr><td>Кислотная бомба</td><td><code>AcidBomb</code></td><td>Алхимик, 5-й</td><td><code>Burst</code>, 3</td><td><code>2d4</code></td><td>15</td><td>бомбы; 3 пороха; кислота</td></tr>
+        <tr><td>Порча</td><td><code>Hex</code></td><td>Колдун, 1-й</td><td><code>Target</code>, 4</td><td><code>d6</code></td><td>4</td><td>проклятие</td></tr>
+        <tr><td>Похищение жизни</td><td><code>LifeDrain</code></td><td>Колдун, 1-й</td><td><code>Target</code>, 3</td><td><code>d6</code></td><td>6</td><td>лечит <code>d6</code> до 100%</td></tr>
+        <tr><td>Мор</td><td><code>Plague</code></td><td>Колдун, 5-й</td><td><code>Burst</code>, 4</td><td><code>d4</code></td><td>15</td><td>не промахивается, отравляет</td></tr>
+        <tr><td>Рунный удар</td><td><code>RuneStrike</code></td><td>Рунник, 1-й</td><td><code>Target</code>, 1</td><td><code>2+2d4</code></td><td>4</td><td><code>Melee</code>; Сила или Магия</td></tr>
+        <tr><td>Рунный щит</td><td><code>RuneShield</code></td><td>Рунник, 1-й</td><td><code>Self</code></td><td>—</td><td>10</td><td>на себя: рунный щит</td></tr>
+        <tr><td>Морозная волна</td><td><code>FrostWave</code></td><td>Рунник, 5-й</td><td><code>FrontRow</code></td><td><code>2d4</code></td><td>15</td><td>не промахивается, замораживает</td></tr>
+        <tr><td>Дыхание дракона</td><td><code>DragonBreath</code></td><td>Драконорождённый</td><td><code>Line</code>, 3</td><td><code>1+2d4</code></td><td>20</td><td>Сила или Магия; горение</td></tr>
+        <tr><td>Скачок</td><td><code>Leap</code></td><td>только Доспех прыгуна</td><td><code>Leap</code>, 3</td><td>—</td><td>20 у вещи</td><td>та же механика, что у телепорта</td></tr>
+      </table>
 
       <h2 id="statuses">Статусы</h2>
       <table>

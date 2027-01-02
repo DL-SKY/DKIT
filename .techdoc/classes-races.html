@@ -68,6 +68,7 @@
 }</pre>
 
       <h3>Классы сейчас</h3>
+      <p>У всех классов <code>BaseArmorClass: 6</code> и одна таблица уровней: 15 / 40 / 75 / 120, награды <code>PerkChoice</code>, <code>StatChoice</code>, <code>PerkChoice</code>, <code>Skill</code>.</p>
       <table>
         <tr><th>Класс</th><th>Файл</th><th>Сила</th><th>Ловк.</th><th>Магия</th><th>Удача</th><th>HP</th><th>За уровень</th></tr>
         <tr><td>Воин</td><td><code>Warrior</code></td><td>2</td><td>0</td><td>−1</td><td>0</td><td>32</td><td>5</td></tr>
@@ -81,6 +82,22 @@
         <tr><td>Колдун</td><td><code>Hexer</code></td><td>−1</td><td>0</td><td>2</td><td>0</td><td>20</td><td>3</td></tr>
         <tr><td>Рунник</td><td><code>Runeblade</code></td><td>2</td><td>0</td><td>1</td><td>−1</td><td>32</td><td>5</td></tr>
       </table>
+
+      <h3>Чем класс отличается на старте и на 5-м уровне</h3>
+      <table>
+        <tr><th>Класс</th><th>Стартовые вещи</th><th>Умения с 1-го уровня</th><th>5-й уровень</th><th>Классовый перк</th></tr>
+        <tr><td>Воин</td><td><code>Sword</code>, <code>WoodenShield</code>, <code>ChainMail</code></td><td><code>StunningBlow</code></td><td><code>Whirlwind</code></td><td><code>Veteran</code></td></tr>
+        <tr><td>Стрелок</td><td><code>Bow</code>, <code>LeatherArmor</code>, <code>Arrow</code> × 45</td><td><code>PiercingShot</code>, <code>RetreatShot</code></td><td><code>Volley</code></td><td><code>Thrift</code></td></tr>
+        <tr><td>Пиромант</td><td><code>Staff</code>, <code>Robe</code></td><td><code>FireBolt</code>, <code>FireWave</code></td><td><code>Teleport</code></td><td><code>ArcaneFocus</code></td></tr>
+        <tr><td>Бард</td><td><code>Rapier</code>, <code>LeatherArmor</code></td><td><code>Inspire</code>, <code>Discord</code></td><td><code>StunningChord</code></td><td><code>Showman</code></td></tr>
+        <tr><td>Друид</td><td><code>Staff</code>, <code>LeatherArmor</code></td><td><code>Thorns</code>, <code>Barkskin</code></td><td><code>Entangle</code></td><td><code>WildVigor</code></td></tr>
+        <tr><td>Жрец</td><td><code>Mace</code>, <code>ChainMail</code></td><td><code>HolyLight</code>, <code>Heal</code></td><td><code>Judgement</code> + <code>Teleport</code></td><td><code>Faith</code></td></tr>
+        <tr><td>Плут</td><td><code>Rapier</code>, <code>LeatherArmor</code></td><td><code>PoisonBlade</code>, <code>SmokeBomb</code></td><td><code>Flurry</code></td><td><code>PreciseBlow</code></td></tr>
+        <tr><td>Алхимик</td><td><code>Bombs</code>, <code>LeatherArmor</code>, <code>HealingPotion</code>, <code>Gunpowder</code> × 70</td><td><code>FireBomb</code>, <code>Mutagen</code></td><td><code>AcidBomb</code></td><td><code>Concoctions</code></td></tr>
+        <tr><td>Колдун</td><td><code>Staff</code>, <code>Robe</code></td><td><code>Hex</code>, <code>LifeDrain</code></td><td><code>Plague</code></td><td><code>DarkPact</code></td></tr>
+        <tr><td>Рунник</td><td><code>Sword</code>, <code>ChainMail</code></td><td><code>RuneStrike</code>, <code>RuneShield</code></td><td><code>FrostWave</code> + <code>Teleport</code></td><td><code>RuneArmor</code></td></tr>
+      </table>
+      <p>Уникальность класса собирается из четырёх рычагов: характеристики и здоровье в этом файле, умения в <code>Skills</code> / <code>Levels</code>, вещи с ограничением <code>Classes</code>, перк с тем же списком. Подробности полей умений и перков — на страницах <a href="combat.html#tune">Бой</a> и <a href="perks.html#tune">Перки</a>.</p>
       <div class="warn">Смена id класса требует пару в <code>RenameRoguelikeClassesStateAction</code>: сохранения помнят старый id. Так <code>Mage</code> стал <code>Pyromancer</code>. Новый класс нужно дописать в <code>Classes</code> вещей, которые ему положены.</div>
 
       <h2 id="race">RoguelikeRaceDef</h2>
@@ -116,16 +133,17 @@
 
       <h3>Расы сейчас</h3>
       <table>
-        <tr><th>Раса</th><th>Файл</th><th>Особенность</th></tr>
-        <tr><td>Человек</td><td><code>Human</code></td><td>Полный набор слотов, без расового перка</td></tr>
-        <tr><td>Гном</td><td><code>Gnome</code></td><td>+1 Удача, +2 здоровья, −1 Сила</td></tr>
-        <tr><td>Гоблин</td><td><code>Goblin</code></td><td>+1 Ловкость, −3 здоровья</td></tr>
-        <tr><td>Орк</td><td><code>Orc</code></td><td>+6 здоровья, −1 Магия</td></tr>
-        <tr><td>Дварф</td><td><code>Dwarf</code></td><td>+2 защита, +2 здоровья, −1 Ловкость</td></tr>
-        <tr><td>Эльф</td><td><code>Elf</code></td><td>+1 Ловкость, +1 Магия, −5 здоровья</td></tr>
-        <tr><td>Тэнгу</td><td><code>Tengu</code></td><td>Нет слота ног; крит +5%, +2 ячейки, −2 здоровья за уровень</td></tr>
-        <tr><td>Драконорождённый</td><td><code>Dragonborn</code></td><td>Нет слота головы; перк и умение «Дыхание дракона»</td></tr>
+        <tr><th>Раса</th><th>Файл</th><th>Перк</th><th>Умение</th><th>Особенность</th></tr>
+        <tr><td>Человек</td><td><code>Human</code></td><td>—</td><td>—</td><td>Полный набор слотов, без расового бонуса</td></tr>
+        <tr><td>Гном</td><td><code>Gnome</code></td><td><code>GnomeBlood</code></td><td>—</td><td>+1 Удача, +2 здоровья, −1 Сила</td></tr>
+        <tr><td>Гоблин</td><td><code>Goblin</code></td><td><code>GoblinBlood</code></td><td>—</td><td>+1 Ловкость, −3 здоровья</td></tr>
+        <tr><td>Орк</td><td><code>Orc</code></td><td><code>OrcBlood</code></td><td>—</td><td>+6 здоровья, −1 Магия</td></tr>
+        <tr><td>Дварф</td><td><code>Dwarf</code></td><td><code>DwarfBlood</code></td><td>—</td><td>+2 защита, +2 здоровья, −1 Ловкость</td></tr>
+        <tr><td>Эльф</td><td><code>Elf</code></td><td><code>ElfBlood</code></td><td>—</td><td>+1 Ловкость, +1 Магия, −5 здоровья</td></tr>
+        <tr><td>Тэнгу</td><td><code>Tengu</code></td><td><code>TenguBlood</code></td><td>—</td><td>Нет слота ног; крит +5%, +2 ячейки, −2 здоровья за уровень</td></tr>
+        <tr><td>Драконорождённый</td><td><code>Dragonborn</code></td><td><code>DragonBlood</code></td><td><code>DragonBreath</code></td><td>Нет слота головы; +3 здоровья, −1 Ловкость; дыхание по линии</td></tr>
       </table>
+      <p>Раса не меняет характеристики класса напрямую: бонус живёт в перке с <code>Weight: 0</code>. Слот, которого нет, запрещает шлем или сапоги. Умение расы знает любой класс этой расы.</p>
 
       <figure>
         <img src="assets/img/shots/slots_race_dragonborn.png" alt="Слоты драконорождённого">

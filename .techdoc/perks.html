@@ -53,6 +53,7 @@
         <tr><td><code>HealEvery</code>, <code>HealAmount</code>, <code>HealLimit</code></td><td>Лечение раз в N ходов до процента запаса. <code>HealEvery: 0</code> — не лечит</td></tr>
       </table>
       <p>Каждую способность можно взять один раз. Отрицательными могут быть статы, здоровье, здоровье за уровень, защита и ячейки. <code>CooldownCut</code>, шанс боеприпаса и лечение — нет.</p>
+      <p>Перезарядка умений наёмника после <code>CooldownCut</code> не станет короче половины исходной и короче <code>Rules.MinCooldown</code> (сейчас 2). Умение вещи этот срез не получает.</p>
 
       <h3>Пример: Крепкое здоровье</h3>
       <pre>{
@@ -119,30 +120,65 @@
       <p>Калькулятор собирает список бонусов: перки расы ∪ перки персонажа ∪ постоянные свойства вещей ∪ известные или все случайные свойства. Числа складываются. К здоровью ещё прибавляется <code>AdditionalHealthPerLevel</code> перков × уровень персонажа. Лечение перка срабатывает в конце хода, если <code>TurnCount % HealEvery == 0</code> и здоровье ниже предела.</p>
       <p>При загрузке профиля <code>CompleteRoguelikeSkillsStateAction</code> выдаёт умения уже полученных уровней. Если умение заменили, туда добавляют пару «старый — новый», как <code>Leap</code> → <code>Teleport</code>.</p>
 
-      <h2 id="list">Способности сейчас</h2>
+      <h2 id="tune">Какими полями задают уникальность</h2>
+      <p>Перк не даёт кнопку и статус. Он меняет постоянные числа персонажа. Комбинация полей ниже — основной способ отличить класс, расу или конкретный билд.</p>
       <table>
-        <tr><th>Файл</th><th>Что даёт</th><th>Кому</th></tr>
-        <tr><td><code>BigBackpack</code></td><td>+3 ячейки</td><td>всем</td></tr>
-        <tr><td><code>Fortune</code></td><td>+1 Удача</td><td>всем</td></tr>
-        <tr><td><code>Mastery</code></td><td>перезарядка −1</td><td>всем</td></tr>
-        <tr><td><code>Regeneration</code></td><td>+1 HP каждые 10 ходов до половины</td><td>всем</td></tr>
-        <tr><td><code>ThickSkin</code></td><td>+1 защита</td><td>всем</td></tr>
-        <tr><td><code>Toughness</code></td><td>+5 здоровья</td><td>всем</td></tr>
-        <tr><td><code>Thrift</code></td><td>+10% к шансу уцелеть стреле</td><td>Стрелок</td></tr>
-        <tr><td><code>Veteran</code></td><td>+3 HP, +1 защита</td><td>Воин</td></tr>
-        <tr><td><code>ArcaneFocus</code></td><td>+1 Магия</td><td>Пиромант</td></tr>
-        <tr><td><code>Showman</code></td><td>+1 Удача, +2 HP</td><td>Бард</td></tr>
-        <tr><td><code>WildVigor</code></td><td>лечение раз в 6 ходов до 60%</td><td>Друид</td></tr>
-        <tr><td><code>Faith</code></td><td>+1 Магия, +2 HP</td><td>Жрец</td></tr>
-        <tr><td><code>PreciseBlow</code></td><td>+10% крит</td><td>Плут</td></tr>
-        <tr><td><code>Concoctions</code></td><td>перезарядка −1, +2 ячейки</td><td>Алхимик</td></tr>
-        <tr><td><code>DarkPact</code></td><td>+2 Магия, −4 HP</td><td>Колдун</td></tr>
-        <tr><td><code>RuneArmor</code></td><td>+2 защита</td><td>Рунник</td></tr>
-        <tr><td><code>Recklessness</code></td><td>+10% крит, −1 защита</td><td>всем</td></tr>
-        <tr><td><code>KeenEye</code></td><td>+5% крит</td><td>всем</td></tr>
-        <tr><td><code>HeavyTread</code></td><td>+8 HP, −1 Ловкость</td><td>всем</td></tr>
+        <tr><th>Поле</th><th>Что можно настроить</th><th>Пример сейчас</th></tr>
+        <tr><td><code>Classes</code>, <code>MinLevel</code>, <code>Weight</code></td><td>Кому и когда предлагать. <code>Weight: 0</code> — только раса или выдача уровнем</td><td><code>Thrift</code> только Стрелку; расовые крови с весом 0</td></tr>
+        <tr><td><code>Stats</code></td><td>Сила, Ловкость, Магия, Удача. Минус тоже допустим</td><td><code>ArcaneFocus</code> +1 Магия; <code>HeavyTread</code> −1 Ловкость</td></tr>
+        <tr><td><code>MaxHealth</code></td><td>Плоский запас здоровья</td><td><code>Toughness</code> +5; <code>DarkPact</code> −4</td></tr>
+        <tr><td><code>AdditionalHealthPerLevel</code></td><td>Рост или штраф за каждый уровень, включая 1-й. Только у перка</td><td><code>TenguBlood</code> −2 за уровень</td></tr>
+        <tr><td><code>ArmorClass</code></td><td>Постоянная защита</td><td><code>RuneArmor</code> +2; <code>Recklessness</code> −1</td></tr>
+        <tr><td><code>BackpackSlots</code></td><td>Ячейки рюкзака</td><td><code>BigBackpack</code> +3; <code>Concoctions</code> +2</td></tr>
+        <tr><td><code>CooldownCut</code></td><td>На сколько ходов короче умения наёмника</td><td><code>Mastery</code> и <code>Concoctions</code> −1</td></tr>
+        <tr><td><code>AmmoLeftChance</code></td><td>Шанс, что стрела останется на полу. На порох и осколки с шансом 0 не действует</td><td><code>Thrift</code> +10%</td></tr>
+        <tr><td><code>CritChance</code></td><td>Проценты крита поверх формулы Удачи. Потолок <code>MaxCritChance</code> на этот бонус не действует</td><td><code>PreciseBlow</code> +10; <code>KeenEye</code> +5</td></tr>
+        <tr><td><code>HealEvery</code>, <code>HealAmount</code>, <code>HealLimit</code></td><td>Пассивное лечение раз в N ходов до процента запаса</td><td><code>Regeneration</code> 10/1/50; <code>WildVigor</code> 6/1/60</td></tr>
       </table>
-      <p>Расовые перки с весом 0: <code>GnomeBlood</code>, <code>GoblinBlood</code>, <code>OrcBlood</code>, <code>DwarfBlood</code>, <code>ElfBlood</code>, <code>TenguBlood</code>, <code>DragonBlood</code>. У <code>TenguBlood</code> штраф здоровья задан полем <code>AdditionalHealthPerLevel: -2</code>: с 1-го уровня −2, на 5-м −10.</p>
+      <ul>
+        <li>Классовая черта: тот же бонус, что у общего перка, но в <code>Classes</code> один id и часто смешанные поля — <code>Veteran</code> даёт здоровье и защиту Воину.</li>
+        <li>Расовая черта: <code>Weight: 0</code>, ссылка в <code>Races/*.json</code> → <code>Perks</code>. Штраф пишут отрицательным числом, как у эльфа −5 здоровья.</li>
+        <li>Бонус с ценой: плюс в одном поле и минус в другом — <code>Recklessness</code>, <code>DarkPact</code>, <code>HeavyTread</code>.</li>
+        <li>Оружейная черта через перк ограничена: можно ускорить умения, поднять крит или шанс уцелеть стреле. Урон оружия, дальность и статус удара перк не меняет — это поля вещи и умения.</li>
+      </ul>
+      <p>Те же числовые поля, кроме <code>AdditionalHealthPerLevel</code>, есть у свойств находок. Постоянное свойство вещи задают в <code>Items/*.json</code> → <code>Properties</code>.</p>
+
+      <h2 id="list">Способности сейчас</h2>
+      <p>Всего 26 записей. У выбираемых вес 1 и <code>MinLevel: 1</code>.</p>
+      <table>
+        <tr><th>Название</th><th>Файл</th><th>Что даёт</th><th>Кому</th></tr>
+        <tr><td>Большой рюкзак</td><td><code>BigBackpack</code></td><td>+3 ячейки</td><td>всем</td></tr>
+        <tr><td>Везение</td><td><code>Fortune</code></td><td>+1 Удача</td><td>всем</td></tr>
+        <tr><td>Сноровка</td><td><code>Mastery</code></td><td>перезарядка −1</td><td>всем</td></tr>
+        <tr><td>Живучесть</td><td><code>Regeneration</code></td><td>+1 HP каждые 10 ходов до половины</td><td>всем</td></tr>
+        <tr><td>Толстая кожа</td><td><code>ThickSkin</code></td><td>+1 защита</td><td>всем</td></tr>
+        <tr><td>Крепкое здоровье</td><td><code>Toughness</code></td><td>+5 здоровья</td><td>всем</td></tr>
+        <tr><td>Безрассудство</td><td><code>Recklessness</code></td><td>+10% крит, −1 защита</td><td>всем</td></tr>
+        <tr><td>Меткий глаз</td><td><code>KeenEye</code></td><td>+5% крит</td><td>всем</td></tr>
+        <tr><td>Тяжёлая поступь</td><td><code>HeavyTread</code></td><td>+8 HP, −1 Ловкость</td><td>всем</td></tr>
+        <tr><td>Бережливость</td><td><code>Thrift</code></td><td>+10% к шансу уцелеть стреле</td><td>Стрелок</td></tr>
+        <tr><td>Ветеран</td><td><code>Veteran</code></td><td>+3 HP, +1 защита</td><td>Воин</td></tr>
+        <tr><td>Сосредоточенность</td><td><code>ArcaneFocus</code></td><td>+1 Магия</td><td>Пиромант</td></tr>
+        <tr><td>Любимец публики</td><td><code>Showman</code></td><td>+1 Удача, +2 HP</td><td>Бард</td></tr>
+        <tr><td>Дикая сила</td><td><code>WildVigor</code></td><td>лечение раз в 6 ходов до 60%</td><td>Друид</td></tr>
+        <tr><td>Вера</td><td><code>Faith</code></td><td>+1 Магия, +2 HP</td><td>Жрец</td></tr>
+        <tr><td>Точный удар</td><td><code>PreciseBlow</code></td><td>+10% крит</td><td>Плут</td></tr>
+        <tr><td>Полевая лаборатория</td><td><code>Concoctions</code></td><td>перезарядка −1, +2 ячейки</td><td>Алхимик</td></tr>
+        <tr><td>Тёмный договор</td><td><code>DarkPact</code></td><td>+2 Магия, −4 HP</td><td>Колдун</td></tr>
+        <tr><td>Рунная броня</td><td><code>RuneArmor</code></td><td>+2 защита</td><td>Рунник</td></tr>
+      </table>
+      <h3>Расовые, вес 0</h3>
+      <table>
+        <tr><th>Название</th><th>Файл</th><th>Раса</th><th>Что даёт</th></tr>
+        <tr><td>Гномья удача</td><td><code>GnomeBlood</code></td><td>Гном</td><td>+1 Удача, +2 HP, −1 Сила</td></tr>
+        <tr><td>Гоблинская прыть</td><td><code>GoblinBlood</code></td><td>Гоблин</td><td>+1 Ловкость, −3 HP</td></tr>
+        <tr><td>Орочья стойкость</td><td><code>OrcBlood</code></td><td>Орк</td><td>+6 HP, −1 Магия</td></tr>
+        <tr><td>Дварфийская закалка</td><td><code>DwarfBlood</code></td><td>Дварф</td><td>+2 защита, +2 HP, −1 Ловкость</td></tr>
+        <tr><td>Эльфийское чутьё</td><td><code>ElfBlood</code></td><td>Эльф</td><td>+1 Ловкость, +1 Магия, −5 HP</td></tr>
+        <tr><td>Глаз тэнгу</td><td><code>TenguBlood</code></td><td>Тэнгу</td><td>+5% крит, +2 ячейки, −2 HP за уровень</td></tr>
+        <tr><td>Кровь дракона</td><td><code>DragonBlood</code></td><td>Драконорождённый</td><td>+3 HP, −1 Ловкость</td></tr>
+      </table>
+      <p>У <code>TenguBlood</code> штраф здоровья задан полем <code>AdditionalHealthPerLevel: -2</code>: с 1-го уровня −2, на 5-м −10. Классовых перков с весом 0 сейчас нет: классовые способности предлагаются в выборе.</p>
 
       <div class="pager" id="pager"></div>
     </main>

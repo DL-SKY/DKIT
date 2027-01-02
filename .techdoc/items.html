@@ -141,6 +141,103 @@
 }</pre>
       <p>Найденная такая вещь не получит второго свойства той же группы. Подробности броска — на странице <a href="loot.html">Лут и свойства</a>.</p>
 
+      <h2 id="tune">Какими полями задают уникальность вещи</h2>
+      <p>Оружие и броня отличаются не отдельным классом кода, а полями записи. Класс, раса и умение ссылаются на эти поля.</p>
+      <table>
+        <tr><th>Задача</th><th>Поля</th><th>Сейчас</th></tr>
+        <tr><td>Кому можно надеть или выпить</td><td><code>Classes</code>, <code>Races</code></td><td>щиты — Воин, Жрец, Рунник; посохи — волшебные классы; бомбы — Алхимик; ятаган, гвизарма, двуручный меч — Воин. По расам ограничений нет</td></tr>
+        <tr><td>Сила и стиль удара</td><td><code>Weapon.Damage</code>, <code>AttackStats</code>, <code>Range</code>, <code>Kind</code>, <code>SlotCount</code></td><td>гвизарма бьёт на 2 клетки; кинжал берёт Силу или Ловкость; посох — Магию</td></tr>
+        <tr><td>Боеприпас</td><td><code>Ammo</code>, <code>AmmoPerShot</code>, у боеприпаса <code>AmmoLeftChance</code></td><td>лук тратит стрелы, бомбы — порох, жезл — осколки</td></tr>
+        <tr><td>Парный бой</td><td><code>Weapon.Paired</code></td><td>кинжал и рапира</td></tr>
+        <tr><td>Постоянный бонус вида</td><td><code>Properties</code></td><td>кольца, шляпа чародея, капюшон охотника, сапоги ловкача</td></tr>
+        <tr><td>Кнопка умения на броне</td><td><code>Activation: Skill</code>, <code>Skill</code>, <code>Cooldown</code></td><td>огненная мантия, доспех прыгуна, мантия из коры, святое облачение</td></tr>
+        <tr><td>Защита всегда / по кнопке</td><td><code>ArmorClass</code> вещи и <code>Activation.ArmorClass</code> у щита</td><td>латы +6; деревянный щит +2 и ещё +4 по кнопке</td></tr>
+      </table>
+      <p>Умение с <code>Damage: null</code> берёт урон надетого оружия, поэтому сильный клинок усиливает классовый приём. Умение со своим уроном от оружия не зависит, но может требовать его вид через <code>WeaponKinds</code>.</p>
+
+      <h2 id="list">Предметы сейчас</h2>
+      <p>Всего 59 записей. Стартовые вещи с ценой 0 в таблице лута этажа не обязаны быть: их выдаёт класс.</p>
+
+      <h3>Оружие</h3>
+      <table>
+        <tr><th>Название</th><th>Файл</th><th>Урон</th><th>Попадание</th><th>Дальн.</th><th>Руки</th><th>Вид</th><th>Кому / заметка</th></tr>
+        <tr><td>Кинжал</td><td><code>Dagger</code></td><td><code>d4</code></td><td>Сила или Ловкость</td><td>1</td><td>1</td><td><code>Melee</code></td><td>парное</td></tr>
+        <tr><td>Меч</td><td><code>Sword</code></td><td><code>2+d3</code></td><td>Сила</td><td>1</td><td>1</td><td><code>Melee</code></td><td>старт Воина и Рунника</td></tr>
+        <tr><td>Длинный меч</td><td><code>LongSword</code></td><td><code>3+d4</code></td><td>Сила</td><td>1</td><td>1</td><td><code>Melee</code></td><td>—</td></tr>
+        <tr><td>Двуручный меч</td><td><code>GreatSword</code></td><td><code>1+2d4</code></td><td>Сила</td><td>1</td><td>2</td><td><code>Melee</code></td><td>только Воин</td></tr>
+        <tr><td>Ятаган</td><td><code>Scimitar</code></td><td><code>1+d6</code></td><td>Сила</td><td>1</td><td>1</td><td><code>Melee</code></td><td>только Воин</td></tr>
+        <tr><td>Гвизарма</td><td><code>Guisarme</code></td><td><code>2+d6</code></td><td>Сила</td><td>2</td><td>2</td><td><code>Melee</code></td><td>только Воин</td></tr>
+        <tr><td>Рапира</td><td><code>Rapier</code></td><td><code>1+d4</code></td><td>Ловкость</td><td>1</td><td>1</td><td><code>Melee</code></td><td>парное; старт Барда и Плута</td></tr>
+        <tr><td>Теневой клинок</td><td><code>ShadowBlade</code></td><td><code>2+d6</code></td><td>Ловкость</td><td>1</td><td>1</td><td><code>Melee</code></td><td>—</td></tr>
+        <tr><td>Булава</td><td><code>Mace</code></td><td><code>2+d2</code></td><td>Сила или Магия</td><td>1</td><td>1</td><td><code>Melee</code></td><td>старт Жреца</td></tr>
+        <tr><td>Освящённая булава</td><td><code>HolyMace</code></td><td><code>3+d3</code></td><td>Сила или Магия</td><td>1</td><td>1</td><td><code>Melee</code></td><td>—</td></tr>
+        <tr><td>Рунный меч</td><td><code>RuneSword</code></td><td><code>2+d4</code></td><td>Сила или Магия</td><td>1</td><td>1</td><td><code>Melee</code></td><td>—</td></tr>
+        <tr><td>Лук</td><td><code>Bow</code></td><td><code>1+d4</code></td><td>Ловкость</td><td>5</td><td>2</td><td><code>Bow</code></td><td>стрелы; старт Стрелка</td></tr>
+        <tr><td>Длинный лук</td><td><code>LongBow</code></td><td><code>1+d6</code></td><td>Ловкость</td><td>6</td><td>2</td><td><code>Bow</code></td><td>стрелы</td></tr>
+        <tr><td>Посох</td><td><code>Staff</code></td><td><code>d4</code></td><td>Магия</td><td>3</td><td>2</td><td><code>Staff</code></td><td>волшебные классы</td></tr>
+        <tr><td>Боевой посох</td><td><code>BattleStaff</code></td><td><code>1+d4</code></td><td>Магия</td><td>4</td><td>2</td><td><code>Staff</code></td><td>волшебные классы</td></tr>
+        <tr><td>Жезл</td><td><code>Wand</code></td><td><code>d3</code></td><td>Магия</td><td>3</td><td>1</td><td><code>Wand</code></td><td>осколки</td></tr>
+        <tr><td>Боевой жезл</td><td><code>BattleWand</code></td><td><code>1+d3</code></td><td>Магия</td><td>4</td><td>1</td><td><code>Wand</code></td><td>осколки</td></tr>
+        <tr><td>Связка бомб</td><td><code>Bombs</code></td><td><code>1+d4</code></td><td>Ловкость</td><td>3</td><td>1</td><td><code>Bomb</code></td><td>только Алхимик; порох</td></tr>
+        <tr><td>Бомбы мастера</td><td><code>MasterBombs</code></td><td><code>2+d6</code></td><td>Ловкость</td><td>4</td><td>1</td><td><code>Bomb</code></td><td>только Алхимик; порох</td></tr>
+      </table>
+      <p>Волшебные классы для посохов: Пиромант, Бард, Друид, Жрец, Колдун, Рунник.</p>
+
+      <h3>Щиты и броня</h3>
+      <table>
+        <tr><th>Название</th><th>Файл</th><th>Вид</th><th>Защита</th><th>Кнопка / свойство</th></tr>
+        <tr><td>Деревянный щит</td><td><code>WoodenShield</code></td><td>Shield</td><td>+2, по кнопке ещё +4</td><td>Воин, Жрец, Рунник</td></tr>
+        <tr><td>Железный щит</td><td><code>IronShield</code></td><td>Shield</td><td>+3, по кнопке ещё +4</td><td>Воин, Жрец, Рунник</td></tr>
+        <tr><td>Мантия</td><td><code>Robe</code></td><td>Armor</td><td>+1</td><td>старт Пироманта и Колдуна</td></tr>
+        <tr><td>Кожаная броня</td><td><code>LeatherArmor</code></td><td>Armor</td><td>+1</td><td>старт нескольких классов</td></tr>
+        <tr><td>Зачарованная мантия</td><td><code>MageRobe</code></td><td>Armor</td><td>+3</td><td>—</td></tr>
+        <tr><td>Клёпаная броня</td><td><code>StuddedArmor</code></td><td>Armor</td><td>+3</td><td>—</td></tr>
+        <tr><td>Кольчуга</td><td><code>ChainMail</code></td><td>Armor</td><td>+4</td><td>старт Воина, Жреца и Рунника</td></tr>
+        <tr><td>Латы</td><td><code>PlateArmor</code></td><td>Armor</td><td>+6</td><td>—</td></tr>
+        <tr><td>Огненная мантия</td><td><code>FireMantle</code></td><td>Armor</td><td>+2</td><td><code>FireBolt</code>, КД 10</td></tr>
+        <tr><td>Доспех прыгуна</td><td><code>LeaperArmor</code></td><td>Armor</td><td>+3</td><td><code>Leap</code>, КД 20</td></tr>
+        <tr><td>Мантия из коры</td><td><code>BarkMantle</code></td><td>Armor</td><td>+2</td><td><code>Barkskin</code>, КД 15</td></tr>
+        <tr><td>Святое облачение</td><td><code>HolyVestment</code></td><td>Armor</td><td>+3</td><td><code>Heal</code>, КД 25</td></tr>
+      </table>
+
+      <h3>Голова, ноги, кольца</h3>
+      <table>
+        <tr><th>Название</th><th>Файл</th><th>Защита</th><th>Постоянное свойство</th></tr>
+        <tr><td>Кожаный шлем</td><td><code>LeatherCap</code></td><td>+1</td><td>—</td></tr>
+        <tr><td>Шляпа чародея</td><td><code>WizardHat</code></td><td>—</td><td><code>Sorcery</code></td></tr>
+        <tr><td>Капюшон охотника</td><td><code>HunterHood</code></td><td>+1</td><td><code>Keenness</code></td></tr>
+        <tr><td>Железный шлем</td><td><code>IronHelm</code></td><td>+2</td><td>—</td></tr>
+        <tr><td>Кожаные сапоги</td><td><code>LeatherBoots</code></td><td>+1</td><td>—</td></tr>
+        <tr><td>Походные сапоги</td><td><code>TravelBoots</code></td><td>—</td><td><code>Pockets</code></td></tr>
+        <tr><td>Сапоги ловкача</td><td><code>SwiftBoots</code></td><td>—</td><td><code>Agility</code></td></tr>
+        <tr><td>Железные сапоги</td><td><code>IronBoots</code></td><td>+2</td><td>—</td></tr>
+        <tr><td>Кольцо живучести</td><td><code>VitalityRing</code></td><td>—</td><td><code>Vitality</code></td></tr>
+        <tr><td>Кольцо силы</td><td><code>MightRing</code></td><td>—</td><td><code>Might</code></td></tr>
+        <tr><td>Кольцо удачи</td><td><code>FortuneRing</code></td><td>—</td><td><code>Fortune</code></td></tr>
+        <tr><td>Кольцо восстановления</td><td><code>RenewalRing</code></td><td>—</td><td><code>Renewal</code></td></tr>
+      </table>
+
+      <h3>Расходники и прочее</h3>
+      <table>
+        <tr><th>Название</th><th>Файл</th><th>Вид</th><th>Что делает</th></tr>
+        <tr><td>Стрелы</td><td><code>Arrow</code></td><td>Ammo</td><td>боеприпас лука, шанс остаться 25%</td></tr>
+        <tr><td>Порох</td><td><code>Gunpowder</code></td><td>Ammo</td><td>боеприпас бомб, шанс 0</td></tr>
+        <tr><td>Осколки</td><td><code>Shard</code></td><td>Ammo</td><td>боеприпас жезла, шанс 0</td></tr>
+        <tr><td>Зелье лечения</td><td><code>HealingPotion</code></td><td>Potion</td><td>лечит <code>4+2d4</code></td></tr>
+        <tr><td>Зелье перезарядки</td><td><code>CooldownPotion</code></td><td>Potion</td><td>оставшаяся перезарядка −50%</td></tr>
+        <tr><td>Зелье полной перезарядки</td><td><code>RareCooldownPotion</code></td><td>Potion</td><td>перезарядка −100%</td></tr>
+        <tr><td>Зелье меткости</td><td><code>AimPotion</code></td><td>Potion</td><td>статус «вдохновение»</td></tr>
+        <tr><td>Зелье каменной кожи</td><td><code>BarkPotion</code></td><td>Potion</td><td>статус «кожа-кора»</td></tr>
+        <tr><td>Малое зелье опыта</td><td><code>SmallExperiencePotion</code></td><td>Potion</td><td>опыт +10, пьют и дома</td></tr>
+        <tr><td>Среднее зелье опыта</td><td><code>MediumExperiencePotion</code></td><td>Potion</td><td>опыт +25; в таблицах этажей сейчас нет</td></tr>
+        <tr><td>Большое зелье опыта</td><td><code>LargeExperiencePotion</code></td><td>Potion</td><td>опыт +60; в таблицах этажей сейчас нет</td></tr>
+        <tr><td>Святая вода</td><td><code>HolyWater</code></td><td>Potion</td><td>снимает известное проклятие</td></tr>
+        <tr><td>Свиток опознания</td><td><code>IdentifyScroll</code></td><td>Scroll</td><td>открывает свойства вещи</td></tr>
+        <tr><td>Свиток возврата</td><td><code>ReturnScroll</code></td><td>Scroll</td><td>уводит живого наёмника домой</td></tr>
+        <tr><td>Древний артефакт</td><td><code>QuestRelic</code></td><td>Artifact</td><td>цель задания, не применяется</td></tr>
+        <tr><td>Золото</td><td><code>Gold</code></td><td>Gold</td><td>копится отдельно, ячейку не занимает</td></tr>
+      </table>
+
       <h2 id="equip">Надевание и рюкзак</h2>
       <ul>
         <li><code>RoguelikeEquipmentLogic.TryEquip</code> выбирает слот: для оружия и колец свободный, иначе слот того же типа.</li>
