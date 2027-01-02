@@ -209,14 +209,14 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
-        public void DismissedCharacterTakesOnlyWornCursedThingsAway()
+        public void DismissedCharacterLeavesPricedThingsIncludingCursedOnes()
         {
             RoguelikeItemState worn = Give("StuddedArmor", false, "Curse");
             Assert.IsTrue(_equipment.TryEquip(Hero.Id, worn.Uid));
             RoguelikeItemState carried = Give("Dagger", false, "Might", "Curse");
             Assert.IsTrue(_stateManager.DismissCharacter(_stash, Hero.Id));
             List<RoguelikeItemState> stored = _stateManager.State.Stash.Items;
-            Assert.IsFalse(stored.Exists(item => item.Uid == worn.Uid));
+            Assert.IsTrue(stored.Exists(item => item.Uid == worn.Uid));
             // Things keep their properties and stay unknown.
             RoguelikeItemState found = stored.Single(item => item.Uid == carried.Uid);
             CollectionAssert.AreEqual(new[] { "Might", "Curse" }, found.Properties.Select(property => property.Id));

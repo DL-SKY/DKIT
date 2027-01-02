@@ -285,8 +285,6 @@ namespace Modules.Roguelike.Scripts.Implementation.Localization
         public const string MENU_RAID_BROKEN = "menu.raid_broken";
         public const string MENU_RAID_NOT_STARTED = "menu.raid_not_started";
         public const string MENU_NO_PLACES = "menu.no_places";
-        public const string MENU_STASH_SMALL = "menu.stash_small";
-        public const string MENU_CURSED_ITEMS = "menu.cursed_items";
         public const string MENU_BROKEN = "menu.broken";
         public const string MENU_BROKEN_TEXT = "menu.broken_text";
         public const string MENU_CLASS_LEVEL = "menu.class_level";

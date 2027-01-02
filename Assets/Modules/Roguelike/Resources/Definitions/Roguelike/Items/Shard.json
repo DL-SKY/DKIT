@@ -7,5 +7,5 @@
   "ArmorClass": 0,
   "AmmoLeftChance": 0,
   "Sprite": "Items/Roguelike/Shard",
-  "Price": 0
+  "Price": 1
 }

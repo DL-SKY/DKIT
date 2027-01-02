@@ -75,15 +75,15 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             return CanHire() && _stateManager.HireCandidate(candidateId, MaxCharacters);
         }
 
-        /// <summary>The things of the character must fit into the common inventory.</summary>
+        /// <summary>A hired character at home can always leave.</summary>
         public bool CanDismiss(string characterId)
         {
             RoguelikeProfile profile = _stateManager.State;
             RoguelikeCharacterState character = profile?.FindCharacter(characterId);
-            return character != null && profile.Raid?.CharacterId != characterId && _stashLogic.CanStoreAll(profile, character);
+            return character != null && profile.Raid?.CharacterId != characterId;
         }
 
-        /// <summary>The character leaves forever, its things stay in the common inventory.</summary>
+        /// <summary>The character leaves forever. Things with a price stay in the common inventory, as far as they fit.</summary>
         public bool TryDismiss(string characterId)
         {
             return CanDismiss(characterId) && _stateManager.DismissCharacter(_stashLogic, characterId) && TryPrepareCandidates();

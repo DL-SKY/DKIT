@@ -256,8 +256,6 @@
     "menu.raid_broken": "The raid did not open. The mercenary can return home with all items, but the raid will end.",
     "menu.raid_not_started": "The raid did not start. The mercenary and all items are at home. Try again.",
     "menu.no_places": "All places are taken: dismiss somebody first.",
-    "menu.stash_small": "The stash has no room for the items of this mercenary.",
-    "menu.cursed_items": "Cursed items will be lost together with the mercenary: {0}.",
     "menu.broken": "Broken",
     "menu.broken_text": "The class or race of this mercenary is lost.",
     "menu.class_level": "{0}, lv. {1}",

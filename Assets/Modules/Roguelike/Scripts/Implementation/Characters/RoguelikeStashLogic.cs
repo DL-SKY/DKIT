@@ -57,16 +57,12 @@ namespace Modules.Roguelike.Scripts.Implementation.Characters
             }
         }
 
-        /// <summary>Everything the character has fits into the common inventory. Worn cursed things do not count: they leave with their owner.</summary>
-        public bool CanStoreAll(RoguelikeProfile profile, RoguelikeCharacterState character)
+        /// <summary>Items with a price go to the common inventory when their owner is dismissed.</summary>
+        public bool HasPrice(RoguelikeItemState item)
         {
-            List<RoguelikeItemState> stash = profile.Stash.Items.Select(Copy).ToList();
-            return character.Items.Where(item => !IsHeld(character, item.Uid)).All(item =>
-            {
-                RoguelikeItemState rest = Copy(item);
-                Add(stash, rest);
-                return rest.Count == 0;
-            });
+            return item?.ItemId != null
+                && _definitions.Items.TryGetValue(item.ItemId, out RoguelikeItemDef definition)
+                && definition.Price > 0;
         }
 
         /// <summary>Also takes it off. What does not fit stays with the character.</summary>

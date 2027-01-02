@@ -531,14 +531,28 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         public void DismissedCharacterLeavesItsThings()
         {
             RoguelikeCharacterState warrior = AddWarrior();
-            int count = warrior.Items.Count;
-            FillStash(_definitions.Rules.StashSize - count + 1);
-            Assert.IsFalse(_hiring.CanDismiss(warrior.Id));
+            RoguelikeItemState dagger = Create("Dagger");
+            warrior.Items.Add(dagger);
 
-            Assert.IsTrue(_stateManager.DeleteStashItem(Profile.Stash.Items[0].Uid));
+            Assert.IsTrue(_hiring.CanDismiss(warrior.Id));
+            Assert.IsTrue(_hiring.TryDismiss(warrior.Id));
+            Assert.IsEmpty(Profile.Characters);
+            Assert.AreEqual(dagger.Uid, Profile.Stash.Items.Single().Uid);
+        }
+
+        [Test]
+        public void DismissedCharacterLeavesThingsThatDoNotFit()
+        {
+            RoguelikeCharacterState warrior = AddWarrior();
+            RoguelikeItemState dagger = Create("Dagger");
+            warrior.Items.Add(dagger);
+            FillStash(_definitions.Rules.StashSize);
+
+            Assert.IsTrue(_hiring.CanDismiss(warrior.Id));
             Assert.IsTrue(_hiring.TryDismiss(warrior.Id));
             Assert.IsEmpty(Profile.Characters);
             Assert.AreEqual(_definitions.Rules.StashSize, Profile.Stash.Items.Count);
+            Assert.IsFalse(Profile.Stash.Items.Exists(item => item.Uid == dagger.Uid));
         }
 
         [Test]

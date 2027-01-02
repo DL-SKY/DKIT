@@ -6,7 +6,7 @@ using Modules.State.Scripts.Actions.Models;
 namespace Modules.Roguelike.Scripts.Implementation.State.Actions
 {
     /// <summary>
-    /// A character leaves forever. Everything it has goes to the common inventory, except worn cursed things.
+    /// A character leaves forever. Things with a price go to the common inventory in backpack order, as far as they fit.
     /// </summary>
     public sealed class DismissRoguelikeCharacterStateAction : StateActionBase<RoguelikeProfile>
     {
@@ -27,15 +27,13 @@ namespace Modules.Roguelike.Scripts.Implementation.State.Actions
             if (character == null || state.Raid?.CharacterId == _characterId)
                 return StateActionValidationResult.Fail($"Character '{_characterId}' is not at home.");
 
-            return _logic.CanStoreAll(state, character)
-                ? StateActionValidationResult.Ok
-                : StateActionValidationResult.Fail("There is no place for the things of the character.");
+            return StateActionValidationResult.Ok;
         }
 
         public override void Execute(RoguelikeProfile state)
         {
             RoguelikeCharacterState character = state.FindCharacter(_characterId);
-            foreach (RoguelikeItemState item in character.Items.Where(item => !_logic.IsHeld(character, item.Uid)).ToList())
+            foreach (RoguelikeItemState item in character.Items.Where(_logic.HasPrice).ToList())
                 _logic.Store(state, character, item.Uid);
 
             state.Characters.Remove(character);

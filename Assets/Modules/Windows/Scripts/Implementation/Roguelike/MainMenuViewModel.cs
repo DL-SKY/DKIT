@@ -205,7 +205,6 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
                 _isDismissAsked = true;
                 StaffTimer.Start();
                 StaffTitle = _localization.Get(RoguelikeTextKeys.COMMON_SURE);
-                WarnAboutCursedItems();
                 SendOnChange();
                 return;
             }
@@ -323,25 +322,10 @@ namespace Modules.Windows.Scripts.Implementation.Roguelike
             if (_isLaunchFailed && selected != null)
                 SelectedText += "\n" + _localization.Get(RoguelikeTextKeys.MENU_RAID_NOT_STARTED);
 
-            if (isRaid || selected == null || CanChangeStaff)
+            if (isRaid || selected == null || CanChangeStaff || !isCandidate)
                 return;
 
-            SelectedText += "\n" + _localization.Get(isCandidate ? RoguelikeTextKeys.MENU_NO_PLACES : RoguelikeTextKeys.MENU_STASH_SMALL);
-        }
-
-        // They cannot be taken off and moved to the common inventory. A broken raid takes nothing away.
-        private void WarnAboutCursedItems()
-        {
-            RoguelikeCharacterState character = Find(SelectedId);
-            if (_preparation.CanContinue() || character == null)
-                return;
-
-            List<string> names = character.Items
-                .Where(item => character.IsEquipped(item.Uid) && _describer.GetMark(item) == RoguelikeItemMark.Cursed)
-                .Select(item => _describer.GetName(item.ItemId))
-                .ToList();
-            if (names.Count > 0)
-                SelectedText += "\n" + _localization.Get(RoguelikeTextKeys.MENU_CURSED_ITEMS, string.Join(", ", names));
+            SelectedText += "\n" + _localization.Get(RoguelikeTextKeys.MENU_NO_PLACES);
         }
 
         private RoguelikeCharacterState Find(string id)

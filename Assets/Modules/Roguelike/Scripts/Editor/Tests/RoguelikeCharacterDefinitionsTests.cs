@@ -100,6 +100,18 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
         }
 
         [Test]
+        public void ItemsOutsideStartingKitsHaveAPrice()
+        {
+            HashSet<string> starting = new HashSet<string>(_definitions.Classes.Values
+                .SelectMany(characterClass => characterClass.StartingItems)
+                .Select(item => item.Id));
+            CollectionAssert.IsEmpty(_definitions.Items.Values
+                .Where(item => !starting.Contains(item.Id) && item.Price <= 0)
+                .Select(item => item.Id));
+            Assert.AreEqual(100, _definitions.Items["QuestRelic"].Price);
+        }
+
+        [Test]
         public void RecordWithoutRequiredFieldDoesNotLoad()
         {
             AssertFieldIsRequired<RoguelikeRulesDef>("{}", "BackpackSlots");

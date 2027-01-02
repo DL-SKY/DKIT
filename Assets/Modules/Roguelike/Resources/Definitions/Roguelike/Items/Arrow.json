@@ -7,5 +7,5 @@
   "ArmorClass": 0,
   "AmmoLeftChance": 25,
   "Sprite": "Items/Roguelike/Arrow",
-  "Price": 0
+  "Price": 1
 }
