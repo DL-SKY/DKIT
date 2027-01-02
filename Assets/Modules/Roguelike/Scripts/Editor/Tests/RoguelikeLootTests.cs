@@ -116,6 +116,33 @@ namespace Modules.Roguelike.Scripts.Editor.Tests
             Assert.AreEqual(0, Raid.TurnCount);
         }
 
+        [TestCase(RoguelikeDirection.North, 4, 1, 5, 2, 4, 3, 3, 2)]
+        [TestCase(RoguelikeDirection.East, 5, 2, 4, 3, 3, 2, 4, 1)]
+        [TestCase(RoguelikeDirection.South, 4, 3, 3, 2, 4, 1, 5, 2)]
+        [TestCase(RoguelikeDirection.West, 3, 2, 4, 1, 5, 2, 4, 3)]
+        public void ThrownThingsStartInFrontAndGoClockwise(
+            RoguelikeDirection facing, int x0, int y0, int x1, int y1, int x2, int y2, int x3, int y3)
+        {
+            Start("Warrior");
+            Raid.Hero.Cell = new RoguelikeCellState { X = 4, Y = 2 };
+            Raid.Hero.Facing = facing;
+            Vector2Int[] expected =
+            {
+                new Vector2Int(x0, y0),
+                new Vector2Int(x1, y1),
+                new Vector2Int(x2, y2),
+                new Vector2Int(x3, y3),
+            };
+
+            for (int i = 0; i < expected.Length; i++)
+            {
+                RoguelikeItemState bow = Create("Bow");
+                Hero.Items.Add(bow);
+                Assert.IsTrue(_logic.TryThrow(bow.Uid));
+                Assert.AreEqual(expected[i], Raid.FloorItems[i].Cell.ToVector());
+            }
+        }
+
         [Test]
         public void ThrownThingDoesNotCloseWaysAndChests()
         {

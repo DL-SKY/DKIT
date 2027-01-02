@@ -191,7 +191,7 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
             RoguelikeRaidState raid = profile.Raid;
             RoguelikeCharacterState character = profile.FindCharacter(raid.CharacterId);
             RoguelikeItemState item = character.FindItem(itemUid);
-            if (!_floorLogic.TryPut(raid, _maps.Get(raid.Level), raid.Hero.Cell.ToVector(), item, out _))
+            if (!_floorLogic.TryPut(raid, _maps.Get(raid.Level), raid.Hero.Cell.ToVector(), item, out _, raid.Hero.Facing))
                 return false;
 
             character.Items.Remove(item);

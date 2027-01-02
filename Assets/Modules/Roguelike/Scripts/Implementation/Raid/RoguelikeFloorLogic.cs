@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Modules.Roguelike.Scripts.Implementation.Characters;
 using Modules.Roguelike.Scripts.Implementation.Definitions;
@@ -23,10 +24,20 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
         /// Puts the thing into the nearest cell, counted in steps: so it never gets behind a wall. False when the level has no place.
         /// </summary>
         /// <param name="origin">It is also used when it is suitable.</param>
-        public bool TryPut(RoguelikeRaidState raid, RoguelikeLevelMap map, Vector2Int origin, RoguelikeItemState item, out Vector2Int cell)
+        /// <param name="firstDirection">Clockwise search starts here. Empty keeps the map order from the north.</param>
+        public bool TryPut(
+            RoguelikeRaidState raid,
+            RoguelikeLevelMap map,
+            Vector2Int origin,
+            RoguelikeItemState item,
+            out Vector2Int cell,
+            RoguelikeDirection? firstDirection = null)
         {
             int stackSize = _backpackLogic.GetStackSize(item.ItemId);
-            foreach (Vector2Int next in RoguelikeGridPaths.GetDistances(origin, map.IsWalkable).OrderBy(pair => pair.Value).Select(pair => pair.Key))
+            IReadOnlyList<Vector2Int> directions = firstDirection.HasValue
+                ? ClockwiseFrom(firstDirection.Value)
+                : RoguelikeGridPaths.DIRECTIONS;
+            foreach (Vector2Int next in RoguelikeGridPaths.GetDistances(origin, map.IsWalkable, directions).OrderBy(pair => pair.Value).Select(pair => pair.Key))
             {
                 cell = next;
                 if (!IsSuitable(raid, map, cell))
@@ -48,6 +59,16 @@ namespace Modules.Roguelike.Scripts.Implementation.Raid
 
             cell = default;
             return false;
+        }
+
+        // Forward, right, back, left: the first ring around the hero is 8-6-2-4 of a numpad turned to the facing.
+        private static Vector2Int[] ClockwiseFrom(RoguelikeDirection facing)
+        {
+            Vector2Int[] directions = new Vector2Int[RoguelikeGridPaths.DIRECTIONS.Count];
+            for (int i = 0; i < directions.Length; i++)
+                directions[i] = facing.Turn(i).ToOffset();
+
+            return directions;
         }
 
         // Under the hero the thing would be picked up at once. An enemy may stand on it.

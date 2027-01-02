@@ -23,13 +23,22 @@ namespace Modules.Roguelike.Scripts.Implementation.Generation
         /// </summary>
         public static Dictionary<Vector2Int, int> GetDistances(Vector2Int start, Func<Vector2Int, bool> isOpen)
         {
+            return GetDistances(start, isOpen, DIRECTIONS);
+        }
+
+        /// <summary>
+        /// Steps from the start to every reachable cell. The order of <paramref name="directions"/> decides ties at the same distance.
+        /// </summary>
+        public static Dictionary<Vector2Int, int> GetDistances(
+            Vector2Int start, Func<Vector2Int, bool> isOpen, IReadOnlyList<Vector2Int> directions)
+        {
             Dictionary<Vector2Int, int> distances = new Dictionary<Vector2Int, int> { [start] = 0 };
             Queue<Vector2Int> queue = new Queue<Vector2Int>();
             queue.Enqueue(start);
             while (queue.Count > 0)
             {
                 Vector2Int cell = queue.Dequeue();
-                foreach (Vector2Int direction in DIRECTIONS)
+                foreach (Vector2Int direction in directions)
                 {
                     Vector2Int next = cell + direction;
                     if (distances.ContainsKey(next) || !isOpen(next))
